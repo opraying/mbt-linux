@@ -1,0 +1,12 @@
+.direnv/
+.DS_Store
+target/
+_build/
+.mooncakes/
+**/.moon/
+*.o
+*.a
+*.dSYM/
+.build/
+scratchpad/**
+!scratchpad/.gitkeep
