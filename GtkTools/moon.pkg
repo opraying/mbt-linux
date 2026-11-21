@@ -1,0 +1,19 @@
+// GIR -> MoonBit translator + CLI.
+//   moon run GtkTools --target native -- generate [Pkg ...] [--with-deps]
+//   moon run GtkTools --target native -- --readmes
+
+import {
+  "moonbitlang/core/env",
+}
+
+import {
+  "moonbitlang/core/encoding/utf8",
+} for "wbtest"
+
+pkgtype(kind: "executable")
+
+supported_targets = "native"
+
+options(
+  "native-stub": [ "fs.c" ],
+)

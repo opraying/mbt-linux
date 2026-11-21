@@ -1,0 +1,137 @@
+#ifndef LINUX_RUNTIME_H
+#define LINUX_RUNTIME_H
+
+#include <moonbit.h>
+#include <stddef.h>
+#include <stdint.h>
+
+/*
+ * Shared ABI of GtkRuntime. Generated `*.generated.c` stubs do not include
+ * this file (the translator repeats these prototypes in each stub, the way the
+ * objc2 stubs do), so nothing here may need a glib or gtk header: every glib
+ * prototype used anywhere is declared by hand with its stable ABI types
+ * (gboolean = int, gsize / GType = size_t, GQuark = uint32_t, gulong =
+ * unsigned long).
+ */
+
+/* --- MoonBit lock ("GIL") ------------------------------------------------
+ * MoonBit's native RC is single-threaded: at most one thread runs MoonBit
+ * code at a time. The home thread (the one that loaded the program) holds the
+ * lock while it runs MoonBit and releases it around every foreign call
+ * (LINUX_GIL_RELEASE_SCOPE) once a foreign-callback source is live (signal
+ * handler, idle / timeout source). Callbacks into MoonBit
+ * (LINUX_GIL_HOLD_SCOPE) take it on whichever thread they run. Until a source
+ * is live the home thread never touches the mutex. */
+int32_t linux_gil_release(void);
+void linux_gil_restore(int32_t token);
+void linux_gil_restore_ptr(int32_t *token);
+int32_t linux_gil_enter(void);
+void linux_gil_exit(int32_t acquired);
+void linux_gil_exit_ptr(int32_t *acquired);
+void linux_gil_source_acquire(void);
+void linux_gil_source_release(void);
+
+#define LINUX_GIL_RELEASE_SCOPE                                                \
+  int32_t linux_gil_tok_ __attribute__((cleanup(linux_gil_restore_ptr),        \
+                                        unused)) = linux_gil_release()
+#define LINUX_GIL_HOLD_SCOPE                                                   \
+  int32_t linux_gil_acq_ __attribute__((cleanup(linux_gil_exit_ptr),           \
+                                        unused)) = linux_gil_enter()
+
+/* --- GObject / boxed handles -------------------------------------------- */
+
+/* Transfer-full: the caller owns one reference (a floating one is sunk). */
+void *linux_wrap_gobject_full(void *obj);
+/* Transfer-none: take our own reference (`g_object_ref_sink`). */
+void *linux_wrap_gobject_none(void *obj);
+/* MoonBit GObjectHandle payload -> inner `GObject *` (NULL stays NULL). */
+void *linux_unwrap_gobject(void *wrapped);
+/* Immortal handle whose inner pointer is NULL (`None` across the C ABI). */
+void *linux_null_gobject(void);
+int32_t linux_is_null(void *p);
+
+/* Boxed value. `free_fn` wins over `gtype` (g_boxed_free). `copy_fn` wins over
+ * g_boxed_copy when a transfer-none value has to be duplicated. */
+void *linux_wrap_boxed(void *ptr, size_t gtype, void *copy_fn, void *free_fn,
+                       int32_t transfer_full);
+void *linux_unwrap_boxed(void *wrapped);
+void *linux_null_boxed(void);
+
+/* --- Strings (MoonBit String is UTF-16LE; GLib is UTF-8) ----------------- */
+
+/* The immortal String standing for `None` / NULL (compared by identity). */
+moonbit_string_t linux_null_string(void);
+int32_t linux_is_null_string(moonbit_string_t s);
+/* malloc'ed (or `stack_buf` when it fits) NUL-terminated UTF-8; NULL for the
+ * `None` sentinel. Caller frees only when `ret != stack_buf`. */
+char *linux_string_to_utf8_buf(moonbit_string_t s, char *stack_buf,
+                               size_t stack_cap);
+/* malloc'ed NUL-terminated UTF-8; NULL for the `None` sentinel. Caller frees
+ * with `free`. */
+char *linux_string_to_utf8(moonbit_string_t s);
+/* UTF-8 -> String; NULL -> the `None` sentinel. `free_after` g_free's `p`. */
+moonbit_string_t linux_utf8_to_string(const char *p, int32_t free_after);
+
+/* --- Bytes helpers ------------------------------------------------------- */
+moonbit_bytes_t linux_null_bytes(void);
+const void *linux_bytes_ptr(moonbit_bytes_t b);
+size_t linux_bytes_len(moonbit_bytes_t b);
+
+/* --- String arrays (GStrv / char **) ------------------------------------- */
+void *linux_null_strv(void);
+int32_t linux_is_null_strv(void *arr);
+char **linux_strv_from_mbt(void *arr);
+void linux_strv_free_temp(char **strv);
+void *linux_strv_to_mbt(char **strv, int32_t transfer_mode);
+void *linux_strv_to_mbt_nonnull(char **strv, int32_t transfer_mode);
+
+/* --- GError -------------------------------------------------------------- */
+void linux_stash_gerror(void *gerror);
+int32_t linux_gerror_pending(void);
+void linux_gerror_clear(void);
+
+/* --- Closures captured by signal handlers / sources ---------------------- */
+typedef struct linux_cb {
+  void *invoke;  /* MoonBit FuncRef: (closure, args...) -> ret */
+  void *closure; /* MoonBit closure (retained) */
+} linux_cb;
+linux_cb *linux_cb_new(void *invoke, void *closure);
+void linux_cb_destroy_notify(void *data);
+void *linux_cb_closure(void *data);
+void *linux_cb_invoke(void *data);
+
+/* --- GList / GSList helpers ---------------------------------------------- */
+void *linux_glist_to_gobject_array(void *list, int32_t is_slist,
+                                   int32_t elem_transfer_full,
+                                   int32_t free_list);
+void *linux_glist_to_string_array(void *list, int32_t is_slist,
+                                  int32_t elem_transfer_full,
+                                  int32_t free_list);
+
+/* --- GValue / GType helpers used by subclassing -------------------------- */
+void linux_value_set_string_val(void *gvalue, const char *s);
+void linux_value_set_int_val(void *gvalue, int32_t v);
+void linux_value_set_bool_val(void *gvalue, int32_t v);
+void linux_value_set_double_val(void *gvalue, double v);
+const char *linux_value_get_string_val(const void *gvalue);
+int32_t linux_value_get_int_val(const void *gvalue);
+int32_t linux_value_get_bool_val(const void *gvalue);
+double linux_value_get_double_val(const void *gvalue);
+
+/* --- Thread-safe async notification & MPSC stream ------------------------ */
+void linux_async_signal_notify(void);
+void linux_glib_driver_set_active(int32_t active);
+int32_t linux_glib_driver_is_active(void);
+int32_t linux_async_consume_notify(void);
+
+typedef struct linux_async_stream_box linux_async_stream_box_t;
+linux_async_stream_box_t *linux_async_stream_retain_raw(void *wrapped);
+void linux_async_stream_drop_raw(linux_async_stream_box_t *b);
+int32_t linux_async_stream_push_i64_raw(linux_async_stream_box_t *b, int64_t val);
+int32_t linux_async_stream_push_gobject_raw(linux_async_stream_box_t *b, void *obj);
+void linux_async_stream_close_raw(linux_async_stream_box_t *b);
+
+/* Drop a MoonBit reference from any thread (deferred to the home thread). */
+void linux_release_mbt_ptr(void *p);
+
+#endif

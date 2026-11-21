@@ -1,0 +1,16 @@
+// Hand-written GLib / GObject runtime: handles, strings, GError, signals,
+// main-loop sources, properties. Generated packages sit on top of it.
+// Link flags come from scripts/prebuild.py (glib-2.0 gobject-2.0 gio-2.0).
+
+import {
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/external_loop_integration",
+  "moonbitlang/core/debug",
+}
+
+supported_targets = "native"
+
+options(
+  "allow-experimental-packages": true,
+  "native-stub": [ "runtime.c", "stress.c", "subclass.c" ],
+)
