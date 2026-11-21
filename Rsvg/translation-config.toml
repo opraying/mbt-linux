@@ -1,0 +1,6 @@
+gir = "metadata/gir/Rsvg-2.0.gir"
+pkg_config = ["librsvg-2.0"]
+soname = "librsvg-2.so.2"
+max_version = "2.58"
+docs_base = "https://gnome.pages.gitlab.gnome.org/librsvg/Rsvg-2.0/"
+required-crates = ["GLib", "GObject", "Gio", "Cairo", "GdkPixbuf"]

@@ -1,0 +1,17 @@
+// Generated package manifest (`GtkTools`). Do not add link flags here;
+// `scripts/prebuild.py` reads `generated/Rsvg/link.json`.
+
+import {
+  "opraying/linux/Gio",
+  "opraying/linux/Cairo",
+  "moonbitlang/core/debug",
+  "opraying/linux/GObject",
+  "opraying/linux/GdkPixbuf",
+  "opraying/linux/GtkRuntime",
+}
+
+supported_targets = "native"
+
+options(
+  "native-stub": [ "rsvg.generated.c" ],
+)

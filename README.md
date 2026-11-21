@@ -57,6 +57,8 @@ moon run examples/counter --target native
 - [Gsk](Gsk/README.md) — [GSK 4 documentation](https://docs.gtk.org/gsk4/)
 - [Gtk](Gtk/README.md) — [GTK 4 documentation](https://docs.gtk.org/gtk4/)
 - [Adw](Adw/README.md) — [Libadwaita documentation](https://gnome.pages.gnome.org/libadwaita/doc/1-latest/)
+- [GtkSource](GtkSource/README.md) — [GtkSourceView 5 documentation](https://gnome.pages.gnome.org/gtksourceview/gtksourceview5/)
+- [Rsvg](Rsvg/README.md), [Soup](Soup/README.md), [Secret](Secret/README.md), [Notify](Notify/README.md) — SVG rendering, HTTP/3 libsoup, keyring secret storage, desktop notifications
 - [Portal](Portal/README.md) — Pure MoonBit async XDG Desktop Portal client over `@Gio` D-Bus
 - [Cairo](Cairo/README.md), [Graphene](Graphene/README.md), [Pango](Pango/README.md), [PangoCairo](PangoCairo/README.md), [GdkPixbuf](GdkPixbuf/README.md)
 
@@ -66,6 +68,7 @@ moon run examples/counter --target native
 - [counter](examples/counter) — GTK 4 desktop counter app (`HeaderBar`, `Box`, `Label`, `Button`, `connect_activate`, `connect_clicked`, plus `--smoke` mode for Xvfb CI).
 - [showcase](examples/showcase) — GTK 4 + `moonbitlang/core/async` (`Application::run_async`) + Cairo 2D canvas + headless `--screenshot`.
 - [adw_showcase](examples/adw_showcase) — GNOME HIG Libadwaita showcase (`Adw.ApplicationWindow`, `ToolbarView`, `ToastOverlay`, `PreferencesGroup`, `SwitchRow` Light/Dark toggle, Cairo chart, `--dark`, `--smoke`, `--screenshot`).
+- [code_studio](examples/code_studio) — Wave 3A desktop studio (`GtkSource.View` syntax highlighting, `Rsvg.Handle::render_cairo`, `Soup`, `Secret`, `Notify`, `--dark`, `--smoke`, `--screenshot`).
 
 ## Documentation
 

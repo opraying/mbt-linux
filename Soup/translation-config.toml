@@ -1,0 +1,6 @@
+gir = "metadata/gir/Soup-3.0.gir"
+pkg_config = ["libsoup-3.0"]
+soname = "libsoup-3.0.so.0"
+max_version = "3.4"
+docs_base = "https://libsoup.org/libsoup-3.0/"
+required-crates = ["GLib", "GObject", "Gio"]

@@ -21,7 +21,7 @@ fi
 
 PKGS=("$@")
 if [[ ${#PKGS[@]} -eq 0 ]]; then
-  PKGS=(GtkRuntime GLib GObject Gio GLibUnix GioUnix Portal Cairo Graphene Pango PangoCairo GdkPixbuf Gdk GdkWayland GdkX11 Gsk Gtk Adw)
+  PKGS=(GtkRuntime GLib GObject Gio GLibUnix GioUnix Portal Cairo Graphene Pango PangoCairo GdkPixbuf Gdk GdkWayland GdkX11 Gsk Gtk Adw Rsvg Secret Notify Soup GtkSource)
 fi
 
 docker run --rm -e "PKGS=${PKGS[*]}" -v "$PWD":/src:ro "${IMAGE}" bash -c '
@@ -59,6 +59,10 @@ docker run --rm -e "PKGS=${PKGS[*]}" -v "$PWD":/src:ro "${IMAGE}" bash -c '
   if [[ -d examples/adw_showcase ]]; then
     echo "==> xvfb-run examples/adw_showcase --smoke"
     xvfb-run -a moon run examples/adw_showcase --target native -- --smoke || fail=1
+  fi
+  if [[ -d examples/code_studio ]]; then
+    echo "==> xvfb-run examples/code_studio --smoke"
+    xvfb-run -a moon run examples/code_studio --target native -- --smoke || fail=1
   fi
   exit $fail
 '

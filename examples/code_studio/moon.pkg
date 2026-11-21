@@ -1,0 +1,18 @@
+import {
+  "moonbitlang/core/env",
+  "opraying/linux/Adw",
+  "opraying/linux/Cairo",
+  "opraying/linux/Gio",
+  "opraying/linux/Gsk",
+  "opraying/linux/Gtk",
+  "opraying/linux/GtkRuntime",
+  "opraying/linux/GtkSource",
+  "opraying/linux/Notify",
+  "opraying/linux/Rsvg",
+  "opraying/linux/Secret",
+  "opraying/linux/Soup",
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "native"

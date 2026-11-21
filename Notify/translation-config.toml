@@ -1,0 +1,6 @@
+gir = "metadata/gir/Notify-0.7.gir"
+pkg_config = ["libnotify"]
+soname = "libnotify.so.4"
+max_version = "0.8"
+docs_base = "https://gnome.pages.gitlab.gnome.org/libnotify/"
+required-crates = ["GLib", "GObject", "GdkPixbuf"]

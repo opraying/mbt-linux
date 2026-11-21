@@ -1,0 +1,6 @@
+gir = "metadata/gir/GtkSource-5.gir"
+pkg_config = ["gtksourceview-5"]
+soname = "libgtksourceview-5.so.0"
+max_version = "5.12"
+docs_base = "https://gnome.pages.gitlab.gnome.org/gtksourceview/gtksourceview5/"
+required-crates = ["GLib", "GObject", "Gio", "Cairo", "Pango", "Gdk", "Gsk", "Gtk"]

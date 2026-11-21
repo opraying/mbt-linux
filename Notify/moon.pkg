@@ -1,0 +1,16 @@
+// Generated package manifest (`GtkTools`). Do not add link flags here;
+// `scripts/prebuild.py` reads `generated/Notify/link.json`.
+
+import {
+  "opraying/linux/GLib",
+  "moonbitlang/core/debug",
+  "opraying/linux/GObject",
+  "opraying/linux/GdkPixbuf",
+  "opraying/linux/GtkRuntime",
+}
+
+supported_targets = "native"
+
+options(
+  "native-stub": [ "notify.generated.c" ],
+)
