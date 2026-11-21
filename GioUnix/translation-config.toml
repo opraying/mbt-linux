@@ -1,0 +1,10 @@
+gir = "metadata/gir/GioUnix-2.0.gir"
+pkg_config = ["gio-unix-2.0"]
+soname = "libgio-2.0.so.0"
+max_version = "2.80"
+docs_base = "https://docs.gtk.org/gio-unix/"
+required-crates = ["GLib", "GObject", "Gio"]
+
+[skiplist]
+# Added after GLib 2.80 (2.84+) and not exported by Ubuntu 24.04 libgio-2.0.so.0.
+g_unix_mount_entries_changed_since = true

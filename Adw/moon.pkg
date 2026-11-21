@@ -1,0 +1,19 @@
+// Generated package manifest (`GtkTools`). Do not add link flags here;
+// `scripts/prebuild.py` reads `generated/Adw/link.json`.
+
+import {
+  "opraying/linux/Gdk",
+  "opraying/linux/Gio",
+  "opraying/linux/Gtk",
+  "opraying/linux/GLib",
+  "opraying/linux/Pango",
+  "moonbitlang/core/debug",
+  "opraying/linux/GObject",
+  "opraying/linux/GtkRuntime",
+}
+
+supported_targets = "native"
+
+options(
+  "native-stub": [ "adw.generated.c", "adw_extras.c" ],
+)

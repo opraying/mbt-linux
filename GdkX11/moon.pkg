@@ -1,0 +1,16 @@
+// Generated package manifest (`GtkTools`). Do not add link flags here;
+// `scripts/prebuild.py` reads `generated/GdkX11/link.json`.
+
+import {
+  "opraying/linux/Gdk",
+  "opraying/linux/Gio",
+  "moonbitlang/core/debug",
+  "opraying/linux/GObject",
+  "opraying/linux/GtkRuntime",
+}
+
+supported_targets = "native"
+
+options(
+  "native-stub": [ "gdkx11.generated.c" ],
+)

@@ -1,0 +1,7 @@
+gir = "metadata/gir/Adw-1.gir"
+pkg_config = ["libadwaita-1"]
+soname = "libadwaita-1.so.0"
+max_version = "1.5"
+docs_base = "https://gnome.pages.gitlab.gnome.org/libadwaita/doc/1-latest/"
+required-crates = ["GLib", "GObject", "Gio", "Gdk", "Gsk", "Gtk", "Pango", "Cairo", "Graphene"]
+extra_stubs = ["adw_extras.c"]
