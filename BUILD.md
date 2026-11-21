@@ -53,17 +53,31 @@ moon run examples/hello --target native
 moon run examples/counter --target native      # Linux desktop (or under xvfb-run)
 moon run examples/showcase --target native     # GTK 4 + core/async + Cairo
 moon run examples/adw_showcase --target native # Libadwaita Light/Dark HIG
+moon run examples/code_studio --target native  # GtkSource + Rsvg + Secret + Notify + Soup
+moon run examples/web_studio --target native   # WebKitGTK 6.0 + JSC + GStreamer
 ```
 
 ## Real Linux (`libgtk-4.so.1` + `xvfb-run`) Verification in Docker
 
-On macOS (or any host with Docker), build and run the full Ubuntu 24.04 + GTK 4.14.5 + Xvfb verification suite:
+On macOS (or any host with Docker), build and run the full Ubuntu 24.04 + GTK 4.14.5 + Xvfb verification suite (mirrored in `.github/workflows/ci.yml`):
 
 ```bash
 ./scripts/test-linux-docker.sh
 # Or specific packages:
 ./scripts/test-linux-docker.sh GtkRuntime Gio Gdk Gsk Gtk
+
+# Linux ASan / TSan in Docker (all default packages or explicit subset):
+./scripts/sanitize-linux-docker.sh address
+./scripts/sanitize-linux-docker.sh address GtkRuntime GLib GObject Gio Portal Soup Gst Gtk Adw
+./scripts/sanitize-linux-docker.sh thread
 ```
+
+Verified Linux `--release` binary sizes (with `-ffunction-sections -fdata-sections`, `-Wl,--gc-sections`, and `-Wl,--export-dynamic` stripping in `scripts/prebuild.py`):
+
+- `showcase`: `2.1M` unstripped (`1.3M` stripped)
+- `adw_showcase`: `2.5M` unstripped (`1.6M` stripped)
+- `code_studio`: `2.3M` unstripped (`1.5M` stripped, down from `5.4M`)
+- `web_studio`: `1.7M` unstripped (`1.1M` stripped, down from `5.2M`)
 
 ## Shipping (Consumer Source SDK)
 

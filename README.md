@@ -44,15 +44,15 @@ moon run examples/counter --target native
 - **Checked downcasts**: `@GtkRuntime.cast(obj) -> U?` checks `g_type_check_instance_is_a` (`let b : @Gtk.Button? = @GtkRuntime.cast(widget)`).
 - **Ownership & floating refs**: `GObjectHandle` and `BoxedHandle` are GC-tracked external objects; floating `GtkWidget` references are automatically sunk once via `g_object_ref_sink` on return from constructors.
 - **Errors**: GIR `throws="1"` methods raise `@GtkRuntime.GError` (`domain_name`, `code`, `message` with human-readable `Show`).
-- **Optional trailing nullables & flags**: Trailing `nullable="1"` GIR parameters and trailing bitfield flags parameters become labelled optional parameters (`win.set_title(title="...")`, `win.set_child()`, `flags?` defaulting to `::none()`).
+- **Optional trailing nullables & flags**: Trailing `nullable="1"` GIR parameters and trailing bitfield flags parameters become labelled optional parameters (`win.set_title(title="...")`, `win.set_child()`, `flags?` defaulting to `::empty()`).
 - **Signals & main loop**: Generated `connect_<signal>` methods accept MoonBit closures (`btn.connect_clicked(fn() { ... })`), backed by the scoped GIL (`GtkRuntime`). Note: capturing `app` inside `app.connect_activate(...)` forms a reference cycle unless disconnected or held via `@GtkRuntime.WeakRef` / `@GtkRuntime.connect_void_weak`.
 
 ## Typed & Async Highlights
 
 - **Heterogeneous `GVariant` builders (`GLib`)**: `@GLib.Variant::dict_of(entries)` and `@GLib.Variant::tuple_of(items)` accept `&ToVariant` values without manual wrapping.
-- **Typed list models & GObject subclassing (`Gio`, `GtkRuntime`)**: `@Gio.ListStoreOf[T]` provides `new()`, `append`, `at` (`store[i]`), lazy `iter() -> Iter[T]`, and `as_model()`; `@GtkRuntime.SubclassBuilder::implement_list_model` + `list_model_items_changed` implement custom `Gio.ListModel` types in pure MoonBit.
-- **UI builder & list factories (`Gtk`)**: `@Gtk.Builder::from_xml` / `@Gtk.Builder::get` perform checked object lookups, and `TypedListItemFactory` wires type-safe `ListView` / `GridView` item setup and binding.
-- **Async desktop, HTTP & media helpers (`Portal`, `Soup`, `Gst`)**: `@Portal.PortalClient::open_file_async`, `@Soup.Session::get_text_async`, and `@Gst.Element::wait_eos_async` integrate directly with `moonbitlang/core/async`.
+- **Typed list models & GObject subclassing (`Gio`, `GObject`, `Gtk`, `GtkRuntime`)**: `@Gio.ListStoreOf[T]` provides `new()`, `append`, `at` (`store[i]`), lazy `iter() -> Iter[T]`, and `as_model()`; `@GObject.Object::subclass` / `@Gtk.Widget::subclass` and `@GtkRuntime.SubclassBuilder::implement_list_model` + `list_model_items_changed` register custom `GObject` / `GtkWidget` / `Gio.ListModel` types in pure MoonBit.
+- **UI builder, actions & list factories (`Gtk`)**: `@Gtk.Builder::from_xml` / `@Gtk.Builder::get` perform checked object lookups, `TypedListItemFactory[Item, Widget]` wires type-safe `ListView` / `GridView` item setup and binding, and `Application::{add_simple_action,set_shortcut}` bind stateless actions and keyboard accelerators concisely.
+- **Async desktop, HTTP & media helpers (`Portal`, `Soup`, `Gst`)**: `@Portal.PortalClient::{open_file_async,save_file_async}` (over `@Gio.DBusConnection::signal_subscribe`), `@Soup.Session::{get_bytes_async,get_text_async,post_bytes_async}`, and `@Gst.Bus::messages_stream` / `@Gst.Element::wait_eos_async` integrate directly with `moonbitlang/core/async`.
 
 ## Key packages
 
@@ -82,9 +82,10 @@ moon run examples/counter --target native
 
 ## Documentation
 
-- [BUILD.md](BUILD.md) — generate, check, test, Linux Docker CI, and SDK packaging guide
+- [BUILD.md](BUILD.md) — generate, check, test, Linux Docker CI, ASan/TSan, and SDK packaging guide
 - [GtkTools/TRANSLATOR.md](GtkTools/TRANSLATOR.md) — GIR translator contract, ABI rules, and skip triage
 - [AGENTS.md](AGENTS.md) — repository layout, FFI/GIL invariants, and contributor rules
+- [.github/workflows/ci.yml](.github/workflows/ci.yml) — macOS host + Ubuntu 24.04 Docker CI (`test-linux-docker.sh` + ASan/TSan via `sanitize-linux-docker.sh`)
 
 ## License
 
