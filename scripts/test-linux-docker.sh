@@ -21,11 +21,13 @@ fi
 
 PKGS=("$@")
 if [[ ${#PKGS[@]} -eq 0 ]]; then
-  PKGS=(GtkRuntime GLib GObject Gio GLibUnix GioUnix Portal Cairo Graphene Pango PangoCairo GdkPixbuf Gdk GdkWayland GdkX11 Gsk Gtk Adw Rsvg Secret Notify Soup GtkSource)
+  PKGS=(GtkRuntime GLib GObject Gio GLibUnix GioUnix Portal Cairo Graphene Pango PangoCairo GdkPixbuf Gdk GdkWayland GdkX11 Gsk Gtk Adw Rsvg Secret Notify Soup GtkSource Gst GstBase GstAudio GstVideo JavaScriptCore WebKit)
 fi
 
 docker run --rm -e "PKGS=${PKGS[*]}" -v "$PWD":/src:ro "${IMAGE}" bash -c '
   set -uo pipefail
+  export WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1
+  export WEBKIT_DISABLE_DMABUF_RENDERER=1
   mkdir -p /work && cd /src
   tar --exclude=./_build --exclude=./_cache --exclude=./_release --exclude=./.git \
       --exclude=./reference --exclude=./metadata --exclude=./.direnv --exclude=./scratchpad \
@@ -63,6 +65,10 @@ docker run --rm -e "PKGS=${PKGS[*]}" -v "$PWD":/src:ro "${IMAGE}" bash -c '
   if [[ -d examples/code_studio ]]; then
     echo "==> xvfb-run examples/code_studio --smoke"
     xvfb-run -a moon run examples/code_studio --target native -- --smoke || fail=1
+  fi
+  if [[ -d examples/web_studio ]]; then
+    echo "==> xvfb-run examples/web_studio --smoke"
+    xvfb-run -a moon run examples/web_studio --target native -- --smoke || fail=1
   fi
   exit $fail
 '

@@ -1,0 +1,20 @@
+// Generated package manifest (`GtkTools`). Do not add link flags here;
+// `scripts/prebuild.py` reads `generated/WebKit/link.json`.
+
+import {
+  "opraying/linux/Gdk",
+  "opraying/linux/Gio",
+  "opraying/linux/Gtk",
+  "opraying/linux/GLib",
+  "opraying/linux/Soup",
+  "moonbitlang/core/debug",
+  "opraying/linux/GObject",
+  "opraying/linux/GtkRuntime",
+  "opraying/linux/JavaScriptCore",
+}
+
+supported_targets = "native"
+
+options(
+  "native-stub": [ "webkit.generated.c" ],
+)

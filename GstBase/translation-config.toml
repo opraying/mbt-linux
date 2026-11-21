@@ -1,0 +1,6 @@
+gir = "metadata/gir/GstBase-1.0.gir"
+pkg_config = ["gstreamer-base-1.0"]
+soname = "libgstbase-1.0.so.0"
+max_version = "1.24"
+docs_base = "https://gstreamer.freedesktop.org/documentation/base/"
+required-crates = ["GLib", "GObject", "Gst"]

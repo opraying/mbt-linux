@@ -13,13 +13,13 @@ readme = "README.md"
 
 license = "Apache-2.0"
 
-keywords = [ "gtk", "gtk4", "libadwaita", "adw", "glib", "portal", "linux", "moonbit" ]
+keywords = [ "gtk", "gtk4", "libadwaita", "adw", "webkit", "gstreamer", "glib", "portal", "linux", "moonbit" ]
 
 preferred_target = "native"
 
 supported_targets = "native"
 
-description = "GTK 4 / Libadwaita / XDG Portal / GLib / GObject / Gio bindings for MoonBit"
+description = "Linux desktop native SDK for MoonBit (GTK 4, Libadwaita, WebKit 6, GStreamer, GtkSource, Soup, Rsvg, Portal, GLib/Gio)"
 
 // Per-package pkg-config link flags from generated/*/link.json.
 // See scripts/prebuild.py.

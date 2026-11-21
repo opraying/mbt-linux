@@ -1,0 +1,10 @@
+gir = "metadata/gir/WebKit-6.0.gir"
+pkg_config = ["webkitgtk-6.0"]
+soname = "libwebkitgtk-6.0.so.4"
+max_version = "2.52"
+docs_base = "https://webkitgtk.org/reference/webkitgtk/latest/"
+required-crates = ["GLib", "GObject", "Gio", "Cairo", "Gdk", "Gsk", "Gtk", "Soup", "JavaScriptCore"]
+
+[skiplist]
+# Declared in WebKit-6.0.gir but not exported by Ubuntu 24.04 libwebkitgtk-6.0.so.4.
+webkit_web_extension_match_pattern_register_custom_URL_scheme = true

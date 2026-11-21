@@ -1,0 +1,17 @@
+// Generated package manifest (`GtkTools`). Do not add link flags here;
+// `scripts/prebuild.py` reads `generated/GstVideo/link.json`.
+
+import {
+  "opraying/linux/Gst",
+  "opraying/linux/GLib",
+  "moonbitlang/core/debug",
+  "opraying/linux/GObject",
+  "opraying/linux/GstBase",
+  "opraying/linux/GtkRuntime",
+}
+
+supported_targets = "native"
+
+options(
+  "native-stub": [ "gstvideo.generated.c" ],
+)

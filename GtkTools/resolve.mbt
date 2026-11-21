@@ -948,7 +948,7 @@ pub fn escape_mbt_ident(s : String) -> String {
     "ref" | "return" | "self" | "struct" | "suberror" | "test" | "throw" |
     "trait" | "true" | "try" | "type" | "typealias" | "use" | "using" | "while" |
     "with" | "init" | "main" | "abstract" | "final" | "async" | "await" |
-    "derive" | "defer" | "yield" | "resume" | "alias" | "enumview" | "extenum" | "export" |
+    "derive" | "defer" | "yield" | "resume" | "alias" | "local" | "enumview" | "extenum" | "export" |
     "method" | "move" | "where" | "static" | "super" | "module" | "typeof" |
     "unsafe" | "do" | "Self" | "_" => s + "_"
     _ => s

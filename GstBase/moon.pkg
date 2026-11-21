@@ -1,0 +1,16 @@
+// Generated package manifest (`GtkTools`). Do not add link flags here;
+// `scripts/prebuild.py` reads `generated/GstBase/link.json`.
+
+import {
+  "opraying/linux/Gst",
+  "opraying/linux/GLib",
+  "moonbitlang/core/debug",
+  "opraying/linux/GObject",
+  "opraying/linux/GtkRuntime",
+}
+
+supported_targets = "native"
+
+options(
+  "native-stub": [ "gstbase.generated.c" ],
+)

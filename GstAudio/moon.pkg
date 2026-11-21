@@ -1,0 +1,16 @@
+// Generated package manifest (`GtkTools`). Do not add link flags here;
+// `scripts/prebuild.py` reads `generated/GstAudio/link.json`.
+
+import {
+  "opraying/linux/Gst",
+  "moonbitlang/core/debug",
+  "opraying/linux/GObject",
+  "opraying/linux/GstBase",
+  "opraying/linux/GtkRuntime",
+}
+
+supported_targets = "native"
+
+options(
+  "native-stub": [ "gstaudio.generated.c" ],
+)

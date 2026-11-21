@@ -1,0 +1,6 @@
+gir = "metadata/gir/JavaScriptCore-6.0.gir"
+pkg_config = ["javascriptcoregtk-6.0"]
+soname = "libjavascriptcoregtk-6.0.so.1"
+max_version = "2.52"
+docs_base = "https://webkitgtk.org/reference/jsc-glib/latest/"
+required-crates = ["GLib", "GObject"]

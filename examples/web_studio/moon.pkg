@@ -1,0 +1,14 @@
+import {
+  "moonbitlang/core/env",
+  "opraying/linux/Adw",
+  "opraying/linux/Gio",
+  "opraying/linux/Gsk",
+  "opraying/linux/Gst",
+  "opraying/linux/Gtk",
+  "opraying/linux/GtkRuntime",
+  "opraying/linux/WebKit",
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "native"

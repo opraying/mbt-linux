@@ -10,13 +10,13 @@ One binding for all Linux distributions: generate from one `.gir` snapshot (`met
 | --- | --- |
 | `GtkRuntime/` | Hand-written C/MoonBit runtime: Scoped GIL, `GObjectHandle`/`BoxedHandle`/`WeakRef`, UTF-16 ↔ UTF-8, `GError`, signals, sources, `moonbitlang/core/async` `GLibMainLoopDriver` & `AsyncScope` |
 | `GtkTools/` | Pure MoonBit GIR → `.generated.{c,mbt}` generator (`moon run GtkTools --target native -- generate`) |
-| `GLib/` `GObject/` `Gio/` `Cairo/` `Graphene/` `Pango/` `PangoCairo/` `GdkPixbuf/` `Gdk/` `Gsk/` `Gtk/` `GLibUnix/` `GioUnix/` `GdkWayland/` `GdkX11/` `Adw/` `Rsvg/` `Secret/` `Notify/` `Soup/` `GtkSource/` | Generated PascalCase packages (`*.generated.{c,mbt}` symlinks into `generated/<Pkg>/`, `translation-config.toml`, `moon.pkg`, optional hand-written `typed.mbt`, `extra_stubs` `.c`, and `*_test.mbt`) |
+| `GLib/` `GObject/` `Gio/` `Cairo/` `Graphene/` `Pango/` `PangoCairo/` `GdkPixbuf/` `Gdk/` `Gsk/` `Gtk/` `GLibUnix/` `GioUnix/` `GdkWayland/` `GdkX11/` `Adw/` `Rsvg/` `Secret/` `Notify/` `Soup/` `GtkSource/` `Gst/` `GstBase/` `GstAudio/` `GstVideo/` `JavaScriptCore/` `WebKit/` | Generated PascalCase packages (`*.generated.{c,mbt}` symlinks into `generated/<Pkg>/`, `translation-config.toml`, `moon.pkg`, optional hand-written `typed.mbt`, `extra_stubs` `.c`, and `*_test.mbt`) |
 | `Portal/` | Pure MoonBit async XDG Desktop Portal client over `@Gio` D-Bus (`org.freedesktop.portal.Desktop`) |
 | `generated/<Pkg>/` | Translator output (`*.generated.{c,mbt}` + `link.json`). Gitignored except `generated/README.md`; shipped in consumer SDK tarballs via `.moonignore` |
 | `metadata/gir/` | `.gir` XML snapshot (fetched by `scripts/fetch-gir.sh`, gitignored) |
 | `reference/` | Cloned `gtk-rs/{gir-files,gtk-rs-core,gtk4-rs}` (gitignored) |
 | `scripts/` | `prebuild.py`, `linux-build.sh`, `check-tree.sh`, `ci.sh`, `sanitize.sh`, `bench.sh`, `pack-sdk.sh`, `test-sdk-consumer.sh`, `new-app.sh`, `api-snapshot.sh`, `test-linux-docker.sh`, `fetch-gir.sh` |
-| `examples/` | `hello/`, `counter/`, `showcase/` (GTK 4 async + Cairo), `adw_showcase/` (Libadwaita Light/Dark HIG), and `code_studio/` (GtkSource + Rsvg + Wave 3A) |
+| `examples/` | `hello/`, `counter/`, `showcase/` (GTK 4 async + Cairo), `adw_showcase/` (Libadwaita Light/Dark HIG), `code_studio/` (GtkSource + Rsvg + Wave 3A), and `web_studio/` (WebKit 6 + JSC + Gst) |
 | `BUILD.md` | Build, generate, Docker Linux test, sanitizer, and packaging cookbook |
 | `GtkTools/TRANSLATOR.md` | Translator contract and skip triage |
 
