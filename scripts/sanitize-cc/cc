@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# MOON_CC wrapper with a sanitizer (LINUX_SANITIZE=address|thread).
+san="${LINUX_SANITIZE:-address}"
+if [[ "$(uname -s)" == "Darwin" ]]; then
+  exec /usr/bin/clang -fsanitize="$san" -fno-omit-frame-pointer -g "$@"
+else
+  cc_bin="${LINUX_CC:-cc}"
+  exec "$cc_bin" -fsanitize="$san" -fno-omit-frame-pointer -g "$@"
+fi

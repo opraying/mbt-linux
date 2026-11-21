@@ -8,5 +8,27 @@ _build/
 *.a
 *.dSYM/
 .build/
+**/pkg.generated.mbti
 scratchpad/**
 !scratchpad/.gitkeep
+scripts/logs/
+
+# Reference clones of gtk-rs (scripts/fetch-gir.sh) and the GIR snapshot.
+/reference/
+/metadata/gir/
+
+# Translator emit. Local: `./scripts/linux-build.sh generate` / `moon run GtkTools`.
+# Git does not track generated stubs; `moon package` uses `.moonignore`, which
+# replaces this file and includes them.
+/generated/*
+!/generated/README.md
+**/*.generated.c
+**/*.generated.mbt
+
+# Local caches and consumer SDK staging (scripts/pack-sdk.sh).
+/_cache/
+/_release/
+
+**/src/**/*.rs
+**/tests/**/*.rs
+**/src/generated

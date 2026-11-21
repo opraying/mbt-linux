@@ -1,7 +1,78 @@
-# linux
+# opraying/linux
 
-MoonBit bindings to the Linux desktop.
+MoonBit bindings to the Linux desktop through [GTK 4](https://docs.gtk.org/gtk4/) (`libgtk-4.so.1`), [Libadwaita](https://gnome.pages.gnome.org/libadwaita/doc/1-latest/) (`libadwaita-1.so.0`), GLib, GObject, Gio, and XDG Desktop Portals — generated from GIR snapshots with **no Rust dependency** and integrated with `moonbitlang/core/async`.
 
-The toolkit is [GTK 4](https://docs.gtk.org/gtk4/). Distributions package it under different names and still provide the same library, `libgtk-4.so.1`. The bindings will be generated from the Gtk-4.0 introspection data.
+## Platform requirements
 
-GLib, GObject, and Gio are the base. GTK 3 is a separate API and is not a target. This repository is the starting point: the runtime and the generator are not written yet.
+- Linux desktop or server with GTK 4 development packages (`libgtk-4-dev`, `pkg-config`) and MoonBit (`moon`)
+- Optional on macOS: Homebrew `glib` (`GLib`, `GObject`, `Gio`, `GtkRuntime`, `GtkTools` run natively; full GTK 4 suite runs in Docker via `./scripts/test-linux-docker.sh`)
+- Python 3 (for `scripts/prebuild.py` pkg-config link flags)
+
+## Quick Start
+
+Add `opraying/linux` in your `moon.mod` (or resolve a local checkout / unpacked SDK via `moon.work`):
+
+```
+// moon.mod
+import {
+  "opraying/linux@0.1.0",
+}
+```
+
+```
+// moon.pkg
+import {
+  "opraying/linux/Gio",
+  "opraying/linux/Gtk",
+}
+pkgtype(kind: "executable")
+supported_targets = "native"
+```
+
+Run the included examples or scaffold a new GTK 4 app:
+
+```bash
+moon run examples/hello --target native
+moon run examples/counter --target native
+./scripts/new-app.sh my-app
+```
+
+## API conventions
+
+- **Distribution-independent**: One `Gtk-4.0` binding (`libgtk-4.so.1`), filtered to baseline ABI versions (`4.14` for GTK/GDK/GSK, `2.80` for GLib/GObject/Gio) so binaries link cleanly across Ubuntu 24.04+, Fedora, Arch, and Debian.
+- **Trait-based GObject inheritance (`Is<Class>`)**: Every GObject class and interface defines `pub(open) trait Is<Class>` with default methods promoted via `pub extend`, so subclass values call ancestor and interface methods directly (`btn.set_visible(true)`, `win.set_title(title="Hi")`) and pass without manual upcasts (`vbox.append(btn)`, `win.set_child(child=vbox)`).
+- **Checked downcasts**: `@GtkRuntime.cast(obj) -> U?` checks `g_type_check_instance_is_a` (`let b : @Gtk.Button? = @GtkRuntime.cast(widget)`).
+- **Ownership & floating refs**: `GObjectHandle` and `BoxedHandle` are GC-tracked external objects; floating `GtkWidget` references are automatically sunk once via `g_object_ref_sink` on return from constructors.
+- **Errors**: GIR `throws="1"` methods raise `@GtkRuntime.GError` (`domain_name`, `code`, `message` with human-readable `Show`).
+- **Optional trailing nullables**: Trailing `nullable="1"` GIR parameters become labelled optional parameters (`win.set_title(title="...")`, `win.set_child()`).
+- **Signals & main loop**: Generated `connect_<signal>` methods accept MoonBit closures (`btn.connect_clicked(fn() { ... })`), backed by the scoped GIL (`GtkRuntime`). Note: capturing `app` inside `app.connect_activate(...)` forms a reference cycle unless disconnected or held via `@GtkRuntime.WeakRef`.
+
+## Key packages
+
+- [GtkRuntime](GtkRuntime) — Hand-written C/MoonBit runtime (Scoped GIL, `GObjectHandle`/`BoxedHandle`/`WeakRef`, UTF-16 ↔ UTF-8, `GError`, signals, idle/timeout sources, properties, `moonbitlang/core/async` `GLibMainLoopDriver`)
+- [GLib](GLib/README.md) / [GLibUnix](GLibUnix/README.md) — [GLib documentation](https://docs.gtk.org/glib/)
+- [GObject](GObject/README.md) — [GObject documentation](https://docs.gtk.org/gobject/)
+- [Gio](Gio/README.md) / [GioUnix](GioUnix/README.md) — [Gio documentation](https://docs.gtk.org/gio/)
+- [Gdk](Gdk/README.md) / [GdkWayland](GdkWayland/README.md) / [GdkX11](GdkX11/README.md) — [GDK 4 documentation](https://docs.gtk.org/gdk4/)
+- [Gsk](Gsk/README.md) — [GSK 4 documentation](https://docs.gtk.org/gsk4/)
+- [Gtk](Gtk/README.md) — [GTK 4 documentation](https://docs.gtk.org/gtk4/)
+- [Adw](Adw/README.md) — [Libadwaita documentation](https://gnome.pages.gnome.org/libadwaita/doc/1-latest/)
+- [Portal](Portal/README.md) — Pure MoonBit async XDG Desktop Portal client over `@Gio` D-Bus
+- [Cairo](Cairo/README.md), [Graphene](Graphene/README.md), [Pango](Pango/README.md), [PangoCairo](PangoCairo/README.md), [GdkPixbuf](GdkPixbuf/README.md)
+
+## Examples
+
+- [hello](examples/hello) — headless GLib / GObject / Gio smoke example (timers, `KeyFile` + `GError`, `ListStore`, `SimpleAction`).
+- [counter](examples/counter) — GTK 4 desktop counter app (`HeaderBar`, `Box`, `Label`, `Button`, `connect_activate`, `connect_clicked`, plus `--smoke` mode for Xvfb CI).
+- [showcase](examples/showcase) — GTK 4 + `moonbitlang/core/async` (`Application::run_async`) + Cairo 2D canvas + headless `--screenshot`.
+- [adw_showcase](examples/adw_showcase) — GNOME HIG Libadwaita showcase (`Adw.ApplicationWindow`, `ToolbarView`, `ToastOverlay`, `PreferencesGroup`, `SwitchRow` Light/Dark toggle, Cairo chart, `--dark`, `--smoke`, `--screenshot`).
+
+## Documentation
+
+- [BUILD.md](BUILD.md) — generate, check, test, Linux Docker CI, and SDK packaging guide
+- [GtkTools/TRANSLATOR.md](GtkTools/TRANSLATOR.md) — GIR translator contract, ABI rules, and skip triage
+- [AGENTS.md](AGENTS.md) — repository layout, FFI/GIL invariants, and contributor rules
+
+## License
+
+[Apache-2.0](LICENSE)

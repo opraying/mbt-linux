@@ -1,0 +1,43 @@
+# Filter for `moon package` / `moon publish`.
+#
+# In this directory `.moonignore` replaces `.gitignore` (they are not merged).
+# Git still ignores generated FFI stubs. This file must not, or a registry
+# archive would ship a module that cannot link.
+#
+# Dotfiles (`.git`, `.direnv`, …) and `/_build/` are dropped by moon itself.
+# A leading `/` anchors to the repo root.
+
+# Build products and tool caches
+/_cache/
+/_release/
+/target/
+.build/
+**/.moon/
+*.o
+*.a
+*.dSYM/
+**/pkg.generated.mbti
+/scripts/logs/
+/scratchpad/**
+
+# Rust port reference (gtk-rs clones). Not part of the MoonBit module.
+/reference/
+**/src/**/*.rs
+**/tests/**/*.rs
+**/Cargo.toml
+**/Cargo.lock
+**/build.rs
+
+# GIR snapshot is generator input, not consumer input.
+/metadata/
+
+# Generated FFI ships. Negatives are here so a later exclude cannot drop them
+# by accident: re-including a directory does not re-include its children.
+!/generated/
+!/generated/**
+!**/*.generated.c
+!**/*.generated.mbt
+
+# Generator toolchain and standalone examples do not ship in the registry archive.
+/GtkTools/
+/examples/
