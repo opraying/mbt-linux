@@ -83,6 +83,14 @@ extern "C" fn linux_signal_bind_lifetime_ffi(
 ) -> Unit = "linux_signal_bind_lifetime"
 
 ///|
+#borrow(obj, closure)
+extern "C" fn linux_object_weak_notify_ffi(
+  obj : GObjectHandle,
+  invoke : FuncRef[(() -> Unit) -> Unit],
+  closure : () -> Unit,
+) -> Unit = "linux_object_weak_notify"
+
+///|
 /// Identifies a connected signal handler (`gulong`). `0` means the connection
 /// failed (unknown signal name).
 pub struct SignalHandlerId {
@@ -321,4 +329,84 @@ pub fn[S : IsGObject, T : IsGObject + GObjectClass] connect_void_weak(
     },
     after~,
   ).bind_lifetime(source, target)
+}
+
+///|
+/// Register a weak-ref dispose callback (`g_object_weak_ref`) invoked when `obj`
+/// is finalized/disposed. The closure is released after firing.
+pub fn[T : IsGObject] on_dispose_weak(obj : T, f : () -> Unit) -> Unit {
+  let h = obj.as_gobject()
+  linux_object_weak_notify_ffi(h, fn(g) { g() }, f)
+  keep_alive_gobject(h)
+}
+
+///|
+/// Weakly connect `f` to `notify::prop_name` on `source`, bound to `target`'s
+/// lifetime.
+pub fn[S : IsGObject, T : IsGObject + GObjectClass] connect_notify_weak(
+  source : S,
+  prop_name : String,
+  target : T,
+  f : (T) -> Unit,
+  after? : Bool = false,
+) -> SignalHandlerId {
+  let weak = WeakRef::new(target)
+  connect_pointer(
+    source,
+    "notify::\{prop_name}",
+    fn(_pspec) {
+      match weak.get() {
+        Some(h) => f(GObjectClass::from_gobject(h))
+        None => ()
+      }
+    },
+    after~,
+  ).bind_lifetime(source, target)
+}
+
+///|
+/// Weakly connect `f` to a single-`GObject` signal on `source`, bound to
+/// `target`'s lifetime.
+pub fn[S : IsGObject, T : IsGObject + GObjectClass] connect_object_weak(
+  source : S,
+  detailed_signal : String,
+  target : T,
+  f : (T, GObjectHandle?) -> Unit,
+  after? : Bool = false,
+) -> SignalHandlerId {
+  let weak = WeakRef::new(target)
+  connect_object(
+    source,
+    detailed_signal,
+    fn(arg) {
+      match weak.get() {
+        Some(h) => f(GObjectClass::from_gobject(h), arg)
+        None => ()
+      }
+    },
+    after~,
+  ).bind_lifetime(source, target)
+}
+
+///|
+/// Run `f` and automatically disconnect `id` from `obj` when `f` returns or raises.
+pub fn[T : IsGObject, R] with_signal(
+  obj : T,
+  id : SignalHandlerId,
+  f : () -> R raise?,
+) -> R raise? {
+  defer disconnect(obj, id)
+  f()
+}
+
+///|
+/// Run `f` with signal handler `id` temporarily blocked on `obj`.
+pub fn[T : IsGObject, R] with_signal_blocked(
+  obj : T,
+  id : SignalHandlerId,
+  f : () -> R raise?,
+) -> R raise? {
+  block_handler(obj, id)
+  defer unblock_handler(obj, id)
+  f()
 }

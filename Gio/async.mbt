@@ -28,9 +28,10 @@ pub async fn File::load_contents_async(
   cancellable? : Cancellable,
 ) -> Bytes raise @GtkRuntime.GError {
   let file_h = @GtkRuntime.IsGObject::as_gobject(self)
-  let cancel_h = @GtkRuntime.gobject_or_none(
-    cancellable.map(fn(c) { @GtkRuntime.IsGObject::as_gobject(c) }),
-  )
+  let cancel_h = match cancellable {
+    Some(c) => @GtkRuntime.IsGObject::as_gobject(c)
+    None => @GtkRuntime.new_cancellable()
+  }
   let box_ = @GtkRuntime.GioAsyncBox::new()
   c_gio_file_load_contents_start(
     file_h,
@@ -40,10 +41,7 @@ pub async fn File::load_contents_async(
   )
   @GtkRuntime.keep_alive_gobject(file_h)
   @GtkRuntime.keep_alive_gobject(cancel_h)
-  let res = match cancellable {
-    Some(c) => box_.wait(cancellable=@GtkRuntime.IsGObject::as_gobject(c))
-    None => box_.wait()
-  }
+  let res = box_.wait(cancellable=cancel_h)
   let data = c_gio_file_load_contents_finish(file_h, res)
   @GtkRuntime.keep_alive_gobject(file_h)
   @GtkRuntime.keep_alive_gobject(res)

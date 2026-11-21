@@ -76,6 +76,8 @@ moonbit_string_t linux_utf8_to_string(const char *p, int32_t free_after);
 moonbit_bytes_t linux_null_bytes(void);
 const void *linux_bytes_ptr(moonbit_bytes_t b);
 size_t linux_bytes_len(moonbit_bytes_t b);
+void *linux_fixed_bytes_ptr(void *arr);
+size_t linux_fixed_bytes_len(void *arr);
 
 /* --- String arrays (GStrv / char **) ------------------------------------- */
 void *linux_null_strv(void);

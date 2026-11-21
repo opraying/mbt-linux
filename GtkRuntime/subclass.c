@@ -39,6 +39,30 @@ typedef struct {
   unsigned instance_size;
 } linux_gtype_query_t;
 
+typedef struct {
+  size_t g_type;
+  size_t g_instance_type;
+} linux_gtype_interface_t;
+
+typedef struct {
+  linux_gtype_interface_t g_iface;
+  size_t (*get_item_type)(void *list);
+  unsigned (*get_n_items)(void *list);
+  void *(*get_item)(void *list, unsigned position);
+} linux_glist_model_iface_t;
+
+typedef struct {
+  void (*interface_init)(void *g_iface, void *iface_data);
+  void (*interface_finalize)(void *g_iface, void *iface_data);
+  void *interface_data;
+} linux_ginterface_info_t;
+
+void *g_object_ref(void *object);
+size_t g_list_model_get_type(void);
+void g_list_model_items_changed(void *list, unsigned position, unsigned removed,
+                                unsigned added);
+void g_type_add_interface_static(size_t instance_type, size_t interface_type,
+                                 const linux_ginterface_info_t *info);
 void g_type_query(size_t type, linux_gtype_query_t *query);
 size_t g_type_register_static_simple(
     size_t parent_type, const char *type_name, unsigned class_size,
@@ -99,6 +123,13 @@ typedef struct {
   int32_t cap_signals;
   linux_cb *get_prop_cb; /* (obj, name, kind, ctx) -> void */
   linux_cb *set_prop_cb; /* (obj, name, kind, i64_val, f64_val, str_val) -> void */
+  linux_cb *init_cb;     /* (raw_ptr) -> void */
+  linux_cb *dispose_cb;  /* (raw_ptr) -> void */
+  linux_cb *finalize_cb; /* (raw_ptr) -> void */
+  int has_list_model;
+  size_t lm_item_type;
+  linux_cb *lm_get_n_items_cb; /* (obj) -> uint32_t */
+  linux_cb *lm_get_item_cb;    /* (obj, pos, out_ctx) -> void */
   void (*parent_dispose)(void *obj);
   void (*parent_finalize)(void *obj);
 } linux_subclass_def_t;
@@ -189,6 +220,118 @@ static void linux_subclass_get_property(void *object, unsigned property_id,
   moonbit_decref(closure);
 }
 
+static void linux_subclass_dispose(void *object) {
+  if (object == NULL) {
+    return;
+  }
+  size_t gt = ((linux_gtype_instance_t *)object)->g_class->g_type;
+  linux_subclass_def_t *def = linux_find_sub_by_gtype(gt);
+  if (def != NULL && def->dispose_cb != NULL) {
+    LINUX_GIL_HOLD_SCOPE;
+    void *closure = def->dispose_cb->closure;
+    if (closure != NULL) {
+      moonbit_incref(closure);
+      ((void (*)(void *, uint64_t))def->dispose_cb->invoke)(
+          closure, (uint64_t)(uintptr_t)object);
+      moonbit_decref(closure);
+    }
+  }
+  if (def != NULL && def->parent_dispose != NULL) {
+    def->parent_dispose(object);
+  }
+}
+
+static void linux_subclass_finalize(void *object) {
+  if (object == NULL) {
+    return;
+  }
+  size_t gt = ((linux_gtype_instance_t *)object)->g_class->g_type;
+  linux_subclass_def_t *def = linux_find_sub_by_gtype(gt);
+  if (def != NULL && def->finalize_cb != NULL) {
+    LINUX_GIL_HOLD_SCOPE;
+    void *closure = def->finalize_cb->closure;
+    if (closure != NULL) {
+      moonbit_incref(closure);
+      ((void (*)(void *, uint64_t))def->finalize_cb->invoke)(
+          closure, (uint64_t)(uintptr_t)object);
+      moonbit_decref(closure);
+    }
+  }
+  if (def != NULL && def->parent_finalize != NULL) {
+    def->parent_finalize(object);
+  }
+}
+
+static size_t linux_subclass_list_get_item_type(void *list) {
+  if (list == NULL) {
+    return 0;
+  }
+  size_t gt = ((linux_gtype_instance_t *)list)->g_class->g_type;
+  linux_subclass_def_t *def = linux_find_sub_by_gtype(gt);
+  if (def == NULL) {
+    return 0;
+  }
+  return def->lm_item_type;
+}
+
+static unsigned linux_subclass_list_get_n_items(void *list) {
+  if (list == NULL) {
+    return 0;
+  }
+  size_t gt = ((linux_gtype_instance_t *)list)->g_class->g_type;
+  linux_subclass_def_t *def = linux_find_sub_by_gtype(gt);
+  if (def == NULL || def->lm_get_n_items_cb == NULL) {
+    return 0;
+  }
+  uint32_t n = 0;
+  {
+    LINUX_GIL_HOLD_SCOPE;
+    void *closure = def->lm_get_n_items_cb->closure;
+    if (closure != NULL) {
+      void *wobj = linux_wrap_gobject_none(list);
+      moonbit_incref(closure);
+      n = ((uint32_t (*)(void *, void *))def->lm_get_n_items_cb->invoke)(
+          closure, wobj);
+      moonbit_decref(closure);
+    }
+  }
+  return (unsigned)n;
+}
+
+static void *linux_subclass_list_get_item(void *list, unsigned position) {
+  if (list == NULL) {
+    return NULL;
+  }
+  size_t gt = ((linux_gtype_instance_t *)list)->g_class->g_type;
+  linux_subclass_def_t *def = linux_find_sub_by_gtype(gt);
+  if (def == NULL || def->lm_get_item_cb == NULL) {
+    return NULL;
+  }
+  void *out_obj = NULL;
+  {
+    LINUX_GIL_HOLD_SCOPE;
+    void *closure = def->lm_get_item_cb->closure;
+    if (closure != NULL) {
+      void *wobj = linux_wrap_gobject_none(list);
+      moonbit_incref(closure);
+      ((void (*)(void *, void *, uint32_t, uint64_t))
+           def->lm_get_item_cb->invoke)(closure, wobj, (uint32_t)position,
+                                        (uint64_t)(uintptr_t)&out_obj);
+      moonbit_decref(closure);
+    }
+  }
+  return out_obj;
+}
+
+static void linux_subclass_list_model_iface_init(void *g_iface,
+                                                 void *iface_data) {
+  (void)iface_data;
+  linux_glist_model_iface_t *iface = (linux_glist_model_iface_t *)g_iface;
+  iface->get_item_type = linux_subclass_list_get_item_type;
+  iface->get_n_items = linux_subclass_list_get_n_items;
+  iface->get_item = linux_subclass_list_get_item;
+}
+
 static void linux_subclass_class_init(void *klass, void *class_data) {
   (void)class_data;
   linux_gobject_class_t *gclass = (linux_gobject_class_t *)klass;
@@ -197,8 +340,20 @@ static void linux_subclass_class_init(void *klass, void *class_data) {
   if (def == NULL) {
     return;
   }
+  linux_gobject_class_t *parent_class =
+      (linux_gobject_class_t *)g_type_class_peek_parent(klass);
+  if (parent_class != NULL) {
+    def->parent_dispose = parent_class->dispose;
+    def->parent_finalize = parent_class->finalize;
+  }
   gclass->set_property = linux_subclass_set_property;
   gclass->get_property = linux_subclass_get_property;
+  if (def->dispose_cb != NULL) {
+    gclass->dispose = linux_subclass_dispose;
+  }
+  if (def->finalize_cb != NULL) {
+    gclass->finalize = linux_subclass_finalize;
+  }
 
   for (int32_t i = 0; i < def->n_props; i++) {
     linux_prop_def_t *pd = &def->props[i];
@@ -229,8 +384,23 @@ static void linux_subclass_class_init(void *klass, void *class_data) {
 }
 
 static void linux_subclass_instance_init(void *instance, void *klass) {
-  (void)instance;
-  (void)klass;
+  if (instance == NULL) {
+    return;
+  }
+  size_t gt = klass != NULL ? ((linux_gtype_class_t *)klass)->g_type
+                            : ((linux_gtype_instance_t *)instance)->g_class->g_type;
+  linux_subclass_def_t *def = linux_find_sub_by_gtype(gt);
+  if (def == NULL || def->init_cb == NULL) {
+    return;
+  }
+  LINUX_GIL_HOLD_SCOPE;
+  void *closure = def->init_cb->closure;
+  if (closure != NULL) {
+    moonbit_incref(closure);
+    ((void (*)(void *, uint64_t))def->init_cb->invoke)(
+        closure, (uint64_t)(uintptr_t)instance);
+    moonbit_decref(closure);
+  }
 }
 
 MOONBIT_FFI_EXPORT uint64_t linux_subclass_builder_new(
@@ -333,6 +503,49 @@ MOONBIT_FFI_EXPORT void linux_subclass_set_handlers(
   }
 }
 
+MOONBIT_FFI_EXPORT void linux_subclass_set_init(uint64_t def_ptr, void *invoke,
+                                                void *closure) {
+  linux_subclass_def_t *def = (linux_subclass_def_t *)(uintptr_t)def_ptr;
+  if (def != NULL && invoke != NULL && closure != NULL) {
+    def->init_cb = linux_cb_new(invoke, closure);
+  }
+}
+
+MOONBIT_FFI_EXPORT void linux_subclass_set_dispose(uint64_t def_ptr,
+                                                   void *invoke,
+                                                   void *closure) {
+  linux_subclass_def_t *def = (linux_subclass_def_t *)(uintptr_t)def_ptr;
+  if (def != NULL && invoke != NULL && closure != NULL) {
+    def->dispose_cb = linux_cb_new(invoke, closure);
+  }
+}
+
+MOONBIT_FFI_EXPORT void linux_subclass_set_finalize(uint64_t def_ptr,
+                                                    void *invoke,
+                                                    void *closure) {
+  linux_subclass_def_t *def = (linux_subclass_def_t *)(uintptr_t)def_ptr;
+  if (def != NULL && invoke != NULL && closure != NULL) {
+    def->finalize_cb = linux_cb_new(invoke, closure);
+  }
+}
+
+MOONBIT_FFI_EXPORT void linux_subclass_set_list_model(
+    uint64_t def_ptr, uint64_t item_type, void *get_n_invoke,
+    void *get_n_closure, void *get_item_invoke, void *get_item_closure) {
+  linux_subclass_def_t *def = (linux_subclass_def_t *)(uintptr_t)def_ptr;
+  if (def == NULL) {
+    return;
+  }
+  def->has_list_model = 1;
+  def->lm_item_type = (size_t)item_type;
+  if (get_n_invoke != NULL && get_n_closure != NULL) {
+    def->lm_get_n_items_cb = linux_cb_new(get_n_invoke, get_n_closure);
+  }
+  if (get_item_invoke != NULL && get_item_closure != NULL) {
+    def->lm_get_item_cb = linux_cb_new(get_item_invoke, get_item_closure);
+  }
+}
+
 MOONBIT_FFI_EXPORT uint64_t linux_subclass_register(uint64_t def_ptr) {
   linux_subclass_def_t *def = (linux_subclass_def_t *)(uintptr_t)def_ptr;
   if (def == NULL || def->type_name == NULL) {
@@ -362,6 +575,12 @@ MOONBIT_FFI_EXPORT uint64_t linux_subclass_register(uint64_t def_ptr) {
       linux_subclass_instance_init, 0);
   def->gtype = gt;
   pthread_mutex_unlock(&linux_sub_mu);
+  if (gt != 0 && def->has_list_model) {
+    linux_ginterface_info_t info;
+    memset(&info, 0, sizeof(info));
+    info.interface_init = linux_subclass_list_model_iface_init;
+    g_type_add_interface_static(gt, g_list_model_get_type(), &info);
+  }
   return (uint64_t)gt;
 }
 
@@ -383,6 +602,25 @@ MOONBIT_FFI_EXPORT void linux_subclass_out_bool(uint64_t gval_ctx, int32_t v) {
 
 MOONBIT_FFI_EXPORT void linux_subclass_out_double(uint64_t gval_ctx, double v) {
   linux_value_set_double_val((void *)(uintptr_t)gval_ctx, v);
+}
+
+MOONBIT_FFI_EXPORT void linux_subclass_out_gobject(uint64_t ctx,
+                                                   void *wrapped) {
+  void *raw = linux_unwrap_gobject(wrapped);
+  if (raw != NULL && ctx != 0) {
+    *(void **)(uintptr_t)ctx = g_object_ref(raw);
+  }
+}
+
+MOONBIT_FFI_EXPORT void linux_list_model_items_changed(void *wrapped,
+                                                       uint32_t pos,
+                                                       uint32_t rm,
+                                                       uint32_t add) {
+  void *obj = linux_unwrap_gobject(wrapped);
+  if (obj != NULL) {
+    LINUX_GIL_RELEASE_SCOPE;
+    g_list_model_items_changed(obj, (unsigned)pos, (unsigned)rm, (unsigned)add);
+  }
 }
 
 MOONBIT_FFI_EXPORT void linux_object_set_data_closure(

@@ -114,7 +114,8 @@ test "emit: generates valid C stubs, MoonBit traits, link.json and moon.pkg" {
   assert_true(c_src.contains("linux_string_to_utf8_buf"))
   assert_true(c_src.contains("mbt_gtk_button_new_with_label"))
   assert_true(c_src.contains("linux_wrap_gobject_none(ret)"))
-  assert_true(c_src.contains("mbt_gtk_tramp_void"))
+  assert_true(!c_src.contains("mbt_gtk_tramp_void"))
+  assert_true(mbt_src.contains("= \"linux_sig_connect_void\""))
   assert_true(mbt_src.contains("pub(open) trait IsButton: @GObject.IsObject"))
   assert_true(mbt_src.contains("connect_clicked(Self, (Button) -> Unit"))
   assert_true(mbt_src.contains("pub fn Button::new_with_label"))
@@ -209,4 +210,271 @@ test "emit: transfer-full GObject and Boxed params retain/copy ownership" {
   assert_true(c_src.contains("void *box_1 = linux_unwrap_boxed(arg_1);"))
   assert_true(c_src.contains("linux_ref_if_nonnull(linux_unwrap_gobject(arg_0))"))
   assert_true(c_src.contains("(box_1 != NULL ? g_bytes_ref(box_1) : NULL)"))
+}
+
+///|
+fn test_param(
+  name : String,
+  ty : MbtTypeKind,
+  nullable? : Bool = false,
+) -> ResolvedParam {
+  {
+    name,
+    ty,
+    nullable,
+    transfer: "none",
+    c_type: "",
+    c_pos: 0,
+    bytes_len_pos: None,
+    bytes_len_ty: TUnit,
+  }
+}
+
+///|
+test "emit: routes shared signal shapes to GtkRuntime and keeps custom shapes local" {
+  let cfg = empty_config("Gtk")
+  cfg.gir = "metadata/gir/Gtk-4.0.gir"
+  let resolved : ResolvedPackage = {
+    cfg,
+    ns_name: "Gtk",
+    imports: ["GObject", "GLib", "Gdk"],
+    classes: [
+      {
+        pkg: "Gtk",
+        name: "Widget",
+        c_type: "GtkWidget",
+        get_type_fn: "gtk_widget_get_type",
+        is_interface: false,
+        is_abstract: false,
+        doc: "",
+        ancestors: [("GObject", "Object")],
+        interfaces: [],
+        constructors: [],
+        methods: [],
+        async_methods: [],
+        functions: [],
+        signals: [
+          {
+            gir_name: "show",
+            mbt_name: "connect_show",
+            doc: "",
+            detailed: false,
+            params: [],
+            ret_ty: TUnit,
+          },
+          {
+            gir_name: "child-added",
+            mbt_name: "connect_child_added",
+            doc: "",
+            detailed: false,
+            params: [test_param("child", TGObject("Gtk", "Widget"))],
+            ret_ty: TUnit,
+          },
+          {
+            gir_name: "child-maybe",
+            mbt_name: "connect_child_maybe",
+            doc: "",
+            detailed: false,
+            params: [test_param("child", TGObject("Gtk", "Widget"), nullable=true)],
+            ret_ty: TUnit,
+          },
+          {
+            gir_name: "match-str",
+            mbt_name: "connect_match_str",
+            doc: "",
+            detailed: false,
+            params: [test_param("text", TString(false))],
+            ret_ty: TBool,
+          },
+          {
+            gir_name: "status-changed",
+            mbt_name: "connect_status_changed",
+            doc: "",
+            detailed: false,
+            params: [test_param("text", TString(false), nullable=true)],
+            ret_ty: TUnit,
+          },
+          {
+            gir_name: "orient",
+            mbt_name: "connect_orient",
+            doc: "",
+            detailed: false,
+            params: [test_param("o", TEnum("Gtk", "Orientation"))],
+            ret_ty: TUnit,
+          },
+          {
+            gir_name: "mods",
+            mbt_name: "connect_mods",
+            doc: "",
+            detailed: false,
+            params: [test_param("m", TBitfield("Gdk", "ModifierType"))],
+            ret_ty: TUnit,
+          },
+          {
+            gir_name: "triple-u32",
+            mbt_name: "connect_triple_u32",
+            doc: "",
+            detailed: false,
+            params: [
+              test_param("a", TU32),
+              test_param("b", TU32),
+              test_param("c", TU32),
+            ],
+            ret_ty: TUnit,
+          },
+          {
+            gir_name: "bytes-ready",
+            mbt_name: "connect_bytes_ready",
+            doc: "",
+            detailed: false,
+            params: [
+              test_param(
+                "data",
+                TBoxed("GLib", "Bytes", "g_bytes_get_type", "g_bytes_ref", "g_bytes_unref"),
+              ),
+            ],
+            ret_ty: TUnit,
+          },
+          {
+            gir_name: "maybe-str-bool",
+            mbt_name: "connect_maybe_str_bool",
+            doc: "",
+            detailed: false,
+            params: [test_param("text", TString(false), nullable=true)],
+            ret_ty: TBool,
+          },
+        ],
+        skips: [],
+      },
+    ],
+    records: [],
+    enums: [],
+    constants: [],
+    functions: [],
+    skips: [],
+  }
+  let tmap = collect_trait_methods(resolved)
+  tmap.set("GObject.Object", ["as_gobject_object"])
+  let (c_src, mbt_src) = emit_package_sources(resolved, tmap)
+  assert_true(!c_src.contains("mbt_gtk_tramp_void\n"))
+  assert_true(!c_src.contains("mbt_gtk_tramp_void("))
+  assert_true(!c_src.contains("mbt_gtk_connect_void("))
+  assert_true(!c_src.contains("mbt_gtk_tramp_void_obj"))
+  assert_true(!c_src.contains("mbt_gtk_tramp_bool_str("))
+  assert_true(!c_src.contains("mbt_gtk_tramp_void_str_opt"))
+  assert_true(!c_src.contains("mbt_gtk_tramp_void_enum"))
+  assert_true(!c_src.contains("mbt_gtk_tramp_void_bits"))
+  assert_true(!c_src.contains("mbt_gtk_tramp_void_u32_u32_u32"))
+
+  assert_true(mbt_src.contains("c_connect_sig_void("))
+  assert_true(mbt_src.contains("= \"linux_sig_connect_void\""))
+  assert_true(mbt_src.contains("= \"linux_sig_connect_void_obj\""))
+  assert_true(mbt_src.contains("= \"linux_sig_connect_bool_str\""))
+  assert_true(mbt_src.contains("= \"linux_sig_connect_void_str_opt\""))
+  assert_true(mbt_src.contains("= \"linux_sig_connect_void_i32\""))
+  assert_true(mbt_src.contains("= \"linux_sig_connect_void_u32\""))
+  assert_true(mbt_src.contains("= \"linux_sig_connect_void_u32_u32_u32\""))
+
+  assert_true(c_src.contains("mbt_gtk_tramp_void_box_glib_bytes("))
+  assert_true(c_src.contains("mbt_gtk_connect_void_box_glib_bytes("))
+  assert_true(mbt_src.contains("= \"mbt_gtk_connect_void_box_glib_bytes\""))
+  assert_true(c_src.contains("mbt_gtk_tramp_bool_str_opt("))
+  assert_true(c_src.contains("mbt_gtk_connect_bool_str_opt("))
+  assert_true(mbt_src.contains("= \"mbt_gtk_connect_bool_str_opt\""))
+}
+
+///|
+test "emit: async method with nullable cancellable auto-creates cancellable when None" {
+  let cfg = empty_config("Gio")
+  cfg.gir = "metadata/gir/Gio-2.0.gir"
+  let resolved : ResolvedPackage = {
+    cfg,
+    ns_name: "Gio",
+    imports: ["GObject"],
+    classes: [
+      {
+        pkg: "Gio",
+        name: "File",
+        c_type: "GFile",
+        get_type_fn: "g_file_get_type",
+        is_interface: true,
+        is_abstract: false,
+        doc: "",
+        ancestors: [("GObject", "Object")],
+        interfaces: [],
+        constructors: [],
+        methods: [],
+        async_methods: [
+          {
+            mbt_name: "read_async",
+            start_c_id: "g_file_read_async",
+            finish_c_id: "g_file_read_finish",
+            doc: "",
+            throws: true,
+            c_arity: 4,
+            cb_c_pos: 2,
+            userdata_c_pos: 3,
+            cancellable_idx: Some(1),
+            params: [
+              test_param("io_priority", TI32),
+              test_param("cancellable", TGObject("Gio", "Cancellable"), nullable=true),
+            ],
+            ret_ty: TUnit,
+            ret_nullable: false,
+            ret_transfer: "none",
+          },
+          {
+            mbt_name: "flush_async",
+            start_c_id: "g_file_flush_async",
+            finish_c_id: "g_file_flush_finish",
+            doc: "",
+            throws: false,
+            c_arity: 3,
+            cb_c_pos: 1,
+            userdata_c_pos: 2,
+            cancellable_idx: Some(0),
+            params: [
+              test_param("cancellable", TGObject("Gio", "Cancellable"), nullable=false),
+            ],
+            ret_ty: TUnit,
+            ret_nullable: false,
+            ret_transfer: "none",
+          },
+          {
+            mbt_name: "ping_async",
+            start_c_id: "g_file_ping_async",
+            finish_c_id: "g_file_ping_finish",
+            doc: "",
+            throws: false,
+            c_arity: 2,
+            cb_c_pos: 0,
+            userdata_c_pos: 1,
+            cancellable_idx: None,
+            params: [],
+            ret_ty: TUnit,
+            ret_nullable: false,
+            ret_transfer: "none",
+          },
+        ],
+        functions: [],
+        signals: [],
+        skips: [],
+      },
+    ],
+    records: [],
+    enums: [],
+    constants: [],
+    functions: [],
+    skips: [],
+  }
+  let tmap = collect_trait_methods(resolved)
+  tmap.set("GObject.Object", ["as_gobject_object"])
+  let (_, mbt_src) = emit_package_sources(resolved, tmap)
+  assert_true(mbt_src.contains("Some(c) => @GtkRuntime.IsGObject::as_gobject(c)"))
+  assert_true(mbt_src.contains("None => @GtkRuntime.new_cancellable()"))
+  assert_true(mbt_src.contains("let res = box_.wait(cancellable=arg_1)"))
+  assert_true(mbt_src.contains("let res = box_.wait(cancellable=arg_0)"))
+  assert_true(mbt_src.contains("let res = box_.wait()"))
+  assert_true(!mbt_src.contains("gobject_or_none(cancellable"))
+  assert_true(!mbt_src.contains("None => box_.wait()"))
 }

@@ -210,3 +210,117 @@ test "async: assert_main_thread, dispatch_main_once, run_on_main_async, 0 leaks"
   assert_eq(live_closures(), base_closures)
   assert_eq(live_gobjects(), base_objs)
 }
+
+///|
+#borrow(name)
+extern "C" fn async_test_quark(name : Bytes) -> UInt = "g_quark_from_string"
+
+///|
+#borrow(msg)
+extern "C" fn async_test_gerror_new(domain : UInt, code : Int, msg : Bytes) -> UInt64 = "g_error_new_literal"
+
+///|
+test "async: AsyncQueue::discard_oldest and discard_latest" {
+  run_async(async fn() {
+    let qo : AsyncQueue[Int] = AsyncQueue::discard_oldest(2)
+    qo.put(1)
+    qo.put(2)
+    assert_true(!qo.try_put(3))
+    qo.put(3)
+    assert_eq(qo.try_get(), Some(2))
+    assert_eq(qo.try_get(), Some(3))
+    assert_eq(qo.try_get(), None)
+
+    let ql : AsyncQueue[Int] = AsyncQueue::discard_latest(2)
+    ql.put(1)
+    ql.put(2)
+    assert_true(!ql.try_put(3))
+    ql.put(3)
+    assert_eq(ql.try_get(), Some(1))
+    assert_eq(ql.try_get(), Some(2))
+    assert_eq(ql.try_get(), None)
+  })
+}
+
+///|
+test "async: signal_stream auto-closes on object dispose, 0 leaks" {
+  let ty = match GType::from_name("MbtAsyncSignalStreamSrc") {
+    Some(t) => t
+    None =>
+      SubclassBuilder::new(
+        "MbtAsyncSignalStreamSrc",
+        GType::from_name("GObject").unwrap(),
+      )
+      .add_void_signal("tick")
+      .register()
+  }
+  let base_objs = live_gobjects()
+  let base_closures = live_closures()
+  fn run_stream_test() -> Unit raise {
+    let q_holder : Array[AsyncQueue[Unit]] = []
+    fn produce() -> Unit {
+      let src = new_object(ty).unwrap()
+      let (q, _sid) = signal_stream(src, "tick", capacity=4)
+      q_holder.push(q)
+      emit_void(src, "tick")
+      emit_void(src, "tick")
+      keep_alive_gobject(src)
+    }
+    produce()
+    let q = q_holder[0]
+    let got : Ref[Int] = { val: 0 }
+    let closed_seen : Ref[Bool] = { val: false }
+    run_async(async fn() {
+      while true {
+        let item = try {
+          Some(q.get())
+        } catch {
+          _ => None
+        }
+        match item {
+          Some(_) => got.val += 1
+          None => {
+            closed_seen.val = true
+            break
+          }
+        }
+      }
+    })
+    assert_eq(got.val, 2)
+    assert_true(closed_seen.val)
+  }
+  run_stream_test()
+  assert_eq(live_closures(), base_closures)
+  assert_eq(live_gobjects(), base_objs)
+}
+
+///|
+test "async: try_run_async propagates GError" {
+  let ok : Ref[Bool] = { val: false }
+  try_run_async(async fn() -> Unit raise GError {
+    sleep_ms(1)
+    check_gerror()
+    ok.val = true
+  })
+  assert_true(ok.val)
+
+  let q = async_test_quark(b"mbt-async-err\x00")
+  let caught : GError? = try {
+    try_run_async(async fn() -> Unit raise GError {
+      sleep_ms(1)
+      stash_gerror(async_test_gerror_new(q, 77, b"async boom\x00"))
+      check_gerror()
+    })
+    None
+  } catch {
+    e => Some(e)
+  }
+  match caught {
+    Some(e) => {
+      assert_eq(e.code(), 77)
+      assert_eq(e.message(), "async boom")
+      assert_eq(e.domain_name(), "mbt-async-err")
+    }
+    None => abort("expected GError from try_run_async")
+  }
+}

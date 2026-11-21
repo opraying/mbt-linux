@@ -224,3 +224,59 @@ test "glib: Variant containers (strv, a{sv} dict, tuple, print) and Regex::repla
   scope()
   assert_eq(@GtkRuntime.live_boxed(), before)
 }
+
+///|
+fn glib_test_gbytes_roundtrip(src : &@GLib.ToBytes) -> Bytes {
+  src.to_gbytes().to_bytes()
+}
+
+///|
+test "glib: ToVariant (dict_of, tuple_of) and ToBytes, 0 leaks" {
+  let before = @GtkRuntime.live_boxed()
+  fn scope() -> Unit raise {
+    let dict = @GLib.Variant::dict_of([
+      ("s", ("k" : String)),
+      ("i", (42 : Int)),
+      ("b", (true : Bool)),
+      ("d", (1.5 : Double)),
+      ("arr", (["a", "b"] : Array[String])),
+    ])
+    assert_eq(dict.get_type_string(), "a{sv}")
+    let m = dict.as_dict().unwrap()
+    assert_eq(m.length(), 5)
+    assert_eq(m.get("s").unwrap().as_string(), Some("k"))
+    assert_eq(m.get("i").unwrap().as_int32(), Some(42))
+    assert_eq(m.get("b").unwrap().as_bool(), Some(true))
+    assert_eq(m.get("d").unwrap().as_double(), Some(1.5))
+    assert_eq(m.get("arr").unwrap().as_strv(), Some(["a", "b"]))
+
+    let tup = @GLib.Variant::tuple_of([
+      ("hello" : String),
+      (7 : Int),
+      (99L : Int64),
+      (12U : UInt),
+      (34UL : UInt64),
+      (false : Bool),
+      @GLib.Variant::new_string("raw"),
+    ])
+    assert_eq(tup.get_type_string(), "(sixutbs)")
+    assert_eq(tup.n_children(), 7UL)
+    assert_eq(tup.get_child_value(0UL).as_string(), Some("hello"))
+    assert_eq(tup.get_child_value(1UL).as_int32(), Some(7))
+    assert_eq(tup.get_child_value(2UL).as_int64(), Some(99L))
+    assert_eq(tup.get_child_value(3UL).get_uint32(), 12U)
+    assert_eq(tup.get_child_value(4UL).get_uint64(), 34UL)
+    assert_eq(tup.get_child_value(5UL).as_bool(), Some(false))
+    assert_eq(tup.get_child_value(6UL).as_string(), Some("raw"))
+
+    let unit_tup = @GLib.Variant::tuple_of([])
+    assert_eq(unit_tup.get_type_string(), "()")
+
+    assert_eq(glib_test_gbytes_roundtrip(("MoonBit 你好" : String)), @GtkRuntime.utf8_bytes("MoonBit 你好"))
+    assert_eq(glib_test_gbytes_roundtrip((b"\x01\x02\xff" : Bytes)), b"\x01\x02\xff")
+    let gb = @GLib.GBytes::from_bytes(b"direct")
+    assert_eq(glib_test_gbytes_roundtrip(gb), b"direct")
+  }
+  scope()
+  assert_eq(@GtkRuntime.live_boxed(), before)
+}

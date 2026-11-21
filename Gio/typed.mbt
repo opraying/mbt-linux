@@ -31,17 +31,274 @@ pub fn ListModel::at(self : ListModel, index : Int) -> @GObject.Object? {
 }
 
 ///|
-/// `Iter` over items of `self`.
+/// Lazy `Iter` over items of `self`.
 pub fn ListModel::iter(self : ListModel) -> Iter[@GObject.Object] {
   let n = self.get_n_items()
-  let out : Array[@GObject.Object] = Array(capacity=n.reinterpret_as_int())
-  for i = 0U; i < n; i = i + 1U {
-    match self.get_object(i) {
-      Some(obj) => out.push(obj)
-      None => ()
-    }
+  let mut i = 0U
+  Iter::new(
+    fn() {
+      while i < n {
+        let cur = i
+        i = i + 1U
+        match self.get_object(cur) {
+          Some(obj) => return Some(obj)
+          None => ()
+        }
+      }
+      None
+    },
+    size_hint=n.reinterpret_as_int(),
+  )
+}
+
+///|
+/// Typed wrapper over a `Gio.ListModel` whose items downcast to `T`.
+pub struct ListModelOf[T] {
+  priv model : ListModel
+  priv _phantom : ((T) -> Unit)?
+}
+
+///|
+/// Wrap an existing `Gio.ListModel` as a typed `ListModelOf[T]`.
+pub fn[T] ListModelOf::new(model : ListModel) -> ListModelOf[T] {
+  { model, _phantom: None }
+}
+
+///|
+/// Wrap any `IsListModel` implementor as a typed `ListModelOf[T]`.
+pub fn[T, M : IsListModel] ListModelOf::from_model(
+  model : M,
+) -> ListModelOf[T] {
+  { model: model.as_gio_list_model(), _phantom: None }
+}
+
+///|
+/// Borrow the underlying untyped `Gio.ListModel`.
+pub fn[T] ListModelOf::as_model(self : ListModelOf[T]) -> ListModel {
+  ignore(self._phantom)
+  self.model
+}
+
+///|
+/// Number of items in `self`.
+pub fn[T] ListModelOf::length(self : ListModelOf[T]) -> Int {
+  self.model.length()
+}
+
+///|
+/// `true` when `self` has no items.
+pub fn[T] ListModelOf::is_empty(self : ListModelOf[T]) -> Bool {
+  self.model.is_empty()
+}
+
+///|
+/// Index an item (`model[i]`) safely and downcast to `T`.
+#alias("_[_]")
+pub fn[T : @GtkRuntime.GObjectClass] ListModelOf::at(
+  self : ListModelOf[T],
+  index : Int,
+) -> T? {
+  match self.model.at(index) {
+    Some(obj) => @GtkRuntime.cast(obj)
+    None => None
   }
-  out.iter()
+}
+
+///|
+/// Lazy `Iter[T]` over items of `self`.
+pub fn[T : @GtkRuntime.GObjectClass] ListModelOf::iter(
+  self : ListModelOf[T],
+) -> Iter[T] {
+  let n = self.model.get_n_items()
+  let mut i = 0U
+  Iter::new(
+    fn() {
+      while i < n {
+        let cur = i
+        i = i + 1U
+        match self.model.get_object(cur) {
+          Some(obj) =>
+            match @GtkRuntime.cast(obj) {
+              Some(typed) => return Some(typed)
+              None => ()
+            }
+          None => ()
+        }
+      }
+      None
+    },
+    size_hint=n.reinterpret_as_int(),
+  )
+}
+
+///|
+/// Typed wrapper over `Gio.ListStore` holding items of `GObjectClass` `T`.
+pub struct ListStoreOf[T] {
+  priv store : ListStore
+  priv _phantom : ((T) -> Unit)?
+}
+
+///|
+/// Create an empty `ListStoreOf[T]` using `T::static_gtype()`.
+pub fn[T : @GtkRuntime.GObjectClass] ListStoreOf::new() -> ListStoreOf[T] {
+  { store: ListStore::new(T::static_gtype()), _phantom: None }
+}
+
+///|
+/// Wrap an existing `Gio.ListStore` as a typed `ListStoreOf[T]`.
+pub fn[T] ListStoreOf::from_store(store : ListStore) -> ListStoreOf[T] {
+  { store, _phantom: None }
+}
+
+///|
+/// Borrow the underlying untyped `Gio.ListStore`.
+pub fn[T] ListStoreOf::as_store(self : ListStoreOf[T]) -> ListStore {
+  ignore(self._phantom)
+  self.store
+}
+
+///|
+/// View `self` as a typed `ListModelOf[T]`.
+pub fn[T] ListStoreOf::as_model(self : ListStoreOf[T]) -> ListModelOf[T] {
+  ListModelOf::new(self.store.as_gio_list_model())
+}
+
+///|
+/// Append `item` to the end of `self`.
+pub fn[T : @GObject.IsObject] ListStoreOf::append(
+  self : ListStoreOf[T],
+  item : T,
+) -> Unit {
+  self.store.append(item)
+}
+
+///|
+/// Insert `item` at `position`.
+pub fn[T : @GObject.IsObject] ListStoreOf::insert(
+  self : ListStoreOf[T],
+  position : UInt,
+  item : T,
+) -> Unit {
+  self.store.insert(position, item)
+}
+
+///|
+/// Remove the item at `position`.
+pub fn[T] ListStoreOf::remove(
+  self : ListStoreOf[T],
+  position : UInt,
+) -> Unit {
+  self.store.remove(position)
+}
+
+///|
+/// Remove all items from `self`.
+pub fn[T] ListStoreOf::remove_all(self : ListStoreOf[T]) -> Unit {
+  self.store.remove_all()
+}
+
+///|
+/// Number of items in `self`.
+pub fn[T] ListStoreOf::length(self : ListStoreOf[T]) -> Int {
+  self.store.length()
+}
+
+///|
+/// `true` when `self` has no items.
+pub fn[T] ListStoreOf::is_empty(self : ListStoreOf[T]) -> Bool {
+  self.store.is_empty()
+}
+
+///|
+/// Index an item (`store[i]`) safely and downcast to `T`.
+#alias("_[_]")
+pub fn[T : @GtkRuntime.GObjectClass] ListStoreOf::at(
+  self : ListStoreOf[T],
+  index : Int,
+) -> T? {
+  self.as_model().at(index)
+}
+
+///|
+/// Lazy `Iter[T]` over items of `self`.
+pub fn[T : @GtkRuntime.GObjectClass] ListStoreOf::iter(
+  self : ListStoreOf[T],
+) -> Iter[T] {
+  self.as_model().iter()
+}
+
+///|
+#borrow(stream_h, buf, cancel_h)
+extern "C" fn c_gio_input_stream_read_into(
+  stream_h : @GtkRuntime.GObjectHandle,
+  buf : FixedArray[Byte],
+  offset : Int,
+  max_len : Int,
+  cancel_h : @GtkRuntime.GObjectHandle,
+) -> Int64 = "mbt_gio_input_stream_read_into"
+
+///|
+/// Synchronously read up to `max_len` (default `buf.length() - offset`) bytes
+/// directly into `buf` starting at `offset` with zero extra buffer copies.
+pub fn read_into_fixed(
+  stream : &IsInputStream,
+  buf : FixedArray[Byte],
+  offset? : Int = 0,
+  max_len? : Int,
+  cancellable? : &IsCancellable,
+) -> Int raise @GtkRuntime.GError {
+  if offset < 0 || offset >= buf.length() {
+    return 0
+  }
+  let eff_len = match max_len {
+    Some(n) => n
+    None => buf.length() - offset
+  }
+  if eff_len <= 0 {
+    return 0
+  }
+  let stream_h = stream.as_gio_input_stream().as_gobject()
+  let cancel_h = @GtkRuntime.gobject_or_none(
+    cancellable.map(fn(c) { @GtkRuntime.IsGObject::as_gobject(c) }),
+  )
+  let n = c_gio_input_stream_read_into(
+    stream_h,
+    buf,
+    offset,
+    eff_len,
+    cancel_h,
+  )
+  @GtkRuntime.keep_alive_gobject(stream_h)
+  @GtkRuntime.keep_alive_fixed_bytes(buf)
+  @GtkRuntime.keep_alive_gobject(cancel_h)
+  @GtkRuntime.check_gerror()
+  n.to_int()
+}
+
+///|
+/// Synchronously read directly into a pre-allocated `FixedArray[Byte]`
+/// starting at `offset` (up to `max_len`, defaulting to the remaining capacity).
+pub fn InputStream::read_into(
+  self : InputStream,
+  buf : FixedArray[Byte],
+  offset? : Int = 0,
+  max_len? : Int,
+  cancellable? : &IsCancellable,
+) -> Int raise @GtkRuntime.GError {
+  read_into_fixed(self, buf, offset~, max_len?, cancellable?)
+}
+
+///|
+/// Synchronously read directly into a pre-allocated `FixedArray[Byte]`
+/// starting at `offset` (up to `max_len`, defaulting to the remaining capacity).
+pub fn FileInputStream::read_into(
+  self : FileInputStream,
+  buf : FixedArray[Byte],
+  offset? : Int = 0,
+  max_len? : Int,
+  cancellable? : &IsCancellable,
+) -> Int raise @GtkRuntime.GError {
+  read_into_fixed(self, buf, offset~, max_len?, cancellable?)
 }
 
 ///|

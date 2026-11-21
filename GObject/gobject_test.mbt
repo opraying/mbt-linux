@@ -35,3 +35,61 @@ test "gobject: refcount returns to baseline" {
   scope()
   assert_eq(@GtkRuntime.live_gobjects(), before)
 }
+
+///|
+test "gobject: with_freeze_notify coalesces notifications with 0 leaks" {
+  let before_obj = @GtkRuntime.live_gobjects()
+  let state_title : Ref[String?] = { val: Some("init") }
+  let state_count : Ref[Int] = { val: 0 }
+
+  let gtype = @GtkRuntime.SubclassBuilder::new(
+      "MbtTestFreezeNotifyObj",
+      @GObject.Object::static_gtype(),
+    )
+    .add_string_property("title", default="init")
+    .add_int_property("count", 0, 1000, default=0)
+    .on_get_property(fn(_obj, name) {
+      if name == "title" {
+        Some(PString(state_title.val))
+      } else if name == "count" {
+        Some(PInt(state_count.val))
+      } else {
+        None
+      }
+    })
+    .on_set_property(fn(_obj, name, v) {
+      match (name, v) {
+        ("title", PString(s)) => state_title.val = s
+        ("count", PInt(n)) => state_count.val = n
+        _ => ()
+      }
+    })
+    .register()
+
+  let before_cls = @GtkRuntime.live_closures()
+  fn scope() -> Unit raise {
+    let obj = @GObject.Object::from_gobject(@GtkRuntime.new_object(gtype).unwrap())
+    let notified : Array[String] = []
+    let sid = obj.connect_notify(fn(_o, pspec) {
+      notified.push(pspec.get_name())
+    })
+    @GObject.with_freeze_notify(obj, fn() raise {
+      @GtkRuntime.set_property_string(obj, "title", Some("first"))
+      @GtkRuntime.set_property_string(obj, "title", Some("second"))
+      @GtkRuntime.set_property_int(obj, "count", 7)
+      // Notifications are deferred until thaw_notify().
+      assert_eq(notified.length(), 0)
+    })
+    // Both properties notified once after thawing ("title" coalesced).
+    assert_eq(notified.length(), 2)
+    assert_true(notified.contains("title"))
+    assert_true(notified.contains("count"))
+    assert_eq(@GtkRuntime.get_property_string(obj, "title"), Some("second"))
+    assert_eq(@GtkRuntime.get_property_int(obj, "count"), 7)
+    @GtkRuntime.disconnect(obj, sid)
+  }
+
+  scope()
+  assert_eq(@GtkRuntime.live_closures(), before_cls)
+  assert_eq(@GtkRuntime.live_gobjects(), before_obj)
+}

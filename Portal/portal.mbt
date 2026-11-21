@@ -129,31 +129,26 @@ pub fn build_notification_variant(
   body? : String,
   priority? : String,
 ) -> @GLib.Variant {
-  let entries : Array[(String, @GLib.Variant)] = [
-    ("title", @GLib.Variant::from_string(title)),
-  ]
+  let entries : Array[(String, &@GLib.ToVariant)] = [("title", title)]
   match body {
-    Some(b) => entries.push(("body", @GLib.Variant::from_string(b)))
+    Some(b) => entries.push(("body", b))
     None => ()
   }
   match priority {
-    Some(p) => entries.push(("priority", @GLib.Variant::from_string(p)))
+    Some(p) => entries.push(("priority", p))
     None => ()
   }
-  @GLib.Variant::from_tuple([
-    @GLib.Variant::from_string(id),
-    @GLib.Variant::from_dict(entries),
-  ])
+  @GLib.Variant::tuple_of([id, @GLib.Variant::dict_of(entries)])
 }
 
 ///|
 /// Build options dictionary (`a{sv}`) for `org.freedesktop.portal.OpenURI.OpenURI`.
 pub fn build_open_uri_options(writable? : Bool = false) -> @GLib.Variant {
-  let entries : Array[(String, @GLib.Variant)] = []
+  let entries : Array[(String, &@GLib.ToVariant)] = []
   if writable {
-    entries.push(("writable", @GLib.Variant::from_bool(true)))
+    entries.push(("writable", true))
   }
-  @GLib.Variant::from_dict(entries)
+  @GLib.Variant::dict_of(entries)
 }
 
 ///|
@@ -163,18 +158,18 @@ pub fn build_open_file_options(
   directory? : Bool = false,
   accept_label? : String,
 ) -> @GLib.Variant {
-  let entries : Array[(String, @GLib.Variant)] = []
+  let entries : Array[(String, &@GLib.ToVariant)] = []
   if multiple {
-    entries.push(("multiple", @GLib.Variant::from_bool(true)))
+    entries.push(("multiple", true))
   }
   if directory {
-    entries.push(("directory", @GLib.Variant::from_bool(true)))
+    entries.push(("directory", true))
   }
   match accept_label {
-    Some(lbl) => entries.push(("accept_label", @GLib.Variant::from_string(lbl)))
+    Some(lbl) => entries.push(("accept_label", lbl))
     None => ()
   }
-  @GLib.Variant::from_dict(entries)
+  @GLib.Variant::dict_of(entries)
 }
 
 ///|
@@ -195,10 +190,7 @@ pub async fn PortalClient::read_setting_async(
   key : String,
   cancellable? : &@Gio.IsCancellable,
 ) -> @GLib.Variant raise @GtkRuntime.GError {
-  let params = @GLib.Variant::from_tuple([
-    @GLib.Variant::from_string(namespace_),
-    @GLib.Variant::from_string(key),
-  ])
+  let params = @GLib.Variant::tuple_of([namespace_, key])
   let reply = self.conn.call_method_async(
     Some(desktop_portal_bus),
     desktop_portal_path,
@@ -259,7 +251,7 @@ pub async fn PortalClient::remove_notification_async(
   id : String,
   cancellable? : &@Gio.IsCancellable,
 ) -> Unit raise @GtkRuntime.GError {
-  let params = @GLib.Variant::from_tuple([@GLib.Variant::from_string(id)])
+  let params = @GLib.Variant::tuple_of([id])
   ignore(
     self.conn.call_method_async(
       Some(desktop_portal_bus),
@@ -282,9 +274,9 @@ pub async fn PortalClient::open_uri_async(
   writable? : Bool = false,
   cancellable? : &@Gio.IsCancellable,
 ) -> String raise @GtkRuntime.GError {
-  let params = @GLib.Variant::from_tuple([
-    @GLib.Variant::from_string(parent_window),
-    @GLib.Variant::from_string(uri),
+  let params = @GLib.Variant::tuple_of([
+    parent_window,
+    uri,
     build_open_uri_options(writable~),
   ])
   let reply = self.conn.call_method_async(
@@ -311,9 +303,9 @@ pub async fn PortalClient::open_file_request_async(
   accept_label? : String,
   cancellable? : &@Gio.IsCancellable,
 ) -> String raise @GtkRuntime.GError {
-  let params = @GLib.Variant::from_tuple([
-    @GLib.Variant::from_string(parent_window),
-    @GLib.Variant::from_string(title),
+  let params = @GLib.Variant::tuple_of([
+    parent_window,
+    title,
     build_open_file_options(multiple~, directory~, accept_label?),
   ])
   let reply = self.conn.call_method_async(

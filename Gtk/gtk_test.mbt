@@ -315,3 +315,79 @@ test "gtk: high-load 10,000-item ListStore + CustomFilter + SingleSelection + 50
   let _ = @GtkRuntime.main_iterate_pending()
   assert_eq(@GtkRuntime.live_closures(), before_cls)
 }
+
+///|
+test "gtk: StringList lazy iter & set, cascade UI construction, custom ListModel in SingleSelection" {
+  assert_true(@Gtk.init_check())
+  let backing : Map[UInt64, Array[String]] = Map([])
+  let gtype = @GtkRuntime.SubclassBuilder::new(
+      "MbtGtkCustomListModel",
+      @GObject.Object::static_gtype(),
+    )
+    .implement_list_model(
+      @Gtk.StringObject::static_gtype(),
+      fn(obj) {
+        match backing.get(obj.addr()) {
+          Some(xs) => xs.length().reinterpret_as_uint()
+          None => 0U
+        }
+      },
+      fn(obj, pos) {
+        match backing.get(obj.addr()) {
+          Some(xs) => {
+            let i = pos.reinterpret_as_int()
+            if i >= 0 && i < xs.length() {
+              Some(@GtkRuntime.IsGObject::as_gobject(@Gtk.StringObject::new(xs[i])))
+            } else {
+              None
+            }
+          }
+          None => None
+        }
+      },
+    )
+    .on_finalize(fn(addr) { backing.remove(addr) })
+    .register()
+
+  let before_obj = @GtkRuntime.live_gobjects()
+  let before_cls = @GtkRuntime.live_closures()
+
+  fn scope() -> Unit raise {
+    // 1. StringList lazy iter().take(1) and list[1] = "updated"
+    let sl = @Gtk.StringList::from_array(["one", "two", "three"])
+    assert_eq(sl.iter().take(1).collect(), ["one"])
+    sl[1] = "updated"
+    assert_eq(sl[1], Some("updated"))
+    assert_eq(sl.iter().collect(), ["one", "updated", "three"])
+
+    // 2. Cascade (`..`) UI construction
+    let lbl = @Gtk.Label::new(str="Cascade")
+    let btn = @Gtk.Button::new_with_label("Action")
+    let vbox = @Gtk.Box::new(@Gtk.Orientation::Vertical, 6)
+      ..append(lbl)
+      ..append(btn)
+    let first = vbox.get_first_child().unwrap()
+    let second = first.get_next_sibling().unwrap()
+    assert_eq(first.as_gobject(), lbl.as_gobject())
+    assert_eq(second.as_gobject(), btn.as_gobject())
+    assert_eq(vbox.get_last_child().unwrap().as_gobject(), btn.as_gobject())
+
+    // 3. Custom GListModel subclass passed directly into Gtk.SingleSelection
+    let raw = @GtkRuntime.new_object(gtype).unwrap()
+    backing.set(raw.addr(), ["first-custom", "second-custom"])
+    let custom_model : @Gio.ListModel = @GtkRuntime.cast(raw).unwrap()
+    let sel = @Gtk.SingleSelection::from_gobject(
+      @GtkRuntime.new_object(@Gtk.SingleSelection::static_gtype()).unwrap(),
+    )
+    sel.set_model(model=custom_model)
+    let selected : @Gtk.StringObject = @GtkRuntime.cast(
+      sel.get_selected_item().unwrap(),
+    ).unwrap()
+    assert_eq(selected.get_string(), "first-custom")
+  }
+
+  scope()
+  let _ = @GtkRuntime.main_iterate_pending()
+  assert_eq(@GtkRuntime.live_closures(), before_cls)
+  assert_eq(@GtkRuntime.live_gobjects(), before_obj)
+}

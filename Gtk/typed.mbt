@@ -50,17 +50,37 @@ pub fn StringList::at(self : StringList, index : Int) -> String? {
 }
 
 ///|
-/// `Iter` over the strings in `self`.
+/// Replace the string at `index` (`list[i] = value`); ignores out-of-bounds indices.
+#alias("_[_]=_")
+pub fn StringList::set(
+  self : StringList,
+  index : Int,
+  value : String,
+) -> Unit {
+  if index >= 0 && index < self.length() {
+    self.splice(index.reinterpret_as_uint(), 1U, additions=[value])
+  }
+}
+
+///|
+/// Lazy `Iter` over the strings in `self`.
 pub fn StringList::iter(self : StringList) -> Iter[String] {
   let n = self.get_n_items()
-  let out : Array[String] = Array(capacity=n.reinterpret_as_int())
-  for i = 0U; i < n; i = i + 1U {
-    match self.get_string(i) {
-      Some(s) => out.push(s)
-      None => ()
-    }
-  }
-  out.iter()
+  let mut i = 0U
+  Iter::new(
+    fn() {
+      while i < n {
+        let cur = i
+        i = i + 1U
+        match self.get_string(cur) {
+          Some(s) => return Some(s)
+          None => ()
+        }
+      }
+      None
+    },
+    size_hint=n.reinterpret_as_int(),
+  )
 }
 
 ///|

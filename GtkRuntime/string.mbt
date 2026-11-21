@@ -144,6 +144,10 @@ pub fn gvariant_get_string(h : BoxedHandle) -> String {
 extern "C" fn linux_keep_alive_bytes_ffi(b : Bytes) -> Unit = "linux_keep_alive"
 
 ///|
+#borrow(buf)
+extern "C" fn linux_keep_alive_fixed_bytes_ffi(buf : FixedArray[Byte]) -> Unit = "linux_keep_alive"
+
+///|
 extern "C" fn linux_null_bytes_ffi() -> Bytes = "linux_null_bytes"
 
 ///|
@@ -155,6 +159,12 @@ fn keep_alive_bytes_internal(b : Bytes) -> Unit {
 /// Keep `b` alive across `#borrow` FFI calls.
 pub fn keep_alive_bytes(b : Bytes) -> Unit {
   linux_keep_alive_bytes_ffi(b)
+}
+
+///|
+/// Keep `buf` alive across `#borrow` FFI calls.
+pub fn keep_alive_fixed_bytes(buf : FixedArray[Byte]) -> Unit {
+  linux_keep_alive_fixed_bytes_ffi(buf)
 }
 
 ///|

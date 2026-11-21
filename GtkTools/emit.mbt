@@ -1538,7 +1538,11 @@ fn emit_async_method(
         keep_lines.push("  @GtkRuntime.keep_alive_bytes(\{vname})")
       }
       TGObject(_, _) => {
-        if p.nullable {
+        if am.cancellable_idx is Some(ci) && ci == i && p.nullable {
+          mbt_buf.write_string(
+            "  let \{vname} = match \{p.name} {\n    Some(c) => @GtkRuntime.IsGObject::as_gobject(c)\n    None => @GtkRuntime.new_cancellable()\n  }\n",
+          )
+        } else if p.nullable {
           mbt_buf.write_string(
             "  let \{vname} = @GtkRuntime.gobject_or_none(\{p.name}.map(fn(x) { @GtkRuntime.IsGObject::as_gobject(x) }))\n",
           )
@@ -1574,18 +1578,8 @@ fn emit_async_method(
     mbt_buf.write_char('\n')
   }
   match am.cancellable_idx {
-    Some(ci) => {
-      let cp = am.params[ci]
-      if cp.nullable {
-        mbt_buf.write_string(
-          "  let res = match \{cp.name} {\n    Some(c) => box_.wait(cancellable=@GtkRuntime.IsGObject::as_gobject(c))\n    None => box_.wait()\n  }\n",
-        )
-      } else {
-        mbt_buf.write_string(
-          "  let res = box_.wait(cancellable=@GtkRuntime.IsGObject::as_gobject(\{cp.name}))\n",
-        )
-      }
-    }
+    Some(ci) =>
+      mbt_buf.write_string("  let res = box_.wait(cancellable=arg_\{ci})\n")
     None => mbt_buf.write_string("  let res = box_.wait()\n")
   }
   if am.ret_ty is TUnit {
@@ -1603,6 +1597,124 @@ fn emit_async_method(
 }
 
 ///|
+fn is_i32_signal_ty(ty : MbtTypeKind) -> Bool {
+  ty is TI32 || ty is TEnum(_, _)
+}
+
+///|
+fn is_u32_signal_ty(ty : MbtTypeKind) -> Bool {
+  ty is TU32 || ty is TBitfield(_, _)
+}
+
+///|
+fn is_gobj_signal_ty(ty : MbtTypeKind) -> Bool {
+  ty is TGObject(_, _)
+}
+
+///|
+fn shared_signal_connect_sym(sig : ResolvedSignal) -> String? {
+  let is_bool_ret = match sig.ret_ty {
+    TBool => true
+    TUnit => false
+    _ => return None
+  }
+  match sig.params {
+    [] =>
+      Some(
+        if is_bool_ret {
+          "linux_sig_connect_bool"
+        } else {
+          "linux_sig_connect_void"
+        },
+      )
+    [p0] =>
+      if is_gobj_signal_ty(p0.ty) {
+        Some(
+          if is_bool_ret {
+            "linux_sig_connect_bool_obj"
+          } else {
+            "linux_sig_connect_void_obj"
+          },
+        )
+      } else if p0.ty is TString(_) {
+        if is_bool_ret {
+          if p0.nullable {
+            None
+          } else {
+            Some("linux_sig_connect_bool_str")
+          }
+        } else if p0.nullable {
+          Some("linux_sig_connect_void_str_opt")
+        } else {
+          Some("linux_sig_connect_void_str")
+        }
+      } else if !is_bool_ret {
+        if p0.ty is TBool {
+          Some("linux_sig_connect_void_bool")
+        } else if is_i32_signal_ty(p0.ty) {
+          Some("linux_sig_connect_void_i32")
+        } else if is_u32_signal_ty(p0.ty) {
+          Some("linux_sig_connect_void_u32")
+        } else if p0.ty is TF64 {
+          Some("linux_sig_connect_void_f64")
+        } else {
+          None
+        }
+      } else {
+        None
+      }
+    [p0, p1] =>
+      if is_gobj_signal_ty(p0.ty) && is_gobj_signal_ty(p1.ty) {
+        Some(
+          if is_bool_ret {
+            "linux_sig_connect_bool_obj_obj"
+          } else {
+            "linux_sig_connect_void_obj_obj"
+          },
+        )
+      } else if is_gobj_signal_ty(p0.ty) && is_i32_signal_ty(p1.ty) {
+        Some(
+          if is_bool_ret {
+            "linux_sig_connect_bool_obj_i32"
+          } else {
+            "linux_sig_connect_void_obj_i32"
+          },
+        )
+      } else if is_gobj_signal_ty(p0.ty) && is_u32_signal_ty(p1.ty) {
+        Some(
+          if is_bool_ret {
+            "linux_sig_connect_bool_obj_u32"
+          } else {
+            "linux_sig_connect_void_obj_u32"
+          },
+        )
+      } else if !is_bool_ret {
+        if is_i32_signal_ty(p0.ty) && is_i32_signal_ty(p1.ty) {
+          Some("linux_sig_connect_void_i32_i32")
+        } else if p0.ty is TF64 && p1.ty is TF64 {
+          Some("linux_sig_connect_void_f64_f64")
+        } else if is_i32_signal_ty(p0.ty) && is_gobj_signal_ty(p1.ty) {
+          Some("linux_sig_connect_void_i32_obj")
+        } else {
+          None
+        }
+      } else {
+        None
+      }
+    [p0, p1, p2] =>
+      if !is_bool_ret &&
+        is_u32_signal_ty(p0.ty) &&
+        is_u32_signal_ty(p1.ty) &&
+        is_u32_signal_ty(p2.ty) {
+        Some("linux_sig_connect_void_u32_u32_u32")
+      } else {
+        None
+      }
+    _ => None
+  }
+}
+
+///|
 fn emit_signal_trampoline_c(
   cur_pkg : String,
   c_proto_buf : StringBuilder,
@@ -1612,6 +1724,10 @@ fn emit_signal_trampoline_c(
   sig : ResolvedSignal,
 ) -> (String, String) {
   let key = signal_sig_key(sig)
+  match shared_signal_connect_sym(sig) {
+    Some(shared_sym) => return (key, shared_sym)
+    None => ()
+  }
   let c_conn = "mbt_\{cur_pkg.to_lower()}_connect_\{key}"
   let c_tramp = "mbt_\{cur_pkg.to_lower()}_tramp_\{key}"
   if emitted_sigs.contains(key) {

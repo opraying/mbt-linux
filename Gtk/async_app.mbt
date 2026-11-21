@@ -4,6 +4,44 @@
 /// Gio IO, and UI updates on the GTK main thread without polling or callback hell.
 
 ///|
+async fn Application::run_async_loop(
+  self : Application,
+  on_activate : async (Application, @GtkRuntime.AsyncScope) -> Unit,
+) -> Unit raise @GtkRuntime.GError {
+  ignore(self.register())
+  self.hold()
+  defer self.release()
+  let quit_cond = @GtkRuntime.AsyncCond::new()
+  let closed : Ref[Bool] = { val: false }
+  let sid_rm = self.connect_window_removed(fn(app, _win) {
+    if app.get_windows().is_empty() {
+      closed.val = true
+      quit_cond.broadcast()
+    }
+  })
+  let sid_sd = self.connect_shutdown(fn(_app) {
+    closed.val = true
+    quit_cond.broadcast()
+  })
+  defer {
+    @GtkRuntime.disconnect(self, sid_rm)
+    @GtkRuntime.disconnect(self, sid_sd)
+  }
+  try {
+    @GtkRuntime.with_async_scope(async fn(scope) {
+      on_activate(self, scope)
+      while !closed.val && !self.get_windows().is_empty() {
+        quit_cond.wait()
+      }
+      scope.return_immediately()
+    })
+  } catch {
+    @GtkRuntime.GError::Failed(_) as e => raise e
+    e => abort("Gtk.Application::run_async unexpected error: \{e}")
+  }
+}
+
+///|
 /// Run a GTK `Application` driven by `@GtkRuntime.GLibMainLoopDriver`.
 /// Registers `self`, executes `on_activate(self, scope)` on the main thread,
 /// keeps the scope alive until all application windows close (or `shutdown`),
@@ -13,38 +51,24 @@ pub fn Application::run_async(
   on_activate : async (Application, @GtkRuntime.AsyncScope) -> Unit,
 ) -> Unit {
   @GtkRuntime.run_async_with_glib(async fn() {
-    try {
-      ignore(self.register())
-    } catch {
-      e => abort("Gtk.Application::register failed: \{e}")
+    self.run_async_loop(on_activate) catch {
+      e => abort("Gtk.Application::run_async failed: \{e}")
     }
-    self.hold()
-    defer self.release()
-    let quit_cond = @GtkRuntime.AsyncCond::new()
-    let closed : Ref[Bool] = { val: false }
-    let sid_rm = self.connect_window_removed(fn(app, _win) {
-      if app.get_windows().is_empty() {
-        closed.val = true
-        quit_cond.broadcast()
-      }
-    })
-    let sid_sd = self.connect_shutdown(fn(_app) {
-      closed.val = true
-      quit_cond.broadcast()
-    })
-    defer {
-      @GtkRuntime.disconnect(self, sid_rm)
-      @GtkRuntime.disconnect(self, sid_sd)
-    }
-    @GtkRuntime.with_async_scope(async fn(scope) {
-      on_activate(self, scope)
-      while !closed.val && !self.get_windows().is_empty() {
-        quit_cond.wait()
-      }
-      scope.return_immediately()
-    })
   })
   @GtkRuntime.pump_glib_events_ms(0)
+}
+
+///|
+/// Fallible variant of `Application::run_async` that propagates `@GtkRuntime.GError`
+/// raised during registration or `on_activate` back to the caller.
+pub fn Application::try_run_async(
+  self : Application,
+  on_activate : async (Application, @GtkRuntime.AsyncScope) -> Unit raise @GtkRuntime.GError,
+) -> Unit raise @GtkRuntime.GError {
+  defer @GtkRuntime.pump_glib_events_ms(0)
+  @GtkRuntime.try_run_async(async fn() raise @GtkRuntime.GError {
+    self.run_async_loop(async fn(app, scope) { on_activate(app, scope) })
+  })
 }
 
 ///|
@@ -64,12 +88,19 @@ pub fn Button::on_clicked_async(
 ///|
 /// Bridge `Button::clicked` signals into an `AsyncQueue[Button]` for
 /// pull-based `while true { let btn = clicks.get() ... }` event loops.
+/// When `capacity` is provided, uses a bounded `discard_oldest(capacity)` queue;
+/// automatically closes the queue when `self` is disposed.
 pub fn Button::clicks_stream(
   self : Button,
+  capacity? : Int,
 ) -> (@GtkRuntime.AsyncQueue[Button], @GtkRuntime.SignalHandlerId) {
-  let q : @GtkRuntime.AsyncQueue[Button] = @GtkRuntime.AsyncQueue::unbounded()
+  let q : @GtkRuntime.AsyncQueue[Button] = match capacity {
+    Some(cap) => @GtkRuntime.AsyncQueue::discard_oldest(cap)
+    None => @GtkRuntime.AsyncQueue::unbounded()
+  }
   let sid = self.connect_clicked(fn(btn) {
     ignore(try { q.try_put(btn) } catch { _ => false })
   })
+  @GtkRuntime.on_dispose_weak(self, fn() { q.close() })
   (q, sid)
 }

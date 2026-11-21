@@ -51,6 +51,7 @@ void *g_bytes_ref(void *bytes);
 void g_bytes_unref(void *bytes);
 size_t g_bytes_get_type(void);
 const char *g_variant_get_string(void *value, size_t *length);
+void *g_cancellable_new(void);
 void g_cancellable_cancel(void *cancellable);
 unsigned long g_signal_connect_data(void *instance, const char *signal,
                                     void *handler, void *data,
@@ -587,6 +588,12 @@ size_t linux_bytes_len(moonbit_bytes_t b) {
   return (size_t)Moonbit_array_length(b);
 }
 
+MOONBIT_FFI_EXPORT void *linux_fixed_bytes_ptr(void *arr) { return arr; }
+
+MOONBIT_FFI_EXPORT size_t linux_fixed_bytes_len(void *arr) {
+  return arr != NULL ? (size_t)Moonbit_array_length(arr) : 0;
+}
+
 static moonbit_string_t linux_null_string_obj = NULL;
 
 MOONBIT_FFI_EXPORT moonbit_string_t linux_null_string(void) {
@@ -1009,6 +1016,34 @@ MOONBIT_FFI_EXPORT void linux_signal_bind_lifetime(void *source_wrapped,
   g_object_weak_ref(source, linux_weak_watch_source_gone, w);
 }
 
+static void linux_weak_notify_cb(void *data, void *where_obj_was) {
+  (void)where_obj_was;
+  linux_cb *cb = (linux_cb *)data;
+  if (cb == NULL) {
+    return;
+  }
+  {
+    LINUX_GIL_HOLD_SCOPE;
+    void *closure = cb->closure;
+    if (closure != NULL) {
+      moonbit_incref(closure);
+      ((void (*)(void *))cb->invoke)(closure);
+      moonbit_decref(closure);
+    }
+  }
+  linux_cb_destroy_notify(cb);
+}
+
+MOONBIT_FFI_EXPORT void linux_object_weak_notify(void *wrapped, void *invoke,
+                                                 void *closure) {
+  void *obj = linux_unwrap_gobject(wrapped);
+  if (obj == NULL || invoke == NULL || closure == NULL) {
+    return;
+  }
+  linux_cb *cb = linux_cb_new(invoke, closure);
+  g_object_weak_ref(obj, linux_weak_notify_cb, cb);
+}
+
 /* Emit a signal that has no arguments and no return value. */
 MOONBIT_FFI_EXPORT void linux_signal_emit_void(void *wrapped,
                                                moonbit_string_t detailed) {
@@ -1129,6 +1164,342 @@ MOONBIT_FFI_EXPORT uint64_t linux_connect_bool(void *wrapped,
   return linux_signal_connect(wrapped, name, (void *)linux_tramp_bool, invoke,
                               closure, after);
 }
+
+/* --- Shared signal trampolines for GtkTools (pass wrapped `a_self`) ----- */
+#define LINUX_SIG_CONNECT_FN(shape, tramp)                                     \
+  MOONBIT_FFI_EXPORT uint64_t linux_sig_connect_##shape(                       \
+      void *wrapped, moonbit_string_t name, void *invoke, void *closure,       \
+      int32_t after) {                                                         \
+    return linux_signal_connect(wrapped, name, (void *)(tramp), invoke,        \
+                                closure, after);                               \
+  }
+
+static void linux_sig_tramp_void(void *inst, void *data) {
+  LINUX_GIL_HOLD_SCOPE;
+  void *closure = linux_cb_closure(data);
+  if (closure == NULL) {
+    return;
+  }
+  void *a_self = linux_wrap_gobject_none(inst);
+  moonbit_incref(closure);
+  ((void (*)(void *, void *))linux_cb_invoke(data))(closure, a_self);
+  moonbit_decref(closure);
+}
+LINUX_SIG_CONNECT_FN(void, linux_sig_tramp_void)
+
+static int linux_sig_tramp_bool(void *inst, void *data) {
+  LINUX_GIL_HOLD_SCOPE;
+  void *closure = linux_cb_closure(data);
+  if (closure == NULL) {
+    return 0;
+  }
+  void *a_self = linux_wrap_gobject_none(inst);
+  moonbit_incref(closure);
+  int r = ((int32_t (*)(void *, void *))linux_cb_invoke(data))(closure, a_self);
+  moonbit_decref(closure);
+  return r;
+}
+LINUX_SIG_CONNECT_FN(bool, linux_sig_tramp_bool)
+
+static void linux_sig_tramp_void_obj(void *inst, void *p_0, void *data) {
+  LINUX_GIL_HOLD_SCOPE;
+  void *closure = linux_cb_closure(data);
+  if (closure == NULL) {
+    return;
+  }
+  void *a_self = linux_wrap_gobject_none(inst);
+  void *a_0 = linux_wrap_gobject_none(p_0);
+  moonbit_incref(closure);
+  ((void (*)(void *, void *, void *))linux_cb_invoke(data))(closure, a_self,
+                                                             a_0);
+  moonbit_decref(closure);
+}
+LINUX_SIG_CONNECT_FN(void_obj, linux_sig_tramp_void_obj)
+
+static int linux_sig_tramp_bool_obj(void *inst, void *p_0, void *data) {
+  LINUX_GIL_HOLD_SCOPE;
+  void *closure = linux_cb_closure(data);
+  if (closure == NULL) {
+    return 0;
+  }
+  void *a_self = linux_wrap_gobject_none(inst);
+  void *a_0 = linux_wrap_gobject_none(p_0);
+  moonbit_incref(closure);
+  int r = ((int32_t (*)(void *, void *, void *))linux_cb_invoke(data))(
+      closure, a_self, a_0);
+  moonbit_decref(closure);
+  return r;
+}
+LINUX_SIG_CONNECT_FN(bool_obj, linux_sig_tramp_bool_obj)
+
+static void linux_sig_tramp_void_str(void *inst, const char *p_0, void *data) {
+  LINUX_GIL_HOLD_SCOPE;
+  void *closure = linux_cb_closure(data);
+  if (closure == NULL) {
+    return;
+  }
+  void *a_self = linux_wrap_gobject_none(inst);
+  moonbit_string_t a_0 = linux_utf8_to_string_nonnull(p_0, 0);
+  moonbit_incref(closure);
+  ((void (*)(void *, void *, moonbit_string_t))linux_cb_invoke(data))(
+      closure, a_self, a_0);
+  moonbit_decref(closure);
+}
+LINUX_SIG_CONNECT_FN(void_str, linux_sig_tramp_void_str)
+
+static void linux_sig_tramp_void_str_opt(void *inst, const char *p_0,
+                                         void *data) {
+  LINUX_GIL_HOLD_SCOPE;
+  void *closure = linux_cb_closure(data);
+  if (closure == NULL) {
+    return;
+  }
+  void *a_self = linux_wrap_gobject_none(inst);
+  moonbit_string_t a_0 = linux_utf8_to_string(p_0, 0);
+  moonbit_incref(closure);
+  ((void (*)(void *, void *, moonbit_string_t))linux_cb_invoke(data))(
+      closure, a_self, a_0);
+  moonbit_decref(closure);
+}
+LINUX_SIG_CONNECT_FN(void_str_opt, linux_sig_tramp_void_str_opt)
+
+static int linux_sig_tramp_bool_str(void *inst, const char *p_0, void *data) {
+  LINUX_GIL_HOLD_SCOPE;
+  void *closure = linux_cb_closure(data);
+  if (closure == NULL) {
+    return 0;
+  }
+  void *a_self = linux_wrap_gobject_none(inst);
+  moonbit_string_t a_0 = linux_utf8_to_string_nonnull(p_0, 0);
+  moonbit_incref(closure);
+  int r = ((int32_t (*)(void *, void *, moonbit_string_t))linux_cb_invoke(
+      data))(closure, a_self, a_0);
+  moonbit_decref(closure);
+  return r;
+}
+LINUX_SIG_CONNECT_FN(bool_str, linux_sig_tramp_bool_str)
+
+static void linux_sig_tramp_void_bool(void *inst, int p_0, void *data) {
+  LINUX_GIL_HOLD_SCOPE;
+  void *closure = linux_cb_closure(data);
+  if (closure == NULL) {
+    return;
+  }
+  void *a_self = linux_wrap_gobject_none(inst);
+  int32_t a_0 = p_0 ? 1 : 0;
+  moonbit_incref(closure);
+  ((void (*)(void *, void *, int32_t))linux_cb_invoke(data))(closure, a_self,
+                                                              a_0);
+  moonbit_decref(closure);
+}
+LINUX_SIG_CONNECT_FN(void_bool, linux_sig_tramp_void_bool)
+
+static void linux_sig_tramp_void_i32(void *inst, int p_0, void *data) {
+  LINUX_GIL_HOLD_SCOPE;
+  void *closure = linux_cb_closure(data);
+  if (closure == NULL) {
+    return;
+  }
+  void *a_self = linux_wrap_gobject_none(inst);
+  moonbit_incref(closure);
+  ((void (*)(void *, void *, int32_t))linux_cb_invoke(data))(closure, a_self,
+                                                              (int32_t)p_0);
+  moonbit_decref(closure);
+}
+LINUX_SIG_CONNECT_FN(void_i32, linux_sig_tramp_void_i32)
+
+static void linux_sig_tramp_void_u32(void *inst, unsigned p_0, void *data) {
+  LINUX_GIL_HOLD_SCOPE;
+  void *closure = linux_cb_closure(data);
+  if (closure == NULL) {
+    return;
+  }
+  void *a_self = linux_wrap_gobject_none(inst);
+  moonbit_incref(closure);
+  ((void (*)(void *, void *, uint32_t))linux_cb_invoke(data))(closure, a_self,
+                                                               (uint32_t)p_0);
+  moonbit_decref(closure);
+}
+LINUX_SIG_CONNECT_FN(void_u32, linux_sig_tramp_void_u32)
+
+static void linux_sig_tramp_void_f64(void *inst, double p_0, void *data) {
+  LINUX_GIL_HOLD_SCOPE;
+  void *closure = linux_cb_closure(data);
+  if (closure == NULL) {
+    return;
+  }
+  void *a_self = linux_wrap_gobject_none(inst);
+  moonbit_incref(closure);
+  ((void (*)(void *, void *, double))linux_cb_invoke(data))(closure, a_self,
+                                                             p_0);
+  moonbit_decref(closure);
+}
+LINUX_SIG_CONNECT_FN(void_f64, linux_sig_tramp_void_f64)
+
+static void linux_sig_tramp_void_obj_obj(void *inst, void *p_0, void *p_1,
+                                         void *data) {
+  LINUX_GIL_HOLD_SCOPE;
+  void *closure = linux_cb_closure(data);
+  if (closure == NULL) {
+    return;
+  }
+  void *a_self = linux_wrap_gobject_none(inst);
+  void *a_0 = linux_wrap_gobject_none(p_0);
+  void *a_1 = linux_wrap_gobject_none(p_1);
+  moonbit_incref(closure);
+  ((void (*)(void *, void *, void *, void *))linux_cb_invoke(data))(
+      closure, a_self, a_0, a_1);
+  moonbit_decref(closure);
+}
+LINUX_SIG_CONNECT_FN(void_obj_obj, linux_sig_tramp_void_obj_obj)
+
+static int linux_sig_tramp_bool_obj_obj(void *inst, void *p_0, void *p_1,
+                                        void *data) {
+  LINUX_GIL_HOLD_SCOPE;
+  void *closure = linux_cb_closure(data);
+  if (closure == NULL) {
+    return 0;
+  }
+  void *a_self = linux_wrap_gobject_none(inst);
+  void *a_0 = linux_wrap_gobject_none(p_0);
+  void *a_1 = linux_wrap_gobject_none(p_1);
+  moonbit_incref(closure);
+  int r = ((int32_t (*)(void *, void *, void *, void *))linux_cb_invoke(data))(
+      closure, a_self, a_0, a_1);
+  moonbit_decref(closure);
+  return r;
+}
+LINUX_SIG_CONNECT_FN(bool_obj_obj, linux_sig_tramp_bool_obj_obj)
+
+static void linux_sig_tramp_void_obj_i32(void *inst, void *p_0, int p_1,
+                                         void *data) {
+  LINUX_GIL_HOLD_SCOPE;
+  void *closure = linux_cb_closure(data);
+  if (closure == NULL) {
+    return;
+  }
+  void *a_self = linux_wrap_gobject_none(inst);
+  void *a_0 = linux_wrap_gobject_none(p_0);
+  moonbit_incref(closure);
+  ((void (*)(void *, void *, void *, int32_t))linux_cb_invoke(data))(
+      closure, a_self, a_0, (int32_t)p_1);
+  moonbit_decref(closure);
+}
+LINUX_SIG_CONNECT_FN(void_obj_i32, linux_sig_tramp_void_obj_i32)
+
+static void linux_sig_tramp_void_obj_u32(void *inst, void *p_0, unsigned p_1,
+                                         void *data) {
+  LINUX_GIL_HOLD_SCOPE;
+  void *closure = linux_cb_closure(data);
+  if (closure == NULL) {
+    return;
+  }
+  void *a_self = linux_wrap_gobject_none(inst);
+  void *a_0 = linux_wrap_gobject_none(p_0);
+  moonbit_incref(closure);
+  ((void (*)(void *, void *, void *, uint32_t))linux_cb_invoke(data))(
+      closure, a_self, a_0, (uint32_t)p_1);
+  moonbit_decref(closure);
+}
+LINUX_SIG_CONNECT_FN(void_obj_u32, linux_sig_tramp_void_obj_u32)
+
+static int linux_sig_tramp_bool_obj_i32(void *inst, void *p_0, int p_1,
+                                        void *data) {
+  LINUX_GIL_HOLD_SCOPE;
+  void *closure = linux_cb_closure(data);
+  if (closure == NULL) {
+    return 0;
+  }
+  void *a_self = linux_wrap_gobject_none(inst);
+  void *a_0 = linux_wrap_gobject_none(p_0);
+  moonbit_incref(closure);
+  int r =
+      ((int32_t (*)(void *, void *, void *, int32_t))linux_cb_invoke(data))(
+          closure, a_self, a_0, (int32_t)p_1);
+  moonbit_decref(closure);
+  return r;
+}
+LINUX_SIG_CONNECT_FN(bool_obj_i32, linux_sig_tramp_bool_obj_i32)
+
+static int linux_sig_tramp_bool_obj_u32(void *inst, void *p_0, unsigned p_1,
+                                        void *data) {
+  LINUX_GIL_HOLD_SCOPE;
+  void *closure = linux_cb_closure(data);
+  if (closure == NULL) {
+    return 0;
+  }
+  void *a_self = linux_wrap_gobject_none(inst);
+  void *a_0 = linux_wrap_gobject_none(p_0);
+  moonbit_incref(closure);
+  int r =
+      ((int32_t (*)(void *, void *, void *, uint32_t))linux_cb_invoke(data))(
+          closure, a_self, a_0, (uint32_t)p_1);
+  moonbit_decref(closure);
+  return r;
+}
+LINUX_SIG_CONNECT_FN(bool_obj_u32, linux_sig_tramp_bool_obj_u32)
+
+static void linux_sig_tramp_void_i32_i32(void *inst, int p_0, int p_1,
+                                         void *data) {
+  LINUX_GIL_HOLD_SCOPE;
+  void *closure = linux_cb_closure(data);
+  if (closure == NULL) {
+    return;
+  }
+  void *a_self = linux_wrap_gobject_none(inst);
+  moonbit_incref(closure);
+  ((void (*)(void *, void *, int32_t, int32_t))linux_cb_invoke(data))(
+      closure, a_self, (int32_t)p_0, (int32_t)p_1);
+  moonbit_decref(closure);
+}
+LINUX_SIG_CONNECT_FN(void_i32_i32, linux_sig_tramp_void_i32_i32)
+
+static void linux_sig_tramp_void_f64_f64(void *inst, double p_0, double p_1,
+                                         void *data) {
+  LINUX_GIL_HOLD_SCOPE;
+  void *closure = linux_cb_closure(data);
+  if (closure == NULL) {
+    return;
+  }
+  void *a_self = linux_wrap_gobject_none(inst);
+  moonbit_incref(closure);
+  ((void (*)(void *, void *, double, double))linux_cb_invoke(data))(
+      closure, a_self, p_0, p_1);
+  moonbit_decref(closure);
+}
+LINUX_SIG_CONNECT_FN(void_f64_f64, linux_sig_tramp_void_f64_f64)
+
+static void linux_sig_tramp_void_i32_obj(void *inst, int p_0, void *p_1,
+                                         void *data) {
+  LINUX_GIL_HOLD_SCOPE;
+  void *closure = linux_cb_closure(data);
+  if (closure == NULL) {
+    return;
+  }
+  void *a_self = linux_wrap_gobject_none(inst);
+  void *a_1 = linux_wrap_gobject_none(p_1);
+  moonbit_incref(closure);
+  ((void (*)(void *, void *, int32_t, void *))linux_cb_invoke(data))(
+      closure, a_self, (int32_t)p_0, a_1);
+  moonbit_decref(closure);
+}
+LINUX_SIG_CONNECT_FN(void_i32_obj, linux_sig_tramp_void_i32_obj)
+
+static void linux_sig_tramp_void_u32_u32_u32(void *inst, unsigned p_0,
+                                             unsigned p_1, unsigned p_2,
+                                             void *data) {
+  LINUX_GIL_HOLD_SCOPE;
+  void *closure = linux_cb_closure(data);
+  if (closure == NULL) {
+    return;
+  }
+  void *a_self = linux_wrap_gobject_none(inst);
+  moonbit_incref(closure);
+  ((void (*)(void *, void *, uint32_t, uint32_t, uint32_t))linux_cb_invoke(
+      data))(closure, a_self, (uint32_t)p_0, (uint32_t)p_1, (uint32_t)p_2);
+  moonbit_decref(closure);
+}
+LINUX_SIG_CONNECT_FN(void_u32_u32_u32, linux_sig_tramp_void_u32_u32_u32)
 
 /* Main-loop sources. The callback returns true to keep the source. */
 static int linux_source_tramp(void *data) {
@@ -1772,6 +2143,10 @@ MOONBIT_FFI_EXPORT void *linux_gio_async_box_take_result(void *wrapped) {
   h->box->result_obj = NULL;
   pthread_mutex_unlock(&h->box->mu);
   return linux_wrap_gobject_full(res);
+}
+
+MOONBIT_FFI_EXPORT void *linux_cancellable_new(void) {
+  return linux_wrap_gobject_full(g_cancellable_new());
 }
 
 MOONBIT_FFI_EXPORT void linux_cancellable_cancel(void *wrapped) {

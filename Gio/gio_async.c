@@ -14,6 +14,8 @@ void linux_gil_restore_ptr(int32_t *token);
                                         unused)) = linux_gil_release()
 
 void *linux_unwrap_gobject(void *wrapped);
+void *linux_fixed_bytes_ptr(void *arr);
+size_t linux_fixed_bytes_len(void *arr);
 void linux_stash_gerror(void *gerror);
 void g_free(void *mem);
 
@@ -23,6 +25,8 @@ int g_file_load_contents_finish(void *file, void *res, char **contents,
                                 size_t *length, char **etag_out, void **error);
 void g_bus_get(int bus_type, void *cancellable, void *callback,
                void *user_data);
+int64_t g_input_stream_read(void *stream, void *buffer, size_t count,
+                            void *cancellable, void **error);
 
 MOONBIT_FFI_EXPORT void mbt_gio_bus_get_start(int32_t bus_type, void *cancel_h,
                                               uint64_t cb_addr,
@@ -64,4 +68,33 @@ MOONBIT_FFI_EXPORT moonbit_bytes_t mbt_gio_file_load_contents_finish(
   }
   g_free(contents);
   return out;
+}
+
+MOONBIT_FFI_EXPORT int64_t mbt_gio_input_stream_read_into(
+    void *stream_h, void *buf_arr, int32_t offset, int32_t max_len,
+    void *cancel_h) {
+  if (offset < 0 || max_len <= 0) {
+    return 0;
+  }
+  size_t total = linux_fixed_bytes_len(buf_arr);
+  if ((size_t)offset >= total) {
+    return 0;
+  }
+  void *ptr = linux_fixed_bytes_ptr(buf_arr);
+  if (ptr == NULL) {
+    return 0;
+  }
+  size_t avail = total - (size_t)offset;
+  size_t count = (size_t)max_len < avail ? (size_t)max_len : avail;
+  void *stream = linux_unwrap_gobject(stream_h);
+  void *cancel = linux_unwrap_gobject(cancel_h);
+  void *gerr = NULL;
+  int64_t n;
+  {
+    LINUX_GIL_RELEASE_SCOPE;
+    n = g_input_stream_read(stream, (char *)ptr + offset, count, cancel,
+                            &gerr);
+  }
+  linux_stash_gerror(gerr);
+  return n;
 }

@@ -37,4 +37,15 @@ called_from_lib:libXrender.so.1
 called_from_lib:libxcb.so.1
 called_from_lib:libxkbcommon.so.0
 called_from_lib:libappstream.so.5
+called_from_lib:libEGL.so.1
+called_from_lib:libGLESv2.so.2
+called_from_lib:libGL.so.1
+called_from_lib:ld-linux-aarch64.so.1
 called_from_lib:libEGL_mesa.so.0
+called_from_lib:libGLdispatch.so.0
+called_from_lib:libgallium-25.2.8-0ubuntu0.24.04.5.so
+
+# On aarch64 Ubuntu 24.04, uninstrumented libgobject-2.0.so.0's
+# g_type_add_interface_static tail-calls g_rec_mutex_unlock -> pthread_mutex_unlock,
+# so TSan attributes the immediate caller frame to linux_subclass_register.
+mutex:linux_subclass_register

@@ -166,6 +166,112 @@ pub fn Variant::from_tuple(items : Array[Variant]) -> Variant {
 }
 
 ///|
+/// Trait for MoonBit types convertible into a `GLib.Variant`.
+pub(open) trait ToVariant {
+  to_variant(Self) -> Variant
+}
+
+///|
+pub impl ToVariant for Variant with to_variant(self) {
+  self
+}
+
+///|
+pub extend Variant with ToVariant::{to_variant}
+
+///|
+pub impl ToVariant for String with to_variant(self) {
+  Variant::new_string(self)
+}
+
+///|
+pub impl ToVariant for Int with to_variant(self) {
+  Variant::new_int32(self)
+}
+
+///|
+pub impl ToVariant for Int64 with to_variant(self) {
+  Variant::new_int64(self)
+}
+
+///|
+pub impl ToVariant for UInt with to_variant(self) {
+  Variant::new_uint32(self)
+}
+
+///|
+pub impl ToVariant for UInt64 with to_variant(self) {
+  Variant::new_uint64(self)
+}
+
+///|
+pub impl ToVariant for Bool with to_variant(self) {
+  Variant::new_boolean(self)
+}
+
+///|
+pub impl ToVariant for Double with to_variant(self) {
+  Variant::new_double(self)
+}
+
+///|
+pub impl ToVariant for Array[String] with to_variant(self) {
+  Variant::from_strv(self)
+}
+
+///|
+/// Build an `a{sv}` dictionary `GVariant` from heterogeneous `&ToVariant` entries.
+pub fn Variant::dict_of(entries : Array[(String, &ToVariant)]) -> Variant {
+  let b = VariantBuilder::new(VariantType::new("a{sv}"))
+  for pair in entries {
+    let entry = Variant::new_dict_entry(
+      Variant::new_string(pair.0),
+      Variant::new_variant(pair.1.to_variant()),
+    )
+    b.add_value(entry)
+  }
+  b.end()
+}
+
+///|
+/// Build a tuple `GVariant` from heterogeneous `&ToVariant` items
+/// (empty array produces unit `()`).
+pub fn Variant::tuple_of(items : Array[&ToVariant]) -> Variant {
+  if items.is_empty() {
+    return VariantBuilder::new(VariantType::new("()")).end()
+  }
+  let b = VariantBuilder::new(VariantType::new("r"))
+  for item in items {
+    b.add_value(item.to_variant())
+  }
+  b.end()
+}
+
+///|
+/// Trait for MoonBit byte/string sources convertible into `GLib.GBytes`.
+pub(open) trait ToBytes {
+  to_gbytes(Self) -> GBytes
+}
+
+///|
+pub impl ToBytes for GBytes with to_gbytes(self) {
+  self
+}
+
+///|
+pub extend GBytes with ToBytes::{to_gbytes}
+
+///|
+pub impl ToBytes for Bytes with to_gbytes(self) {
+  GBytes::from_bytes(self)
+}
+
+///|
+pub impl ToBytes for String with to_gbytes(self) {
+  GBytes::from_bytes(@GtkRuntime.utf8_bytes(self))
+}
+
+///|
 /// Format `self` using GLib's `g_variant_print` textual syntax.
 pub fn Variant::print_text(
   self : Variant,

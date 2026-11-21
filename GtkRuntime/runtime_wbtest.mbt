@@ -23,6 +23,68 @@ extern "C" fn g_quark_from_string(name : Bytes) -> UInt = "g_quark_from_string"
 extern "C" fn g_error_new_literal(domain : UInt, code : Int, msg : Bytes) -> UInt64 = "g_error_new_literal"
 
 ///|
+extern "C" fn g_list_model_get_item_type_raw(model : UInt64) -> UInt64 = "g_list_model_get_item_type"
+
+///|
+extern "C" fn g_list_model_get_n_items_raw(model : UInt64) -> UInt = "g_list_model_get_n_items"
+
+///|
+extern "C" fn g_list_model_get_item_raw(model : UInt64, pos : UInt) -> UInt64 = "g_list_model_get_item"
+
+///|
+#borrow(path)
+extern "C" fn g_dbus_object_manager_server_new_raw(path : Bytes) -> UInt64 = "g_dbus_object_manager_server_new"
+
+///|
+#borrow(path)
+extern "C" fn g_dbus_object_skeleton_new_raw(path : Bytes) -> UInt64 = "g_dbus_object_skeleton_new"
+
+///|
+#borrow(name)
+extern "C" fn g_signal_lookup_raw(name : Bytes, itype : UInt64) -> UInt = "g_signal_lookup"
+
+///|
+#borrow(val)
+extern "C" fn g_value_init_raw(val : FixedArray[UInt64], gtype : UInt64) -> UInt64 = "g_value_init"
+
+///|
+#borrow(val)
+extern "C" fn g_value_set_object_raw(val : FixedArray[UInt64], obj : UInt64) -> Unit = "g_value_set_object"
+
+///|
+#borrow(val)
+extern "C" fn g_value_unset_raw(val : FixedArray[UInt64]) -> Unit = "g_value_unset"
+
+///|
+#borrow(vals)
+extern "C" fn g_signal_emitv_raw(
+  vals : FixedArray[UInt64],
+  signal_id : UInt,
+  detail : UInt,
+  ret_val : UInt64,
+) -> Unit = "g_signal_emitv"
+
+///|
+#borrow(obj, name, closure)
+extern "C" fn linux_sig_connect_void_test_ffi(
+  obj : GObjectHandle,
+  name : String,
+  invoke : FuncRef[((GObjectHandle) -> Unit, NullableHandle) -> Unit],
+  closure : (GObjectHandle) -> Unit,
+  after : Bool,
+) -> UInt64 = "linux_sig_connect_void"
+
+///|
+#borrow(obj, name, closure)
+extern "C" fn linux_sig_connect_void_u32_u32_u32_test_ffi(
+  obj : GObjectHandle,
+  name : String,
+  invoke : FuncRef[((GObjectHandle, UInt, UInt, UInt) -> Unit, NullableHandle, UInt, UInt, UInt) -> Unit],
+  closure : (GObjectHandle, UInt, UInt, UInt) -> Unit,
+  after : Bool,
+) -> UInt64 = "linux_sig_connect_void_u32_u32_u32"
+
+///|
 /// Raw glib calls take only an address, so the handle must outlive the call:
 /// MoonBit drops a value right after its last use (before the extern runs).
 fn g_simple_action_set_enabled(action : GObjectHandle, enabled : Bool) -> Unit {
@@ -540,4 +602,267 @@ test "signals: connect_void_weak breaks cycle and auto-disconnects with 0 leaks"
   connect_void_weak_run(src_ty, base_objs, base_closures)
   assert_eq(live_closures(), base_closures)
   assert_eq(live_gobjects(), base_objs)
+}
+
+///|
+test "cancellable & fixed bytes keep_alive" {
+  let base_objs = live_gobjects()
+  let base_closures = live_closures()
+  fn scope() -> Unit raise {
+    let c = new_cancellable()
+    assert_eq(c.type_name(), "GCancellable")
+    let cancelled : Ref[Int] = { val: 0 }
+    let sid = connect_void(c, "cancelled", fn() { cancelled.val += 1 })
+    assert_true(sid.is_valid())
+    cancel_cancellable(c)
+    assert_eq(cancelled.val, 1)
+    disconnect(c, sid)
+    let buf : FixedArray[Byte] = [b'a', b'b', b'c']
+    keep_alive_fixed_bytes(buf)
+  }
+  scope()
+  assert_eq(live_closures(), base_closures)
+  assert_eq(live_gobjects(), base_objs)
+}
+
+///|
+test "signals: on_dispose_weak, with_signal, with_signal_blocked, 0 leaks" {
+  let base_objs = live_gobjects()
+  let base_closures = live_closures()
+  let disposed : Ref[Int] = { val: 0 }
+  fn run_weak_scope() -> Unit raise {
+    let o = new_object(g_object_type()).unwrap()
+    on_dispose_weak(o, fn() { disposed.val += 1 })
+    assert_eq(disposed.val, 0)
+    keep_alive_gobject(o)
+  }
+  run_weak_scope()
+  assert_eq(disposed.val, 1)
+  assert_eq(live_closures(), base_closures)
+  assert_eq(live_gobjects(), base_objs)
+
+  let action = new_action("with-sig")
+  let hits : Ref[Int] = { val: 0 }
+  let id = connect_pointer(action, "activate", fn(_p) { hits.val += 1 })
+  with_signal(action, id, fn() raise {
+    assert_true(is_connected(action, id))
+    g_action_activate(action)
+    assert_eq(hits.val, 1)
+    with_signal_blocked(action, id, fn() raise {
+      g_action_activate(action)
+      assert_eq(hits.val, 1)
+    })
+    g_action_activate(action)
+    assert_eq(hits.val, 2)
+  })
+  assert_true(!is_connected(action, id))
+  g_action_activate(action)
+  assert_eq(hits.val, 2)
+  keep_alive_gobject(action)
+  assert_eq(live_closures(), base_closures)
+  assert_eq(live_gobjects(), base_objs)
+}
+
+///|
+fn connect_notify_weak_helper(
+  source : GObjectHandle,
+  fired : Ref[Int],
+) -> SignalHandlerId raise {
+  let target : TObj = { obj: new_object(g_object_type()).unwrap() }
+  let id = connect_notify_weak(source, "enabled", target, fn(_t) {
+    fired.val += 1
+  })
+  assert_true(id.is_valid())
+  set_property_bool(source, "enabled", false)
+  assert_eq(fired.val, 1)
+  keep_alive_gobject(IsGObject::as_gobject(target))
+  id
+}
+
+///|
+fn emit_object_added(server : GObjectHandle, skel : GObjectHandle) -> Unit {
+  let mgr_ty = GType::from_name("GDBusObjectManager").unwrap().raw()
+  let sig_id = g_signal_lookup_raw(b"object-added\x00", mgr_ty)
+  let v0 : FixedArray[UInt64] = [0UL, 0UL, 0UL]
+  let v1 : FixedArray[UInt64] = [0UL, 0UL, 0UL]
+  let _ = g_value_init_raw(v0, GType::from_name("GDBusObjectManagerServer").unwrap().raw())
+  g_value_set_object_raw(v0, server.addr())
+  let _ = g_value_init_raw(v1, GType::from_name("GDBusObjectSkeleton").unwrap().raw())
+  g_value_set_object_raw(v1, skel.addr())
+  let vals : FixedArray[UInt64] = [v0[0], v0[1], v0[2], v1[0], v1[1], v1[2]]
+  g_signal_emitv_raw(vals, sig_id, 0U, 0UL)
+  g_value_unset_raw(v0)
+  g_value_unset_raw(v1)
+  keep_alive_gobject(server)
+  keep_alive_gobject(skel)
+}
+
+///|
+fn connect_object_weak_helper(
+  server : GObjectHandle,
+  fired : Ref[Int],
+  seen_obj_addr : Ref[UInt64],
+) -> SignalHandlerId raise {
+  let target : TObj = { obj: new_object(g_object_type()).unwrap() }
+  let id = connect_object_weak(server, "object-added", target, fn(_t, arg) {
+    fired.val += 1
+    match arg {
+      Some(o) => seen_obj_addr.val = o.addr()
+      None => ()
+    }
+  })
+  assert_true(id.is_valid())
+  let skel = wrap_raw_full(g_dbus_object_skeleton_new_raw(b"/org/mbt/Obj1\x00")).unwrap()
+  emit_object_added(server, skel)
+  assert_eq(fired.val, 1)
+  assert_eq(seen_obj_addr.val, skel.addr())
+  keep_alive_gobject(skel)
+  keep_alive_gobject(IsGObject::as_gobject(target))
+  id
+}
+
+///|
+test "signals: connect_notify_weak and connect_object_weak auto-disconnect, 0 leaks" {
+  let base_objs = live_gobjects()
+  let base_closures = live_closures()
+
+  fn run_notify() -> Unit raise {
+    let source = new_action("notify-weak")
+    let fired : Ref[Int] = { val: 0 }
+    let id = connect_notify_weak_helper(source, fired)
+    assert_true(!is_connected(source, id))
+    set_property_bool(source, "enabled", true)
+    assert_eq(fired.val, 1)
+    keep_alive_gobject(source)
+  }
+  run_notify()
+  assert_eq(live_closures(), base_closures)
+  assert_eq(live_gobjects(), base_objs)
+
+  fn run_obj() -> Unit raise {
+    let server = wrap_raw_full(g_dbus_object_manager_server_new_raw(b"/org/mbt\x00")).unwrap()
+    let fired : Ref[Int] = { val: 0 }
+    let seen : Ref[UInt64] = { val: 0UL }
+    let id = connect_object_weak_helper(server, fired, seen)
+    assert_true(!is_connected(server, id))
+    let skel2 = wrap_raw_full(g_dbus_object_skeleton_new_raw(b"/org/mbt/Obj2\x00")).unwrap()
+    emit_object_added(server, skel2)
+    assert_eq(fired.val, 1)
+    keep_alive_gobject(skel2)
+    keep_alive_gobject(server)
+  }
+  run_obj()
+  assert_eq(live_closures(), base_closures)
+  assert_eq(live_gobjects(), base_objs)
+}
+
+///|
+test "signals: shared linux_sig_connect_* pass wrapped self" {
+  let src_ty = void_signal_source_type()
+  let base_objs = live_gobjects()
+  let base_closures = live_closures()
+  fn run() -> Unit raise {
+    let src = new_object(src_ty).unwrap()
+    let seen_self : Ref[UInt64] = { val: 0UL }
+    let raw_id = linux_sig_connect_void_test_ffi(
+      src,
+      "ping",
+      fn(g, s) { g(adopt_gobject(s).unwrap()) },
+      fn(s) { seen_self.val = s.addr() },
+      false,
+    )
+    let id = SignalHandlerId::from_raw(raw_id)
+    assert_true(id.is_valid())
+    emit_void(src, "ping")
+    assert_eq(seen_self.val, src.addr())
+    disconnect(src, id)
+
+    let store = wrap_raw_full(g_list_store_new(g_object_type().raw())).unwrap()
+    let item = new_object(g_object_type()).unwrap()
+    let got_log : Array[(UInt64, UInt, UInt, UInt)] = []
+    let raw_id2 = linux_sig_connect_void_u32_u32_u32_test_ffi(
+      store,
+      "items-changed",
+      fn(g, s, p, r, a) { g(adopt_gobject(s).unwrap(), p, r, a) },
+      fn(s, p, r, a) { got_log.push((s.addr(), p, r, a)) },
+      false,
+    )
+    let id2 = SignalHandlerId::from_raw(raw_id2)
+    assert_true(id2.is_valid())
+    g_list_store_append(store, item)
+    assert_eq(got_log, [(store.addr(), 0U, 0U, 1U)])
+    disconnect(store, id2)
+  }
+  run()
+  assert_eq(live_closures(), base_closures)
+  assert_eq(live_gobjects(), base_objs)
+}
+
+///|
+test "subclass: on_init, on_dispose, on_finalize, implement_list_model, 0 leaks" {
+  let items : Array[GObjectHandle] = [
+    new_object(g_object_type()).unwrap(),
+    new_object(g_object_type()).unwrap(),
+  ]
+  let init_log : Array[UInt64] = []
+  let dispose_log : Array[UInt64] = []
+  let finalize_log : Array[UInt64] = []
+
+  let ty = match GType::from_name("MbtTestListModel") {
+    Some(t) => t
+    None =>
+      SubclassBuilder::new("MbtTestListModel", g_object_type())
+      .on_init(fn(raw) { init_log.push(raw) })
+      .on_dispose(fn(raw) { dispose_log.push(raw) })
+      .on_finalize(fn(raw) { finalize_log.push(raw) })
+      .implement_list_model(
+        g_object_type(),
+        fn(_model) { items.length().reinterpret_as_uint() },
+        fn(_model, pos) {
+          let i = pos.reinterpret_as_int()
+          if i >= 0 && i < items.length() {
+            Some(items[i])
+          } else {
+            None
+          }
+        },
+      )
+      .register()
+  }
+  assert_true(!ty.is_invalid())
+
+  let before_objs = live_gobjects()
+  let before_closures = live_closures()
+
+  fn run_model() -> UInt64 raise {
+    let model = new_object(ty).unwrap()
+    let raw_addr = model.addr()
+    assert_eq(init_log, [raw_addr])
+    assert_eq(g_list_model_get_item_type_raw(raw_addr), g_object_type().raw())
+    assert_eq(g_list_model_get_n_items_raw(raw_addr), 2U)
+
+    let got0 = wrap_raw_full(g_list_model_get_item_raw(raw_addr, 0U)).unwrap()
+    assert_eq(got0.addr(), items[0].addr())
+    let got2 = wrap_raw_full(g_list_model_get_item_raw(raw_addr, 2U))
+    assert_true(got2 is None)
+
+    let changes : Array[(UInt, UInt, UInt)] = []
+    let sid = connect_u32_u32_u32(model, "items-changed", fn(p, r, a) {
+      changes.push((p, r, a))
+    })
+    assert_true(sid.is_valid())
+    list_model_items_changed(model, 1U, 0U, 2U)
+    assert_eq(changes, [(1U, 0U, 2U)])
+    disconnect(model, sid)
+
+    keep_alive_gobject(got0)
+    keep_alive_gobject(model)
+    raw_addr
+  }
+
+  let addr = run_model()
+  assert_eq(dispose_log, [addr])
+  assert_eq(finalize_log, [addr])
+  assert_eq(live_gobjects(), before_objs)
+  assert_eq(live_closures(), before_closures)
 }

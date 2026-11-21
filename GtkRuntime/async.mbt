@@ -154,6 +154,24 @@ pub fn run_async_with_glib(main : async () -> Unit) -> Unit {
 }
 
 ///|
+/// Run a MoonBit `async` entry point that may raise `GError`, propagating any
+/// error raised out to the synchronous caller.
+pub fn try_run_async(main : async () -> Unit raise GError) -> Unit raise GError {
+  let err : Ref[GError?] = { val: None }
+  run_async_with_glib(async fn() {
+    try {
+      main()
+    } catch {
+      e => err.val = Some(e)
+    }
+  })
+  match err.val {
+    Some(e) => raise e
+    None => ()
+  }
+}
+
+///|
 /// Suspend the current coroutine for `ms` milliseconds.
 pub async fn sleep_ms(ms : Int) -> Unit noraise {
   @async.sleep(ms)
@@ -332,6 +350,16 @@ pub fn[X] AsyncQueue::bounded(capacity : Int) -> AsyncQueue[X] {
 }
 
 ///|
+pub fn[X] AsyncQueue::discard_oldest(capacity : Int) -> AsyncQueue[X] {
+  { inner: @async.Queue(kind=DiscardOldest(capacity)) }
+}
+
+///|
+pub fn[X] AsyncQueue::discard_latest(capacity : Int) -> AsyncQueue[X] {
+  { inner: @async.Queue(kind=DiscardLatest(capacity)) }
+}
+
+///|
 pub async fn[X] AsyncQueue::put(self : AsyncQueue[X], item : X) -> Unit {
   self.inner.put(item)
 }
@@ -498,6 +526,9 @@ extern "C" fn linux_gio_async_box_take_result_ffi(box : GioAsyncBox) -> Nullable
 extern "C" fn linux_keep_alive_async_box_ffi(box : GioAsyncBox) -> Unit = "linux_keep_alive"
 
 ///|
+extern "C" fn linux_cancellable_new_ffi() -> NullableHandle = "linux_cancellable_new"
+
+///|
 #borrow(c)
 extern "C" fn linux_cancellable_cancel_ffi(c : GObjectHandle) -> Unit = "linux_cancellable_cancel"
 
@@ -647,11 +678,37 @@ pub fn GioAsyncBox::retain_userdata(self : GioAsyncBox) -> UInt64 {
 }
 
 ///|
+/// Create a new `GCancellable`.
+pub fn new_cancellable() -> GObjectHandle {
+  adopt_gobject(linux_cancellable_new_ffi()).unwrap()
+}
+
+///|
 /// Trigger cancellation on a `GCancellable`.
 pub fn[T : IsGObject] cancel_cancellable(cancellable : T) -> Unit {
   let h = cancellable.as_gobject()
   linux_cancellable_cancel_ffi(h)
   keep_alive_gobject(h)
+}
+
+///|
+/// Subscribe to a void signal on `source` as an `AsyncQueue[Unit]`.
+/// Automatically closes the queue when `source` is disposed.
+pub fn[S : IsGObject] signal_stream(
+  source : S,
+  detailed_signal : String,
+  capacity? : Int = 64,
+) -> (AsyncQueue[Unit], SignalHandlerId) {
+  let q : AsyncQueue[Unit] = if capacity > 0 {
+    AsyncQueue::discard_oldest(capacity)
+  } else {
+    AsyncQueue::unbounded()
+  }
+  let sid = connect_void(source, detailed_signal, fn() {
+    ignore(try { q.try_put(()) } catch { _ => false })
+  })
+  on_dispose_weak(source, fn() { q.close() })
+  (q, sid)
 }
 
 ///|
