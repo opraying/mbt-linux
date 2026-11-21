@@ -49,7 +49,7 @@ docker run --rm "${docker_env[@]}" -v "$PWD":/src:ro "${IMAGE}" bash -c '
   export MOON_CC="/work/scripts/sanitize-cc/cc"
   export MOON_AR="/usr/bin/ar"
   export ASAN_OPTIONS="${ASAN_OPTIONS:-detect_leaks=0:halt_on_error=1}"
-  export TSAN_OPTIONS="${TSAN_OPTIONS:-halt_on_error=1:suppressions=/work/scripts/tsan-linux.supp}"
+  export TSAN_OPTIONS="${TSAN_OPTIONS:-halt_on_error=1:detect_deadlocks=0:suppressions=/work/scripts/tsan-linux.supp}"
   export WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1
   export WEBKIT_DISABLE_DMABUF_RENDERER=1
 

@@ -80,7 +80,10 @@ def pkg_config_libs(modules, env):
                 env=env,
                 stderr=subprocess.DEVNULL,
             )
-            flags = out.decode().strip()
+            flags = " ".join(
+                t for t in out.decode().split()
+                if t not in ("-Wl,--export-dynamic", "--export-dynamic", "-rdynamic")
+            )
         except (OSError, subprocess.CalledProcessError):
             flags = None
     _cache[key] = flags

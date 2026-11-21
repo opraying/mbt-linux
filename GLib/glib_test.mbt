@@ -38,7 +38,7 @@ test "glib: KeyFile success and GError raise on invalid data" {
   let kf = @GLib.KeyFile::new()
   let data = "[app]\nname=MoonBit\ncount=42\nflag=true\n"
   assert_true(
-    kf.load_from_data(data, data.length().to_uint64(), @GLib.KeyFileFlags::none()),
+    kf.load_from_data(data, data.length().to_uint64()),
   )
   assert_true(kf.has_group("app"))
   assert_eq(kf.get_string("app", "name"), "MoonBit")
@@ -47,7 +47,7 @@ test "glib: KeyFile success and GError raise on invalid data" {
 
   let bad = @GLib.KeyFile::new()
   let err : @GtkRuntime.GError? = try {
-    let _ = bad.load_from_data("not valid ini", 13UL, @GLib.KeyFileFlags::none())
+    let _ = bad.load_from_data("not valid ini", 13UL)
     None
   } catch {
     e => Some(e)
@@ -67,25 +67,19 @@ test "glib: Regex matching and MainLoop quit via timeout" {
     @GLib.Regex::match_simple(
       "[0-9]+",
       "abc123def",
-      @GLib.RegexCompileFlags::default(),
-      @GLib.RegexMatchFlags::default(),
     ),
   )
   assert_true(
     !@GLib.Regex::match_simple(
       "[0-9]+",
       "abcdef",
-      @GLib.RegexCompileFlags::default(),
-      @GLib.RegexMatchFlags::default(),
     ),
   )
   let rx = @GLib.Regex::new(
     "[0-9]+",
-    @GLib.RegexCompileFlags::default(),
-    @GLib.RegexMatchFlags::default(),
   )
   assert_eq(rx.get_pattern(), "[0-9]+")
-  let replaced = rx.replace("a12b", 4L, 0, "X", @GLib.RegexMatchFlags::default())
+  let replaced = rx.replace("a12b", 4L, 0, "X")
   assert_eq(replaced, "aXb")
 
   let ml = @GLib.MainLoop::new(None, false)
@@ -138,11 +132,9 @@ test "glib: GBytes, Variant, Regex::split, KeyFile::load_from_string, GError::ma
     // Array[String] (GStrv) via Regex::split
     let rx = @GLib.Regex::new(
       "[,;]+",
-      @GLib.RegexCompileFlags::default(),
-      @GLib.RegexMatchFlags::default(),
     )
     assert_eq(
-      rx.split("alpha,beta;gamma", @GLib.RegexMatchFlags::default()),
+      rx.split("alpha,beta;gamma"),
       ["alpha", "beta", "gamma"],
     )
 
@@ -199,8 +191,6 @@ test "glib: Variant containers (strv, a{sv} dict, tuple, print) and Regex::repla
     // 4. Regex::replace_eval (scope="call" callback) + MatchInfo::fetch_pos (2-out tuple)
     let rx = @GLib.Regex::new(
       "[0-9]+",
-      @GLib.RegexCompileFlags::default(),
-      @GLib.RegexMatchFlags::default(),
     )
     let mut hits = 0
     let mut first_pos : (Int, Int)? = None

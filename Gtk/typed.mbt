@@ -98,3 +98,136 @@ pub fn add_css_provider_for_display(
 ) -> Unit {
   StyleContext::add_provider_for_display(display, provider, priority)
 }
+
+///|
+/// Start registering a custom `GtkWidget` subclass named `name`.
+pub fn Widget::subclass(name : String) -> @GtkRuntime.SubclassBuilder {
+  @GtkRuntime.SubclassBuilder::new(name, Widget::static_gtype())
+}
+
+///|
+/// Parse a GtkBuilder UI XML definition from a MoonBit `String` using exact UTF-8 byte length.
+pub fn Builder::from_xml(xml : String) -> Builder {
+  let byte_len = @GtkRuntime.utf8_bytes(xml).length().to_int64()
+  Builder::new_from_string(xml, byte_len)
+}
+
+///|
+/// Look up an object by `id` in `self` and downcast it to `T`.
+pub fn[T : @GtkRuntime.GObjectClass] Builder::get(
+  self : Builder,
+  id : String,
+) -> T? {
+  match self.get_object(id) {
+    Some(obj) => @GtkRuntime.cast(obj)
+    None => None
+  }
+}
+
+///|
+/// Type-safe wrapper over `Gtk.SignalListItemFactory` pairing `Item` model objects
+/// with `Widget` row widgets.
+pub struct TypedListItemFactory[Item, Widget] {
+  priv inner : SignalListItemFactory
+  priv _phantom : ((Item, Widget) -> Unit)?
+}
+
+///|
+fn[Item : @GtkRuntime.GObjectClass, Widget : @GtkRuntime.GObjectClass] with_list_item_pair(
+  obj : @GObject.Object,
+  f : (Item, Widget) -> Unit,
+) -> Unit {
+  let list_item : ListItem = @GtkRuntime.cast(obj).unwrap()
+  match (list_item.get_item(), list_item.get_child()) {
+    (Some(raw_item), Some(raw_child)) =>
+      match
+        (
+          (@GtkRuntime.cast(raw_item) : Item?),
+          (@GtkRuntime.cast(raw_child) : Widget?),
+        ) {
+        (Some(item), Some(widget)) => f(item, widget)
+        _ => ()
+      }
+    _ => ()
+  }
+}
+
+///|
+/// Create a `TypedListItemFactory[Item, Widget]` backed by `Gtk.SignalListItemFactory`.
+pub fn[Item : @GtkRuntime.GObjectClass, Widget : IsWidget + @GtkRuntime.GObjectClass] TypedListItemFactory::new(
+  setup~ : () -> Widget,
+  bind~ : (Item, Widget) -> Unit,
+  unbind? : (Item, Widget) -> Unit,
+  teardown? : (Widget) -> Unit,
+) -> TypedListItemFactory[Item, Widget] {
+  let factory = SignalListItemFactory::new()
+  ignore(
+    factory.connect_setup(fn(_f, obj) {
+      let list_item : ListItem = @GtkRuntime.cast(obj).unwrap()
+      list_item.set_child(child=setup())
+    }),
+  )
+  ignore(
+    factory.connect_bind(fn(_f, obj) { with_list_item_pair(obj, bind) }),
+  )
+  match unbind {
+    Some(unbind_fn) =>
+      ignore(
+        factory.connect_unbind(fn(_f, obj) {
+          with_list_item_pair(obj, unbind_fn)
+        }),
+      )
+    None => ()
+  }
+  match teardown {
+    Some(teardown_fn) =>
+      ignore(
+        factory.connect_teardown(fn(_f, obj) {
+          let list_item : ListItem = @GtkRuntime.cast(obj).unwrap()
+          match list_item.get_child() {
+            Some(raw_child) =>
+              match (@GtkRuntime.cast(raw_child) : Widget?) {
+                Some(widget) => teardown_fn(widget)
+                None => ()
+              }
+            None => ()
+          }
+        }),
+      )
+    None => ()
+  }
+  { inner: factory, _phantom: None }
+}
+
+///|
+/// Borrow the underlying `Gtk.ListItemFactory` for use with `ListView` / `GridView`.
+pub fn[Item, Widget] TypedListItemFactory::as_factory(
+  self : TypedListItemFactory[Item, Widget],
+) -> ListItemFactory {
+  ignore(self._phantom)
+  self.inner.as_gtk_list_item_factory()
+}
+
+///|
+/// Create a stateless `@Gio.SimpleAction` named `name`, connect `on_activate`,
+/// and add it to `self`.
+pub fn Application::add_simple_action(
+  self : Application,
+  name : String,
+  on_activate : () -> Unit,
+) -> @Gio.SimpleAction {
+  let act = @Gio.SimpleAction::new(name)
+  ignore(act.connect_activate(fn(_a, _param) { on_activate() }))
+  self.as_gio_action_map().add_action(act)
+  act
+}
+
+///|
+/// Bind a single keyboard accelerator `accel` to `detailed_action` (e.g. `"app.quit"`).
+pub fn Application::set_shortcut(
+  self : Application,
+  detailed_action : String,
+  accel : String,
+) -> Unit {
+  self.set_accels_for_action(detailed_action, [accel])
+}

@@ -433,12 +433,37 @@ fn c_stub_ffi_ret(ty : MbtTypeKind) -> String {
 }
 
 ///|
-fn callable_first_opt(params : Array[ResolvedParam], has_cb : Bool) -> Int {
+fn is_trailing_opt_param(
+  mbt_name : String,
+  params : Array[ResolvedParam],
+  idx : Int,
+) -> Bool {
+  let p = params[idx]
+  if p.nullable {
+    return true
+  }
+  match p.ty {
+    TBitfield(_, _) =>
+      params.length() > 1 &&
+      !mbt_name.has_prefix("set_") &&
+      !mbt_name.has_suffix("_flags") &&
+      !mbt_name.has_suffix("_mask") &&
+      !mbt_name.has_suffix("_events")
+    _ => false
+  }
+}
+
+///|
+fn callable_first_opt(
+  mbt_name : String,
+  params : Array[ResolvedParam],
+  has_cb : Bool,
+) -> Int {
   if has_cb {
     return params.length()
   }
   let mut first_opt = params.length()
-  while first_opt > 0 && params[first_opt - 1].nullable {
+  while first_opt > 0 && is_trailing_opt_param(mbt_name, params, first_opt - 1) {
     first_opt -= 1
   }
   first_opt
@@ -1052,7 +1077,7 @@ fn emit_callable_full(
     "extern \"C\" fn \{extern_name}(\{comma(ext_params)}) -> \{ext_ret} = \"\{c_sym}\"\n\n",
   )
 
-  let first_opt = callable_first_opt(c.params, c.cb_param is Some(_))
+  let first_opt = callable_first_opt(c.mbt_name, c.params, c.cb_param is Some(_))
   let sig_params : Array[String] = []
   match trait_owner {
     Some(_) => sig_params.push("self")
@@ -1066,7 +1091,13 @@ fn emit_callable_full(
     let p = c.params[i]
     let ty_s = mbt_type_str(cur_pkg, p.ty, true)
     if i >= first_opt {
-      sig_params.push("\{p.name}? : \{ty_s}")
+      match (trait_owner, p.nullable, p.ty) {
+        (None, false, TBitfield(bp, bn)) =>
+          sig_params.push(
+            "\{p.name}? : \{ty_s} = \{qual_pkg(cur_pkg, bp)}\{bn}::empty()",
+          )
+        _ => sig_params.push("\{p.name}? : \{ty_s}")
+      }
     } else if p.nullable {
       sig_params.push("\{p.name} : \{ty_s}?")
     } else {
@@ -1181,7 +1212,12 @@ fn emit_callable_full(
       }
       TGType => call_args.push("\{p.name}.raw()")
       TEnum(_, _) => call_args.push("\{p.name}.to_raw()")
-      TBitfield(_, _) => call_args.push("\{p.name}.raw")
+      TBitfield(_, _) =>
+        if i >= first_opt && !p.nullable && trait_owner is Some(_) {
+          call_args.push("match \{p.name} { Some(f) => f.raw; None => 0U }")
+        } else {
+          call_args.push("\{p.name}.raw")
+        }
       _ => call_args.push(p.name)
     }
   }
@@ -1359,6 +1395,7 @@ fn emit_async_method(
   c_body_buf : StringBuilder,
   protos : Map[String, Bool],
   emitted_c_syms : Map[String, Bool],
+  emitted_fin_ext : Map[String, Bool],
   mbt_buf : StringBuilder,
   am : ResolvedAsyncMethod,
   owner_name : String,
@@ -1425,6 +1462,9 @@ fn emit_async_method(
     emitted_c_syms.set(c_fin, true)
     let abi_ret = c_abi_type_str(am.ret_ty, true)
     let fin_proto_args : Array[String] = ["void *", "void *"]
+    for _ in 0..<am.finish_extra_nulls {
+      fin_proto_args.push("void *")
+    }
     if am.throws {
       fin_proto_args.push("void **")
     }
@@ -1440,11 +1480,15 @@ fn emit_async_method(
     if has_c_ret {
       c_body_buf.write_string("  \{abi_ret} ret;\n")
     }
-    let fin_args = if am.throws {
-      "linux_unwrap_gobject(self_h), linux_unwrap_gobject(res_h), &gerr"
-    } else {
-      "linux_unwrap_gobject(self_h), linux_unwrap_gobject(res_h)"
+    let fin_args_buf = StringBuilder()
+    fin_args_buf.write_string("linux_unwrap_gobject(self_h), linux_unwrap_gobject(res_h)")
+    for _ in 0..<am.finish_extra_nulls {
+      fin_args_buf.write_string(", NULL")
     }
+    if am.throws {
+      fin_args_buf.write_string(", &gerr")
+    }
+    let fin_args = fin_args_buf.to_string()
     c_body_buf.write_string("  {\n    LINUX_GIL_RELEASE_SCOPE;\n    ")
     if has_c_ret {
       c_body_buf.write_string("ret = ")
@@ -1478,15 +1522,18 @@ fn emit_async_method(
     "extern \"C\" fn \{ext_start}(\{comma(ext_start_params)}) -> Unit = \"\{c_start}\"\n\n",
   )
 
-  let ext_fin_ret = mbt_ffi_type_str(am.ret_ty, true)
-  mbt_buf.write_string("///|\n")
-  mbt_buf.write_string("#borrow(self_h, res_h)\n")
-  mbt_buf.write_string(
-    "extern \"C\" fn \{ext_fin}(self_h : @GtkRuntime.GObjectHandle, res_h : @GtkRuntime.GObjectHandle) -> \{ext_fin_ret} = \"\{c_fin}\"\n\n",
-  )
+  if !emitted_fin_ext.contains(ext_fin) {
+    emitted_fin_ext.set(ext_fin, true)
+    let ext_fin_ret = mbt_ffi_type_str(am.ret_ty, true)
+    mbt_buf.write_string("///|\n")
+    mbt_buf.write_string("#borrow(self_h, res_h)\n")
+    mbt_buf.write_string(
+      "extern \"C\" fn \{ext_fin}(self_h : @GtkRuntime.GObjectHandle, res_h : @GtkRuntime.GObjectHandle) -> \{ext_fin_ret} = \"\{c_fin}\"\n\n",
+    )
+  }
 
   // Async trait default impl method
-  let first_opt = callable_first_opt(am.params, false)
+  let first_opt = callable_first_opt(am.mbt_name, am.params, false)
   let sig_params : Array[String] = ["self"]
   for i in 0..<am.params.length() {
     let p = am.params[i]
@@ -1565,7 +1612,12 @@ fn emit_async_method(
       }
       TGType => call_args.push("\{p.name}.raw()")
       TEnum(_, _) => call_args.push("\{p.name}.to_raw()")
-      TBitfield(_, _) => call_args.push("\{p.name}.raw")
+      TBitfield(_, _) =>
+        if i >= first_opt && !p.nullable {
+          call_args.push("match \{p.name} { Some(f) => f.raw; None => 0U }")
+        } else {
+          call_args.push("\{p.name}.raw")
+        }
       _ => call_args.push(p.name)
     }
   }
@@ -2002,6 +2054,7 @@ pub fn emit_package_sources(
   let emitted_cbs : Map[String, String] = Map([])
   let emitted_sigs : Map[String, Bool] = Map([])
   let emitted_sig_ext : Map[String, Bool] = Map([])
+  let emitted_fin_ext : Map[String, Bool] = Map([])
 
   c_proto.write_string("/* Generated by GtkTools. Do not edit. */\n\n")
   c_proto.write_string("#include <moonbit.h>\n")
@@ -2361,7 +2414,7 @@ pub fn emit_package_sources(
     mbt.write_string("pub(open) trait Is\{cl.name}: \{super_trait} {\n")
     mbt.write_string("  \{conv}(Self) -> \{cl.name}\n")
     for m in cl.methods {
-      let first_opt = callable_first_opt(m.params, m.cb_param is Some(_))
+      let first_opt = callable_first_opt(m.mbt_name, m.params, m.cb_param is Some(_))
       let tparams : Array[String] = ["Self"]
       for i in 0..<m.params.length() {
         let p = m.params[i]
@@ -2386,7 +2439,7 @@ pub fn emit_package_sources(
       mbt.write_string("  \{m.mbt_name}(\{comma(tparams)}) -> \{ret_f}\{raise_s} = _\n")
     }
     for am in cl.async_methods {
-      let first_opt = callable_first_opt(am.params, false)
+      let first_opt = callable_first_opt(am.mbt_name, am.params, false)
       let tparams : Array[String] = ["Self"]
       for i in 0..<am.params.length() {
         let p = am.params[i]
@@ -2430,7 +2483,7 @@ pub fn emit_package_sources(
       emit_callable_full(pkg, c_proto, c_body, protos, emitted_c_syms, emitted_cbs, mbt, m, Some(self_go), None, Some((pkg, cl.name)), "")
     }
     for am in cl.async_methods {
-      emit_async_method(pkg, c_proto, c_body, protos, emitted_c_syms, mbt, am, cl.name)
+      emit_async_method(pkg, c_proto, c_body, protos, emitted_c_syms, emitted_fin_ext, mbt, am, cl.name)
     }
     for s in cl.signals {
       let (skey, c_conn) = emit_signal_trampoline_c(pkg, c_proto, c_body, protos, emitted_sigs, s)

@@ -10,7 +10,7 @@ fn main {
   let kf = @GLib.KeyFile::new()
   let ini = "[opraying]\nplatform=linux\ntoolkit=gtk4\n"
   let toolkit = try {
-    ignore(kf.load_from_data(ini, ini.length().to_uint64(), @GLib.KeyFileFlags::none()))
+    ignore(kf.load_from_data(ini, ini.length().to_uint64()))
     kf.get_string("opraying", "toolkit")
   } catch {
     e => abort("KeyFile error: \{e}")

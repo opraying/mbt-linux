@@ -73,8 +73,7 @@ fn main {
   let notify_ok = @Notify.is_initted()
 
   let app = @Adw.Application::new(
-    Some("org.opraying.linux.code_studio"),
-    @Gio.ApplicationFlags::default_flags(),
+    application_id="org.opraying.linux.code_studio",
   )
   let dark_mode : Ref[Bool] = { val: initial_dark }
   let smoke_ok : Ref[Bool] = { val: false }

@@ -411,6 +411,7 @@ test "emit: async method with nullable cancellable auto-creates cancellable when
             finish_c_id: "g_file_read_finish",
             doc: "",
             throws: true,
+            finish_extra_nulls: 0,
             c_arity: 4,
             cb_c_pos: 2,
             userdata_c_pos: 3,
@@ -429,6 +430,7 @@ test "emit: async method with nullable cancellable auto-creates cancellable when
             finish_c_id: "g_file_flush_finish",
             doc: "",
             throws: false,
+            finish_extra_nulls: 0,
             c_arity: 3,
             cb_c_pos: 1,
             userdata_c_pos: 2,
@@ -446,6 +448,7 @@ test "emit: async method with nullable cancellable auto-creates cancellable when
             finish_c_id: "g_file_ping_finish",
             doc: "",
             throws: false,
+            finish_extra_nulls: 0,
             c_arity: 2,
             cb_c_pos: 0,
             userdata_c_pos: 1,
@@ -477,4 +480,160 @@ test "emit: async method with nullable cancellable auto-creates cancellable when
   assert_true(mbt_src.contains("let res = box_.wait()"))
   assert_true(!mbt_src.contains("gobject_or_none(cancellable"))
   assert_true(!mbt_src.contains("None => box_.wait()"))
+}
+
+///|
+fn test_callable(
+  kind : String,
+  mbt_name : String,
+  c_id : String,
+  params : Array[ResolvedParam],
+) -> ResolvedCallable {
+  {
+    kind,
+    gir_name: mbt_name,
+    mbt_name,
+    c_identifier: c_id,
+    doc: "",
+    throws: false,
+    nogil: false,
+    self_transfer_full: false,
+    self_copy_fn: "",
+    c_arity: params.length(),
+    out_params: [],
+    cb_param: None,
+    raw_ret_ty: TUnit,
+    params,
+    ret_ty: TUnit,
+    ret_nullable: false,
+    ret_transfer: "none",
+    ret_c_type: "void",
+  }
+}
+
+///|
+test "emit: finish_extra_nulls emits NULL slots and trailing TBitfield becomes optional" {
+  let cfg = empty_config("Gtk")
+  cfg.gir = "metadata/gir/Gtk-4.0.gir"
+  let resolved : ResolvedPackage = {
+    cfg,
+    ns_name: "Gtk",
+    imports: ["GObject", "Gio"],
+    classes: [
+      {
+        pkg: "Gtk",
+        name: "Application",
+        c_type: "GtkApplication",
+        get_type_fn: "gtk_application_get_type",
+        is_interface: false,
+        is_abstract: false,
+        doc: "",
+        ancestors: [("GObject", "Object")],
+        interfaces: [],
+        constructors: [
+          {
+            ..test_callable(
+              "constructor",
+              "new",
+              "gtk_application_new",
+              [
+                test_param("application_id", TString(false), nullable=true),
+                test_param("flags", TBitfield("Gio", "ApplicationFlags")),
+              ],
+            ),
+            raw_ret_ty: TGObject("Gtk", "Application"),
+            ret_ty: TGObject("Gtk", "Application"),
+            ret_c_type: "GtkApplication*",
+          },
+        ],
+        methods: [
+          test_callable(
+            "method",
+            "launch",
+            "gtk_application_launch",
+            [
+              test_param("uri", TString(false)),
+              test_param("flags", TBitfield("Gio", "ApplicationFlags")),
+            ],
+          ),
+          test_callable(
+            "method",
+            "set_flags",
+            "gtk_application_set_flags",
+            [
+              test_param("uri", TString(false)),
+              test_param("flags", TBitfield("Gio", "ApplicationFlags")),
+            ],
+          ),
+          test_callable(
+            "method",
+            "only_bits",
+            "gtk_application_only_bits",
+            [test_param("flags", TBitfield("Gio", "ApplicationFlags"))],
+          ),
+        ],
+        async_methods: [
+          {
+            mbt_name: "accept_async",
+            start_c_id: "g_socket_listener_accept_async",
+            finish_c_id: "g_socket_listener_accept_finish",
+            doc: "",
+            throws: true,
+            finish_extra_nulls: 1,
+            c_arity: 2,
+            cb_c_pos: 0,
+            userdata_c_pos: 1,
+            cancellable_idx: None,
+            params: [],
+            ret_ty: TUnit,
+            ret_nullable: false,
+            ret_transfer: "none",
+          },
+        ],
+        functions: [],
+        signals: [],
+        skips: [],
+      },
+    ],
+    records: [],
+    enums: [],
+    constants: [],
+    functions: [],
+    skips: [],
+  }
+  let tmap = collect_trait_methods(resolved)
+  tmap.set("GObject.Object", ["as_gobject_object"])
+  let (c_src, mbt_src) = emit_package_sources(resolved, tmap)
+  // finish_extra_nulls: 1 with throws: true
+  assert_true(c_src.contains("g_socket_listener_accept_finish(void *, void *, void *, void **);"))
+  assert_true(
+    c_src.contains(
+      "g_socket_listener_accept_finish(linux_unwrap_gobject(self_h), linux_unwrap_gobject(res_h), NULL, &gerr);",
+    ),
+  )
+  // inherent constructor: both trailing nullable + trailing TBitfield are optional with ::empty() default
+  assert_true(
+    mbt_src.contains(
+      "pub fn Application::new(application_id? : String, flags? : @Gio.ApplicationFlags = @Gio.ApplicationFlags::empty()) -> Application",
+    ),
+  )
+  // trait method: trailing TBitfield optional in trait & impl without default, unwrapped with match
+  assert_true(
+    mbt_src.contains(
+      "  launch(Self, String, flags? : @Gio.ApplicationFlags) -> Unit = _",
+    ),
+  )
+  assert_true(
+    mbt_src.contains(
+      "impl IsApplication with launch(self, uri : String, flags? : @Gio.ApplicationFlags)",
+    ),
+  )
+  assert_true(mbt_src.contains("match flags { Some(f) => f.raw; None => 0U }"))
+  // set_* and 1-arg methods stay positional
+  assert_true(
+    mbt_src.contains("  set_flags(Self, String, @Gio.ApplicationFlags) -> Unit = _"),
+  )
+  assert_true(
+    mbt_src.contains("  only_bits(Self, @Gio.ApplicationFlags) -> Unit = _"),
+  )
 }

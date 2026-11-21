@@ -88,6 +88,7 @@ pub struct ResolvedAsyncMethod {
   finish_c_id : String
   doc : String
   throws : Bool
+  finish_extra_nulls : Int
   c_arity : Int
   cb_c_pos : Int
   userdata_c_pos : Int
@@ -950,7 +951,7 @@ pub fn escape_mbt_ident(s : String) -> String {
     "with" | "init" | "main" | "abstract" | "final" | "async" | "await" |
     "derive" | "defer" | "yield" | "resume" | "alias" | "local" | "enumview" | "extenum" | "export" |
     "method" | "move" | "where" | "static" | "super" | "module" | "typeof" |
-    "unsafe" | "do" | "Self" | "_" => s + "_"
+    "unsafe" | "do" | "Self" | "member" | "_" => s + "_"
     _ => s
   }
 }
@@ -1224,8 +1225,8 @@ fn resolve_callback_spec(
       bytes_len_ty: TUnit,
     })
   }
-  if cb_params.length() > 4 {
-    return Err("callback with > 4 params")
+  if cb_params.length() > 8 {
+    return Err("callback with > 8 params")
   }
   Ok(({
     mbt_name: to_snake_case(p.name),
@@ -1642,10 +1643,17 @@ fn resolve_async_pair(
       fin_c.c_identifier.is_empty() || is_skipped(cfg, owner, fin_c.name, fin_c.c_identifier) {
     return Err("finish skipped")
   }
-  // Finish must take single AsyncResult in-param
-  if fin_c.params.length() != 1 || fin_c.params[0].direction != "in" {
-    return Err("finish takes != 1 param")
+  // Finish must take AsyncResult in-param, optionally followed by nullable out-params
+  if fin_c.params.is_empty() || fin_c.params[0].direction != "in" {
+    return Err("finish missing AsyncResult param")
   }
+  for k in 1..<fin_c.params.length() {
+    let fp = fin_c.params[k]
+    if fp.direction != "out" || !fp.nullable {
+      return Err("finish takes non-nullable extra param")
+    }
+  }
+  let finish_extra_nulls = fin_c.params.length() - 1
   let fin_p0 = fin_c.params[0].type_ref.name
   if fin_p0 != "Gio.AsyncResult" && fin_p0 != "AsyncResult" {
     return Err("finish param is not AsyncResult")
@@ -1721,14 +1729,19 @@ fn resolve_async_pair(
       bytes_len_ty: lty,
     })
   }
-  let base_name = method_mbt_name(cfg, owner, start_c.name, true)
-  let mbt_name = if base_name.has_suffix("_async") { base_name } else { base_name + "_async" }
+  let raw_async_name = if start_c.name.has_suffix("_async") {
+    start_c.name
+  } else {
+    start_c.name + "_async"
+  }
+  let mbt_name = method_mbt_name(cfg, owner, raw_async_name, true)
   Ok({
     mbt_name,
     start_c_id: start_c.c_identifier,
     finish_c_id: fin_c.c_identifier,
     doc: start_c.doc,
     throws: fin_c.throws,
+    finish_extra_nulls,
     c_arity: start_c.params.length(),
     cb_c_pos: cb_pos,
     userdata_c_pos: userdata_pos,

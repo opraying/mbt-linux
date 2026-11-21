@@ -78,8 +78,7 @@ fn main {
   }
 
   let app = @Gtk.Application::new(
-    Some("org.opraying.linux.showcase"),
-    @Gio.ApplicationFlags::default_flags(),
+    application_id="org.opraying.linux.showcase",
   )
   let count : Ref[Int] = { val: 42 }
   let smoke_label : Ref[String] = { val: "" }

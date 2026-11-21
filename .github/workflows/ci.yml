@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install MoonBit CLI
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+
+      - name: Install GLib, Cairo, and pkg-config
+        run: brew install glib cairo pkg-config
+
+      - name: Run CI gate
+        run: ./scripts/ci.sh
+
+      - name: AddressSanitizer
+        run: ./scripts/sanitize.sh address
+
+      - name: ThreadSanitizer
+        run: ./scripts/sanitize.sh thread
+
+      - name: Pack SDK (--check)
+        run: ./scripts/pack-sdk.sh --check
+
+      - name: Test SDK consumer
+        run: ./scripts/test-sdk-consumer.sh
+
+  linux-docker:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Linux Docker matrix (GTK 4 + Xvfb + examples)
+        run: ./scripts/test-linux-docker.sh
+
+      - name: Linux AddressSanitizer (Docker)
+        run: ./scripts/sanitize-linux-docker.sh address
+
+      - name: Linux ThreadSanitizer (Docker)
+        run: ./scripts/sanitize-linux-docker.sh thread

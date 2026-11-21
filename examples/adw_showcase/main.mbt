@@ -22,8 +22,7 @@ fn main {
   }
 
   let app = @Adw.Application::new(
-    Some("org.opraying.linux.adw_showcase"),
-    @Gio.ApplicationFlags::default_flags(),
+    application_id="org.opraying.linux.adw_showcase",
   )
   let count : Ref[Int] = { val: 42 }
   let dark_mode : Ref[Bool] = { val: initial_dark }

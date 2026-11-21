@@ -15,8 +15,7 @@ fn main {
   }
 
   let app = @Gtk.Application::new(
-    Some("org.opraying.linux.counter"),
-    @Gio.ApplicationFlags::default_flags(),
+    application_id="org.opraying.linux.counter",
   )
   let count : Ref[Int] = { val: 0 }
   let final_label : Ref[String] = { val: "" }

@@ -44,8 +44,15 @@ moon run examples/counter --target native
 - **Checked downcasts**: `@GtkRuntime.cast(obj) -> U?` checks `g_type_check_instance_is_a` (`let b : @Gtk.Button? = @GtkRuntime.cast(widget)`).
 - **Ownership & floating refs**: `GObjectHandle` and `BoxedHandle` are GC-tracked external objects; floating `GtkWidget` references are automatically sunk once via `g_object_ref_sink` on return from constructors.
 - **Errors**: GIR `throws="1"` methods raise `@GtkRuntime.GError` (`domain_name`, `code`, `message` with human-readable `Show`).
-- **Optional trailing nullables**: Trailing `nullable="1"` GIR parameters become labelled optional parameters (`win.set_title(title="...")`, `win.set_child()`).
-- **Signals & main loop**: Generated `connect_<signal>` methods accept MoonBit closures (`btn.connect_clicked(fn() { ... })`), backed by the scoped GIL (`GtkRuntime`). Note: capturing `app` inside `app.connect_activate(...)` forms a reference cycle unless disconnected or held via `@GtkRuntime.WeakRef`.
+- **Optional trailing nullables & flags**: Trailing `nullable="1"` GIR parameters and trailing bitfield flags parameters become labelled optional parameters (`win.set_title(title="...")`, `win.set_child()`, `flags?` defaulting to `::none()`).
+- **Signals & main loop**: Generated `connect_<signal>` methods accept MoonBit closures (`btn.connect_clicked(fn() { ... })`), backed by the scoped GIL (`GtkRuntime`). Note: capturing `app` inside `app.connect_activate(...)` forms a reference cycle unless disconnected or held via `@GtkRuntime.WeakRef` / `@GtkRuntime.connect_void_weak`.
+
+## Typed & Async Highlights
+
+- **Heterogeneous `GVariant` builders (`GLib`)**: `@GLib.Variant::dict_of(entries)` and `@GLib.Variant::tuple_of(items)` accept `&ToVariant` values without manual wrapping.
+- **Typed list models & GObject subclassing (`Gio`, `GtkRuntime`)**: `@Gio.ListStoreOf[T]` provides `new()`, `append`, `at` (`store[i]`), lazy `iter() -> Iter[T]`, and `as_model()`; `@GtkRuntime.SubclassBuilder::implement_list_model` + `list_model_items_changed` implement custom `Gio.ListModel` types in pure MoonBit.
+- **UI builder & list factories (`Gtk`)**: `@Gtk.Builder::from_xml` / `@Gtk.Builder::get` perform checked object lookups, and `TypedListItemFactory` wires type-safe `ListView` / `GridView` item setup and binding.
+- **Async desktop, HTTP & media helpers (`Portal`, `Soup`, `Gst`)**: `@Portal.PortalClient::open_file_async`, `@Soup.Session::get_text_async`, and `@Gst.Element::wait_eos_async` integrate directly with `moonbitlang/core/async`.
 
 ## Key packages
 

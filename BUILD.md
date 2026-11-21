@@ -79,3 +79,10 @@ On macOS (or any host with Docker), build and run the full Ubuntu 24.04 + GTK 4.
 ```
 
 Note: `.moonignore` excludes `GtkTools/`, `examples/`, `reference/`, `metadata/`, and `**/pkg.generated.mbti` while explicitly preserving `generated/**` and `*.generated.{c,mbt}` symlinks.
+
+## Production Notes & Pitfalls
+
+- **`Gio.Subprocess::wait` vs `moonbitlang/core/async`**: `moonbitlang/core/async` spawns a `sigwait_thread_worker` that blocks `SIGCHLD` process-wide. Avoid synchronous `Gio.Subprocess::wait` or `SIGCHLD`-dependent child reapers when the async runtime is active; use `wait_check_async` / non-`SIGCHLD` async I/O on the GLib main loop instead.
+- **Perceus RC eager disposal on unparented GTK 4 containers**: MoonBit's Perceus RC drops a local handle immediately after its last lexical use. An unparented container (`Gtk.Box` / `Gtk.Widget` with `ref_count == 1`) is finalized right after its last lexical mention—unparenting or dropping its children—unless it is parented to a live `Window` (or ancestor widget) or kept alive explicitly (e.g., `@GtkRuntime.keep_alive_gobject`).
+- **`WebKit.WebView` initialization order & containers**: Do not instantiate `JavaScriptCore.Context::new()` in the UI process before `WebKit.WebView::new()`; run page JS via `evaluate_javascript_async` on the initialized `WebView`. Inside unprivileged Docker/CI containers, set `WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1` and `WEBKIT_DISABLE_DMABUF_RENDERER=1` (as in `scripts/test-linux-docker.sh` and `scripts/sanitize-linux-docker.sh`).
+- **Dead-code stripping vs `pkg-config --libs`**: Some `pkg-config --libs` outputs emit `-Wl,--export-dynamic`, `--export-dynamic`, or `-rdynamic`, which keep all dynamic symbols alive in the final binary. `scripts/prebuild.py` strips those flags so `GtkRuntime`'s `-Wl,--gc-sections` (Linux) and `-Wl,-dead_strip` (macOS) can drop unused generated C stubs.

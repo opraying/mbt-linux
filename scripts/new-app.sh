@@ -25,7 +25,6 @@ mkdir -p "${DIR}"
 
 cat > "${DIR}/moon.pkg" <<'EOF'
 import {
-  "opraying/linux/Gio",
   "opraying/linux/Gtk",
 }
 
@@ -38,8 +37,7 @@ cat > "${DIR}/main.mbt" <<EOF
 ///|
 fn main {
   let app = @Gtk.Application::new(
-    Some("org.opraying.linux.${NAME}"),
-    @Gio.ApplicationFlags::default_flags(),
+    application_id="org.opraying.linux.${NAME}",
   )
   let _ = app.connect_activate(fn(_app) {
     let win = @Gtk.ApplicationWindow::new(app)

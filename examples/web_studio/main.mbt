@@ -81,7 +81,7 @@ fn probe_gst() -> (String, Bool) {
     let pipe = @Gst.parse_launch("fakesrc num-buffers=2 ! fakesink")
     let bus = pipe.get_bus().unwrap()
     if pipe.set_state(@Gst.State::Playing) != @Gst.StateChangeReturn::Failure {
-      match bus.timed_pop_filtered(2_000_000_000UL, @Gst.MessageType::eos()) {
+      match bus.timed_pop_filtered(2_000_000_000UL, types=@Gst.MessageType::eos()) {
         Some(_) => ok_ref.val = true
         None => ()
       }
@@ -118,8 +118,7 @@ fn main {
   let smoke_ok : Ref[Bool] = { val: false }
 
   let app = @Adw.Application::new(
-    Some("org.opraying.linux.web_studio"),
-    @Gio.ApplicationFlags::default_flags(),
+    application_id="org.opraying.linux.web_studio",
   )
 
   app.run_async(fn(a, scope) {

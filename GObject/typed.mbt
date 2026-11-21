@@ -12,3 +12,9 @@ pub fn[T : IsObject, R] with_freeze_notify(
   defer obj.thaw_notify()
   f()
 }
+
+///|
+/// Start registering a custom `GObject` subclass named `name`.
+pub fn Object::subclass(name : String) -> @GtkRuntime.SubclassBuilder {
+  @GtkRuntime.SubclassBuilder::new(name, Object::static_gtype())
+}

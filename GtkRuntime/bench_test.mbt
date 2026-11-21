@@ -102,3 +102,138 @@ test "bench: utf8 round-trip, GObject lifecycle, property, signal emit, GError c
   let e1 = bench_now_ns()
   report_bench("gerror_check_happy", n_err, e1 - e0)
 }
+
+///|
+#borrow(obj, name, closure)
+extern "C" fn bench_sig_connect_void_ffi(
+  obj : @GtkRuntime.GObjectHandle,
+  name : String,
+  invoke : FuncRef[
+    ((@GtkRuntime.GObjectHandle) -> Unit, @GtkRuntime.NullableHandle) -> Unit,
+  ],
+  closure : (@GtkRuntime.GObjectHandle) -> Unit,
+  after : Bool,
+) -> UInt64 = "linux_sig_connect_void"
+
+///|
+fn bench_gobject_type() -> @GtkRuntime.GType {
+  @GtkRuntime.GType::from_name("GObject").unwrap()
+}
+
+///|
+fn bench_void_signal_source_type() -> @GtkRuntime.GType {
+  match @GtkRuntime.GType::from_name("MbtBenchVoidSignalSource") {
+    Some(t) => t
+    None =>
+      @GtkRuntime.SubclassBuilder::new(
+        "MbtBenchVoidSignalSource",
+        bench_gobject_type(),
+      )
+      .add_void_signal("ping")
+      .register()
+  }
+}
+
+///|
+priv struct BenchObj {
+  obj : @GtkRuntime.GObjectHandle
+}
+
+///|
+impl @GtkRuntime.IsGObject for BenchObj with as_gobject(self) {
+  self.obj
+}
+
+///|
+impl @GtkRuntime.GObjectClass for BenchObj with from_gobject(h) {
+  { obj: h }
+}
+
+///|
+impl @GtkRuntime.GObjectClass for BenchObj with static_gtype() {
+  bench_gobject_type()
+}
+
+///|
+fn bench_weak_step(
+  src : @GtkRuntime.GObjectHandle,
+  gobj_ty : @GtkRuntime.GType,
+  fired : Ref[Int],
+) -> Unit {
+  let target : BenchObj = { obj: @GtkRuntime.new_object(gobj_ty).unwrap() }
+  let id = @GtkRuntime.connect_void_weak(src, "ping", target, fn(_t) {
+    fired.val += 1
+  })
+  @GtkRuntime.emit_void(src, "ping")
+  @GtkRuntime.disconnect(src, id)
+  @GtkRuntime.keep_alive_gobject(target.obj)
+}
+
+///|
+test "bench: shared trampoline void emit" {
+  let src = @GtkRuntime.new_object(bench_void_signal_source_type()).unwrap()
+  let n_emit = bench_iters(200000)
+
+  let fired_shared : Ref[Int] = { val: 0 }
+  let raw_id = bench_sig_connect_void_ffi(
+    src,
+    "ping",
+    fn(g, s) { g(@GtkRuntime.adopt_gobject(s).unwrap()) },
+    fn(_s) { fired_shared.val += 1 },
+    false,
+  )
+  let shared_id = @GtkRuntime.SignalHandlerId::from_raw(raw_id)
+  assert_true(shared_id.is_valid())
+  let t0 = bench_now_ns()
+  for _ in 0..<n_emit {
+    @GtkRuntime.emit_void(src, "ping")
+  }
+  let t1 = bench_now_ns()
+  @GtkRuntime.disconnect(src, shared_id)
+  assert_eq(fired_shared.val, n_emit)
+  report_bench("shared_sig_void_emit", n_emit, t1 - t0)
+
+  let fired_void : Ref[Int] = { val: 0 }
+  let void_id = @GtkRuntime.connect_void(src, "ping", fn() {
+    fired_void.val += 1
+  })
+  assert_true(void_id.is_valid())
+  let t2 = bench_now_ns()
+  for _ in 0..<n_emit {
+    @GtkRuntime.emit_void(src, "ping")
+  }
+  let t3 = bench_now_ns()
+  @GtkRuntime.disconnect(src, void_id)
+  @GtkRuntime.keep_alive_gobject(src)
+  assert_eq(fired_void.val, n_emit)
+  report_bench("connect_void_emit", n_emit, t3 - t2)
+}
+
+///|
+test "bench: weak connect lifecycle" {
+  let gobj_ty = bench_gobject_type()
+  let src = @GtkRuntime.new_object(bench_void_signal_source_type()).unwrap()
+  let n_weak = bench_iters(20000)
+  let fired : Ref[Int] = { val: 0 }
+  let t0 = bench_now_ns()
+  for _ in 0..<n_weak {
+    bench_weak_step(src, gobj_ty, fired)
+  }
+  let t1 = bench_now_ns()
+  @GtkRuntime.keep_alive_gobject(src)
+  assert_eq(fired.val, n_weak)
+  report_bench("weak_connect_lifecycle", n_weak, t1 - t0)
+}
+
+///|
+test "bench: keep_alive_fixed_bytes" {
+  let buf : FixedArray[Byte] = FixedArray::make(4096, b'x')
+  let n_ka = bench_iters(500000)
+  let t0 = bench_now_ns()
+  for _ in 0..<n_ka {
+    @GtkRuntime.keep_alive_fixed_bytes(buf)
+  }
+  let t1 = bench_now_ns()
+  assert_eq(buf[0], b'x')
+  report_bench("keep_alive_fixed_bytes", n_ka, t1 - t0)
+}

@@ -62,7 +62,7 @@ test "adw: Application::run_async + ApplicationWindow + SwitchRow signal, 0 leak
   let toggled : Ref[Int] = { val: 0 }
   let seen_dark : Ref[Bool] = { val: false }
   fn run_case() -> Unit {
-    let app = @Adw.Application::new(None, @Gio.ApplicationFlags::default_flags())
+    let app = @Adw.Application::new()
 
     app.run_async(fn(a, scope) {
       let win = @Adw.ApplicationWindow::new(a)

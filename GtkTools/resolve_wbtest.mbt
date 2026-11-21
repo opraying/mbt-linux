@@ -156,3 +156,158 @@ test "resolve: transfer-full params allow GObject and copyable Boxed, reject oth
   assert_eq(m.params[1].transfer, "full")
   assert_eq(holder.skips.length(), 2)
 }
+
+///|
+test "resolve: async open_async naming, nullable finish out param, and 6-param callback" {
+  let gobj_src =
+    #|<?xml version="1.0"?>
+    #|<repository version="1.2">
+    #|  <namespace name="GObject" version="2.0" shared-library="libgobject-2.0.so.0">
+    #|    <class name="Object" glib:type-name="GObject" glib:get-type="g_object_get_type"/>
+    #|  </namespace>
+    #|</repository>
+  let gio_src =
+    #|<?xml version="1.0"?>
+    #|<repository version="1.2">
+    #|  <include name="GObject" version="2.0"/>
+    #|  <namespace name="Gio" version="2.0" shared-library="libgio-2.0.so.0">
+    #|    <callback name="AsyncReadyCallback" c:type="GAsyncReadyCallback">
+    #|      <return-value transfer-ownership="none"><type name="none"/></return-value>
+    #|      <parameters>
+    #|        <parameter name="source_object" transfer-ownership="none" nullable="1"><type name="GObject.Object" c:type="GObject*"/></parameter>
+    #|        <parameter name="res" transfer-ownership="none"><type name="AsyncResult" c:type="GAsyncResult*"/></parameter>
+    #|        <parameter name="user_data" transfer-ownership="none" nullable="1"><type name="gpointer" c:type="gpointer"/></parameter>
+    #|      </parameters>
+    #|    </callback>
+    #|    <callback name="DBusSignalCallback" c:type="GDBusSignalCallback">
+    #|      <return-value transfer-ownership="none"><type name="none"/></return-value>
+    #|      <parameters>
+    #|        <parameter name="connection" transfer-ownership="none"><type name="GObject.Object" c:type="GObject*"/></parameter>
+    #|        <parameter name="sender_name" transfer-ownership="none" nullable="1"><type name="utf8" c:type="const gchar*"/></parameter>
+    #|        <parameter name="object_path" transfer-ownership="none"><type name="utf8" c:type="const gchar*"/></parameter>
+    #|        <parameter name="interface_name" transfer-ownership="none"><type name="utf8" c:type="const gchar*"/></parameter>
+    #|        <parameter name="signal_name" transfer-ownership="none"><type name="utf8" c:type="const gchar*"/></parameter>
+    #|        <parameter name="parameters" transfer-ownership="none"><type name="gint" c:type="gint"/></parameter>
+    #|        <parameter name="user_data" transfer-ownership="none" nullable="1"><type name="gpointer" c:type="gpointer"/></parameter>
+    #|      </parameters>
+    #|    </callback>
+    #|    <interface name="AsyncResult" glib:type-name="GAsyncResult" glib:get-type="g_async_result_get_type"/>
+    #|    <class name="Cancellable" parent="GObject.Object" glib:type-name="GCancellable" glib:get-type="g_cancellable_get_type"/>
+    #|    <class name="FileDialog" parent="GObject.Object" glib:type-name="GtkFileDialog" glib:get-type="gtk_file_dialog_get_type">
+    #|      <method name="open" c:identifier="gtk_file_dialog_open">
+    #|        <return-value transfer-ownership="none"><type name="none"/></return-value>
+    #|        <parameters>
+    #|          <parameter name="parent" transfer-ownership="none" nullable="1"><type name="GObject.Object" c:type="GObject*"/></parameter>
+    #|          <parameter name="cancellable" transfer-ownership="none" nullable="1"><type name="Cancellable" c:type="GCancellable*"/></parameter>
+    #|          <parameter name="callback" transfer-ownership="none" scope="async" closure="3"><type name="AsyncReadyCallback" c:type="GAsyncReadyCallback"/></parameter>
+    #|          <parameter name="user_data" transfer-ownership="none" nullable="1"><type name="gpointer" c:type="gpointer"/></parameter>
+    #|        </parameters>
+    #|      </method>
+    #|      <method name="open_finish" c:identifier="gtk_file_dialog_open_finish" throws="1">
+    #|        <return-value transfer-ownership="full"><type name="GObject.Object" c:type="GObject*"/></return-value>
+    #|        <parameters>
+    #|          <parameter name="result" transfer-ownership="none"><type name="AsyncResult" c:type="GAsyncResult*"/></parameter>
+    #|        </parameters>
+    #|      </method>
+    #|    </class>
+    #|    <class name="SocketListener" parent="GObject.Object" glib:type-name="GSocketListener" glib:get-type="g_socket_listener_get_type">
+    #|      <method name="accept_async" c:identifier="g_socket_listener_accept_async">
+    #|        <return-value transfer-ownership="none"><type name="none"/></return-value>
+    #|        <parameters>
+    #|          <parameter name="cancellable" transfer-ownership="none" nullable="1"><type name="Cancellable" c:type="GCancellable*"/></parameter>
+    #|          <parameter name="callback" transfer-ownership="none" scope="async" closure="2"><type name="AsyncReadyCallback" c:type="GAsyncReadyCallback"/></parameter>
+    #|          <parameter name="user_data" transfer-ownership="none" nullable="1"><type name="gpointer" c:type="gpointer"/></parameter>
+    #|        </parameters>
+    #|      </method>
+    #|      <method name="accept_finish" c:identifier="g_socket_listener_accept_finish" throws="1">
+    #|        <return-value transfer-ownership="full"><type name="GObject.Object" c:type="GObject*"/></return-value>
+    #|        <parameters>
+    #|          <parameter name="result" transfer-ownership="none"><type name="AsyncResult" c:type="GAsyncResult*"/></parameter>
+    #|          <parameter name="source_object" direction="out" caller-allocates="0" transfer-ownership="none" nullable="1"><type name="GObject.Object" c:type="GObject**"/></parameter>
+    #|        </parameters>
+    #|      </method>
+    #|      <method name="bad_finish_async" c:identifier="g_socket_listener_bad_finish_async">
+    #|        <return-value transfer-ownership="none"><type name="none"/></return-value>
+    #|        <parameters>
+    #|          <parameter name="callback" transfer-ownership="none" scope="async" closure="1"><type name="AsyncReadyCallback" c:type="GAsyncReadyCallback"/></parameter>
+    #|          <parameter name="user_data" transfer-ownership="none" nullable="1"><type name="gpointer" c:type="gpointer"/></parameter>
+    #|        </parameters>
+    #|      </method>
+    #|      <method name="bad_finish_finish" c:identifier="g_socket_listener_bad_finish_finish">
+    #|        <return-value transfer-ownership="none"><type name="none"/></return-value>
+    #|        <parameters>
+    #|          <parameter name="result" transfer-ownership="none"><type name="AsyncResult" c:type="GAsyncResult*"/></parameter>
+    #|          <parameter name="required_out" direction="out" caller-allocates="0" transfer-ownership="none"><type name="gint" c:type="gint*"/></parameter>
+    #|        </parameters>
+    #|      </method>
+    #|    </class>
+    #|    <class name="DBusConnection" parent="GObject.Object" glib:type-name="GDBusConnection" glib:get-type="g_dbus_connection_get_type">
+    #|      <method name="signal_subscribe" c:identifier="g_dbus_connection_signal_subscribe">
+    #|        <return-value transfer-ownership="none"><type name="guint"/></return-value>
+    #|        <parameters>
+    #|          <parameter name="sender" transfer-ownership="none" nullable="1"><type name="utf8" c:type="const gchar*"/></parameter>
+    #|          <parameter name="callback" transfer-ownership="none" scope="notified" closure="2" destroy="3"><type name="DBusSignalCallback" c:type="GDBusSignalCallback"/></parameter>
+    #|          <parameter name="user_data" transfer-ownership="none" nullable="1"><type name="gpointer" c:type="gpointer"/></parameter>
+    #|          <parameter name="user_data_free_func" transfer-ownership="none" nullable="1"><type name="GLib.DestroyNotify" c:type="GDestroyNotify"/></parameter>
+    #|        </parameters>
+    #|      </method>
+    #|    </class>
+    #|  </namespace>
+    #|</repository>
+  let gobj_ns = parse_gir(parse_xml(@utf8.encode(gobj_src)).unwrap()).unwrap()
+  let gio_ns = parse_gir(parse_xml(@utf8.encode(gio_src)).unwrap()).unwrap()
+  let cfg_gio = empty_config("Gio")
+  cfg_gio.required_crates.push("GObject")
+  let world : GirWorld = {
+    configs: Map([("Gio", cfg_gio)]),
+    ns_to_pkg: Map([("GObject", "GObject"), ("Gio", "Gio")]),
+    pkg_to_ns: Map([("GObject", "GObject"), ("Gio", "Gio")]),
+    namespaces: Map([("GObject", gobj_ns), ("Gio", gio_ns)]),
+    aliases: Map([]),
+    classes: Map([
+      ("GObject", Map([("Object", gobj_ns.classes[0])])),
+      (
+        "Gio",
+        Map([
+          ("Cancellable", gio_ns.classes[0]),
+          ("FileDialog", gio_ns.classes[1]),
+          ("SocketListener", gio_ns.classes[2]),
+          ("DBusConnection", gio_ns.classes[3]),
+        ]),
+      ),
+    ]),
+    interfaces: Map([("Gio", Map([("AsyncResult", gio_ns.interfaces[0])]))]),
+    records: Map([]),
+    enums: Map([]),
+    callbacks: Map([
+      (
+        "Gio",
+        Map([
+          ("AsyncReadyCallback", gio_ns.callbacks[0]),
+          ("DBusSignalCallback", gio_ns.callbacks[1]),
+        ]),
+      ),
+    ]),
+  }
+  let res = resolve_package(world, cfg_gio).unwrap()
+  let fd = res.classes[2]
+  assert_eq(fd.name, "FileDialog")
+  assert_eq(fd.async_methods.length(), 1)
+  assert_eq(fd.async_methods[0].mbt_name, "open_async")
+  assert_eq(fd.async_methods[0].finish_extra_nulls, 0)
+
+  let sl = res.classes[3]
+  assert_eq(sl.name, "SocketListener")
+  assert_eq(sl.async_methods.length(), 1)
+  assert_eq(sl.async_methods[0].mbt_name, "accept_async")
+  assert_eq(sl.async_methods[0].finish_extra_nulls, 1)
+
+  let dbus = res.classes[4]
+  assert_eq(dbus.name, "DBusConnection")
+  assert_eq(dbus.methods.length(), 1)
+  assert_eq(dbus.methods[0].mbt_name, "signal_subscribe")
+  match dbus.methods[0].cb_param {
+    Some(cb) => assert_eq(cb.params.length(), 6)
+    None => abort("expected 6-param callback to resolve")
+  }
+}

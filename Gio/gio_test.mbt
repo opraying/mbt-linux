@@ -61,7 +61,7 @@ test "gio: File paths, Menu, ListStore, SimpleAction, Application" {
       @Gio.ApplicationFlags::handles_command_line()
     assert_true(combined.contains(@Gio.ApplicationFlags::handles_open()))
     assert_true(combined.contains(@Gio.ApplicationFlags::handles_command_line()))
-    let app = @Gio.Application::new(Some("org.opraying.linux.test"), flags)
+    let app = @Gio.Application::new(application_id="org.opraying.linux.test")
     assert_eq(app.get_application_id(), Some("org.opraying.linux.test"))
   }
 
@@ -91,7 +91,7 @@ test "gio: ListStoreOf[T], lazy Iter, InputStream::read_into (zero-copy FixedArr
     // 2. InputStream::read_into zero-copy FixedArray[Byte]
     let tmp = "/tmp/mbt-linux-gio-read-into.bin"
     let f = @Gio.File::new_for_path(tmp)
-    let out = f.replace(None, false, @Gio.FileCreateFlags::replace_destination())
+    let out = f.replace(None, false, flags=@Gio.FileCreateFlags::replace_destination())
     let payload : Bytes = b"HelloZeroCopy!"
     let written = out.as_gio_output_stream().write(payload)
     assert_eq(written, payload.length().to_int64())

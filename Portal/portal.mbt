@@ -143,10 +143,17 @@ pub fn build_notification_variant(
 
 ///|
 /// Build options dictionary (`a{sv}`) for `org.freedesktop.portal.OpenURI.OpenURI`.
-pub fn build_open_uri_options(writable? : Bool = false) -> @GLib.Variant {
+pub fn build_open_uri_options(
+  writable? : Bool = false,
+  handle_token? : String,
+) -> @GLib.Variant {
   let entries : Array[(String, &@GLib.ToVariant)] = []
   if writable {
     entries.push(("writable", true))
+  }
+  match handle_token {
+    Some(tok) => entries.push(("handle_token", tok))
+    None => ()
   }
   @GLib.Variant::dict_of(entries)
 }
@@ -157,6 +164,7 @@ pub fn build_open_file_options(
   multiple? : Bool = false,
   directory? : Bool = false,
   accept_label? : String,
+  handle_token? : String,
 ) -> @GLib.Variant {
   let entries : Array[(String, &@GLib.ToVariant)] = []
   if multiple {
@@ -169,7 +177,141 @@ pub fn build_open_file_options(
     Some(lbl) => entries.push(("accept_label", lbl))
     None => ()
   }
+  match handle_token {
+    Some(tok) => entries.push(("handle_token", tok))
+    None => ()
+  }
   @GLib.Variant::dict_of(entries)
+}
+
+///|
+/// Build options dictionary (`a{sv}`) for `org.freedesktop.portal.FileChooser.SaveFile`.
+pub fn build_save_file_options(
+  current_name? : String,
+  current_folder? : String,
+  accept_label? : String,
+  handle_token? : String,
+) -> @GLib.Variant {
+  let entries : Array[(String, &@GLib.ToVariant)] = []
+  match current_name {
+    Some(name) => entries.push(("current_name", name))
+    None => ()
+  }
+  match current_folder {
+    Some(folder) => {
+      let folder_bytes = @GLib.Variant::new_from_bytes(
+        @GLib.VariantType::new("ay"),
+        @GLib.GBytes::from_bytes(@GtkRuntime.utf8_cstr(folder)),
+        true,
+      )
+      entries.push(("current_folder", folder_bytes))
+    }
+    None => ()
+  }
+  match accept_label {
+    Some(lbl) => entries.push(("accept_label", lbl))
+    None => ()
+  }
+  match handle_token {
+    Some(tok) => entries.push(("handle_token", tok))
+    None => ()
+  }
+  @GLib.Variant::dict_of(entries)
+}
+
+///|
+/// Compute the expected XDG Desktop Portal `Request` object path from the
+/// connection's unique D-Bus name and `handle_token`.
+pub fn portal_request_path(sender_unique_name : String, token : String) -> String {
+  let stripped = if sender_unique_name.has_prefix(":") {
+    let buf = StringBuilder()
+    let mut first = true
+    for ch in sender_unique_name {
+      if first {
+        first = false
+      } else {
+        buf.write_char(ch)
+      }
+    }
+    buf.to_string()
+  } else {
+    sender_unique_name
+  }
+  let sanitized = stripped.replace(old=".", new="_")
+  "/org/freedesktop/portal/desktop/request/\{sanitized}/\{token}"
+}
+
+///|
+/// Decode an `org.freedesktop.portal.Request::Response` `(ua{sv})` payload into
+/// `(response_code, results_map)`.
+pub fn decode_portal_response(
+  params : @GLib.Variant,
+) -> (UInt, Map[String, @GLib.Variant])? {
+  if params.get_type_string() != "(ua{sv})" || params.n_children() < 2UL {
+    return None
+  }
+  let code_v = params.get_child_value(0UL)
+  if code_v.get_type_string() != "u" {
+    return None
+  }
+  match params.get_child_value(1UL).as_dict() {
+    Some(results) => Some((code_v.get_uint32(), results))
+    None => None
+  }
+}
+
+///|
+let portal_token_seq : Ref[Int] = { val: 0 }
+
+///|
+fn next_portal_token() -> String {
+  portal_token_seq.val += 1
+  "mbt_portal_req_\{portal_token_seq.val}"
+}
+
+///|
+fn predicted_request_path(conn : @Gio.DBusConnection, token : String) -> String {
+  match conn.get_unique_name() {
+    Some(unique) => portal_request_path(unique, token)
+    None => "/org/freedesktop/portal/desktop/request/0/\{token}"
+  }
+}
+
+///|
+/// Subscribe to `org.freedesktop.portal.Request::Response` on `request_path`
+/// before invoking `trigger`, then await the response `(code, results)`.
+pub async fn PortalClient::await_request_response_async(
+  self : PortalClient,
+  request_path : String,
+  trigger : async () -> Unit raise @GtkRuntime.GError,
+  sender? : String = desktop_portal_bus,
+) -> (UInt, Map[String, @GLib.Variant]) raise @GtkRuntime.GError {
+  let cond = @GtkRuntime.AsyncCond::new()
+  let result : Ref[(UInt, Map[String, @GLib.Variant])?] = { val: None }
+  let sub_sender : String? = if sender.is_empty() { None } else { Some(sender) }
+  let sub_id = self.conn.signal_subscribe(
+    sub_sender,
+    Some("org.freedesktop.portal.Request"),
+    Some("Response"),
+    Some(request_path),
+    None,
+    @Gio.DBusSignalFlags::empty(),
+    fn(_conn, _sender_name, _obj_path, _iface, _signal_name, params) {
+      match decode_portal_response(params) {
+        Some(pair) => {
+          result.val = Some(pair)
+          cond.broadcast()
+        }
+        None => ()
+      }
+    },
+  )
+  defer self.conn.signal_unsubscribe(sub_id)
+  trigger()
+  while result.val is None {
+    cond.wait()
+  }
+  result.val.unwrap()
 }
 
 ///|
@@ -318,4 +460,113 @@ pub async fn PortalClient::open_file_request_async(
     cancellable?,
   )
   decode_request_handle(reply).unwrap_or("")
+}
+
+///|
+fn extract_response_uris(results : Map[String, @GLib.Variant]) -> Array[String] {
+  match results.get("uris") {
+    Some(v) => v.as_strv().unwrap_or([])
+    None => []
+  }
+}
+
+///|
+/// Open an interactive file open dialog via `org.freedesktop.portal.FileChooser.OpenFile`
+/// and await the `Request::Response` signal. Returns `Some(uris)` on acceptance
+/// (`code == 0`) or `None` if cancelled/declined.
+pub async fn PortalClient::open_file_async(
+  self : PortalClient,
+  title : String,
+  parent_window? : String = "",
+  multiple? : Bool = false,
+  directory? : Bool = false,
+  accept_label? : String,
+  cancellable? : &@Gio.IsCancellable,
+) -> Array[String]? raise @GtkRuntime.GError {
+  let token = next_portal_token()
+  let request_path = predicted_request_path(self.conn, token)
+  let (code, results) = self.await_request_response_async(
+    request_path,
+    async fn() raise @GtkRuntime.GError {
+      let params = @GLib.Variant::tuple_of([
+        parent_window,
+        title,
+        build_open_file_options(
+          multiple~,
+          directory~,
+          accept_label?,
+          handle_token=token,
+        ),
+      ])
+      ignore(
+        self.conn.call_method_async(
+          Some(desktop_portal_bus),
+          desktop_portal_path,
+          "org.freedesktop.portal.FileChooser",
+          "OpenFile",
+          parameters=params,
+          reply_type=@GLib.VariantType::new("(o)"),
+          cancellable?,
+        ),
+      )
+    },
+  )
+  if code == 0U {
+    Some(extract_response_uris(results))
+  } else {
+    None
+  }
+}
+
+///|
+/// Open an interactive file save dialog via `org.freedesktop.portal.FileChooser.SaveFile`
+/// and await the `Request::Response` signal. Returns `Some(uri)` on acceptance
+/// (`code == 0`) or `None` if cancelled/declined.
+pub async fn PortalClient::save_file_async(
+  self : PortalClient,
+  title : String,
+  parent_window? : String = "",
+  current_name? : String,
+  current_folder? : String,
+  accept_label? : String,
+  cancellable? : &@Gio.IsCancellable,
+) -> String? raise @GtkRuntime.GError {
+  let token = next_portal_token()
+  let request_path = predicted_request_path(self.conn, token)
+  let (code, results) = self.await_request_response_async(
+    request_path,
+    async fn() raise @GtkRuntime.GError {
+      let params = @GLib.Variant::tuple_of([
+        parent_window,
+        title,
+        build_save_file_options(
+          current_name?,
+          current_folder?,
+          accept_label?,
+          handle_token=token,
+        ),
+      ])
+      ignore(
+        self.conn.call_method_async(
+          Some(desktop_portal_bus),
+          desktop_portal_path,
+          "org.freedesktop.portal.FileChooser",
+          "SaveFile",
+          parameters=params,
+          reply_type=@GLib.VariantType::new("(o)"),
+          cancellable?,
+        ),
+      )
+    },
+  )
+  if code == 0U {
+    let uris = extract_response_uris(results)
+    if uris.is_empty() {
+      None
+    } else {
+      Some(uris[0])
+    }
+  } else {
+    None
+  }
 }

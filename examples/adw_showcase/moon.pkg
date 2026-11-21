@@ -2,7 +2,6 @@ import {
   "moonbitlang/core/env",
   "opraying/linux/Adw",
   "opraying/linux/Cairo",
-  "opraying/linux/Gio",
   "opraying/linux/Gsk",
   "opraying/linux/Gtk",
   "opraying/linux/GtkRuntime",

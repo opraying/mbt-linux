@@ -288,5 +288,5 @@ pub fn KeyFile::load_from_string(
   flags? : KeyFileFlags = KeyFileFlags::none(),
 ) -> Unit raise @GtkRuntime.GError {
   let byte_len = @GtkRuntime.utf8_bytes(data).length().to_uint64()
-  ignore(self.load_from_data(data, byte_len, flags))
+  ignore(self.load_from_data(data, byte_len, flags~))
 }

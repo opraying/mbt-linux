@@ -12,7 +12,7 @@ test "gio async: File::load_contents_async, read_async, read_bytes_async, GError
   @GtkRuntime.run_async(async fn() {
     // Prepare temp file synchronously via File::replace + OutputStream::write(Bytes)
     let f = @Gio.File::new_for_path(tmp_path)
-    let out = f.replace(None, false, @Gio.FileCreateFlags::replace_destination())
+    let out = f.replace(None, false, flags=@Gio.FileCreateFlags::replace_destination())
     let raw_bytes = @GtkRuntime.utf8_bytes(payload)
     let written = out.as_gio_output_stream().write(raw_bytes)
     assert_eq(written, raw_bytes.length().to_int64())
@@ -21,7 +21,7 @@ test "gio async: File::load_contents_async, read_async, read_bytes_async, GError
     // Also verify auto-generated OutputStream::write_bytes_async on a second temp path
     let tmp2 = "/tmp/mbt-linux-gio-async-bytes2.txt"
     let f2w = @Gio.File::new_for_path(tmp2)
-    let out2 = f2w.replace(None, false, @Gio.FileCreateFlags::replace_destination())
+    let out2 = f2w.replace(None, false, flags=@Gio.FileCreateFlags::replace_destination())
     let w2 = out2.as_gio_output_stream().write_bytes_async(@GLib.GBytes::from_bytes(b"ok"), 0)
     assert_eq(w2, 2L)
     ignore(out2.close())
@@ -99,7 +99,7 @@ test "gio async: 64 concurrent bounded file IO pipelines + timeout cancel storm,
         let path = "/tmp/mbt-linux-gio-conc-\{i}.txt"
         let msg = "concurrent-payload-\{i}-你好"
         let f = @Gio.File::new_for_path(path)
-        let out = f.replace(None, false, @Gio.FileCreateFlags::replace_destination())
+        let out = f.replace(None, false, flags=@Gio.FileCreateFlags::replace_destination())
         let written = out.as_gio_output_stream().write_bytes_async(
           @GLib.GBytes::from_bytes(@GtkRuntime.utf8_bytes(msg)),
           0,

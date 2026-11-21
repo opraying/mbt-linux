@@ -47,10 +47,7 @@ test "gtk: Application, ApplicationWindow, Box, Label, Button, signals, 0 leaks"
   let cast_win_ok : Ref[Bool] = { val: false }
 
   fn run_app() -> Int {
-    let app = @Gtk.Application::new(
-      Some("org.opraying.linux.gtktest"),
-      @Gio.ApplicationFlags::default_flags(),
-    )
+    let app = @Gtk.Application::new(application_id="org.opraying.linux.gtktest")
     let _ = app.connect_activate(fn(gio_app) {
       let gapp : @Gtk.Application = @GtkRuntime.cast(gio_app).unwrap()
       activated.val = true
@@ -109,8 +106,7 @@ test "gtk: measure (4-tuple), compute_bounds (OutStruct), CustomFilter, DrawingA
 
   fn run_widget_tests() -> Int {
     let app = @Gtk.Application::new(
-      Some("org.opraying.linux.gtk_wave1_test"),
-      @Gio.ApplicationFlags::default_flags(),
+      application_id="org.opraying.linux.gtk_wave1_test",
     )
     let ok_all : Ref[Bool] = { val: false }
     let drew_count : Ref[Int] = { val: 0 }
@@ -193,14 +189,13 @@ test "gtk: unified Application::run_async + on_clicked_async + Gio async IO, 0 l
 
   fn run_case() -> Unit {
     let app = @Gtk.Application::new(
-      Some("org.opraying.linux.async_ui_test"),
-      @Gio.ApplicationFlags::default_flags(),
+      application_id="org.opraying.linux.async_ui_test",
     )
     let tmp = "/tmp/mbt-linux-gtk-run-async.txt"
 
     app.run_async(async fn(gapp, scope) {
       let f = @Gio.File::new_for_path(tmp)
-      let out = f.replace(None, false, @Gio.FileCreateFlags::replace_destination())
+      let out = f.replace(None, false, flags=@Gio.FileCreateFlags::replace_destination())
       let _ = out.as_gio_output_stream().write_bytes_async(
         @GLib.GBytes::from_bytes(@GtkRuntime.utf8_bytes("GTK4+core/async ok")),
         0,
@@ -256,8 +251,7 @@ test "gtk: high-load 10,000-item ListStore + CustomFilter + SingleSelection + 50
   let draws : Ref[Int] = { val: 0 }
 
   let app = @Gtk.Application::new(
-    Some("org.opraying.linux.gtk_stress_ui"),
-    @Gio.ApplicationFlags::default_flags(),
+    application_id="org.opraying.linux.gtk_stress_ui",
   )
   app.run_async(fn(gapp, scope) {
     // Build 10,000-item ListStore of GtkStringObject
@@ -390,4 +384,88 @@ test "gtk: StringList lazy iter & set, cascade UI construction, custom ListModel
   let _ = @GtkRuntime.main_iterate_pending()
   assert_eq(@GtkRuntime.live_closures(), before_cls)
   assert_eq(@GtkRuntime.live_gobjects(), before_obj)
+}
+
+///|
+test "gtk: Builder::from_xml/get, TypedListItemFactory + ListView, Application::add_simple_action/set_shortcut" {
+  assert_true(@Gtk.init_check())
+  let before_cls = @GtkRuntime.live_closures()
+
+  let xml =
+    #|<interface>
+    #|  <object class="GtkLabel" id="title_lbl">
+    #|    <property name="label">Builder XML OK</property>
+    #|  </object>
+    #|</interface>
+  let builder = @Gtk.Builder::from_xml(xml)
+  let title_lbl : @Gtk.Label = builder.get("title_lbl").unwrap()
+  assert_eq(title_lbl.get_label(), "Builder XML OK")
+  assert_true((builder.get("missing_id") : @Gtk.Label?) is None)
+
+  let bind_count : Ref[Int] = { val: 0 }
+  let unbind_count : Ref[Int] = { val: 0 }
+  let teardown_count : Ref[Int] = { val: 0 }
+  let bound_texts : Array[String] = []
+  let ping_count : Ref[Int] = { val: 0 }
+  let accels : Ref[Array[String]] = { val: [] }
+
+  fn run_case() -> Unit {
+    let app = @Gtk.Application::new(
+      application_id="org.opraying.linux.gtk_typed_list_test",
+    )
+    app.run_async(fn(gapp, scope) {
+      ignore(gapp.add_simple_action("ping", fn() { ping_count.val += 1 }))
+      gapp.set_shortcut("app.ping", "<Ctrl>p")
+      accels.val = gapp.get_accels_for_action("app.ping")
+      gapp.as_gio_action_group().activate_action("ping")
+      gapp.as_gio_action_map().remove_action("ping")
+
+      let store : @Gio.ListStoreOf[@Gtk.StringObject] = @Gio.ListStoreOf::new()
+      store.append(@Gtk.StringObject::new("row-a"))
+      store.append(@Gtk.StringObject::new("row-b"))
+      store.append(@Gtk.StringObject::new("row-c"))
+
+      let factory : @Gtk.TypedListItemFactory[@Gtk.StringObject, @Gtk.Label] = @Gtk.TypedListItemFactory::new(
+        setup=fn() { @Gtk.Label::new() },
+        bind=fn(item, lbl) {
+          bind_count.val += 1
+          let s = item.get_string()
+          bound_texts.push(s)
+          lbl.set_label(s)
+        },
+        unbind=fn(_item, lbl) {
+          unbind_count.val += 1
+          lbl.set_label("")
+        },
+        teardown=fn(_lbl) { teardown_count.val += 1 },
+      )
+
+      let sel = @Gtk.SingleSelection::new(model=store.as_model().as_model())
+      let lv = @Gtk.ListView::new(model=sel, factory=factory.as_factory())
+
+      let win = @Gtk.ApplicationWindow::new(gapp)
+      win.set_default_size(240, 180)
+      win.set_child(child=lv)
+      win.present()
+
+      scope.spawn_bg(async fn() {
+        let mut ticks = 0
+        while bind_count.val == 0 && ticks < 40 {
+          ticks += 1
+          @GtkRuntime.sleep_ms(5)
+        }
+        win.close()
+      })
+    })
+  }
+
+  run_case()
+  assert_eq(ping_count.val, 1)
+  assert_true(accels.val == ["<Control>p"] || accels.val == ["<Ctrl>p"])
+  assert_true(bind_count.val > 0)
+  assert_true(bound_texts.contains("row-a"))
+  let _ = unbind_count.val
+  let _ = teardown_count.val
+  @GtkRuntime.pump_glib_events_ms(0)
+  assert_eq(@GtkRuntime.live_closures(), before_cls)
 }
