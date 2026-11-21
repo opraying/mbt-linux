@@ -175,3 +175,38 @@ test "async: zero-polling idle/NativeAsyncStream wakeup latency" {
   // Without zero-polling wakeup, 100 cycles with 1ms sleep would exceed 100,000 us.
   assert_true(elapsed_us < 100000L)
 }
+
+///|
+test "async: assert_main_thread, dispatch_main_once, run_on_main_async, 0 leaks" {
+  let base_objs = live_gobjects()
+  let base_closures = live_closures()
+  assert_main_thread("sync test")
+
+  let dispatched : Ref[Int] = { val: 0 }
+  dispatch_main_once(fn() {
+    assert_main_thread("dispatch_main_once")
+    dispatched.val += 1
+  })
+  pump_glib_events_ms(0)
+  assert_eq(dispatched.val, 1)
+  assert_eq(live_closures(), base_closures)
+
+  let got : Ref[Int] = { val: 0 }
+  run_async(async fn() {
+    assert_main_thread("inside run_async")
+    let v = run_on_main_async(fn() {
+      assert_main_thread("inside run_on_main_async")
+      42
+    })
+    got.val = v
+
+    let seq : Array[Int] = []
+    dispatch_main_once(fn() { seq.push(1) })
+    dispatch_main_once(fn() { seq.push(2) })
+    pump_glib_events_ms(0)
+    assert_eq(seq, [1, 2])
+  })
+  assert_eq(got.val, 42)
+  assert_eq(live_closures(), base_closures)
+  assert_eq(live_gobjects(), base_objs)
+}

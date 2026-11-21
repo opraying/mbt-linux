@@ -18,4 +18,5 @@ supported_targets = "native"
 
 options(
   "native-stub": [ "gtk.generated.c" ],
+  "link": { "native": { "stub-cc-flags": "-ffunction-sections -fdata-sections" } },
 )

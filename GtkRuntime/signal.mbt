@@ -75,6 +75,14 @@ extern "C" fn linux_signal_is_connected_ffi(obj : GObjectHandle, id : UInt64) ->
 extern "C" fn linux_signal_emit_void_ffi(obj : GObjectHandle, name : String) -> Unit = "linux_signal_emit_void"
 
 ///|
+#borrow(source, target)
+extern "C" fn linux_signal_bind_lifetime_ffi(
+  source : GObjectHandle,
+  handler_id : UInt64,
+  target : GObjectHandle,
+) -> Unit = "linux_signal_bind_lifetime"
+
+///|
 /// Identifies a connected signal handler (`gulong`). `0` means the connection
 /// failed (unknown signal name).
 pub struct SignalHandlerId {
@@ -269,4 +277,48 @@ pub fn[T : IsGObject] emit_void(obj : T, detailed_signal : String) -> Unit {
   let h = obj.as_gobject()
   linux_signal_emit_void_ffi(h, detailed_signal)
   keep_alive_gobject(h)
+}
+
+///|
+/// Tie this handler's lifetime to `target`: when `target` is disposed, the
+/// handler on `source` is automatically disconnected and its closure released.
+/// Returns `self` for chaining.
+pub fn[S : IsGObject, T : IsGObject] SignalHandlerId::bind_lifetime(
+  self : SignalHandlerId,
+  source : S,
+  target : T,
+) -> SignalHandlerId {
+  if self.id != 0UL {
+    let src_h = source.as_gobject()
+    let tgt_h = target.as_gobject()
+    linux_signal_bind_lifetime_ffi(src_h, self.id, tgt_h)
+    keep_alive_gobject(src_h)
+    keep_alive_gobject(tgt_h)
+  }
+  self
+}
+
+///|
+/// Connect `f` to a void signal on `source` without creating a strong reference
+/// cycle to `target`. Holds a `WeakRef` to `target` and automatically
+/// disconnects the handler when `target` is disposed.
+pub fn[S : IsGObject, T : IsGObject + GObjectClass] connect_void_weak(
+  source : S,
+  detailed_signal : String,
+  target : T,
+  f : (T) -> Unit,
+  after? : Bool = false,
+) -> SignalHandlerId {
+  let weak = WeakRef::new(target)
+  connect_void(
+    source,
+    detailed_signal,
+    fn() {
+      match weak.get() {
+        Some(h) => f(GObjectClass::from_gobject(h))
+        None => ()
+      }
+    },
+    after~,
+  ).bind_lifetime(source, target)
 }

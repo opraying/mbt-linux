@@ -175,7 +175,7 @@ pub fn[T] glist_objects_to_array(
 ) -> Array[T] {
   let out : Array[T] = Array(capacity=arr.length())
   for h in arr {
-    match adopt_gobject(h) {
+    match clone_gobject(h) {
       Some(obj) => out.push(ctor(obj))
       None => ()
     }

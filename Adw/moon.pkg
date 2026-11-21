@@ -15,5 +15,6 @@ import {
 supported_targets = "native"
 
 options(
-  "native-stub": [ "adw.generated.c", "adw_extras.c" ],
+  "native-stub": [ "adw.generated.c" ],
+  "link": { "native": { "stub-cc-flags": "-ffunction-sections -fdata-sections" } },
 )

@@ -1,0 +1,40 @@
+# Uninstrumented system shared libraries on Ubuntu 24.04 use raw futex()
+# synchronization (GLib GMutex/GCond, GStreamer, Mesa software GL) that
+# ThreadSanitizer cannot observe while intercepting malloc/free.
+# Each `called_from_lib:` pattern must match a single shared library uniquely.
+called_from_lib:libglib-2.0.so.0
+called_from_lib:libgobject-2.0.so.0
+called_from_lib:libgio-2.0.so.0
+called_from_lib:libgstreamer-1.0.so.0
+called_from_lib:libgstcoreelements.so
+called_from_lib:libgstbase-1.0.so.0
+called_from_lib:libgdk_pixbuf-2.0.so.0
+called_from_lib:libpango-1.0.so.0
+called_from_lib:libcairo.so.2
+called_from_lib:libgtk-4.so.1
+called_from_lib:libadwaita-1.so.0
+called_from_lib:libX11.so.6
+called_from_lib:libpangoft2-1.0.so.0
+called_from_lib:libpangocairo-1.0.so.0
+called_from_lib:libcairo-gobject.so.2
+called_from_lib:libgmodule-2.0.so.0
+called_from_lib:libfontconfig.so.1
+called_from_lib:libfreetype.so.6
+called_from_lib:libharfbuzz.so.0
+called_from_lib:libepoxy.so.0
+called_from_lib:libgraphene-1.0.so.0
+called_from_lib:libvulkan.so.1
+called_from_lib:libwayland-client.so.0
+called_from_lib:libwayland-egl.so.1
+called_from_lib:libXext.so.6
+called_from_lib:libXcursor.so.1
+called_from_lib:libXdamage.so.1
+called_from_lib:libXfixes.so.3
+called_from_lib:libXi.so.6
+called_from_lib:libXinerama.so.1
+called_from_lib:libXrandr.so.2
+called_from_lib:libXrender.so.1
+called_from_lib:libxcb.so.1
+called_from_lib:libxkbcommon.so.0
+called_from_lib:libappstream.so.5
+called_from_lib:libEGL_mesa.so.0

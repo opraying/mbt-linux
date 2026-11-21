@@ -12,4 +12,5 @@ supported_targets = "native"
 
 options(
   "native-stub": [ "gdkwayland.generated.c" ],
+  "link": { "native": { "stub-cc-flags": "-ffunction-sections -fdata-sections" } },
 )

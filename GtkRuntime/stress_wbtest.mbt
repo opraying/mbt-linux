@@ -9,7 +9,7 @@ extern "C" fn linux_current_rss_kb_ffi() -> Int64 = "linux_current_rss_kb"
 
 ///|
 #borrow(name)
-extern "C" fn stress_getenv_ffi(name : Bytes) -> UInt64 = "getenv"
+extern "C" fn stress_getenv_ffi(name : Bytes) -> UInt64 = "g_getenv"
 
 ///|
 test "stress: concurrent worker-thread deferred decref + wakeup with 0 leaks" {

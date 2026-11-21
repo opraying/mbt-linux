@@ -373,3 +373,171 @@ test "sources: idle, timeout, once, remove" {
   assert_true(main_iterate_pending() >= 1)
   assert_eq(later.val, 1)
 }
+
+///|
+fn void_signal_source_type() -> GType {
+  match GType::from_name("MbtRuntimeVoidSignalSource") {
+    Some(t) => t
+    None =>
+      SubclassBuilder::new("MbtRuntimeVoidSignalSource", g_object_type())
+      .add_void_signal("ping")
+      .register()
+  }
+}
+
+///|
+fn bind_lifetime_target_drops_first_helper(
+  source : GObjectHandle,
+  fired : Ref[Int],
+) -> SignalHandlerId raise {
+  let target = new_object(g_object_type()).unwrap()
+  let id = connect_pointer(source, "activate", fn(_p) { fired.val += 1 }).bind_lifetime(
+    source, target,
+  )
+  assert_true(id.is_valid())
+  assert_true(is_connected(source, id))
+  g_action_activate(source)
+  assert_eq(fired.val, 1)
+  keep_alive_gobject(target)
+  id
+}
+
+///|
+fn bind_lifetime_target_drops_first_run(
+  base_objs : Int,
+  base_closures : Int,
+) -> Unit raise {
+  let source = new_action("bind-target-first")
+  let fired : Ref[Int] = { val: 0 }
+  let id = bind_lifetime_target_drops_first_helper(source, fired)
+  // `target` was disposed on helper return -> handler auto-disconnected.
+  assert_true(!is_connected(source, id))
+  assert_eq(live_closures(), base_closures)
+  assert_eq(live_gobjects(), base_objs + 1)
+  g_action_activate(source)
+  assert_eq(fired.val, 1)
+  keep_alive_gobject(source)
+}
+
+///|
+test "signals: bind_lifetime disconnects when target drops first" {
+  let base_objs = live_gobjects()
+  let base_closures = live_closures()
+  bind_lifetime_target_drops_first_run(base_objs, base_closures)
+  assert_eq(live_closures(), base_closures)
+  assert_eq(live_gobjects(), base_objs)
+}
+
+///|
+fn bind_lifetime_source_drops_first_helper(
+  target : GObjectHandle,
+  fired : Ref[Int],
+) -> Unit raise {
+  let source = new_action("bind-source-first")
+  let id = connect_pointer(source, "activate", fn(_p) { fired.val += 1 }).bind_lifetime(
+    source, target,
+  )
+  assert_true(id.is_valid())
+  assert_true(is_connected(source, id))
+  g_action_activate(source)
+  assert_eq(fired.val, 1)
+  keep_alive_gobject(source)
+}
+
+///|
+fn bind_lifetime_source_drops_first_run(
+  base_objs : Int,
+  base_closures : Int,
+) -> Unit raise {
+  let target = new_object(g_object_type()).unwrap()
+  let fired : Ref[Int] = { val: 0 }
+  bind_lifetime_source_drops_first_helper(target, fired)
+  assert_eq(fired.val, 1)
+  // `source` was disposed first -> weak ref on `target` removed cleanly.
+  assert_eq(live_closures(), base_closures)
+  assert_eq(live_gobjects(), base_objs + 1)
+  assert_eq(target.ref_count(), 1)
+  keep_alive_gobject(target)
+}
+
+///|
+test "signals: bind_lifetime cleans up weak watch when source drops first" {
+  let base_objs = live_gobjects()
+  let base_closures = live_closures()
+  bind_lifetime_source_drops_first_run(base_objs, base_closures)
+  assert_eq(live_closures(), base_closures)
+  assert_eq(live_gobjects(), base_objs)
+}
+
+///|
+fn bind_lifetime_same_object_helper(fired : Ref[Int]) -> Unit raise {
+  let source = new_action("bind-same")
+  let id = connect_pointer(source, "activate", fn(_p) { fired.val += 1 }).bind_lifetime(
+    source, source,
+  )
+  assert_true(id.is_valid())
+  assert_true(is_connected(source, id))
+  g_action_activate(source)
+  assert_eq(fired.val, 1)
+  keep_alive_gobject(source)
+}
+
+///|
+test "signals: bind_lifetime on same object is safe" {
+  let base_objs = live_gobjects()
+  let base_closures = live_closures()
+  let fired : Ref[Int] = { val: 0 }
+  bind_lifetime_same_object_helper(fired)
+  assert_eq(fired.val, 1)
+  assert_eq(live_closures(), base_closures)
+  assert_eq(live_gobjects(), base_objs)
+}
+
+///|
+fn connect_void_weak_helper(
+  source : GObjectHandle,
+  fired : Ref[Int],
+  seen_addr : Ref[UInt64],
+) -> (SignalHandlerId, UInt64) raise {
+  let target : TObj = { obj: new_object(g_object_type()).unwrap() }
+  let addr = IsGObject::addr(target)
+  let id = connect_void_weak(source, "ping", target, fn(t) {
+    seen_addr.val = IsGObject::addr(t)
+    fired.val += 1
+  })
+  assert_true(id.is_valid())
+  assert_true(is_connected(source, id))
+  emit_void(source, "ping")
+  assert_eq(fired.val, 1)
+  assert_eq(seen_addr.val, addr)
+  keep_alive_gobject(IsGObject::as_gobject(target))
+  (id, addr)
+}
+
+///|
+fn connect_void_weak_run(
+  src_ty : GType,
+  base_objs : Int,
+  base_closures : Int,
+) -> Unit raise {
+  let source = new_object(src_ty).unwrap()
+  let fired : Ref[Int] = { val: 0 }
+  let seen_addr : Ref[UInt64] = { val: 0UL }
+  let (id, _addr) = connect_void_weak_helper(source, fired, seen_addr)
+  assert_true(!is_connected(source, id))
+  assert_eq(live_closures(), base_closures)
+  assert_eq(live_gobjects(), base_objs + 1)
+  emit_void(source, "ping")
+  assert_eq(fired.val, 1)
+  keep_alive_gobject(source)
+}
+
+///|
+test "signals: connect_void_weak breaks cycle and auto-disconnects with 0 leaks" {
+  let src_ty = void_signal_source_type()
+  let base_objs = live_gobjects()
+  let base_closures = live_closures()
+  connect_void_weak_run(src_ty, base_objs, base_closures)
+  assert_eq(live_closures(), base_closures)
+  assert_eq(live_gobjects(), base_objs)
+}

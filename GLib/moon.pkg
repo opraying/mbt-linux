@@ -10,4 +10,5 @@ supported_targets = "native"
 
 options(
   "native-stub": [ "glib.generated.c" ],
+  "link": { "native": { "stub-cc-flags": "-ffunction-sections -fdata-sections" } },
 )

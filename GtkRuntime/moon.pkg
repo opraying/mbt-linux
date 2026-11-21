@@ -13,4 +13,9 @@ supported_targets = "native"
 options(
   "allow-experimental-packages": true,
   "native-stub": [ "runtime.c", "stress.c", "subclass.c" ],
+  link: {
+    "native": {
+      "stub-cc-flags": "-ffunction-sections -fdata-sections",
+    },
+  },
 )

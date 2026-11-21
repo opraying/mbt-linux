@@ -123,6 +123,11 @@ void linux_async_signal_notify(void);
 void linux_glib_driver_set_active(int32_t active);
 int32_t linux_glib_driver_is_active(void);
 int32_t linux_async_consume_notify(void);
+void linux_dispatch_main_once(void *invoke, void *closure);
+
+/* --- Lifecycle-bound signal disconnect ----------------------------------- */
+void linux_signal_bind_lifetime(void *source_wrapped, uint64_t handler_id,
+                                void *target_wrapped);
 
 typedef struct linux_async_stream_box linux_async_stream_box_t;
 linux_async_stream_box_t *linux_async_stream_retain_raw(void *wrapped);

@@ -98,17 +98,25 @@ def main():
     env = pkg_config_env()
     configs = []
 
-    def add(pkg, modules):
+    def add(pkg, modules, extra_flags=None):
         flags = pkg_config_libs(modules, env)
         if flags is None:
             log("no pkg-config data for %s (%s); emitting no link flags for %s"
                 % (", ".join(modules), sys.platform, pkg))
             return
+        if extra_flags:
+            flags = ("%s %s" % (flags, extra_flags)).strip()
         if flags:
             configs.append({"package": "%s/%s" % (mod, pkg), "link_flags": flags})
 
     if os.path.isdir(os.path.join(root, "GtkRuntime")):
-        add("GtkRuntime", RUNTIME_PC)
+        if sys.platform.startswith("linux"):
+            gc_flag = "-Wl,--gc-sections"
+        elif sys.platform == "darwin":
+            gc_flag = "-Wl,-dead_strip"
+        else:
+            gc_flag = None
+        add("GtkRuntime", RUNTIME_PC, extra_flags=gc_flag)
 
     gen = os.path.join(root, "generated")
     if os.path.isdir(gen):

@@ -26,6 +26,10 @@ extern "C" fn linux_assume_gobject(p : NullableHandle) -> GObjectHandle = "linux
 
 ///|
 #borrow(p)
+extern "C" fn linux_clone_gobject(p : NullableHandle) -> GObjectHandle = "linux_clone_handle"
+
+///|
+#borrow(p)
 extern "C" fn linux_assume_boxed(p : NullableHandle) -> BoxedHandle = "linux_assume_handle"
 
 ///|
@@ -95,6 +99,17 @@ pub fn adopt_gobject(p : NullableHandle) -> GObjectHandle? {
     None
   } else {
     Some(linux_assume_gobject(p))
+  }
+}
+
+///|
+/// Like `adopt_gobject`, but increments the MoonBit RC instead of assuming sole ownership
+/// (required when reading from a `REF_ARRAY` returned by `linux_glist_to_gobject_array`).
+pub fn clone_gobject(p : NullableHandle) -> GObjectHandle? {
+  if linux_is_null_ffi(p) {
+    None
+  } else {
+    Some(linux_clone_gobject(p))
   }
 }
 

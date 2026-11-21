@@ -17,9 +17,56 @@ extern "C" fn linux_glib_driver_is_active_ffi() -> Int = "linux_glib_driver_is_a
 extern "C" fn linux_async_consume_notify_ffi() -> Int = "linux_async_consume_notify"
 
 ///|
+extern "C" fn linux_async_signal_notify_ffi() -> Unit = "linux_async_signal_notify"
+
+///|
+#borrow(closure)
+extern "C" fn linux_dispatch_main_once_ffi(
+  invoke : FuncRef[(() -> Unit) -> Unit],
+  closure : () -> Unit,
+) -> Unit = "linux_dispatch_main_once"
+
+///|
 /// Returns `true` when executing on the home/main thread.
 pub fn is_main_thread() -> Bool {
   linux_is_main_thread_ffi() != 0
+}
+
+///|
+/// Abort with `context` if called off the GTK/GLib main thread.
+pub fn assert_main_thread(context : String) -> Unit {
+  if !is_main_thread() {
+    abort("\{context}: must be called on the GTK/GLib main thread")
+  }
+}
+
+///|
+/// Schedule `f` to execute once on GLib's default `GMainContext`
+/// (`g_main_context_invoke_full`). Safe to call from any thread.
+pub fn dispatch_main_once(f : () -> Unit) -> Unit {
+  linux_dispatch_main_once_ffi(fn(g) { g() }, f)
+}
+
+///|
+/// Run `f` on the GTK/GLib main thread and return its result. If already on the
+/// main thread, runs synchronously; otherwise dispatches via
+/// `dispatch_main_once` and waits on an `AsyncCond` woken with
+/// `linux_async_signal_notify`.
+pub async fn[T] run_on_main_async(f : () -> T) -> T noraise {
+  if is_main_thread() {
+    return f()
+  }
+  let cond = AsyncCond::new()
+  let result : Ref[T?] = { val: None }
+  dispatch_main_once(fn() {
+    result.val = Some(f())
+    cond.signal()
+    linux_async_signal_notify_ffi()
+  })
+  while result.val is None {
+    cond.wait()
+  }
+  result.val.unwrap()
 }
 
 ///|

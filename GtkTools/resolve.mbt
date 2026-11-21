@@ -1465,9 +1465,6 @@ fn resolve_callable(
     if p.direction != "in" {
       return Err("out/inout param '\{p.name}'")
     }
-    if p.transfer == "full" {
-      return Err("transfer-full param '\{p.name}'")
-    }
     let (ty, len_pos_opt, len_ty_val) = match bytes_len_map.get(idx) {
       Some((lp, lt)) => (TBytes, Some(lp), lt)
       None =>
@@ -1475,6 +1472,16 @@ fn resolve_callable(
           Ok(t) => (t, None, TUnit)
           Err(e) => return Err("param '\{p.name}': \{e}")
         }
+    }
+    if p.transfer == "full" {
+      let allow_full = match ty {
+        TGObject(_, _) => true
+        TBoxed(_, _, _, copy_fn, _) => !copy_fn.is_empty()
+        _ => false
+      }
+      if !allow_full {
+        return Err("transfer-full param '\{p.name}'")
+      }
     }
     match ty {
       TUnit => return Err("void param '\{p.name}'")

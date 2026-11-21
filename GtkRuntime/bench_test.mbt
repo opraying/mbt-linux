@@ -5,7 +5,7 @@
 
 ///|
 #borrow(name)
-extern "C" fn bench_getenv(name : Bytes) -> UInt64 = "getenv"
+extern "C" fn bench_getenv(name : Bytes) -> UInt64 = "g_getenv"
 
 ///|
 extern "C" fn bench_now_ns() -> Int64 = "g_get_monotonic_time"

@@ -287,6 +287,61 @@ fn strv_transfer_mode(transfer : String) -> String {
 }
 
 ///|
+/// Marshal a single MoonBit-ABI parameter into C call slots and optional
+/// temporary locals / post-call cleanups.
+fn emit_c_param_marshal(
+  protos : Map[String, Bool],
+  c_proto_buf : StringBuilder,
+  c_body_buf : StringBuilder,
+  p : ResolvedParam,
+  arg_idx : Int,
+  proto_slots : Array[String],
+  call_slots : Array[String],
+  cleanup_strs : Array[String],
+) -> Unit {
+  proto_slots[p.c_pos] = c_abi_type_str(p.ty, false)
+  match p.ty {
+    TString(_) => {
+      c_body_buf.write_string("  MBT_STR_TMP(c_p\{arg_idx}, arg_\{arg_idx});\n")
+      call_slots[p.c_pos] = "c_p\{arg_idx}"
+    }
+    TStrv => {
+      c_body_buf.write_string("  char **c_p\{arg_idx} = linux_strv_from_mbt(arg_\{arg_idx});\n")
+      cleanup_strs.push("linux_strv_free_temp(c_p\{arg_idx});")
+      call_slots[p.c_pos] = "(void *)c_p\{arg_idx}"
+    }
+    TBytes => {
+      call_slots[p.c_pos] = "linux_bytes_ptr(arg_\{arg_idx})"
+      match p.bytes_len_pos {
+        Some(lp) => {
+          let l_abi = c_abi_type_str(p.bytes_len_ty, false)
+          proto_slots[lp] = l_abi
+          call_slots[lp] = "(\{l_abi})linux_bytes_len(arg_\{arg_idx})"
+        }
+        None => ()
+      }
+    }
+    TGObject(_, _) =>
+      if p.transfer == "full" {
+        call_slots[p.c_pos] = "linux_ref_if_nonnull(linux_unwrap_gobject(arg_\{arg_idx}))"
+      } else {
+        call_slots[p.c_pos] = "linux_unwrap_gobject(arg_\{arg_idx})"
+      }
+    TBoxed(_, _, _, copy_fn, _) =>
+      if p.transfer == "full" && !copy_fn.is_empty() {
+        emit_c_proto(protos, c_proto_buf, copy_fn, "void *", ["void *"])
+        c_body_buf.write_string("  void *box_\{arg_idx} = linux_unwrap_boxed(arg_\{arg_idx});\n")
+        call_slots[p.c_pos] = "(box_\{arg_idx} != NULL ? \{copy_fn}(box_\{arg_idx}) : NULL)"
+      } else {
+        call_slots[p.c_pos] = "linux_unwrap_boxed(arg_\{arg_idx})"
+      }
+    TBool => call_slots[p.c_pos] = "arg_\{arg_idx} ? 1 : 0"
+    TGType => call_slots[p.c_pos] = "(size_t)arg_\{arg_idx}"
+    _ => call_slots[p.c_pos] = "arg_\{arg_idx}"
+  }
+}
+
+///|
 fn emit_c_return_wrap(
   protos : Map[String, Bool],
   c_proto_buf : StringBuilder,
@@ -742,35 +797,16 @@ fn emit_callable_full(
 
     let cleanup_strs : Array[String] = []
     for i in 0..<c.params.length() {
-      let p = c.params[i]
-      proto_slots[p.c_pos] = c_abi_type_str(p.ty, false)
-      match p.ty {
-        TString(_) => {
-          c_body_buf.write_string("  MBT_STR_TMP(c_p\{i}, arg_\{i});\n")
-          call_slots[p.c_pos] = "c_p\{i}"
-        }
-        TStrv => {
-          c_body_buf.write_string("  char **c_p\{i} = linux_strv_from_mbt(arg_\{i});\n")
-          cleanup_strs.push("linux_strv_free_temp(c_p\{i});")
-          call_slots[p.c_pos] = "(void *)c_p\{i}"
-        }
-        TBytes => {
-          call_slots[p.c_pos] = "linux_bytes_ptr(arg_\{i})"
-          match p.bytes_len_pos {
-            Some(lp) => {
-              let l_abi = c_abi_type_str(p.bytes_len_ty, false)
-              proto_slots[lp] = l_abi
-              call_slots[lp] = "(\{l_abi})linux_bytes_len(arg_\{i})"
-            }
-            None => ()
-          }
-        }
-        TGObject(_, _) => call_slots[p.c_pos] = "linux_unwrap_gobject(arg_\{i})"
-        TBoxed(_, _, _, _, _) => call_slots[p.c_pos] = "linux_unwrap_boxed(arg_\{i})"
-        TBool => call_slots[p.c_pos] = "arg_\{i} ? 1 : 0"
-        TGType => call_slots[p.c_pos] = "(size_t)arg_\{i}"
-        _ => call_slots[p.c_pos] = "arg_\{i}"
-      }
+      emit_c_param_marshal(
+        protos,
+        c_proto_buf,
+        c_body_buf,
+        c.params[i],
+        i,
+        proto_slots,
+        call_slots,
+        cleanup_strs,
+      )
     }
 
     match c.cb_param {
@@ -1351,35 +1387,16 @@ fn emit_async_method(
     c_body_buf.write_string("MOONBIT_FFI_EXPORT void \{c_start}(\{comma(ffi_args)}) {\n")
     let cleanup_strs : Array[String] = []
     for i in 0..<am.params.length() {
-      let p = am.params[i]
-      proto_slots[p.c_pos] = c_abi_type_str(p.ty, false)
-      match p.ty {
-        TString(_) => {
-          c_body_buf.write_string("  MBT_STR_TMP(c_p\{i}, arg_\{i});\n")
-          call_slots[p.c_pos] = "c_p\{i}"
-        }
-        TStrv => {
-          c_body_buf.write_string("  char **c_p\{i} = linux_strv_from_mbt(arg_\{i});\n")
-          cleanup_strs.push("linux_strv_free_temp(c_p\{i});")
-          call_slots[p.c_pos] = "(void *)c_p\{i}"
-        }
-        TBytes => {
-          call_slots[p.c_pos] = "linux_bytes_ptr(arg_\{i})"
-          match p.bytes_len_pos {
-            Some(lp) => {
-              let l_abi = c_abi_type_str(p.bytes_len_ty, false)
-              proto_slots[lp] = l_abi
-              call_slots[lp] = "(\{l_abi})linux_bytes_len(arg_\{i})"
-            }
-            None => ()
-          }
-        }
-        TGObject(_, _) => call_slots[p.c_pos] = "linux_unwrap_gobject(arg_\{i})"
-        TBoxed(_, _, _, _, _) => call_slots[p.c_pos] = "linux_unwrap_boxed(arg_\{i})"
-        TBool => call_slots[p.c_pos] = "arg_\{i} ? 1 : 0"
-        TGType => call_slots[p.c_pos] = "(size_t)arg_\{i}"
-        _ => call_slots[p.c_pos] = "arg_\{i}"
-      }
+      emit_c_param_marshal(
+        protos,
+        c_proto_buf,
+        c_body_buf,
+        am.params[i],
+        i,
+        proto_slots,
+        call_slots,
+        cleanup_strs,
+      )
     }
     proto_slots[am.cb_c_pos] = "void *"
     proto_slots[am.userdata_c_pos] = "void *"
@@ -1889,6 +1906,11 @@ pub fn emit_package_sources(
   c_proto.write_string("void *linux_wrap_gobject_full(void *obj);\n")
   c_proto.write_string("void *linux_wrap_gobject_none(void *obj);\n")
   c_proto.write_string("void *linux_unwrap_gobject(void *wrapped);\n")
+  c_proto.write_string("void *g_object_ref(void *);\n")
+  protos.set("g_object_ref", true)
+  c_proto.write_string(
+    "static inline void *linux_ref_if_nonnull(void *p) { return p != NULL ? g_object_ref(p) : NULL; }\n",
+  )
   c_proto.write_string(
     "void *linux_wrap_boxed(void *ptr, size_t gtype, void *copy_fn, void *free_fn, int32_t transfer_full);\n",
   )
@@ -2476,6 +2498,8 @@ pub fn emit_moon_pkg(
   for s in cfg.extra_stubs {
     stubs.push("\"\{s}\"")
   }
-  buf.write_string("options(\n  \"native-stub\": [ \{comma(stubs)} ],\n)\n")
+  buf.write_string(
+    "options(\n  \"native-stub\": [ \{comma(stubs)} ],\n  \"link\": { \"native\": { \"stub-cc-flags\": \"-ffunction-sections -fdata-sections\" } },\n)\n",
+  )
   buf.to_string()
 }

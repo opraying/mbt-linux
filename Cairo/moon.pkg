@@ -10,4 +10,5 @@ supported_targets = "native"
 
 options(
   "native-stub": [ "cairo.generated.c", "cairo_draw.c" ],
+  "link": { "native": { "stub-cc-flags": "-ffunction-sections -fdata-sections" } },
 )

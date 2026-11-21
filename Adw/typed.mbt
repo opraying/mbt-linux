@@ -61,18 +61,3 @@ pub fn StyleManager::set_prefer_dark(self : StyleManager, dark : Bool) -> Unit {
 pub fn StyleManager::is_dark(self : StyleManager) -> Bool {
   self.get_dark()
 }
-
-///|
-#borrow(self_h, toast_h)
-extern "C" fn c_adw_toast_overlay_add_toast(
-  self_h : @GtkRuntime.GObjectHandle,
-  toast_h : @GtkRuntime.GObjectHandle,
-) -> Unit = "mbt_adw_toast_overlay_add_toast"
-
-///|
-/// Displays `toast` on the overlay (ref-counted safely across MoonBit GC and C).
-pub fn ToastOverlay::add_toast(self : ToastOverlay, toast : Toast) -> Unit {
-  c_adw_toast_overlay_add_toast(self.obj, toast.obj)
-  @GtkRuntime.keep_alive_gobject(self.obj)
-  @GtkRuntime.keep_alive_gobject(toast.obj)
-}

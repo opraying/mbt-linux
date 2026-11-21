@@ -41,9 +41,11 @@ moon test GtkRuntime --target native
 # Host-linkable native tests (GLib / GLibUnix / GObject / Gio / Cairo / Portal / GtkTools / GtkRuntime on macOS; all on Linux)
 ./scripts/linux-build.sh test
 
-# ASan & TSan checks and FFI micro-benchmarks
+# ASan & TSan checks (macOS + Linux Docker) and FFI micro-benchmarks
 ./scripts/sanitize.sh address
 ./scripts/sanitize.sh thread
+./scripts/sanitize-linux-docker.sh address
+./scripts/sanitize-linux-docker.sh thread
 ./scripts/bench.sh
 
 # Run examples

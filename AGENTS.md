@@ -28,6 +28,7 @@ One binding for all Linux distributions: generate from one `.gir` snapshot (`met
 - **Floating references**: `linux_wrap_gobject_none` calls `g_object_ref_sink` (sinking floating `GtkWidget` constructors exactly once); `linux_wrap_gobject_full` also sinks if `g_object_is_floating`.
 - **Scoped MoonBit GIL**: Single-threaded MoonBit RC is protected by `linux_gil`. When `linux_gil_sources == 0`, the home thread runs lock-free. Every foreign C call runs inside `LINUX_GIL_RELEASE_SCOPE`; every signal/source callback runs under `LINUX_GIL_HOLD_SCOPE`; finalizers release the GIL around `g_object_unref`/`free_fn`; `linux_gil_restore` always acquires `linux_gil` before `linux_gil_maybe_drop()`.
 - **Closure refcounting**: MoonBit borrows closures passed to `FuncRef`s, so C signal/source trampolines bracket invocation with `moonbit_incref(closure); invoke(...); moonbit_decref(closure);`.
+- **Signals & main loop**: Generated `connect_<signal>` connects with a strong closure; use `SignalHandlerId::bind_lifetime(source, target)` or `@GtkRuntime.connect_void_weak(source, signal, target, f)` whenever a callback references a target object, and use `assert_main_thread` / `run_on_main_async` to marshal worker-thread results onto the GTK main context safely.
 
 ## Commands
 

@@ -31,6 +31,8 @@ void *g_object_ref(void *object);
 void g_object_unref(void *object);
 void *g_object_ref_sink(void *object);
 int g_object_is_floating(void *object);
+void g_object_weak_ref(void *object, void (*notify)(void *, void *), void *data);
+void g_object_weak_unref(void *object, void (*notify)(void *, void *), void *data);
 void *g_object_new_with_properties(linux_gtype_t type, unsigned n,
                                    const char *names[], const void *values);
 void g_object_set_property(void *object, const char *name, const void *value);
@@ -73,6 +75,9 @@ void g_main_loop_unref(void *loop);
 int g_main_context_iteration(void *context, int may_block);
 void *g_main_context_default(void);
 void g_main_context_wakeup(void *context);
+void g_main_context_invoke_full(void *context, int priority,
+                                int (*function)(void *), void *data,
+                                void (*notify)(void *));
 int g_main_context_acquire(void *context);
 void g_main_context_release(void *context);
 int g_main_context_prepare(void *context, int *priority);
@@ -415,6 +420,13 @@ MOONBIT_FFI_EXPORT void *linux_null_gobject(void) {
 }
 
 MOONBIT_FFI_EXPORT void *linux_assume_handle(void *p) { return p; }
+
+MOONBIT_FFI_EXPORT void *linux_clone_handle(void *p) {
+  if (p != NULL) {
+    moonbit_incref(p);
+  }
+  return p;
+}
 
 MOONBIT_FFI_EXPORT int32_t linux_gobject_ref_count(void *wrapped) {
   void *o = linux_unwrap_gobject(wrapped);
@@ -916,6 +928,87 @@ MOONBIT_FFI_EXPORT int32_t linux_signal_is_connected(void *wrapped, uint64_t id)
   return g_signal_handler_is_connected(inst, (unsigned long)id) ? 1 : 0;
 }
 
+/* --- Lifecycle-bound signal disconnect ---------------------------------
+ * Assumes GObject UI finalization follows GLib single-owner / main-thread
+ * rules; a global mutex still serializes teardown so on_target_gone and
+ * on_source_gone cannot double-disconnect or double-free `w`. */
+typedef struct {
+  void *source;
+  void *target;
+  unsigned long handler_id;
+  int active;
+} linux_weak_watch_t;
+
+static pthread_mutex_t linux_weak_watch_mu = PTHREAD_MUTEX_INITIALIZER;
+
+static void linux_weak_watch_source_gone(void *data,
+                                         void *where_the_object_was);
+
+static void linux_weak_watch_target_gone(void *data,
+                                         void *where_the_object_was) {
+  (void)where_the_object_was;
+  linux_weak_watch_t *w = (linux_weak_watch_t *)data;
+  pthread_mutex_lock(&linux_weak_watch_mu);
+  if (!w->active) {
+    pthread_mutex_unlock(&linux_weak_watch_mu);
+    return;
+  }
+  w->active = 0;
+  void *src = w->source;
+  unsigned long hid = w->handler_id;
+  pthread_mutex_unlock(&linux_weak_watch_mu);
+  g_object_weak_unref(src, linux_weak_watch_source_gone, w);
+  {
+    LINUX_GIL_RELEASE_SCOPE;
+    if (g_signal_handler_is_connected(src, hid)) {
+      g_signal_handler_disconnect(src, hid);
+    }
+  }
+  free(w);
+}
+
+static void linux_weak_watch_source_gone(void *data,
+                                         void *where_the_object_was) {
+  (void)where_the_object_was;
+  linux_weak_watch_t *w = (linux_weak_watch_t *)data;
+  pthread_mutex_lock(&linux_weak_watch_mu);
+  if (!w->active) {
+    pthread_mutex_unlock(&linux_weak_watch_mu);
+    return;
+  }
+  w->active = 0;
+  void *tgt = w->target;
+  pthread_mutex_unlock(&linux_weak_watch_mu);
+  g_object_weak_unref(tgt, linux_weak_watch_target_gone, w);
+  free(w);
+}
+
+MOONBIT_FFI_EXPORT void linux_signal_bind_lifetime(void *source_wrapped,
+                                                   uint64_t handler_id,
+                                                   void *target_wrapped) {
+  void *source = linux_unwrap_gobject(source_wrapped);
+  void *target = linux_unwrap_gobject(target_wrapped);
+  if (source == NULL || target == NULL || handler_id == 0 ||
+      source == target) {
+    return;
+  }
+  unsigned long hid = (unsigned long)handler_id;
+  if (!g_signal_handler_is_connected(source, hid)) {
+    return;
+  }
+  linux_weak_watch_t *w =
+      (linux_weak_watch_t *)malloc(sizeof(linux_weak_watch_t));
+  if (w == NULL) {
+    return;
+  }
+  w->source = source;
+  w->target = target;
+  w->handler_id = hid;
+  w->active = 1;
+  g_object_weak_ref(target, linux_weak_watch_target_gone, w);
+  g_object_weak_ref(source, linux_weak_watch_source_gone, w);
+}
+
 /* Emit a signal that has no arguments and no return value. */
 MOONBIT_FFI_EXPORT void linux_signal_emit_void(void *wrapped,
                                                moonbit_string_t detailed) {
@@ -1070,6 +1163,26 @@ MOONBIT_FFI_EXPORT uint32_t linux_timeout_add(uint32_t interval_ms, void *invoke
 MOONBIT_FFI_EXPORT int32_t linux_source_remove(uint32_t id) {
   LINUX_GIL_RELEASE_SCOPE;
   return g_source_remove(id) ? 1 : 0;
+}
+
+static int linux_invoke_once_tramp(void *data) {
+  LINUX_GIL_HOLD_SCOPE;
+  void *closure = linux_cb_closure(data);
+  if (closure == NULL) {
+    return 0;
+  }
+  moonbit_incref(closure);
+  ((void (*)(void *))linux_cb_invoke(data))(closure);
+  moonbit_decref(closure);
+  return 0; /* G_SOURCE_REMOVE */
+}
+
+MOONBIT_FFI_EXPORT void linux_dispatch_main_once(void *invoke, void *closure) {
+  linux_cb *cb = linux_cb_new(invoke, closure);
+  LINUX_GIL_RELEASE_SCOPE;
+  g_main_context_invoke_full(g_main_context_default(), LINUX_G_PRIORITY_DEFAULT,
+                             linux_invoke_once_tramp, cb,
+                             linux_cb_destroy_notify);
 }
 
 /* --- Main loop helpers -------------------------------------------------- */
@@ -1432,7 +1545,7 @@ typedef struct {
 static _Atomic int32_t linux_glib_driver_active_flag = 0;
 static _Atomic int32_t linux_async_notify_pending = 0;
 
-void linux_async_signal_notify(void) {
+MOONBIT_FFI_EXPORT void linux_async_signal_notify(void) {
   atomic_store(&linux_async_notify_pending, 1);
   g_main_context_wakeup(g_main_context_default());
 }
