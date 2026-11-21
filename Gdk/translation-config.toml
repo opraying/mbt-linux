@@ -1,0 +1,6 @@
+gir = "metadata/gir/Gdk-4.0.gir"
+pkg_config = ["gtk4"]
+soname = "libgtk-4.so.1"
+max_version = "4.14"
+docs_base = "https://docs.gtk.org/gdk4/"
+required-crates = ["GLib", "GObject", "Gio", "Cairo", "Pango", "PangoCairo", "GdkPixbuf"]

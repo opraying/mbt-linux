@@ -1,0 +1,13 @@
+import {
+  "moonbitlang/core/env",
+  "opraying/linux/Cairo",
+  "opraying/linux/Gdk",
+  "opraying/linux/Gio",
+  "opraying/linux/Gsk",
+  "opraying/linux/Gtk",
+  "opraying/linux/GtkRuntime",
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "native"

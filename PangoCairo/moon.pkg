@@ -1,0 +1,15 @@
+// Generated package manifest (`GtkTools`). Do not add link flags here;
+// `scripts/prebuild.py` reads `generated/PangoCairo/link.json`.
+
+import {
+  "opraying/linux/Cairo",
+  "opraying/linux/Pango",
+  "moonbitlang/core/debug",
+  "opraying/linux/GtkRuntime",
+}
+
+supported_targets = "native"
+
+options(
+  "native-stub": [ "pangocairo.generated.c" ],
+)

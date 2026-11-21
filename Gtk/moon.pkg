@@ -1,0 +1,21 @@
+// Generated package manifest (`GtkTools`). Do not add link flags here;
+// `scripts/prebuild.py` reads `generated/Gtk/link.json`.
+
+import {
+  "opraying/linux/Gdk",
+  "opraying/linux/Gio",
+  "opraying/linux/Gsk",
+  "opraying/linux/GLib",
+  "opraying/linux/Cairo",
+  "opraying/linux/Pango",
+  "moonbitlang/core/debug",
+  "opraying/linux/GObject",
+  "opraying/linux/Graphene",
+  "opraying/linux/GtkRuntime",
+}
+
+supported_targets = "native"
+
+options(
+  "native-stub": [ "gtk.generated.c" ],
+)

@@ -1,0 +1,6 @@
+gir = "metadata/gir/Graphene-1.0.gir"
+pkg_config = ["graphene-gobject-1.0"]
+soname = "libgraphene-1.0.so.0"
+max_version = "1.10"
+docs_base = "https://ebassi.github.io/graphene/docs/"
+required-crates = ["GLib", "GObject"]

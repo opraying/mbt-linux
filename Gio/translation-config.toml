@@ -1,0 +1,11 @@
+gir = "metadata/gir/Gio-2.0.gir"
+pkg_config = ["gio-2.0"]
+soname = "libgio-2.0.so.0"
+max_version = "2.80"
+docs_base = "https://docs.gtk.org/gio/"
+required-crates = ["GLib", "GObject"]
+extra_stubs = ["gio_async.c"]
+
+[skiplist]
+# Exported by dynamically loaded GIO extension modules, not libgio-2.0.so.0.
+g_io_module_query = true

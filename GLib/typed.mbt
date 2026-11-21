@@ -1,0 +1,186 @@
+///|
+/// Hand-written idiomatic helpers for `GLib` (never overwritten by `GtkTools`).
+
+///|
+/// Create a `GLib.GBytes` copying `data`.
+pub fn GBytes::from_bytes(data : Bytes) -> GBytes {
+  GBytes::from_boxed(@GtkRuntime.gbytes_from_bytes(data))
+}
+
+///|
+/// Copy the contents of `self` into a MoonBit `Bytes`.
+pub fn GBytes::to_bytes(self : GBytes) -> Bytes {
+  @GtkRuntime.gbytes_to_bytes(self.as_boxed())
+}
+
+///|
+/// Create a `GVariant` holding a string.
+pub fn Variant::from_string(s : String) -> Variant {
+  Variant::new_string(s)
+}
+
+///|
+/// Create a `GVariant` holding a signed 32-bit integer.
+pub fn Variant::from_int32(v : Int) -> Variant {
+  Variant::new_int32(v)
+}
+
+///|
+/// Create a `GVariant` holding a signed 64-bit integer.
+pub fn Variant::from_int64(v : Int64) -> Variant {
+  Variant::new_int64(v)
+}
+
+///|
+/// Create a `GVariant` holding a boolean.
+pub fn Variant::from_bool(v : Bool) -> Variant {
+  Variant::new_boolean(v)
+}
+
+///|
+/// Create a `GVariant` holding a `Double`.
+pub fn Variant::from_double(v : Double) -> Variant {
+  Variant::new_double(v)
+}
+
+///|
+/// Extract a `String` if `self` has type `"s"`, else `None`.
+pub fn Variant::as_string(self : Variant) -> String? {
+  if self.get_type_string() == "s" {
+    Some(@GtkRuntime.gvariant_get_string(self.as_boxed()))
+  } else {
+    None
+  }
+}
+
+///|
+/// Extract an `Int` if `self` has type `"i"`, else `None`.
+pub fn Variant::as_int32(self : Variant) -> Int? {
+  if self.get_type_string() == "i" {
+    Some(self.get_int32())
+  } else {
+    None
+  }
+}
+
+///|
+/// Extract an `Int64` if `self` has type `"x"`, else `None`.
+pub fn Variant::as_int64(self : Variant) -> Int64? {
+  if self.get_type_string() == "x" {
+    Some(self.get_int64())
+  } else {
+    None
+  }
+}
+
+///|
+/// Extract a `Bool` if `self` has type `"b"`, else `None`.
+pub fn Variant::as_bool(self : Variant) -> Bool? {
+  if self.get_type_string() == "b" {
+    Some(self.get_boolean())
+  } else {
+    None
+  }
+}
+
+///|
+/// Extract a `Double` if `self` has type `"d"`, else `None`.
+pub fn Variant::as_double(self : Variant) -> Double? {
+  if self.get_type_string() == "d" {
+    Some(self.get_double())
+  } else {
+    None
+  }
+}
+
+///|
+/// Build a `GVariant` string array (`as`) from `items`.
+pub fn Variant::from_strv(items : Array[String]) -> Variant {
+  let b = VariantBuilder::new(VariantType::new("as"))
+  for s in items {
+    b.add_value(Variant::new_string(s))
+  }
+  b.end()
+}
+
+///|
+/// Extract an `Array[String]` if `self` has type `"as"`, else `None`.
+pub fn Variant::as_strv(self : Variant) -> Array[String]? {
+  if self.get_type_string() != "as" {
+    return None
+  }
+  let n = self.n_children().to_int()
+  let out : Array[String] = Array(capacity=n)
+  for i in 0..<n {
+    match self.get_child_value(i.to_uint64()).as_string() {
+      Some(s) => out.push(s)
+      None => return None
+    }
+  }
+  Some(out)
+}
+
+///|
+/// Build an `a{sv}` D-Bus / GSettings property dictionary `GVariant`.
+pub fn Variant::from_dict(entries : Array[(String, Variant)]) -> Variant {
+  let b = VariantBuilder::new(VariantType::new("a{sv}"))
+  for pair in entries {
+    let entry = Variant::new_dict_entry(
+      Variant::new_string(pair.0),
+      Variant::new_variant(pair.1),
+    )
+    b.add_value(entry)
+  }
+  b.end()
+}
+
+///|
+/// Extract an `a{sv}` `GVariant` dictionary as a `Map[String, Variant]`.
+pub fn Variant::as_dict(self : Variant) -> Map[String, Variant]? {
+  if self.get_type_string() != "a{sv}" {
+    return None
+  }
+  let n = self.n_children().to_int()
+  let out : Map[String, Variant] = Map([])
+  for i in 0..<n {
+    let entry = self.get_child_value(i.to_uint64())
+    match entry.get_child_value(0UL).as_string() {
+      Some(k) => out.set(k, entry.get_child_value(1UL).get_variant())
+      None => return None
+    }
+  }
+  Some(out)
+}
+
+///|
+/// Build a tuple `GVariant` from `items` (empty array produces unit `()`).
+pub fn Variant::from_tuple(items : Array[Variant]) -> Variant {
+  if items.is_empty() {
+    return VariantBuilder::new(VariantType::new("()")).end()
+  }
+  let b = VariantBuilder::new(VariantType::new("r"))
+  for v in items {
+    b.add_value(v)
+  }
+  b.end()
+}
+
+///|
+/// Format `self` using GLib's `g_variant_print` textual syntax.
+pub fn Variant::print_text(
+  self : Variant,
+  type_annotate? : Bool = false,
+) -> String {
+  self.print(type_annotate)
+}
+
+///|
+/// Load INI data from a UTF-8 MoonBit `String` (using exact UTF-8 byte length).
+pub fn KeyFile::load_from_string(
+  self : KeyFile,
+  data : String,
+  flags? : KeyFileFlags = KeyFileFlags::none(),
+) -> Unit raise @GtkRuntime.GError {
+  let byte_len = @GtkRuntime.utf8_bytes(data).length().to_uint64()
+  ignore(self.load_from_data(data, byte_len, flags))
+}

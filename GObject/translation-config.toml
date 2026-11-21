@@ -1,0 +1,6 @@
+gir = "metadata/gir/GObject-2.0.gir"
+pkg_config = ["gobject-2.0"]
+soname = "libgobject-2.0.so.0"
+max_version = "2.80"
+docs_base = "https://docs.gtk.org/gobject/"
+required-crates = ["GLib"]

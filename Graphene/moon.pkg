@@ -1,0 +1,13 @@
+// Generated package manifest (`GtkTools`). Do not add link flags here;
+// `scripts/prebuild.py` reads `generated/Graphene/link.json`.
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/linux/GtkRuntime",
+}
+
+supported_targets = "native"
+
+options(
+  "native-stub": [ "graphene.generated.c" ],
+)

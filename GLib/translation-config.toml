@@ -1,0 +1,13 @@
+gir = "metadata/gir/GLib-2.0.gir"
+pkg_config = ["glib-2.0"]
+soname = "libglib-2.0.so.0"
+max_version = "2.80"
+docs_base = "https://docs.gtk.org/glib/"
+
+[skiplist]
+# C header inline helper (no exported symbol in libglib-2.0.so.0)
+g_main_context_pusher_new = true
+
+[boxed]
+# GVariant constructors return floating refs; use g_variant_ref_sink as copy_fn.
+Variant = "g_variant_ref_sink:g_variant_unref"

@@ -1,0 +1,13 @@
+// Generated package manifest (`GtkTools`). Do not add link flags here;
+// `scripts/prebuild.py` reads `generated/Cairo/link.json`.
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/linux/GtkRuntime",
+}
+
+supported_targets = "native"
+
+options(
+  "native-stub": [ "cairo.generated.c", "cairo_draw.c" ],
+)

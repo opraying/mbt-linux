@@ -1,0 +1,10 @@
+import {
+  "opraying/linux/GtkRuntime",
+  "opraying/linux/GLib",
+  "opraying/linux/GObject",
+  "opraying/linux/Gio",
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "native"

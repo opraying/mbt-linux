@@ -1,0 +1,31 @@
+///|
+test "gdk: RGBA parse, fields, Rectangle" {
+  let before = @GtkRuntime.live_boxed()
+  fn scope() -> Unit raise {
+    let c = @Gdk.RGBA::new()
+    assert_true(c.parse("#ff8000"))
+    assert_true(c.red() > 0.99F)
+    assert_true(c.green() > 0.49F && c.green() < 0.52F)
+    assert_eq(c.blue(), 0.0F)
+    assert_true(c.is_opaque())
+    assert_true(c.to_str().contains("rgb"))
+
+    let r1 = @Gdk.Rectangle::new(x=0, y=0, width=100, height=100)
+    assert_true(r1.contains_point(50, 50))
+    assert_true(!r1.contains_point(150, 50))
+    let r2 = @Gdk.Rectangle::new(x=50, y=50, width=100, height=100)
+    assert_true(!r1.equals(r2))
+
+    // OutStruct caller-allocates intersection
+    let inter = r1.intersect(r2).unwrap()
+    assert_eq(inter.x(), 50)
+    assert_eq(inter.y(), 50)
+    assert_eq(inter.width(), 50)
+    assert_eq(inter.height(), 50)
+
+    let r3 = @Gdk.Rectangle::new(x=200, y=200, width=20, height=20)
+    assert_true(r1.intersect(r3) is None)
+  }
+  scope()
+  assert_eq(@GtkRuntime.live_boxed(), before)
+}

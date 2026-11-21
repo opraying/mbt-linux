@@ -1,0 +1,6 @@
+gir = "metadata/gir/PangoCairo-1.0.gir"
+pkg_config = ["pangocairo"]
+soname = "libpangocairo-1.0.so.0"
+max_version = "1.52"
+docs_base = "https://docs.gtk.org/PangoCairo/"
+required-crates = ["GLib", "GObject", "Cairo", "Pango"]

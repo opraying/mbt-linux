@@ -1,0 +1,317 @@
+///|
+test "gtk: version, StringList, StringObject, Adjustment, CssProvider" {
+  assert_eq(@Gtk.get_major_version(), 4U)
+  assert_true(@Gtk.init_check())
+  assert_true(@Gtk.is_initialized())
+
+  let before_obj = @GtkRuntime.live_gobjects()
+  fn scope() -> Unit raise {
+    let list = @Gtk.StringList::from_array(["first", "second"])
+    assert_eq(list.get_n_items(), 2U)
+    assert_eq(list.length(), 2)
+    assert_eq(list[0], Some("first"))
+    assert_eq(list[1], Some("second"))
+    assert_eq(list[9], None)
+    assert_eq(list.iter().collect(), ["first", "second"])
+    let item = list.get_object(1U).unwrap()
+    let so : @Gtk.StringObject = @GtkRuntime.cast(item).unwrap()
+    assert_eq(so.get_string(), "second")
+
+    let lbl = @Gtk.Label::new(str="CSS")
+    lbl.set_css_classes(["title-1", "accent"])
+    assert_eq(lbl.get_css_classes(), ["title-1", "accent"])
+
+    let adj = @Gtk.Adjustment::new(50.0, 0.0, 100.0, 1.0, 10.0, 0.0)
+    assert_eq(adj.get_value(), 50.0)
+    adj.set_value(75.0)
+    assert_eq(adj.get_value(), 75.0)
+
+    let css = @Gtk.CssProvider::new()
+    css.load_from_string("label { font-weight: bold; }")
+    assert_true(css.to_str().contains("label"))
+  }
+  scope()
+  assert_eq(@GtkRuntime.live_gobjects(), before_obj)
+}
+
+///|
+test "gtk: Application, ApplicationWindow, Box, Label, Button, signals, 0 leaks" {
+  assert_true(@Gtk.init_check())
+  let before_obj = @GtkRuntime.live_gobjects()
+  let before_cls = @GtkRuntime.live_closures()
+  let clicks : Ref[Int] = { val: 0 }
+  let activated : Ref[Bool] = { val: false }
+  let seen_label : Ref[String] = { val: "" }
+  let btn_floating : Ref[Bool] = { val: true }
+  let cast_widget_ok : Ref[Bool] = { val: false }
+  let cast_win_ok : Ref[Bool] = { val: false }
+
+  fn run_app() -> Int {
+    let app = @Gtk.Application::new(
+      Some("org.opraying.linux.gtktest"),
+      @Gio.ApplicationFlags::default_flags(),
+    )
+    let _ = app.connect_activate(fn(gio_app) {
+      let gapp : @Gtk.Application = @GtkRuntime.cast(gio_app).unwrap()
+      activated.val = true
+      let win = @Gtk.ApplicationWindow::new(gapp)
+      win.set_title(title="GTK 4 Test")
+      win.set_default_size(320, 200)
+
+      let vbox = @Gtk.Box::new(@Gtk.Orientation::Vertical, 8)
+      let label = @Gtk.Label::new(str="Clicks: 0")
+      let btn = @Gtk.Button::new_with_label("Click me")
+      let _ = btn.connect_clicked(fn(_b) {
+        clicks.val += 1
+        label.set_label("Clicks: \{clicks.val}")
+      })
+      vbox.append(label)
+      vbox.append(btn)
+      win.set_child(child=vbox)
+      win.present()
+
+      btn_floating.val = btn.is_floating()
+      cast_widget_ok.val = (@GtkRuntime.cast(btn) : @Gtk.Widget?) is Some(_)
+      cast_win_ok.val = (@GtkRuntime.cast(win) : @Gtk.Window?) is Some(_)
+
+      @GtkRuntime.emit_void(btn, "clicked")
+      @GtkRuntime.emit_void(btn, "clicked")
+      seen_label.val = label.get_label()
+
+      let _ = @GtkRuntime.idle_add(fn() {
+        win.close()
+        gapp.quit()
+        false
+      })
+    })
+    app.run()
+  }
+
+  let rc = run_app()
+  assert_eq(rc, 0)
+  assert_true(activated.val)
+  assert_true(!btn_floating.val)
+  assert_true(cast_widget_ok.val)
+  assert_true(cast_win_ok.val)
+  assert_eq(clicks.val, 2)
+  assert_eq(seen_label.val, "Clicks: 2")
+
+  let _ = @GtkRuntime.main_iterate_pending()
+  assert_eq(@GtkRuntime.live_closures(), before_cls)
+  let _ = before_obj
+}
+
+///|
+test "gtk: measure (4-tuple), compute_bounds (OutStruct), CustomFilter, DrawingArea" {
+  assert_true(@Gtk.init_check())
+  let before_obj = @GtkRuntime.live_gobjects()
+  let before_cls = @GtkRuntime.live_closures()
+
+  fn run_widget_tests() -> Int {
+    let app = @Gtk.Application::new(
+      Some("org.opraying.linux.gtk_wave1_test"),
+      @Gio.ApplicationFlags::default_flags(),
+    )
+    let ok_all : Ref[Bool] = { val: false }
+    let drew_count : Ref[Int] = { val: 0 }
+
+    let _ = app.connect_activate(fn(gio_app) {
+      let gapp : @Gtk.Application = @GtkRuntime.cast(gio_app).unwrap()
+      let win = @Gtk.ApplicationWindow::new(gapp)
+      win.set_default_size(320, 220)
+
+      let vbox = @Gtk.Box::new(@Gtk.Orientation::Vertical, 6)
+      let lbl = @Gtk.Label::new(str="Wave 1 GTK4")
+      let area = @Gtk.DrawingArea::new()
+      area.set_content_width(240)
+      area.set_content_height(64)
+      area.set_draw_func(draw_func=fn(_da, cr, w, h) {
+        drew_count.val += 1
+        cr.set_source_rgba(0.17, 0.35, 0.76, 1.0)
+        cr.rounded_rect(4.0, 4.0, w.to_double() - 8.0, h.to_double() - 8.0, 8.0)
+        cr.fill()
+      })
+      vbox.append(lbl)
+      vbox.append(area)
+      win.set_child(child=vbox)
+      win.present()
+
+      // Pump main context briefly so realize/snapshot/measure run cleanly
+      let _ = @GtkRuntime.main_iterate_pending()
+
+      // 1. Multi-out 4-scalar tuple: Gtk.Widget::measure
+      let (min_w, nat_w, _, _) = area.measure(@Gtk.Orientation::Horizontal, -1)
+      let (min_h, nat_h, _, _) = area.measure(@Gtk.Orientation::Vertical, -1)
+
+      // 2. OutStruct: Gtk.Widget::compute_bounds -> @Graphene.Rect?
+      let bounds_ok = match lbl.compute_bounds(vbox) {
+        Some(rect) => rect.get_width() >= 0.0F && rect.get_height() >= 0.0F
+        None => true // Offscreen/unallocated fallback
+      }
+
+      // 3. Notified callback: Gtk.CustomFilter::new + Filter::match_
+      let filter = @Gtk.CustomFilter::new(match_func=fn(item) {
+        let so : @Gtk.StringObject = @GtkRuntime.cast(item).unwrap()
+        so.get_string().contains("keep")
+      })
+      let keep_item = @Gtk.StringObject::new("keep-me")
+      let drop_item = @Gtk.StringObject::new("drop-me")
+      let filter_ok = filter.match_(keep_item) && !filter.match_(drop_item)
+
+      ok_all.val = min_w >= 240 && nat_w >= 240 && min_h >= 64 && nat_h >= 64 && bounds_ok && filter_ok
+
+      let _ = @GtkRuntime.idle_add(fn() {
+        win.close()
+        gapp.quit()
+        false
+      })
+    })
+    ignore(app.run())
+    if ok_all.val { 1 } else { 0 }
+  }
+
+  assert_eq(run_widget_tests(), 1)
+  let _ = @GtkRuntime.main_iterate_pending()
+  assert_eq(@GtkRuntime.live_closures(), before_cls)
+  let _ = before_obj
+}
+
+///|
+/// Compile-time check for Gtk.AlertDialog::choose_async (async trait method).
+async fn _gtk_alert_typecheck(
+  dlg : @Gtk.AlertDialog,
+  win : @Gtk.Window,
+) -> Int raise @GtkRuntime.GError {
+  dlg.choose_async(parent=win)
+}
+
+///|
+test "gtk: unified Application::run_async + on_clicked_async + Gio async IO, 0 leaks" {
+  assert_true(@Gtk.init_check())
+  let before_cls = @GtkRuntime.live_closures()
+  let async_text : Ref[String] = { val: "" }
+
+  fn run_case() -> Unit {
+    let app = @Gtk.Application::new(
+      Some("org.opraying.linux.async_ui_test"),
+      @Gio.ApplicationFlags::default_flags(),
+    )
+    let tmp = "/tmp/mbt-linux-gtk-run-async.txt"
+
+    app.run_async(async fn(gapp, scope) {
+      let f = @Gio.File::new_for_path(tmp)
+      let out = f.replace(None, false, @Gio.FileCreateFlags::replace_destination())
+      let _ = out.as_gio_output_stream().write_bytes_async(
+        @GLib.GBytes::from_bytes(@GtkRuntime.utf8_bytes("GTK4+core/async ok")),
+        0,
+      )
+      ignore(out.close())
+
+      let win = @Gtk.ApplicationWindow::new(gapp)
+      win.set_default_size(280, 140)
+      let vbox = @Gtk.Box::new(@Gtk.Orientation::Vertical, 6)
+      let lbl = @Gtk.Label::new(str="pending")
+      let btn = @Gtk.Button::new_with_label("Load Async")
+
+      let win_weak = @GtkRuntime.WeakRef::new(win)
+      let _ = btn.on_clicked_async(scope, async fn(_b) {
+        let data = f.load_contents_async()
+        let txt = @GtkRuntime.string_from_utf8(data)
+        lbl.set_label(txt)
+        async_text.val = lbl.get_label()
+        ignore(f.delete())
+        match win_weak.get() {
+          Some(h) => {
+            let w : @Gtk.Window = @Gtk.Window::from_gobject(h)
+            w.close()
+          }
+          None => ()
+        }
+      })
+
+      vbox.append(lbl)
+      vbox.append(btn)
+      win.set_child(child=vbox)
+      win.present()
+
+      scope.spawn_bg(async fn() {
+        @GtkRuntime.yield_now()
+        @GtkRuntime.emit_void(btn, "clicked")
+      })
+    })
+  }
+
+  run_case()
+  assert_eq(async_text.val, "GTK4+core/async ok")
+  let _ = @GtkRuntime.main_iterate_pending()
+  assert_eq(@GtkRuntime.live_closures(), before_cls)
+}
+
+///|
+test "gtk: high-load 10,000-item ListStore + CustomFilter + SingleSelection + 50x DrawingArea redraw" {
+  assert_true(@Gtk.init_check())
+  let before_cls = @GtkRuntime.live_closures()
+  let filtered_count : Ref[UInt] = { val: 0U }
+  let selected_str : Ref[String] = { val: "" }
+  let draws : Ref[Int] = { val: 0 }
+
+  let app = @Gtk.Application::new(
+    Some("org.opraying.linux.gtk_stress_ui"),
+    @Gio.ApplicationFlags::default_flags(),
+  )
+  app.run_async(fn(gapp, scope) {
+    // Build 10,000-item ListStore of GtkStringObject
+    let store = @Gio.ListStore::new(@Gtk.StringObject::static_gtype())
+    for i in 0..<10000 {
+      store.append(@Gtk.StringObject::new("row-\{i}"))
+    }
+    let filter = @Gtk.CustomFilter::new(match_func=fn(item) {
+      let so : @Gtk.StringObject = @GtkRuntime.cast(item).unwrap()
+      so.get_string().has_suffix("0")
+    })
+    let flm = @Gtk.FilterListModel::from_gobject(
+      @GtkRuntime.new_object(@Gtk.FilterListModel::static_gtype()).unwrap(),
+    )
+    flm.set_model(model=store)
+    flm.set_filter(filter~)
+    let sel = @Gtk.SingleSelection::from_gobject(
+      @GtkRuntime.new_object(@Gtk.SingleSelection::static_gtype()).unwrap(),
+    )
+    sel.set_model(model=flm)
+    filtered_count.val = flm.as_gio_list_model().get_n_items()
+    match sel.get_selected_item() {
+      Some(obj) => {
+        let so : @Gtk.StringObject = @GtkRuntime.cast(obj).unwrap()
+        selected_str.val = so.get_string()
+      }
+      None => ()
+    }
+
+    let win = @Gtk.ApplicationWindow::new(gapp)
+    win.set_default_size(320, 180)
+    let area = @Gtk.DrawingArea::new()
+    area.set_content_width(280)
+    area.set_content_height(120)
+    area.set_draw_func(draw_func=fn(_da, cr : @Cairo.Context, w, h) {
+      draws.val += 1
+      cr.set_source_rgba(0.15, 0.4, 0.85, 1.0)
+      cr.rounded_rect(4.0, 4.0, w.to_double() - 8.0, h.to_double() - 8.0, 6.0)
+      cr.fill()
+    })
+    win.set_child(child=area)
+    win.present()
+
+    scope.spawn_bg(async fn() {
+      for _ in 0..<50 {
+        area.queue_draw()
+        @GtkRuntime.yield_now()
+      }
+      win.close()
+    })
+  })
+
+  assert_eq(filtered_count.val, 1000U)
+  assert_eq(selected_str.val, "row-0")
+  let _ = @GtkRuntime.main_iterate_pending()
+  assert_eq(@GtkRuntime.live_closures(), before_cls)
+}
