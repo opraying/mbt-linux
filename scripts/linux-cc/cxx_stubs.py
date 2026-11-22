@@ -466,16 +466,136 @@ def build_libgcc_src(syms):
 
 
 def build_cpu_model_src(syms):
-    lines = []
-    if "__cpu_model" in syms:
-        lines.append(
-            "__attribute__((weak)) struct { "
-            "unsigned int __cpu_vendor, __cpu_type, __cpu_subtype, __cpu_features[1]; "
-            "} __cpu_model = {0};"
-        )
-    if "__cpu_indicator_init" in syms:
-        lines.append("__attribute__((weak)) int __cpu_indicator_init(void) { return 0; }")
-    return "\n".join(lines) + ("\n" if lines else "")
+    if not syms:
+        return ""
+    return """\
+/* GCC/libgcc x86_64 __processor_model ABI + runtime CPUID/XGETBV initializer.
+ * Note: callers using __builtin_cpu_supports(...) only reference __cpu_model
+ * and rely on __cpu_indicator_init running via .init_array.101 before main().
+ */
+struct __processor_model {
+  unsigned int __cpu_vendor;
+  unsigned int __cpu_type;
+  unsigned int __cpu_subtype;
+  unsigned int __cpu_features[1];
+  unsigned int __cpu_pad[12];
+};
+
+__attribute__((weak, aligned(64)))
+struct __processor_model __cpu_model = {0, 0, 0, {0}, {0}};
+
+__attribute__((weak, aligned(64)))
+unsigned int __cpu_features2[4] = {0, 0, 0, 0};
+
+static int __cpu_indicator_inited = 0;
+
+static inline void __mbt_cpuid(unsigned int leaf, unsigned int subleaf,
+                               unsigned int *eax, unsigned int *ebx,
+                               unsigned int *ecx, unsigned int *edx) {
+  __asm__ volatile("cpuid"
+                   : "=a"(*eax), "=b"(*ebx), "=c"(*ecx), "=d"(*edx)
+                   : "a"(leaf), "c"(subleaf));
+}
+
+static inline unsigned long long __mbt_xgetbv0(void) {
+  unsigned int eax, edx;
+  __asm__ volatile("xgetbv" : "=a"(eax), "=d"(edx) : "c"(0));
+  return ((unsigned long long)edx << 32) | eax;
+}
+
+__attribute__((weak, constructor(101), used))
+int __cpu_indicator_init(void) {
+  if (__atomic_load_n(&__cpu_indicator_inited, __ATOMIC_ACQUIRE) != 0) {
+    return 0;
+  }
+
+  unsigned int max_leaf = 0, ebx0 = 0, ecx0 = 0, edx0 = 0;
+  __mbt_cpuid(0, 0, &max_leaf, &ebx0, &ecx0, &edx0);
+
+  unsigned int vendor = 3u; /* VENDOR_OTHER */
+  if (ebx0 == 0x756e6547u && edx0 == 0x49656e69u && ecx0 == 0x6c65746eu) {
+    vendor = 1u; /* VENDOR_INTEL: GenuineIntel */
+  } else if (ebx0 == 0x68747541u && edx0 == 0x69746e65u && ecx0 == 0x444d4163u) {
+    vendor = 2u; /* VENDOR_AMD: AuthenticAMD */
+  }
+
+  unsigned int features = 0u;
+  unsigned int features2_0 = 0u;
+  int has_osxsave_avx = 0;
+  int has_osxsave_avx512 = 0;
+
+  if (max_leaf >= 1u) {
+    unsigned int eax1 = 0, ebx1 = 0, ecx1 = 0, edx1 = 0;
+    __mbt_cpuid(1u, 0u, &eax1, &ebx1, &ecx1, &edx1);
+
+    /* GCC/Clang enum processor_features bits in __cpu_features[0] */
+    if (edx1 & (1u << 15)) features |= (1u << 0);   /* FEATURE_CMOV */
+    if (edx1 & (1u << 23)) features |= (1u << 1);   /* FEATURE_MMX */
+    if (ecx1 & (1u << 23)) features |= (1u << 2);   /* FEATURE_POPCNT */
+    if (edx1 & (1u << 25)) features |= (1u << 3);   /* FEATURE_SSE */
+    if (edx1 & (1u << 26)) features |= (1u << 4);   /* FEATURE_SSE2 */
+    if (ecx1 & (1u << 0))  features |= (1u << 5);   /* FEATURE_SSE3 */
+    if (ecx1 & (1u << 9))  features |= (1u << 6);   /* FEATURE_SSSE3 */
+    if (ecx1 & (1u << 19)) features |= (1u << 7);   /* FEATURE_SSE4_1 */
+    if (ecx1 & (1u << 20)) features |= (1u << 8);   /* FEATURE_SSE4_2 */
+    if (ecx1 & (1u << 25)) features |= (1u << 18);  /* FEATURE_AES */
+    if (ecx1 & (1u << 1))  features |= (1u << 19);  /* FEATURE_PCLMUL */
+    if (ecx1 & (1u << 22)) features2_0 |= (1u << 26); /* FEATURE_MOVBE */
+
+    /* Check OSXSAVE (CPUID.1:ECX[27]) + AVX (CPUID.1:ECX[28]) + XCR0[2:1] */
+    if ((ecx1 & (1u << 27)) && (ecx1 & (1u << 28))) {
+      unsigned long long xcr0 = __mbt_xgetbv0();
+      if ((xcr0 & 0x6ull) == 0x6ull) {
+        has_osxsave_avx = 1;
+        features |= (1u << 9); /* FEATURE_AVX */
+        if (ecx1 & (1u << 12)) features |= (1u << 14); /* FEATURE_FMA */
+        if (ecx1 & (1u << 29)) features2_0 |= (1u << 17); /* FEATURE_F16C */
+        if ((xcr0 & 0xe6ull) == 0xe6ull) {
+          has_osxsave_avx512 = 1;
+        }
+      }
+    }
+  }
+
+  if (max_leaf >= 7u) {
+    unsigned int eax7 = 0, ebx7 = 0, ecx7 = 0, edx7 = 0;
+    __mbt_cpuid(7u, 0u, &eax7, &ebx7, &ecx7, &edx7);
+    if (ebx7 & (1u << 3)) features |= (1u << 16); /* FEATURE_BMI */
+    if (ebx7 & (1u << 8)) features |= (1u << 17); /* FEATURE_BMI2 */
+    if (has_osxsave_avx) {
+      if (ebx7 & (1u << 5)) features |= (1u << 10); /* FEATURE_AVX2 */
+    }
+    if (has_osxsave_avx512) {
+      if (ebx7 & (1u << 16)) features |= (1u << 15); /* FEATURE_AVX512F */
+      if (ebx7 & (1u << 31)) features |= (1u << 20); /* FEATURE_AVX512VL */
+      if (ebx7 & (1u << 30)) features |= (1u << 21); /* FEATURE_AVX512BW */
+      if (ebx7 & (1u << 17)) features |= (1u << 22); /* FEATURE_AVX512DQ */
+      if (ebx7 & (1u << 28)) features |= (1u << 23); /* FEATURE_AVX512CD */
+    }
+  }
+
+  unsigned int max_ext = 0, ebx_e = 0, ecx_e = 0, edx_e = 0;
+  __mbt_cpuid(0x80000000u, 0u, &max_ext, &ebx_e, &ecx_e, &edx_e);
+  if (max_ext >= 0x80000001u) {
+    unsigned int eax_e1 = 0, ebx_e1 = 0, ecx_e1 = 0, edx_e1 = 0;
+    __mbt_cpuid(0x80000001u, 0u, &eax_e1, &ebx_e1, &ecx_e1, &edx_e1);
+    if (ecx_e1 & (1u << 5))  features2_0 |= (1u << 25); /* FEATURE_LZCNT */
+    if (ecx_e1 & (1u << 6))  features |= (1u << 11);    /* FEATURE_SSE4_A */
+    if (has_osxsave_avx) {
+      if (ecx_e1 & (1u << 16)) features |= (1u << 12);  /* FEATURE_FMA4 */
+      if (ecx_e1 & (1u << 11)) features |= (1u << 13);  /* FEATURE_XOP */
+    }
+  }
+
+  __cpu_model.__cpu_vendor = vendor;
+  __cpu_model.__cpu_type = 0u;
+  __cpu_model.__cpu_subtype = 0u;
+  __atomic_store_n(&__cpu_model.__cpu_features[0], features, __ATOMIC_RELEASE);
+  __atomic_store_n(&__cpu_features2[0], features2_0, __ATOMIC_RELEASE);
+  __atomic_store_n(&__cpu_indicator_inited, 1, __ATOMIC_RELEASE);
+  return 0;
+}
+"""
 
 
 def strip_lstdcxx_from_args(args, triple_cache):
@@ -556,7 +676,10 @@ def main():
 
     cpu_syms = set()
     if triple.startswith("x86_64-"):
-        cpu_syms = {s for s in ("__cpu_model", "__cpu_indicator_init") if s in external}
+        cpu_syms = {
+            s for s in ("__cpu_model", "__cpu_indicator_init", "__cpu_features2")
+            if s in external
+        }
 
     libgcc_syms = set()
     if not has_libcxx:
@@ -575,7 +698,7 @@ def main():
     if cpu_syms:
         cpu_o = os.path.join(triple_cache, "cpu_model.o")
         cpu_src = build_cpu_model_src(cpu_syms)
-        compile_cached(zig, ["cc", "-c", "-target", triple], cpu_src, cpu_o, triple + "\ncpu")
+        compile_cached(zig, ["cc", "-c", "-O2", "-target", triple], cpu_src, cpu_o, triple + "\ncpu")
         extra_inputs.append(cpu_o)
 
     if libstdcxx_syms:
