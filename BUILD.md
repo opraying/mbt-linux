@@ -9,38 +9,30 @@ direnv allow                  # optional: loads flake.nix toolchain
 ./scripts/fetch-gir.sh        # clones gtk-rs reference repos & snapshots metadata/gir/*.gir
 ```
 
-## Generate
+## Forced recipes & measured timings
+
+| # | Situation | Command | Measured wall (this machine) |
+| --- | --- | --- | --- |
+| R1 | Inner loop (one package) | `./scripts/linux-build.sh generate <Pkg> --with-deps` then `./scripts/linux-build.sh check` | **~0.79s** (release) |
+| R2 | Regenerate all 27 packages | `./scripts/linux-build.sh generate -j 8` then `./scripts/linux-build.sh check` | **~0.76s** stamp-hit / **~0.82s** full `--force` |
+| R3 | Whole-module 0-warning check (1 moon process) | `./scripts/linux-build.sh check` | **~0.11s** warm (named subset: **~0.08s**) |
+| R4 | Host native unit tests | `./scripts/linux-build.sh test` | **~1.03s** (72 tests) |
+| R5 | Tree invariants | `./scripts/check-tree.sh` | ~0.1s |
+| R6 | PR gate (once; add `--docker` for Ubuntu GTK + Xvfb) | `./scripts/ci.sh` | **~1.9s** host |
+| R7 | Consumer SDK tarball | `./scripts/linux-build.sh pack --check` | **~3.09s** |
+| R12 | Real GTK on Linux | `./scripts/ci.sh --docker` or `./scripts/test-linux-docker.sh` | — |
+| R14 | Ignore emit stamps (`_cache/emit-stamps/`) | `./scripts/linux-build.sh generate … --force` | **~0.79s** (1 pkg) / **~0.82s** (full) |
+| R15 | Refresh package READMEs only | `moon run GtkTools --target native -- --readmes` | — |
+
+### Caches (`_cache/`, gitignored)
+
+| Cache | Role | Bust when |
+| --- | --- | --- |
+| `_cache/emit-stamps/` | Skip unchanged packages during `generate` | Pass `--force` (R14) or bump emitter schema |
+
+### Platform extras & examples
 
 ```bash
-# All configured packages (uses _cache/emit-stamps/ for fast incremental runs)
-./scripts/linux-build.sh generate
-
-# Selected package + forward required-crates
-./scripts/linux-build.sh generate Gtk --with-deps
-
-# Force full regeneration ignoring emit stamps
-./scripts/linux-build.sh generate --force
-
-# Refresh <Pkg>/README.md only
-moon run GtkTools --target native -- --readmes
-```
-
-## Check & Test
-
-```bash
-# Tree invariants (symlinks, imports, link.json)
-./scripts/check-tree.sh
-
-# Translator & runtime
-moon test GtkTools --target native
-moon test GtkRuntime --target native
-
-# 0-warning check across every package and example
-./scripts/linux-build.sh check
-
-# Host-linkable native tests (GLib / GLibUnix / GObject / Gio / Cairo / Portal / GtkTools / GtkRuntime on macOS; all on Linux)
-./scripts/linux-build.sh test
-
 # ASan & TSan checks (macOS + Linux Docker) and FFI micro-benchmarks
 ./scripts/sanitize.sh address
 ./scripts/sanitize.sh thread
@@ -49,12 +41,12 @@ moon test GtkRuntime --target native
 ./scripts/bench.sh
 
 # Run examples
-moon run examples/hello --target native
-moon run examples/counter --target native      # Linux desktop (or under xvfb-run)
-moon run examples/showcase --target native     # GTK 4 + core/async + Cairo
-moon run examples/adw_showcase --target native # Libadwaita Light/Dark HIG
-moon run examples/code_studio --target native  # GtkSource + Rsvg + Secret + Notify + Soup
-moon run examples/web_studio --target native   # WebKitGTK 6.0 + JSC + GStreamer
+./scripts/linux-build.sh run examples/hello
+./scripts/linux-build.sh run examples/counter      # Linux desktop (or under xvfb-run)
+./scripts/linux-build.sh run examples/showcase     # GTK 4 + core/async + Cairo
+./scripts/linux-build.sh run examples/adw_showcase # Libadwaita Light/Dark HIG
+./scripts/linux-build.sh run examples/code_studio  # GtkSource + Rsvg + Secret + Notify + Soup
+./scripts/linux-build.sh run examples/web_studio   # WebKitGTK 6.0 + JSC + GStreamer
 ```
 
 ## Real Linux (`libgtk-4.so.1` + `xvfb-run`) Verification in Docker

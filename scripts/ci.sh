@@ -5,19 +5,16 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-echo "==> check-tree"
+echo "==> 1. check-tree"
 ./scripts/check-tree.sh
 
-echo "==> GtkTools unit tests"
-moon test GtkTools --target native
-
-echo "==> 0-warning check (all packages + examples)"
-./scripts/linux-build.sh check
-
-echo "==> host native tests"
+echo "==> 2. host native tests"
 ./scripts/linux-build.sh test
 
-echo "==> examples/hello"
+echo "==> 3. whole-module 0-warning check (one moon process)"
+./scripts/linux-build.sh check
+
+echo "==> 4. examples/hello"
 moon run examples/hello --target native
 
 if [[ "${1:-}" == "--docker" ]]; then

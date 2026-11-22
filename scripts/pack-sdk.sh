@@ -18,6 +18,8 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --generate) DO_GENERATE=1; shift ;;
     --check) DO_CHECK=1; shift ;;
+    -j|--jobs) shift 2 ;;
+    -j*|--jobs=*) shift ;;
     -h|--help)
       sed -n '2,11p' "$0"
       exit 0
@@ -39,7 +41,8 @@ PY
 NAME="linux-${VERSION}"
 OUT_ROOT="_release"
 TARBALL="${OUT_ROOT}/${NAME}.tar.gz"
-TMP="$(mktemp -d "${TMPDIR:-/tmp}/linux-pack.XXXXXX")"
+mkdir -p "${OUT_ROOT}"
+TMP="$(mktemp -d "${OUT_ROOT}/.pack.XXXXXX")"
 STAGE="${TMP}/${NAME}"
 trap 'rm -rf "${TMP}"' EXIT
 
@@ -106,7 +109,11 @@ mv "${STAGE}" "${OUT_ROOT}/${NAME}"
 STAGE="${OUT_ROOT}/${NAME}"
 trap - EXIT
 rm -rf "${TMP}"
-tar -C "${OUT_ROOT}" -czf "${TARBALL}" "${NAME}"
+if command -v pigz >/dev/null 2>&1; then
+  tar -C "${OUT_ROOT}" -cf - "${NAME}" | pigz -1 > "${TARBALL}"
+else
+  GZIP=-1 tar -C "${OUT_ROOT}" -czf "${TARBALL}" "${NAME}"
+fi
 ls -lh "${TARBALL}"
 
 cat > "${OUT_ROOT}/INSTALL.md" <<EOF

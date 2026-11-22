@@ -21,14 +21,14 @@ Usage:
   ./scripts/linux-build.sh <command> [args...]
 
 Commands:
-  generate [Pkg ...] [--with-deps] [--force]
+  generate [Pkg ...] [--with-deps] [-j N|--jobs N] [--force]
                            Run GtkTools GIR -> MoonBit + C generator.
-  check [Pkg ...]          Run 0-warning `moon check` across packages (or all).
-  test [Pkg ...]           Run `moon test` on packages (default: host-linkable set).
+  check [Pkg ...]          Run ONE `moon check --deny-warn --target native` (whole module or named Pkg ...).
+  test [Pkg ...]           Run `moon test --target native` on packages (default: host-linkable set).
   build <path>             Run `moon build <path> --target native`.
   run <path> [-- args...]  Run `moon run <path> --target native`.
   publish-check [Pkg ...]  Verify generated symlinks + 0-warning check.
-  pack [--generate] [--check]
+  pack [--generate] [--check] [-j N]
                            Stage consumer SDK tarball under _release/.
 EOF
 }
@@ -41,16 +41,11 @@ fi
 CMD="$1"
 shift
 
-all_packages() {
-  local p
-  echo "GtkRuntime"
-  echo "GtkTools"
-  for p in */translation-config.toml; do
-    echo "${p%%/translation-config.toml}"
-  done
-  if [[ -d Portal ]]; then
-    echo "Portal"
-  fi
+strip_pkg_prefix() {
+  local p="$1"
+  p="${p#opraying/linux/}"
+  p="${p#linux/}"
+  echo "${p}"
 }
 
 host_test_packages() {
@@ -67,41 +62,62 @@ host_test_packages() {
 
 case "${CMD}" in
   generate)
-    moon run GtkTools --target native -- generate "$@"
+    gen_args=()
+    while [[ $# -gt 0 ]]; do
+      case "$1" in
+        -j|--jobs)
+          if [[ $# -lt 2 ]]; then
+            echo "error: $1 requires an integer" >&2
+            exit 1
+          fi
+          # Accepted for CLI parity; GtkTools currently runs in one process.
+          shift 2
+          ;;
+        -j*|--jobs=*)
+          shift
+          ;;
+        -h|--help)
+          usage
+          exit 0
+          ;;
+        --*)
+          gen_args+=("$1")
+          shift
+          ;;
+        *)
+          gen_args+=("$(strip_pkg_prefix "$1")")
+          shift
+          ;;
+      esac
+    done
+    moon run GtkTools --target native --release -- generate ${gen_args[@]+"${gen_args[@]}"}
     ;;
   check)
-    PKGS=("$@")
-    if [[ ${#PKGS[@]} -eq 0 ]]; then
-      while IFS= read -r line; do
-        PKGS+=("${line}")
-      done < <(all_packages)
-      for ex in examples/*/; do
-        [[ -f "${ex}moon.pkg" ]] && PKGS+=("${ex%/}")
-      done
-    fi
-    fail=0
-    for p in "${PKGS[@]}"; do
-      if ! out="$(moon check "${p}" --target native --deny-warn 2>&1)"; then
-        echo "check FAIL: ${p}" >&2
-        echo "${out}" >&2
-        fail=1
-      else
-        echo "check ok: ${p}"
-      fi
+    PKGS=()
+    for a in "$@"; do
+      case "$a" in
+        -h|--help) usage; exit 0 ;;
+        *) PKGS+=("$(strip_pkg_prefix "$a")") ;;
+      esac
     done
-    exit "${fail}"
+    if [[ ${#PKGS[@]} -eq 0 ]]; then
+      moon check --deny-warn --target native
+    else
+      moon check --deny-warn --target native "${PKGS[@]}"
+    fi
     ;;
   test)
-    PKGS=("$@")
+    PKGS=()
+    for a in "$@"; do
+      case "$a" in
+        -h|--help) usage; exit 0 ;;
+        *) PKGS+=("$(strip_pkg_prefix "$a")") ;;
+      esac
+    done
     if [[ ${#PKGS[@]} -eq 0 ]]; then
       read -r -a PKGS <<< "$(host_test_packages)"
     fi
-    fail=0
-    for p in "${PKGS[@]}"; do
-      echo "==> moon test ${p}"
-      moon test "${p}" --target native || fail=1
-    done
-    exit "${fail}"
+    moon test --target native "${PKGS[@]}"
     ;;
   build)
     moon build "$@" --target native

@@ -287,7 +287,7 @@ fn main {
         file_exists(link_path) {
       ignore(symlink(c_link, "../\{c_path}"))
       ignore(symlink(mbt_link, "../\{mbt_path}"))
-      write_package_readme(c, res.ns_name)
+      write_package_readme(c, c.pkg)
       skipped_stamp += 1
       continue
     }
@@ -311,7 +311,7 @@ fn main {
     }
     let moon_pkg_txt = emit_moon_pkg(mod_name, c, res.imports) + extra_tests
     ignore(write_if_changed(pkg_file, moon_pkg_txt))
-    write_package_readme(c, res.ns_name)
+    write_package_readme(c, c.pkg)
     write_stamp(c.pkg, stamp)
     generated_n += 1
     println(

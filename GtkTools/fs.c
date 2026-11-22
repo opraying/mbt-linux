@@ -191,10 +191,35 @@ MOONBIT_FFI_EXPORT int32_t gtools_write_utf8_file(moonbit_string_t path,
   char *p = gtools_utf8(path, NULL);
   size_t n = 0;
   char *data = gtools_utf8(contents, &n);
+  struct stat st;
+  if (stat(p, &st) == 0 && S_ISREG(st.st_mode) && (size_t)st.st_size == n) {
+    if (n == 0) {
+      free(p);
+      free(data);
+      return 0;
+    }
+    FILE *in = fopen(p, "rb");
+    if (in != NULL) {
+      char *cur = (char *)malloc(n);
+      if (cur != NULL) {
+        size_t got = fread(cur, 1, n, in);
+        fclose(in);
+        int same = (got == n && memcmp(cur, data, n) == 0);
+        free(cur);
+        if (same) {
+          free(p);
+          free(data);
+          return 0;
+        }
+      } else {
+        fclose(in);
+      }
+    }
+  }
   FILE *f = fopen(p, "wb");
   int rc = 1;
   if (f != NULL) {
-    rc = fwrite(data, 1, n, f) == n ? 0 : 2;
+    rc = (n == 0 || fwrite(data, 1, n, f) == n) ? 0 : 2;
     if (fclose(f) != 0) rc = 3;
   }
   free(p);
