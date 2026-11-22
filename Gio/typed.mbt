@@ -325,3 +325,15 @@ pub fn ListStore::at(self : ListStore, index : Int) -> @GObject.Object? {
 pub fn ListStore::iter(self : ListStore) -> Iter[@GObject.Object] {
   self.as_gio_list_model().iter()
 }
+
+///|
+/// Connect to `GSettings::changed` (or `changed::<key>` when `key` is provided),
+/// returning the raw signal handler ID (`0UL` on failure).
+pub fn Settings::on_changed(
+  self : Settings,
+  key? : String,
+  f : (Settings, String) -> Unit,
+  after? : Bool = false,
+) -> UInt64 {
+  self.connect_changed(f, detail?=key, after~).raw()
+}

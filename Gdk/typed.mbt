@@ -128,3 +128,9 @@ pub async fn Clipboard::read_async_with_mime(
 pub fn KeyEvent::matches_key(self : KeyEvent, key : Int) -> Bool {
   self.keyval().reinterpret_as_int() == key
 }
+
+///|
+/// Pointer identity of the underlying `GdkEventSequence *`.
+pub fn EventSequence::addr(self : EventSequence) -> UInt64 {
+  self.as_boxed().addr()
+}

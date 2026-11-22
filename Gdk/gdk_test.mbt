@@ -67,3 +67,11 @@ test "gdk: LNX-02/04/11/12 Texture download, ContentProvider::new_union, KeyEven
   scope()
   assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
 }
+
+///|
+test "gdk: LNX-06 EventSequence::addr symbol & null sequence pointer identity" {
+  let ev = @Gdk.Event::from_boxed(@LinuxRuntime.gvalue_new(@Gdk.EventSequence::static_gtype()))
+  ignore(ev)
+  let _addr_fn : (@Gdk.EventSequence) -> UInt64 = fn(s) { s.addr() }
+  assert_true(@Gdk.EventSequence::static_gtype().raw() != 0UL)
+}

@@ -242,3 +242,35 @@ test "gio: LNX-10 DBusNodeInfo & DBusMethodInvocation export XML introspection" 
   let fd_list = @Gio.UnixFDList::new()
   assert_eq(fd_list.length(), 0)
 }
+
+///|
+test "gio: LNX-11 Settings::on_changed with memory backend" {
+  let before_cls = @LinuxRuntime.live_closures()
+  fn scope() -> Unit raise {
+    match @Gio.SettingsSchemaSource::get_default() {
+      Some(src) =>
+        match src.lookup("org.gtk.gtk4.Settings.FileChooser", true) {
+          Some(schema) => {
+            let backend = @Gio.memory_settings_backend_new()
+            let settings = @Gio.Settings::new_full(schema, backend~)
+            let changed_keys : Array[String] = []
+            let sid = settings.on_changed(key="show-hidden", fn(_s, key) {
+              changed_keys.push(key)
+            })
+            assert_true(sid != 0UL)
+            let cur = settings.get_boolean("show-hidden")
+            assert_true(settings.set_boolean("show-hidden", !cur))
+            assert_eq(changed_keys, ["show-hidden"])
+            @LinuxRuntime.disconnect(
+              settings,
+              @LinuxRuntime.SignalHandlerId::from_raw(sid),
+            )
+          }
+          None => ()
+        }
+      None => ()
+    }
+  }
+  scope()
+  assert_eq(@LinuxRuntime.live_closures(), before_cls)
+}

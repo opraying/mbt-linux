@@ -2,6 +2,32 @@
 /// Async D-Bus helpers built over `Gio.DBusConnection` and `@LinuxRuntime.GioAsyncBox`.
 
 ///|
+#borrow(conn_h, bus_name, object_path, interface_name, method_name, params_h, reply_type_h, fd_list_h, cancel_h)
+extern "C" fn c_gio_dbus_call_with_unix_fd_list_start(
+  conn_h : @LinuxRuntime.GObjectHandle,
+  bus_name : String,
+  object_path : String,
+  interface_name : String,
+  method_name : String,
+  params_h : @LinuxRuntime.BoxedHandle,
+  reply_type_h : @LinuxRuntime.BoxedHandle,
+  flags : UInt,
+  timeout_msec : Int,
+  fd_list_h : @LinuxRuntime.GObjectHandle,
+  cancel_h : @LinuxRuntime.GObjectHandle,
+  cb_addr : UInt64,
+  user_data : UInt64,
+) -> Unit = "mbt_gio_dbus_call_with_unix_fd_list_start"
+
+///|
+#borrow(conn_h, res_h, out_fd_list)
+extern "C" fn c_gio_dbus_call_with_unix_fd_list_finish(
+  conn_h : @LinuxRuntime.GObjectHandle,
+  res_h : @LinuxRuntime.GObjectHandle,
+  out_fd_list : FixedArray[UInt64],
+) -> @LinuxRuntime.NullableHandle = "mbt_gio_dbus_call_with_unix_fd_list_finish"
+
+///|
 #borrow(cancel)
 extern "C" fn c_gio_bus_get_start(
   bus_type : Int,
@@ -60,6 +86,84 @@ pub async fn DBusConnection::call_method_async(
     timeout_msec,
     cancellable?,
   )
+}
+
+///|
+/// Invoke a D-Bus method asynchronously with `GUnixFDList` input and output
+/// (`g_dbus_connection_call_with_unix_fd_list`).
+pub async fn DBusConnection::call_with_unix_fd_list_async(
+  self : DBusConnection,
+  bus_name : String?,
+  object_path : String,
+  interface_name : String,
+  method_name : String,
+  parameters? : @GLib.Variant,
+  reply_type? : @GLib.VariantType,
+  flags? : DBusCallFlags = DBusCallFlags::none(),
+  timeout_msec? : Int = -1,
+  fd_list? : UnixFDList,
+  cancellable? : &IsCancellable,
+) -> (@GLib.Variant, UnixFDList?) raise @LinuxRuntime.GError {
+  let conn_h = self.as_gobject()
+  let arg_bus = @LinuxRuntime.string_or_null(bus_name)
+  let arg_params = @LinuxRuntime.boxed_or_none(
+    parameters.map(fn(v) { v.as_boxed() }),
+  )
+  let arg_rtype = @LinuxRuntime.boxed_or_none(
+    reply_type.map(fn(t) { t.as_boxed() }),
+  )
+  let arg_fds = @LinuxRuntime.gobject_or_none(
+    fd_list.map(fn(l) { l.as_gobject() }),
+  )
+  let cancel_h = @LinuxRuntime.gobject_or_none(
+    cancellable.map(fn(c) { @LinuxRuntime.IsGObject::as_gobject(c) }),
+  )
+  let box_ = @LinuxRuntime.GioAsyncBox::new()
+  c_gio_dbus_call_with_unix_fd_list_start(
+    conn_h,
+    arg_bus,
+    object_path,
+    interface_name,
+    method_name,
+    arg_params,
+    arg_rtype,
+    flags.raw,
+    timeout_msec,
+    arg_fds,
+    cancel_h,
+    box_.callback_addr(),
+    box_.retain_userdata(),
+  )
+  @LinuxRuntime.keep_alive_gobject(conn_h)
+  @LinuxRuntime.keep_alive_string(arg_bus)
+  @LinuxRuntime.keep_alive_string(object_path)
+  @LinuxRuntime.keep_alive_string(interface_name)
+  @LinuxRuntime.keep_alive_string(method_name)
+  @LinuxRuntime.keep_alive_boxed(arg_params)
+  @LinuxRuntime.keep_alive_boxed(arg_rtype)
+  @LinuxRuntime.keep_alive_gobject(arg_fds)
+  @LinuxRuntime.keep_alive_gobject(cancel_h)
+  let res = match cancellable {
+    Some(c) => box_.wait(cancellable=@LinuxRuntime.IsGObject::as_gobject(c))
+    None => box_.wait()
+  }
+  let out_fd_list_raw : FixedArray[UInt64] = [0UL]
+  let raw_variant = c_gio_dbus_call_with_unix_fd_list_finish(
+    conn_h,
+    res,
+    out_fd_list_raw,
+  )
+  @LinuxRuntime.keep_alive_gobject(conn_h)
+  @LinuxRuntime.keep_alive_gobject(res)
+  let out_fd_list = @LinuxRuntime.wrap_raw_full(out_fd_list_raw[0]).map(
+    UnixFDList::from_gobject,
+  )
+  @LinuxRuntime.check_gerror()
+  let variant = match @LinuxRuntime.adopt_boxed(raw_variant) {
+    Some(h) => @GLib.Variant::from_boxed(h)
+    None => abort("unexpected NULL from g_dbus_connection_call_with_unix_fd_list_finish")
+  }
+  (variant, out_fd_list)
 }
 
 ///|

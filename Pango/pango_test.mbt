@@ -13,3 +13,73 @@ test "pango: Alignment and FontDescription" {
   pr.set_width(55)
   assert_eq(pr.width(), 55)
 }
+
+///|
+test "pango: LNX-06 HarfBuzz metrics, FontConfig app font loading, GlyphString & LayoutLine readback" {
+  let before_obj = @LinuxRuntime.live_gobjects()
+  let before_box = @LinuxRuntime.live_boxed()
+
+  fn scope() -> Unit raise {
+    let fm = match @Pango.FontMap::new_ft2() {
+      Some(m) => m
+      None => return
+    }
+    let font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+    assert_true(@Pango.register_app_font_file(font_path))
+    assert_true(fm.add_app_font_file(font_path))
+
+    let ctx = fm.create_context()
+    let desc = @Pango.FontDescription::from_string("DejaVu Sans 16")
+    let font = fm.load_font(ctx, desc).unwrap()
+    let (xs, ys) = font.hb_scale()
+    assert_true(xs > 0 && ys > 0)
+    // DejaVu Sans has horizontal ascender/descender in OpenType tables; cap/x-height are optional Int?.
+    let asc = font.hb_metric(@Pango.hb_tag_horizontal_ascender)
+    assert_true(asc is Some(_))
+    assert_true(asc.unwrap() > 0)
+    let _cap : Int? = font.hb_cap_height()
+    let _xh : Int? = font.hb_x_height()
+
+    // Also test register_app_font_bytes with a real TTF loaded via Gio.File.
+    let f = @Gio.File::new_for_path(font_path)
+    let font_bytes : Ref[Bytes] = { val: Bytes::make(0, b'\x00') }
+    @LinuxRuntime.try_run_async(async fn() raise @LinuxRuntime.GError {
+      font_bytes.val = f.load_contents_async()
+    })
+    assert_true(font_bytes.val.length() > 1000)
+    assert_true(@Pango.register_app_font_bytes(font_bytes.val))
+
+    // Layout shaping -> LayoutLine::runs, LayoutIter::run_readonly, GlyphString per-glyph readback
+    let layout = @Pango.Layout::new(ctx)
+    layout.set_font_description(Some(desc))
+    layout.set_text("Hello", -1)
+    let lines = layout.lines()
+    assert_eq(lines.length(), 1)
+    let runs = lines[0].runs()
+    assert_true(runs.length() >= 1)
+    let gs = runs[0].glyphs().unwrap()
+    assert_eq(gs.num_glyphs(), 5)
+    let glyphs = gs.glyphs()
+    assert_eq(glyphs.length(), 5)
+    for i in 0..<5 {
+      let (gid, w, _xo, _yo, cluster_start) = gs.glyph_at(i).unwrap()
+      assert_true(gid > 0U)
+      assert_true(w > 0)
+      assert_true(cluster_start)
+      assert_eq(gs.log_cluster_at(i), Some(i))
+    }
+    assert_true(gs.glyph_at(99) is None)
+
+    let iter = layout.iter()
+    let iter_run = iter.run_readonly().unwrap()
+    let item = iter_run.item().unwrap()
+    assert_eq(item.offset(), 0)
+    assert_eq(item.length(), 5)
+    assert_eq(item.num_chars(), 5)
+    assert_true(item.font() is Some(_))
+  }
+
+  scope()
+  assert_eq(@LinuxRuntime.live_boxed(), before_box)
+  assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
+}
