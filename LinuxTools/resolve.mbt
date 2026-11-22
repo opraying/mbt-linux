@@ -1906,14 +1906,23 @@ fn record_import(seen : Map[String, Bool], ty : MbtTypeKind) -> Unit {
 }
 
 ///|
+/// Like `record_import` for a typed callable param/result: `GLib.Bytes` is
+/// surfaced as MoonBit `Bytes` (L6), so it does not need `GLib`.
+fn record_pub_import(seen : Map[String, Bool], ty : MbtTypeKind) -> Unit {
+  if !(ty is TBoxed("GLib", "GBytes", _, _, _)) {
+    record_import(seen, ty)
+  }
+}
+
+///|
 fn record_callable_imports(seen : Map[String, Bool], rc : ResolvedCallable) -> Unit {
   for p in rc.params {
-    record_import(seen, p.ty)
+    record_pub_import(seen, p.ty)
   }
-  record_import(seen, rc.ret_ty)
+  record_pub_import(seen, rc.ret_ty)
   for ok in rc.out_params {
     match ok {
-      OutScalar(op) | OutPtr(op) | OutStruct(op, _, _) => record_import(seen, op.ty)
+      OutScalar(op) | OutPtr(op) | OutStruct(op, _, _) => record_pub_import(seen, op.ty)
     }
   }
   match rc.cb_param {
@@ -2166,9 +2175,9 @@ pub fn resolve_package(
           if !seen.contains(am.mbt_name) {
             seen.set(am.mbt_name, true)
             for p in am.params {
-              record_import(used_pkgs, p.ty)
+              record_pub_import(used_pkgs, p.ty)
             }
-            record_import(used_pkgs, am.ret_ty)
+            record_pub_import(used_pkgs, am.ret_ty)
             async_meths.push(am)
           }
         Err(_) => ()
@@ -2276,9 +2285,9 @@ pub fn resolve_package(
             if !seen.contains(am.mbt_name) {
               seen.set(am.mbt_name, true)
               for p in am.params {
-                record_import(used_pkgs, p.ty)
+                record_pub_import(used_pkgs, p.ty)
               }
-              record_import(used_pkgs, am.ret_ty)
+              record_pub_import(used_pkgs, am.ret_ty)
               async_meths.push(am)
             }
           Err(_) => ()

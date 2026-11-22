@@ -44,14 +44,14 @@ test "soup: Server + Session get_text_async / post_bytes_async loopback, 0 leaks
         smsg.response_headers().set_content_type("text/plain")
         smsg
         .response_body()
-        .append_bytes(@GLib.GBytes::from_bytes(@LinuxRuntime.utf8_bytes("hello from soup")))
+        .append_bytes(@LinuxRuntime.utf8_bytes("hello from soup"))
         smsg.set_status(200U)
       } else if method_ == "POST" && path == "/echo" {
-        let req_bytes = smsg.request_body().flatten().to_bytes()
+        let req_bytes = smsg.request_body().flatten()
         smsg.response_headers().set_content_type("application/octet-stream")
         smsg
         .response_body()
-        .append_bytes(@GLib.GBytes::from_bytes(req_bytes))
+        .append_bytes(req_bytes)
         smsg.set_status(200U)
       } else {
         smsg.set_status(404U)

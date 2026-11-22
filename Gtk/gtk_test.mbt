@@ -197,7 +197,7 @@ test "gtk: unified Application::run_async + on_clicked_async + Gio async IO, 0 l
       let f = @Gio.File::new_for_path(tmp)
       let out = f.replace(None, false, flags=@Gio.FileCreateFlags::replace_destination())
       let _ = out.as_gio_output_stream().write_bytes_async(
-        @GLib.GBytes::from_bytes(@LinuxRuntime.utf8_bytes("GTK4+core/async ok")),
+        @LinuxRuntime.utf8_bytes("GTK4+core/async ok"),
       )
       ignore(out.close())
 

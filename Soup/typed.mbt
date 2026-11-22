@@ -41,7 +41,7 @@ pub async fn Session::get_bytes_async(
   let msg = make_message("GET", url, headers?)
   let gbytes = self.send_and_read_async(msg, io_priority=priority, cancellable?)
   let status = msg.status().to_raw().reinterpret_as_uint()
-  (status, gbytes.to_bytes())
+  (status, gbytes)
 }
 
 ///|
@@ -74,8 +74,8 @@ pub async fn Session::post_bytes_async(
   cancellable? : &@Gio.IsCancellable,
 ) -> (UInt, Bytes) raise @LinuxRuntime.GError {
   let msg = make_message("POST", url, headers?)
-  msg.set_request_body_from_bytes(Some(content_type), bytes=body.to_gbytes())
+  msg.set_request_body_from_bytes(Some(content_type), bytes=body.to_gbytes().to_bytes())
   let gbytes = self.send_and_read_async(msg, io_priority=priority, cancellable?)
   let status = msg.status().to_raw().reinterpret_as_uint()
-  (status, gbytes.to_bytes())
+  (status, gbytes)
 }

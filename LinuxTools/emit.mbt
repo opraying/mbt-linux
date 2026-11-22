@@ -697,7 +697,24 @@ fn callback_mbt_sig(cur_pkg : String, cb : ResolvedCallbackParam) -> String {
 }
 
 ///|
-fn callable_ret_mbt_str(cur_pkg : String, c : ResolvedCallable) -> String {
+/// L6: `GLib.Bytes` (`GBytes`) params/results are MoonBit `Bytes` in typed APIs.
+fn is_gbytes(ty : MbtTypeKind) -> Bool {
+  ty is TBoxed("GLib", "GBytes", _, _, _)
+}
+
+///|
+/// Public type of a callable parameter/result: `GBytes` is shown as `Bytes`
+/// when `conv` (every callable except `GLib.GBytes`'s own members).
+fn pub_type_str(cur_pkg : String, ty : MbtTypeKind, for_param : Bool, conv : Bool) -> String {
+  if conv && is_gbytes(ty) {
+    "Bytes"
+  } else {
+    mbt_type_str(cur_pkg, ty, for_param)
+  }
+}
+
+///|
+fn callable_ret_mbt_str(cur_pkg : String, c : ResolvedCallable, conv? : Bool = true) -> String {
   let base = if c.out_params.length() > 1 {
     let parts : Array[String] = []
     for ok in c.out_params {
@@ -708,7 +725,7 @@ fn callable_ret_mbt_str(cur_pkg : String, c : ResolvedCallable) -> String {
     }
     "(\{comma(parts)})"
   } else {
-    mbt_type_str(cur_pkg, c.ret_ty, false)
+    pub_type_str(cur_pkg, c.ret_ty, false, conv)
   }
   if c.ret_nullable {
     "\{base}?"
@@ -746,7 +763,18 @@ fn emit_mbt_return_wrap(
   ty : MbtTypeKind,
   nullable : Bool,
   c_id : String,
+  conv? : Bool = true,
 ) -> Unit {
+  if conv && is_gbytes(ty) {
+    if nullable {
+      mbt_buf.write_string("  @LinuxRuntime.adopt_boxed(raw).map(@LinuxRuntime.gbytes_to_bytes)\n")
+    } else {
+      mbt_buf.write_string(
+        "  match @LinuxRuntime.adopt_boxed(raw) {\n    Some(h) => @LinuxRuntime.gbytes_to_bytes(h)\n    None => abort(\"unexpected NULL from \{c_id}\")\n  }\n",
+      )
+    }
+    return
+  }
   match ty {
     TUnit => ()
     TBool | TI8 | TI16 | TI32 | TI64 | TU8 | TU16 | TU32 | TU64 | TF32 | TF64 | TBytes =>
@@ -1290,6 +1318,7 @@ fn emit_callable_full(
   )
 
   let styles = param_styles(c.mbt_name, c.params, c.cb_param is Some(_))
+  let conv = !(cur_pkg == "GLib" && static_owner == Some("GBytes"))
   let sig_params : Array[String] = []
   match trait_owner {
     Some(_) => sig_params.push("self")
@@ -1301,7 +1330,7 @@ fn emit_callable_full(
   }
   for i in 0..<c.params.length() {
     let p = c.params[i]
-    let ty_s = mbt_type_str(cur_pkg, p.ty, true)
+    let ty_s = pub_type_str(cur_pkg, p.ty, true, conv)
     if styles[i] == 2 {
       match (trait_owner, p.nullable, p.ty) {
         (None, false, TBitfield(bp, bn)) =>
@@ -1340,7 +1369,7 @@ fn emit_callable_full(
     None => ()
   }
 
-  let ret_mbt_full = callable_ret_mbt_str(cur_pkg, c)
+  let ret_mbt_full = callable_ret_mbt_str(cur_pkg, c, conv~)
   let raise_suffix = if c.throws { " raise @LinuxRuntime.GError" } else { "" }
 
   match trait_owner {
@@ -1425,7 +1454,15 @@ fn emit_callable_full(
         keep_lines.push("  @LinuxRuntime.keep_alive_gobject(\{vname})")
       }
       TBoxed(_, _, _, _, _) => {
-        if p.nullable {
+        if conv && is_gbytes(p.ty) {
+          if p.nullable {
+            mbt_buf.write_string(
+              "  let \{vname} = @LinuxRuntime.boxed_or_none(\{p.name}.map(@LinuxRuntime.gbytes_from_bytes))\n",
+            )
+          } else {
+            mbt_buf.write_string("  let \{vname} = @LinuxRuntime.gbytes_from_bytes(\{p.name})\n")
+          }
+        } else if p.nullable {
           mbt_buf.write_string(
             "  let \{vname} = @LinuxRuntime.boxed_or_none(\{p.name}.map(fn(x) { x.as_boxed() }))\n",
           )
@@ -1610,7 +1647,7 @@ fn emit_callable_full(
       mbt_buf.write_string("  \{tup}\n")
     }
   } else {
-    emit_mbt_return_wrap(cur_pkg, mbt_buf, c.ret_ty, c.ret_nullable, c.c_identifier)
+    emit_mbt_return_wrap(cur_pkg, mbt_buf, c.ret_ty, c.ret_nullable, c.c_identifier, conv~)
   }
   mbt_buf.write_string("}\n\n")
 }
@@ -1764,7 +1801,7 @@ fn emit_async_method(
   let sig_params : Array[String] = ["self"]
   for i in 0..<am.params.length() {
     let p = am.params[i]
-    let ty_s = mbt_type_str(cur_pkg, p.ty, true)
+    let ty_s = pub_type_str(cur_pkg, p.ty, true, true)
     if styles[i] == 2 {
       sig_params.push("\{p.name}? : \{ty_s}")
     } else if p.nullable {
@@ -1827,7 +1864,15 @@ fn emit_async_method(
         keep_lines.push("  @LinuxRuntime.keep_alive_gobject(\{vname})")
       }
       TBoxed(_, _, _, _, _) => {
-        if p.nullable {
+        if is_gbytes(p.ty) {
+          if p.nullable {
+            mbt_buf.write_string(
+              "  let \{vname} = @LinuxRuntime.boxed_or_none(\{p.name}.map(@LinuxRuntime.gbytes_from_bytes))\n",
+            )
+          } else {
+            mbt_buf.write_string("  let \{vname} = @LinuxRuntime.gbytes_from_bytes(\{p.name})\n")
+          }
+        } else if p.nullable {
           mbt_buf.write_string(
             "  let \{vname} = @LinuxRuntime.boxed_or_none(\{p.name}.map(fn(x) { x.as_boxed() }))\n",
           )
@@ -2644,7 +2689,7 @@ pub fn emit_package_sources(
       let tparams : Array[String] = ["Self"]
       for i in 0..<m.params.length() {
         let p = m.params[i]
-        let ty_s = mbt_type_str(pkg, p.ty, true)
+        let ty_s = pub_type_str(pkg, p.ty, true, true)
         if styles[i] == 2 {
           tparams.push("\{p.name}? : \{ty_s}")
         } else if p.nullable {
@@ -2678,7 +2723,7 @@ pub fn emit_package_sources(
       let tparams : Array[String] = ["Self"]
       for i in 0..<am.params.length() {
         let p = am.params[i]
-        let ty_s = mbt_type_str(pkg, p.ty, true)
+        let ty_s = pub_type_str(pkg, p.ty, true, true)
         if styles[i] == 2 {
           tparams.push("\{p.name}? : \{ty_s}")
         } else if p.nullable {
@@ -2687,7 +2732,7 @@ pub fn emit_package_sources(
           tparams.push(ty_s)
         }
       }
-      let ret_b = mbt_type_str(pkg, am.ret_ty, false)
+      let ret_b = pub_type_str(pkg, am.ret_ty, false, true)
       let ret_f = if am.ret_nullable { "\{ret_b}?" } else { ret_b }
       let raise_s = if am.throws { " raise @LinuxRuntime.GError" } else { "" }
       let am_gir = if am.mbt_name.has_suffix("_") {

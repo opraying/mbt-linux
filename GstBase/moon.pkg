@@ -3,7 +3,6 @@
 
 import {
   "opraying/linux/Gst",
-  "opraying/linux/GLib",
   "moonbitlang/core/debug",
   "opraying/linux/GObject",
   "opraying/linux/LinuxRuntime",

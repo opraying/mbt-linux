@@ -201,7 +201,7 @@ pub fn build_save_file_options(
     Some(folder) => {
       let folder_bytes = @GLib.Variant::new_from_bytes(
         @GLib.VariantType::new("ay"),
-        @GLib.GBytes::from_bytes(@LinuxRuntime.utf8_cstr(folder)),
+        @LinuxRuntime.utf8_cstr(folder),
         true,
       )
       entries.push(("current_folder", folder_bytes))

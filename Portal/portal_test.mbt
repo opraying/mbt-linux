@@ -65,7 +65,7 @@ test "portal: ColorScheme enum, GVariant payload builders and decoders, 0 leaks"
     assert_eq(save_opts.get("current_name").unwrap().as_string(), Some("report.pdf"))
     assert_eq(save_opts.get("current_folder").unwrap().type_string(), "ay")
     assert_eq(
-      save_opts.get("current_folder").unwrap().data_as_bytes().to_bytes(),
+      save_opts.get("current_folder").unwrap().data_as_bytes(),
       @LinuxRuntime.utf8_cstr("/tmp"),
     )
     assert_eq(save_opts.get("accept_label").unwrap().as_string(), Some("Save Here"))
