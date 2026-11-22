@@ -3682,7 +3682,7 @@ pub fn emit_moon_pkg(
     stubs.push("\"\{s}\"")
   }
   buf.write_string(
-    "options(\n  \"native-stub\": [ \{comma(stubs)} ],\n  \"link\": { \"native\": { \"stub-cc-flags\": \"-ffunction-sections -fdata-sections\" } },\n)\n",
+    "options(\n  \"native-stub\": [ \{comma(stubs)} ],\n  \"link\": { \"native\": { \"stub-cc-flags\": \"-O2 -DNDEBUG -ffunction-sections -fdata-sections\" } },\n)\n",
   )
   buf.to_string()
 }

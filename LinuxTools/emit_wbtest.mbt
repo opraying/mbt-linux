@@ -123,7 +123,7 @@ test "emit: generates valid C stubs, MoonBit traits, link.json and moon.pkg" {
   assert_true(emit_link_json(cfg).contains("\"soname\": \"libgtk-4.so.1\""))
   let pkg_src = emit_moon_pkg("opraying/linux", cfg, resolved.imports)
   assert_true(pkg_src.contains("\"opraying/linux/Gio\""))
-  assert_true(pkg_src.contains("\"stub-cc-flags\": \"-ffunction-sections -fdata-sections\""))
+  assert_true(pkg_src.contains("\"stub-cc-flags\": \"-O2 -DNDEBUG -ffunction-sections -fdata-sections\""))
 }
 
 ///|

@@ -10,5 +10,5 @@ supported_targets = "native"
 
 options(
   "native-stub": [ "graphene.generated.c" ],
-  "link": { "native": { "stub-cc-flags": "-ffunction-sections -fdata-sections" } },
+  "link": { "native": { "stub-cc-flags": "-O2 -DNDEBUG -ffunction-sections -fdata-sections" } },
 )

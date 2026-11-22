@@ -13,5 +13,5 @@ supported_targets = "native"
 
 options(
   "native-stub": [ "pango.generated.c", "pango_font_ext.c" ],
-  "link": { "native": { "stub-cc-flags": "-ffunction-sections -fdata-sections" } },
+  "link": { "native": { "stub-cc-flags": "-O2 -DNDEBUG -ffunction-sections -fdata-sections" } },
 )

@@ -70,13 +70,14 @@ fi
 
 ZIG_BIN="$(find_zig)"
 
-if [[ "${1:-}" == "--version" || "${1:-}" == "-v" ]]; then
+if [[ "${1:-}" == "--version" || ( "${1:-}" == "-v" && $# -eq 1 ) ]]; then
   exec "${ZIG_BIN}" cc -target "${triple}" "$@"
 fi
 
-# Collect -L search dirs and check whether caller explicitly passed -fsanitize=.
+# Collect -L search dirs, detect compile-only mode, and check -fsanitize=.
 lib_dirs=()
 has_sanitize=0
+is_compile_only=0
 prev_L=0
 for arg in "$@"; do
   if [[ "${prev_L}" -eq 1 ]]; then
@@ -88,6 +89,7 @@ for arg in "$@"; do
     -L) prev_L=1 ;;
     -L*) lib_dirs+=("${arg#-L}") ;;
     -fsanitize=*) has_sanitize=1 ;;
+    -c|-S|-E|-M|-MM|-fsyntax-only) is_compile_only=1 ;;
   esac
 done
 
@@ -125,6 +127,24 @@ for arg in "$@"; do
       ;;
   esac
 done
+
+# On final link invocations (never -c/-S/-E/-dumpmachine/--version), inspect
+# ELF .o/.a inputs for unresolved GNU C++ ABI / unwind / __cpu_model symbols
+# and synthesize link-time ELF stubs when needed (no-op for pure C binaries).
+if [[ "${is_compile_only}" -eq 0 && ${#mapped_args[@]} -gt 0 ]]; then
+  SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+  if [[ -f "${SCRIPT_DIR}/cxx_stubs.py" ]]; then
+    cxx_args=()
+    while IFS= read -r -d '' item; do
+      cxx_args+=("${item}")
+    done < <(python3 "${SCRIPT_DIR}/cxx_stubs.py" --zig "${ZIG_BIN}" --triple "${triple}" -- "${mapped_args[@]}")
+    if [[ ${#cxx_args[@]} -eq 0 ]]; then
+      echo "linux-cc: error: cxx_stubs.py failed to prepare link args" >&2
+      exit 1
+    fi
+    mapped_args=("${cxx_args[@]}")
+  fi
+fi
 
 if [[ "${has_sanitize}" -eq 0 ]]; then
   exec "${ZIG_BIN}" cc -target "${triple}" -fno-sanitize=undefined "${mapped_args[@]}"
