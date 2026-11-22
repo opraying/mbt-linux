@@ -1,5 +1,6 @@
 ///|
 test "gtk: Button::on_click Subscription, T::cast (L9/L7)" {
+  assert_true(@Gtk.init_check())
   let btn = @Gtk.Button::new_with_label("x")
   let n : Ref[Int] = { val: 0 }
   let sub = btn.on_click(fn(_b) { n.val += 1 })

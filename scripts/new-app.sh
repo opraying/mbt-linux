@@ -25,6 +25,8 @@ mkdir -p "${DIR}"
 
 cat > "${DIR}/moon.pkg" <<'EOF'
 import {
+  "moonbitlang/core/env",
+  "opraying/linux/LinuxRuntime",
   "opraying/linux/Gtk",
 }
 
@@ -35,19 +37,38 @@ EOF
 
 cat > "${DIR}/main.mbt" <<EOF
 ///|
+/// ${NAME}: GTK 4 counter (window + label + button). \`--smoke\` clicks the
+/// button twice programmatically and exits 0 (CI / Xvfb).
 fn main {
-  let app = @Gtk.Application::new(
-    application_id="org.opraying.linux.${NAME}",
-  )
-  let _ = app.connect_activate(fn(_app) {
+  let smoke = @env.args().contains("--smoke")
+  let count : Ref[Int] = { val: 0 }
+  @Gtk.run_app("org.opraying.linux.${NAME//-/_}", on_activate=fn(app) {
     let win = @Gtk.ApplicationWindow::new(app)
-    win.set_title(title="${NAME}")
-    win.set_default_size(400, 260)
-    let label = @Gtk.Label::new(str="Hello from ${NAME}")
-    win.set_child(child=label)
+    win.set_title("${NAME}")
+    win.set_default_size(360, 220)
+    let vbox = @Gtk.Box::new(@Gtk.Orientation::Vertical, 12)
+    let label = @Gtk.Label::new("Count: 0")
+    let button = @Gtk.Button::new_with_label("Increment")
+    let _sub = button.on_click(fn(_b) {
+      count.val += 1
+      label.set_label("Count: \\{count.val}")
+    })
+    vbox.append(label)
+    vbox.append(button)
+    win.set_child(Some(vbox))
     win.present()
+    if smoke {
+      @LinuxRuntime.emit_void(button, "clicked")
+      @LinuxRuntime.emit_void(button, "clicked")
+      let _ = @LinuxRuntime.on_timeout(1, fn() { win.close(); app.quit() }, once=true)
+    }
   })
-  ignore(app.run())
+  if smoke {
+    if count.val != 2 {
+      abort("${NAME} smoke failed: count=\\{count.val}")
+    }
+    println("${NAME} smoke: ok (count=\\{count.val})")
+  }
 }
 EOF
 

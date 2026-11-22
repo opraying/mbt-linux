@@ -21,14 +21,11 @@ fn main {
     i += 1
   }
 
-  let app = @Adw.Application::new(
-    "org.opraying.linux.adw_showcase",
-  )
   let count : Ref[Int] = { val: 42 }
   let dark_mode : Ref[Bool] = { val: initial_dark }
   let smoke_ok : Ref[Bool] = { val: false }
 
-  app.run_async(fn(a, scope) {
+  @Adw.run_app_async("org.opraying.linux.adw_showcase", fn(a, scope) {
     let style = @Adw.StyleManager::get_default()
     style.set_prefer_dark(initial_dark)
 

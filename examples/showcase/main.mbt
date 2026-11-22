@@ -77,14 +77,11 @@ fn main {
     i += 1
   }
 
-  let app = @Gtk.Application::new(
-    "org.opraying.linux.showcase",
-  )
   let count : Ref[Int] = { val: 42 }
   let smoke_label : Ref[String] = { val: "" }
   let smoke_tags : Ref[Array[String]] = { val: [] }
 
-  app.run_async(async fn(gapp, scope) {
+  @Gtk.run_app_async("org.opraying.linux.showcase", async fn(gapp, scope) {
     let win = @Gtk.ApplicationWindow::new(gapp)
     win.set_title("MoonBit Native × GTK 4")
     win.set_default_size(660, 620)

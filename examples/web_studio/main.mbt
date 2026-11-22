@@ -117,11 +117,8 @@ fn main {
   let loaded : Ref[Bool] = { val: false }
   let smoke_ok : Ref[Bool] = { val: false }
 
-  let app = @Adw.Application::new(
-    "org.opraying.linux.web_studio",
-  )
 
-  app.run_async(fn(a, scope) {
+  @Adw.run_app_async("org.opraying.linux.web_studio", fn(a, scope) {
     @Adw.StyleManager::get_default().set_prefer_dark(initial_dark)
 
     let win = @Adw.ApplicationWindow::new(a)

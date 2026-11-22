@@ -72,13 +72,10 @@ fn main {
   ignore(@Notify.init_("mbt-code-studio"))
   let notify_ok = @Notify.is_initted()
 
-  let app = @Adw.Application::new(
-    "org.opraying.linux.code_studio",
-  )
   let dark_mode : Ref[Bool] = { val: initial_dark }
   let smoke_ok : Ref[Bool] = { val: false }
 
-  app.run_async(fn(a, scope) {
+  @Adw.run_app_async("org.opraying.linux.code_studio", fn(a, scope) {
     @GtkSource.init_()
     @Adw.StyleManager::get_default().set_prefer_dark(initial_dark)
 
