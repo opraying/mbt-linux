@@ -21,7 +21,7 @@ moon run examples/hello --target native
 echo "==> 5. library floor gate (no symbol newer than max_version)"
 ./scripts/check-min-version.sh
 
-baseline="${API_BASELINE_DIR:-$(cd .. && pwd)/../mbt-platforms/api-baselines/linux/0.1.0}"
+baseline="${API_BASELINE_DIR:-$(cd ../.. && pwd)/mbt-platforms/api-baselines/linux/0.1.0}"
 if [[ -d "$baseline" ]]; then
   echo "==> 6. API diff vs $baseline"
   ./scripts/api-snapshot.sh diff "$baseline"

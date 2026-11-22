@@ -6,12 +6,13 @@
 #   scripts/api-snapshot.sh save [DIR]   # copy current .mbti files to DIR
 #   scripts/api-snapshot.sh diff [DIR]   # report removed (breaking) / added lines
 # DIR defaults to $API_BASELINE_DIR, else the shared 0.1.0 baseline
-# (../../mbt-platforms/api-baselines/linux/0.1.0 from a sibling checkout).
+# (<workspace>/mbt-platforms/api-baselines/linux/0.1.0 for <workspace>/github/mbt-linux).
 set -euo pipefail
 cd "$(dirname "$0")/.."
-default_dir="${API_BASELINE_DIR:-$(cd .. && pwd)/../mbt-platforms/api-baselines/linux/0.1.0}"
+default_dir="${API_BASELINE_DIR:-$(cd ../.. && pwd)/mbt-platforms/api-baselines/linux/0.1.0}"
 cmd="${1:-}"; dir="${2:-$default_dir}"
-pkgs() { for f in */pkg.generated.mbti; do echo "${f%%/*}"; done; }
+# LinuxTools (the generator) is not shipped (.moonignore), so not public API.
+pkgs() { for f in */pkg.generated.mbti; do p="${f%%/*}"; [[ "$p" == LinuxTools ]] || echo "$p"; done; }
 case "$cmd" in
   save)
     rm -rf "$dir"; mkdir -p "$dir"
