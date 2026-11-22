@@ -4,6 +4,7 @@ MoonBit bindings to the Linux desktop through [GTK 4](https://docs.gtk.org/gtk4/
 
 ## Platform requirements
 
+- **Requires** (run time, the compile-time floor; nothing newer is emitted, enforced by `scripts/check-min-version.sh`): GTK ≥ 4.14, libadwaita ≥ 1.5, GLib/GObject/Gio ≥ 2.80, GStreamer ≥ 1.24, WebKitGTK 6.0 API ≥ 2.52 (each package README states its own floor and soname)
 - Linux desktop or server with GTK 4 development packages (`libgtk-4-dev`, `pkg-config`) and MoonBit (`moon`)
 - Optional on macOS: Homebrew `glib` (`GLib`, `GObject`, `Gio`, `LinuxRuntime`, `LinuxTools` run natively; full GTK 4 suite runs in Docker via `./scripts/test-linux-docker.sh`)
 - Python 3 (for `scripts/prebuild.py` pkg-config link flags)

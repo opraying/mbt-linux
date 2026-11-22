@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Main CI gate: tree integrity, LinuxTools tests, 0-warning check across all
-# packages & examples, host native tests, and examples/hello smoke.
+# packages & examples, host native tests, examples/hello smoke, library floor
+# gate and (when a baseline exists) the public API diff.
 # Pass --docker to also run the full Linux libgtk-4.so.1 + Xvfb suite.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -16,6 +17,17 @@ echo "==> 3. whole-module 0-warning check (one moon process)"
 
 echo "==> 4. examples/hello"
 moon run examples/hello --target native
+
+echo "==> 5. library floor gate (no symbol newer than max_version)"
+./scripts/check-min-version.sh
+
+baseline="${API_BASELINE_DIR:-$(cd .. && pwd)/../mbt-platforms/api-baselines/linux/0.1.0}"
+if [[ -d "$baseline" ]]; then
+  echo "==> 6. API diff vs $baseline"
+  ./scripts/api-snapshot.sh diff "$baseline"
+else
+  echo "==> 6. API diff skipped (no baseline at $baseline; set API_BASELINE_DIR)"
+fi
 
 if [[ "${1:-}" == "--docker" ]]; then
   echo "==> Linux Docker matrix"

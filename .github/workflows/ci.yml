@@ -19,6 +19,11 @@ jobs:
       - name: Install GLib, Cairo, and pkg-config
         run: brew install glib cairo pkg-config
 
+      # generated/* is gitignored: a clean checkout must fetch the GIR snapshot
+      # and run LinuxTools before anything compiles (ROADMAP P0-1).
+      - name: Fetch GIR + generate bindings
+        run: ./scripts/fetch-gir.sh && ./scripts/linux-build.sh generate
+
       - name: Run CI gate
         run: ./scripts/ci.sh
 
@@ -38,6 +43,15 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+
+      - name: Install MoonBit CLI
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+
+      # The container mounts the checkout read-only, so generate on the host.
+      - name: Fetch GIR + generate bindings
+        run: ./scripts/fetch-gir.sh && ./scripts/linux-build.sh generate
 
       - name: Linux Docker matrix (GTK 4 + Xvfb + examples)
         run: ./scripts/test-linux-docker.sh
