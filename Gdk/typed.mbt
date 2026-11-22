@@ -86,6 +86,41 @@ pub fn Clipboard::set_texture(self : Clipboard, texture : &IsTexture) -> Unit {
 }
 
 ///|
+/// Build a `Gdk.MemoryTexture` from raw 8-bit `R8G8B8A8` pixel bytes
+/// (`width * height * 4` bytes, stride `width * 4`) and set it on `self`.
+pub fn Clipboard::set_rgba_bytes(
+  self : Clipboard,
+  rgba : Bytes,
+  width : Int,
+  height : Int,
+) -> Unit raise @LinuxRuntime.GError {
+  if width <= 0 || height <= 0 {
+    raise @LinuxRuntime.GError::new(
+      "gdk-clipboard-error",
+      0,
+      "Invalid RGBA texture dimensions: \{width}x\{height}",
+    )
+  }
+  let stride = width.to_int64() * 4L
+  let expected = stride * height.to_int64()
+  if stride > 2147483647L || rgba.length().to_int64() < expected {
+    raise @LinuxRuntime.GError::new(
+      "gdk-clipboard-error",
+      0,
+      "RGBA buffer too small: got \{rgba.length()} bytes, expected \{expected}",
+    )
+  }
+  let tex = MemoryTexture::new(
+    width,
+    height,
+    MemoryFormat::R8g8b8a8,
+    rgba,
+    stride.reinterpret_as_uint64(),
+  )
+  self.set_texture(tex)
+}
+
+///|
 /// Asynchronously read the clipboard as an `@Gio.InputStream`, also returning
 /// the selected MIME type string.
 pub async fn Clipboard::read_async_with_mime(

@@ -505,3 +505,41 @@ test "glib: AppPrefs persistent INI KV (get/set/remove/save/reload, 0 leaks)" {
   scope()
   assert_eq(@LinuxRuntime.live_boxed(), before_boxed)
 }
+
+///|
+test "glib: file_get_contents, machine_id, uname_info, executable_path" {
+  let nonce = @GLib.get_monotonic_time()
+  let tmp_path = @GLib.build_filenamev([
+    @GLib.get_tmp_dir(),
+    "mbt-glib-read-\{nonce}.txt",
+  ])
+  let payload = b"hello\x00world\n"
+  assert_true(@GLib.file_set_contents(tmp_path, payload))
+  assert_eq(@GLib.file_get_contents(tmp_path), payload)
+  ignore(@GLib.unlink(tmp_path))
+
+  let missing_err : @LinuxRuntime.GError? = try {
+    ignore(@GLib.file_get_contents("\{tmp_path}.missing"))
+    None
+  } catch {
+    e => Some(e)
+  }
+  assert_true(missing_err is Some(_))
+
+  match @GLib.machine_id() {
+    Some(id) => {
+      assert_true(!id.is_empty())
+      assert_eq(id, id.trim().to_owned())
+    }
+    None => ()
+  }
+
+  let (sysname, release, machine) = @GLib.uname_info().unwrap()
+  assert_true(!sysname.is_empty())
+  assert_true(!release.is_empty())
+  assert_true(!machine.is_empty())
+
+  let exe = @GLib.executable_path().unwrap()
+  assert_true(!exe.is_empty())
+  assert_true(@GLib.file_test(exe, test_=@GLib.FileTest::exists()))
+}

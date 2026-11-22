@@ -754,3 +754,70 @@ pub fn AppPrefs::save(self : AppPrefs) -> Unit raise @LinuxRuntime.GError {
   let data = self.kf.to_bytes()
   ignore(file_set_contents(self.path, data))
 }
+
+///|
+#borrow(filename)
+extern "C" fn c_glib_file_get_contents(filename : String) -> Bytes = "mbt_glib_file_get_contents"
+
+///|
+extern "C" fn c_glib_uname_info() -> FixedArray[String] = "mbt_glib_uname_info"
+
+///|
+extern "C" fn c_glib_executable_path() -> String = "mbt_glib_executable_path"
+
+///|
+/// Read the entire contents of `filename` into `Bytes` (`g_file_get_contents`).
+pub fn file_get_contents(
+  filename : String,
+) -> Bytes raise @LinuxRuntime.GError {
+  let out = c_glib_file_get_contents(filename)
+  @LinuxRuntime.keep_alive_string(filename)
+  @LinuxRuntime.check_gerror()
+  out
+}
+
+///|
+/// Return the Linux host's trimmed non-empty machine ID from `/etc/machine-id`
+/// (falling back to `/var/lib/dbus/machine-id`), or `None` if unavailable.
+pub fn machine_id() -> String? {
+  for path in ["/etc/machine-id", "/var/lib/dbus/machine-id"] {
+    let content : String? = try {
+      let bytes = file_get_contents(path)
+      let trimmed = @LinuxRuntime.string_from_utf8(bytes).trim().to_owned()
+      if trimmed.is_empty() {
+        None
+      } else {
+        Some(trimmed)
+      }
+    } catch {
+      _ => None
+    }
+    match content {
+      Some(_) => return content
+      None => ()
+    }
+  }
+  None
+}
+
+///|
+/// Return `(sysname, release, machine)` from POSIX `uname(2)`, or `None` if
+/// unavailable on the current platform.
+pub fn uname_info() -> (String, String, String)? {
+  match @LinuxRuntime.strv_or_none(c_glib_uname_info()) {
+    Some(arr) =>
+      if arr.length() >= 3 {
+        Some((arr[0], arr[1], arr[2]))
+      } else {
+        None
+      }
+    None => None
+  }
+}
+
+///|
+/// Return the current process's executable path (`/proc/self/exe` on Linux,
+/// `_NSGetExecutablePath` on macOS), or `None` if unavailable.
+pub fn executable_path() -> String? {
+  @LinuxRuntime.string_or_none(c_glib_executable_path())
+}

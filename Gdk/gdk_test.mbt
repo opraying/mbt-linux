@@ -71,6 +71,25 @@ test "gdk: LNX-02/04/11/12 Texture download, ContentProvider::new_union, KeyEven
         cb.set_texture(tex)
         let _ = @LinuxRuntime.main_iterate_pending()
         assert_eq(hits.val, before_hits)
+
+        cb.set_rgba_bytes(pixels, 2, 2)
+        let _ = @LinuxRuntime.main_iterate_pending()
+
+        let bad_dim : @LinuxRuntime.GError? = try {
+          cb.set_rgba_bytes(pixels, 0, 2)
+          None
+        } catch {
+          e => Some(e)
+        }
+        assert_true(bad_dim is Some(_))
+
+        let bad_len : @LinuxRuntime.GError? = try {
+          cb.set_rgba_bytes(b"\x01\x02\x03", 2, 2)
+          None
+        } catch {
+          e => Some(e)
+        }
+        assert_true(bad_len is Some(_))
       }
       None => ()
     }

@@ -170,10 +170,105 @@ pub fn WebsocketConnection::on_closed(
 }
 
 ///|
+/// Perform an async HTTP request returning `(status_code, content_type, response_headers, stream)`
+/// using `Soup.Session::send_async`, so callers can stream incremental chunks via
+/// `@Gio.InputStream::read_bytes_async` (e.g. SSE).
+pub async fn open_http_stream_async(
+  url : String,
+  method_? : String = "GET",
+  headers? : Array[(String, String)] = [],
+  body? : Bytes? = None,
+  session? : Session,
+  cancellable? : &@Gio.IsCancellable,
+) -> (Int, String?, Array[(String, String)], @Gio.InputStream) raise @LinuxRuntime.GError {
+  let sess = match session {
+    Some(s) => s
+    None => Session::new()
+  }
+  let msg = make_message(method_, url, headers~)
+  match body {
+    Some(b) => msg.set_request_body_from_bytes(None, bytes=b)
+    None => ()
+  }
+  let stream = sess.send_async(msg, cancellable?)
+  @LinuxRuntime.keep_alive_gobject(sess.as_gobject())
+  let status = msg.status().to_raw()
+  let resp_hdrs = msg.response_headers()
+  let resp_headers : Array[(String, String)] = []
+  resp_hdrs.foreach(fn(k, v) { resp_headers.push((k, v)) })
+  let content_type : String? = match resp_hdrs.get_one("Content-Type") {
+    Some(raw) => {
+      let mime = match raw.find(";") {
+        Some(i) => raw[:i].trim().to_owned()
+        None => raw.trim().to_owned()
+      }
+      if mime.is_empty() {
+        None
+      } else {
+        Some(mime.to_lower())
+      }
+    }
+    None => None
+  }
+  (status, content_type, resp_headers, stream)
+}
+
+///|
 /// Send a binary WebSocket message on `self`.
 pub fn WebsocketConnection::send_bytes(
   self : WebsocketConnection,
   data : Bytes,
 ) -> Unit {
   self.send_message(WebsocketDataType::Binary, data)
+}
+
+///|
+fn truncate_utf8_bytes(s : String, max_bytes : Int) -> String {
+  if max_bytes <= 0 || s.is_empty() {
+    return ""
+  }
+  if @LinuxRuntime.utf8_bytes(s).length() <= max_bytes {
+    return s
+  }
+  let buf = StringBuilder()
+  let mut used = 0
+  for ch in s {
+    let cp = ch.to_int()
+    let ch_bytes = if cp <= 0x7F {
+      1
+    } else if cp <= 0x7FF {
+      2
+    } else if cp <= 0xFFFF {
+      3
+    } else {
+      4
+    }
+    if used + ch_bytes > max_bytes {
+      break
+    }
+    buf.write_char(ch)
+    used += ch_bytes
+  }
+  buf.to_string()
+}
+
+///|
+/// Close `self`, mapping RFC 6455 `1005` (`NoStatus`) -> `1000` (`Normal`)
+/// and clamping UTF-8 `reason` to `<= 123` bytes before calling `close`.
+pub fn WebsocketConnection::close_checked(
+  self : WebsocketConnection,
+  code? : Int = 1000,
+  reason? : String = "",
+) -> Unit {
+  let effective_code = if code == 1005 || code < 0 || code > 65535 {
+    WebsocketCloseCode::Normal.to_raw()
+  } else {
+    code
+  }
+  let clamped_reason = truncate_utf8_bytes(reason, 123)
+  if clamped_reason.is_empty() {
+    self.close(effective_code.to_uint16())
+  } else {
+    self.close(effective_code.to_uint16(), data=clamped_reason)
+  }
 }
