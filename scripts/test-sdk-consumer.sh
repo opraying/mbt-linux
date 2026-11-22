@@ -67,7 +67,7 @@ fn main {
   let loop_ = @GLib.MainLoop::new(None, false)
   let _ = @LinuxRuntime.timeout_add_once(5U, fn() { loop_.quit() })
   loop_.run()
-  println("consumer ok: dt=\{dt.format_iso8601().unwrap()} items=\{store.get_n_items()}")
+  println("consumer ok: dt=\{dt.format_iso8601().unwrap()} items=\{store.n_items()}")
 }
 EOF
 
