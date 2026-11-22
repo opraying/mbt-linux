@@ -20,7 +20,18 @@ clone() {
     git clone --depth 1 "${url}" "reference/${dir}"
   fi
 }
-clone https://github.com/gtk-rs/gir-files.git gir-files
+# Pinned so a cold checkout regenerates the committed API byte-for-byte
+# (override with GIR_FILES_REV=<sha|branch>).
+GIR_FILES_REV="${GIR_FILES_REV:-fe7ca3e797b319c078a93b24b3964865d8392607}"
+if [[ ! -d reference/gir-files/.git ]]; then
+  echo "==> fetch gtk-rs/gir-files @ ${GIR_FILES_REV}"
+  git init -q reference/gir-files
+  git -C reference/gir-files remote add origin https://github.com/gtk-rs/gir-files.git
+fi
+if [[ "$(git -C reference/gir-files rev-parse HEAD 2>/dev/null)" != "${GIR_FILES_REV}" ]]; then
+  git -C reference/gir-files fetch -q --depth 1 origin "${GIR_FILES_REV}"
+  git -C reference/gir-files checkout -q --detach FETCH_HEAD
+fi
 clone https://github.com/gtk-rs/gtk-rs-core.git gtk-rs-core
 clone https://github.com/gtk-rs/gtk4-rs.git gtk4-rs
 
