@@ -8,15 +8,15 @@ One binding for all Linux distributions: generate from one `.gir` snapshot (`met
 
 | Path | Role |
 | --- | --- |
-| `LinuxRuntime/` | Hand-written C/MoonBit runtime: Scoped GIL, `GObjectHandle`/`BoxedHandle`/`WeakRef`, `SubclassBuilder` (`on_init`/`on_dispose`/`on_finalize`/`implement_list_model`), 21 shared signal trampolines (`linux_sig_connect_*`), weak/scoped signal helpers (`connect_void_weak`/`bind_lifetime`/`on_dispose_weak`), UTF-16 ↔ UTF-8, `GError`, `moonbitlang/core/async` (`GLibMainLoopDriver`, `AsyncScope`, bounded `AsyncQueue`, `run_on_main_async`, `try_run_async`) |
+| `LinuxRuntime/` | Hand-written C/MoonBit runtime: Scoped GIL, `GObjectHandle`/`BoxedHandle`/`WeakRef`, `SubclassBuilder` (`on_init`/`on_dispose` get a `GObjectHandle`, `on_finalize` the address, `implement_list_model`), `Subscription` + `on_timeout`, typed `WeakRef[T]`, `exit_process`, 21 shared signal trampolines (`linux_sig_connect_*`), weak/scoped signal helpers (`connect_void_weak`/`bind_lifetime`/`on_dispose_weak`), UTF-16 ↔ UTF-8, `GError` (`is_cancelled`/`is_timeout`/`is_unavailable`), `moonbitlang/core/async` (`GLibMainLoopDriver`, `AsyncScope`, bounded `AsyncQueue`, `run_on_main_async`, `try_run_async`, `with_timeout`, `dispatch_main`) |
 | `LinuxTools/` | Pure MoonBit GIR → `.generated.{c,mbt}` generator (`moon run LinuxTools --target native -- generate`) |
 | `GLib/` `GObject/` `Gio/` `Cairo/` `Graphene/` `Pango/` `PangoCairo/` `GdkPixbuf/` `Gdk/` `Gsk/` `Gtk/` `GLibUnix/` `GioUnix/` `GdkWayland/` `GdkX11/` `Adw/` `Rsvg/` `Secret/` `Notify/` `Soup/` `GtkSource/` `Gst/` `GstBase/` `GstAudio/` `GstVideo/` `JavaScriptCore/` `WebKit/` | Generated PascalCase packages (`*.generated.{c,mbt}` symlinks into `generated/<Pkg>/`, `translation-config.toml`, `moon.pkg`, optional hand-written `typed.mbt`, `extra_stubs` `.c`, and `*_test.mbt`) |
 | `Portal/` | Pure MoonBit async XDG Desktop Portal client over `@Gio` D-Bus (`org.freedesktop.portal.Desktop`) |
 | `generated/<Pkg>/` | Translator output (`*.generated.{c,mbt}` + `link.json`). Gitignored except `generated/README.md`; shipped in consumer SDK tarballs via `.moonignore` |
-| `metadata/gir/` | `.gir` XML snapshot (fetched by `scripts/fetch-gir.sh`, gitignored) |
+| `metadata/gir/` | `.gir` XML snapshot (fetched by `scripts/fetch-gir.sh`, gitignored; a cold checkout runs `fetch-gir.sh && linux-build.sh generate` first) |
 | `reference/` | Cloned `gtk-rs/{gir-files,gtk-rs-core,gtk4-rs}` (gitignored) |
-| `scripts/` | `prebuild.py`, `linux-build.sh`, `check-tree.sh`, `ci.sh`, `sanitize.sh`, `sanitize-linux-docker.sh`, `tsan-linux.supp`, `bench.sh`, `pack-sdk.sh`, `test-sdk-consumer.sh`, `new-app.sh`, `api-snapshot.sh`, `test-linux-docker.sh`, `fetch-gir.sh` (plus `.github/workflows/ci.yml` for GitHub Actions) |
-| `examples/` | `hello/`, `counter/`, `showcase/` (GTK 4 async + Cairo), `adw_showcase/` (Libadwaita Light/Dark HIG), `code_studio/` (GtkSource + Rsvg + Wave 3A), and `web_studio/` (WebKit 6 + JSC + Gst) |
+| `scripts/` | `prebuild.py`, `linux-build.sh`, `check-tree.sh`, `ci.sh`, `sanitize.sh`, `sanitize-linux-docker.sh`, `tsan-linux.supp`, `bench.sh`, `pack-sdk.sh`, `test-sdk-consumer.sh`, `new-app.sh`, `api-snapshot.sh` (default baseline `$API_BASELINE_DIR` or `../../mbt-platforms/api-baselines/linux/0.1.0`), `check-min-version.sh` (floor gate), `test-linux-docker.sh`, `fetch-gir.sh` (pinned gir-files + 13 distro GIRs) (plus `.github/workflows/ci.yml` for GitHub Actions) |
+| `examples/` | `hello/`, `counter/` (habit-shaped, `--smoke`), `habits/` (README snippets), `showcase/` (GTK 4 async + Cairo), `adw_showcase/` (Libadwaita Light/Dark HIG), `code_studio/` (GtkSource + Rsvg + Wave 3A), and `web_studio/` (WebKit 6 + JSC + Gst) |
 | `BUILD.md` | Build, generate, Docker Linux test, sanitizer, and packaging cookbook |
 | `LinuxTools/TRANSLATOR.md` | Translator contract and skip triage |
 

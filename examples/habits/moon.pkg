@@ -1,0 +1,12 @@
+import {
+  "moonbitlang/core/env",
+  "opraying/linux/LinuxRuntime",
+  "opraying/linux/GObject",
+  "opraying/linux/Gio",
+  "opraying/linux/Gtk",
+  "opraying/linux/Soup",
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "native"

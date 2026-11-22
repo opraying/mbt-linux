@@ -8,10 +8,10 @@ Source modules in `LinuxTools/`:
 | --- | --- |
 | `xml.mbt` | Zero-dependency byte-scanning XML 1.0/1.2 parser + XML entity decoding |
 | `gir.mbt` | Extracts `GirNamespace`, classes, interfaces, records, enums, bitfields, constants, callables, signals |
-| `config.mbt` | Parses `<Pkg>/translation-config.toml` (`max_version`, `pkg_config`, `soname`, `[allowlist]`, `[skiplist]`, `[rename]`, `[nogil]`, `[boxed]`) |
+| `config.mbt` | Parses `<Pkg>/translation-config.toml` (`max_version`, `pkg_config`, `soname`, `docs_base`, `docs_style`, `[allowlist]`, `[skiplist]`, `[rename]`, `[nogil]`, `[boxed]`, `[nonnull]`) |
 | `resolve.mbt` | Multi-namespace `GirWorld`, version filtering, type mapping, class/interface closures, boxed & fundamental classification |
 | `emit.mbt` | Emits headerless `.generated.c` stubs, `Is<Class>` traits + collision-free `pub extend`, shared signal trampolines (`LinuxRuntime`), `*_async`/`*_finish`, callbacks, `out` params, optional trailing bitfields, `link.json` (`stub-cc-flags: "-ffunction-sections -fdata-sections"`), `moon.pkg` |
-| `cache.mbt` | Emit-stamp cache (`_cache/emit-stamps/<Pkg>.stamp`, `EMIT_SCHEMA = "14"`) |
+| `cache.mbt` | Emit-stamp cache (`_cache/emit-stamps/<Pkg>.stamp`, `EMIT_SCHEMA = "20"`) |
 | `readme.mbt` | Generates `<Pkg>/README.md` |
 | `main.mbt` | CLI (`generate`, `--with-deps`, `--force`, `--readmes`, `--print-deps`) |
 
@@ -38,3 +38,16 @@ Source modules in `LinuxTools/`:
 - **Builtin name safety**: GIR types colliding with MoonBit builtins (`String`, `Bytes`, `Array`, `Error`, `Option`, ...) are prefixed with `G` (`GString`, `GBytes`, ...); reserved keywords (`where`, `move`, `method`, `export`, `use`, `yield`, `alias`, `local`, `member`, ...) get a trailing `_`.
 - **Method collisions**: Reserved trait/MoonBit methods (`to_string` -> `to_str`, `equal` -> `equals`, `hash` -> `hash_code`, `is_floating` -> `gir_is_floating`) are renamed, and `pub extend` tracks promoted names in priority order (own > nearer ancestors > interfaces).
 - **Dead-strip & GIL discipline**: Every generated C wrapper wraps the foreign call in `LINUX_GIL_RELEASE_SCOPE` (unless listed in `[nogil]`), restores the GIL before freeing temporary strings or allocating MoonBit return values, compiles with `-ffunction-sections -fdata-sections`, and `scripts/prebuild.py` strips `-Wl,--export-dynamic`/`-rdynamic` so `--gc-sections`/`-dead_strip` drops unused stubs.
+
+## Cross-platform naming & signature rules (API_CONSISTENCY.md §5.1)
+
+| Rule | What the emitter does | Exceptions (kept as GIR names) |
+| --- | --- | --- |
+| **L2 getters** | Zero-argument instance `get_x` becomes `x()` (`label.label()`, `win.title()`) in `finalize_methods` (classes, interfaces, fundamentals, records) | Names that would collide with another member of the owner or its promoted ancestors, keywords, `v_*`/`as_*`/`set_*`/`connect_*` results, explicit `[rename]`, `method_mbt_name` remaps, and the reserved `cast` (52 `get_` remain) |
+| **L3 nullable params** | `param_styles`: a nullable parameter is positional `T?`; only a trailing run of 2+ optional params is labelled `name? : T`; a sole nullable callback is positional `(cb)?` | `[nonnull]` pins (`"Owner::method"` = all params, `"Owner::method:param"` = one) make everyday text args non-optional (`Label::new("Hi")`, `set_title("Hi")`) |
+| **L4 async extras** | `cancellable? : &Cancellable` and `io_priority? : Int = 0` are always labelled; `*_finish` is dropped when its `*_async` twin is emitted | `set_*` methods keep them positional; 48 `_finish` without an async twin remain. Trait default methods cannot carry defaults, so traits show `io_priority? : Int` (forwarded as `unwrap_or(0)`) |
+| **L6 GBytes** | `GBytes` params/returns of methods and functions are plain `Bytes` (`@LinuxRuntime.gbytes_from_bytes` / `gbytes_to_bytes`) | `GLib.GBytes`'s own methods, signal and callback params keep `GBytes` |
+| **L7 casts** | `pub fn[S : IsGObject] T::cast(obj : S) -> T?` per class/interface | — |
+| **L8 snake_case** | `to_snake_case` collapses acronym runs (`IOStream` → `io_stream`, `GLContext` → `gl_context`, `UTF8` → `utf8`) | `DBus` stays `d_bus` (GIR c-identifier spelling) |
+| **L11 docs** | GIR `<doc>` first paragraph becomes `///` (inside trait bodies too) plus a `Docs: <url>` line per member. `docs_style`: default gi-docgen (`class.`/`iface.`/`ctor.`/`method.`/`type_func.`/`func.`/`signal.` URLs), `hotdoc` (GStreamer), `gtk-doc` (Graphene), `none` (Cairo) | — |
+| **Signals** | `connect_<signal>` passes the concrete sender type; inherited signals get typed per-class connectors | Skipped when a signal param's package is not in `required-crates` |

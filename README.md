@@ -41,12 +41,46 @@ moon run examples/counter --target native
 ## API conventions
 
 - **Distribution-independent**: One `Gtk-4.0` binding (`libgtk-4.so.1`), filtered to baseline ABI versions (`4.14` for GTK/GDK/GSK, `2.80` for GLib/GObject/Gio) so binaries link cleanly across Ubuntu 24.04+, Fedora, Arch, and Debian.
-- **Trait-based GObject inheritance (`Is<Class>`)**: Every GObject class and interface defines `pub(open) trait Is<Class>` with default methods promoted via `pub extend`, so subclass values call ancestor and interface methods directly (`btn.set_visible(true)`, `win.set_title(title="Hi")`) and pass without manual upcasts (`vbox.append(btn)`, `win.set_child(child=vbox)`).
-- **Checked downcasts**: `@LinuxRuntime.cast(obj) -> U?` checks `g_type_check_instance_is_a` (`let b : @Gtk.Button? = @LinuxRuntime.cast(widget)`).
+- **Trait-based GObject inheritance (`Is<Class>`)**: Every GObject class and interface defines `pub(open) trait Is<Class>` with default methods promoted via `pub extend`, so subclass values call ancestor and interface methods directly (`btn.set_visible(true)`, `win.set_title("Hi")`) and pass without manual upcasts (`vbox.append(btn)`, `win.set_child(Some(vbox))`).
+- **Checked downcasts**: `T::cast(obj) -> T?` on every class and interface (`@Gtk.Button::cast(widget)`), backed by `g_type_check_instance_is_a`; the generic `@LinuxRuntime.cast(obj)` stays.
 - **Ownership & floating refs**: `GObjectHandle` and `BoxedHandle` are GC-tracked external objects; floating `GtkWidget` references are automatically sunk once via `g_object_ref_sink` on return from constructors.
-- **Errors**: GIR `throws="1"` methods raise `@LinuxRuntime.GError` (`domain_name`, `code`, `message` with human-readable `Show`).
-- **Optional trailing nullables & flags**: Trailing `nullable="1"` GIR parameters and trailing bitfield flags parameters become labelled optional parameters (`win.set_title(title="...")`, `win.set_child()`, `flags?` defaulting to `::empty()`).
-- **Signals & main loop**: Generated `connect_<signal>` methods accept MoonBit closures (`btn.connect_clicked(fn() { ... })`), backed by the scoped GIL (`LinuxRuntime`). Note: capturing `app` inside `app.connect_activate(...)` forms a reference cycle unless disconnected or held via `@LinuxRuntime.WeakRef` / `@LinuxRuntime.connect_void_weak`.
+- **Errors**: GIR `throws="1"` methods raise `@LinuxRuntime.GError::Failed(domain~, code~, message~, quark~)`; classify with `is_cancelled()` / `is_timeout()` / `is_unavailable()` instead of matching codes; `GError::new(domain, code, message)` builds one.
+- **Parameters**: a nullable parameter is positional `T?` (`win.set_child(Some(box))`, `Frame::new(None)`); everyday text setters/constructors are pinned non-null (`[nonnull]`: `set_title("Hi")`, `Label::new("Hi")`); only a trailing run of two or more optionals, `flags?` (defaults to `::empty()`), `io_priority?` (defaults to 0) and `cancellable?` are labelled. Zero-argument getters drop `get_` (`label.label()`, `win.title()`) unless that would collide. `GBytes` parameters and returns are plain `Bytes`.
+- **Signals & main loop**: Generated `connect_<signal>` methods pass the concrete sender type (`btn.connect_clicked(fn(b : @Gtk.Button) { ... })`) and return a `SignalHandlerId`; the habit helpers (`Button::on_click`, `Window::on_close_request`, `Entry::on_changed`, `Switch::on_state_set`, `Scale::on_value_changed`, `@LinuxRuntime.on_timeout`, …) return an idempotent `@LinuxRuntime.Subscription`, and `id.to_subscription(obj)` converts any handler. Capturing an object inside its own handler forms a cycle unless cancelled or held via a typed `@LinuxRuntime.WeakRef[T]` / `connect_void_weak`.
+
+## Habits
+
+The same tasks are written the same way on every opraying platform binding (API_CONSISTENCY.md §3). These snippets are compiled by the whole-module check from [examples/habits](examples/habits/main.mbt):
+
+```moonbit
+// Window + text
+@Gtk.run_app("org.example.Hello", on_activate=fn(app) {
+  let win = @Gtk.ApplicationWindow::new(app)
+  win.set_title("Hello")
+  win.set_child(Some(@Gtk.Label::new("Hello from MoonBit")))
+  win.present()
+})
+
+// HTTP GET (bytes), with a timeout (raises GError where is_timeout() is true)
+async fn fetch(url : String) -> Bytes raise @LinuxRuntime.GError {
+  @Soup.Session::new().send_and_read_async(@Soup.Message::new("GET", url).unwrap())
+}
+let body = @LinuxRuntime.with_timeout(5000, async fn() { fetch(url) })
+
+// Button click -> Subscription (cancel() is idempotent)
+let _sub = button.on_click(fn(_b) {
+  count.val += 1
+  label.set_label("Count: \{count.val}")
+})
+
+// Read a file
+let bytes = @Gio.File::new_for_path(path).load_contents_async()
+
+// Subclass a platform type
+let gtype = @LinuxRuntime.SubclassBuilder::new("AppCounter", @GObject.Object::static_gtype())
+  .add_int_property("count", 0, 1_000_000)
+  .register()
+```
 
 ## Typed & Async Highlights
 
@@ -75,7 +109,8 @@ moon run examples/counter --target native
 ## Examples
 
 - [hello](examples/hello) — headless GLib / GObject / Gio smoke example (timers, `KeyFile` + `GError`, `ListStore`, `SimpleAction`).
-- [counter](examples/counter) — GTK 4 desktop counter app (`HeaderBar`, `Box`, `Label`, `Button`, `connect_activate`, `connect_clicked`, plus `--smoke` mode for Xvfb CI).
+- [counter](examples/counter) — GTK 4 desktop counter app in the habit shape (`@Gtk.run_app`, `Button::on_click -> Subscription`, `set_child(Some(...))`, plus `--smoke` mode for Xvfb CI). `./scripts/new-app.sh <name>` scaffolds the same app.
+- [habits](examples/habits) — the README "Habits" snippets, kept compiling (`--run` opens the window).
 - [showcase](examples/showcase) — GTK 4 + `moonbitlang/core/async` (`Application::run_async`) + Cairo 2D canvas + headless `--screenshot`.
 - [adw_showcase](examples/adw_showcase) — GNOME HIG Libadwaita showcase (`Adw.ApplicationWindow`, `ToolbarView`, `ToastOverlay`, `PreferencesGroup`, `SwitchRow` Light/Dark toggle, Cairo chart, `--dark`, `--smoke`, `--screenshot`).
 - [code_studio](examples/code_studio) — Wave 3A desktop studio (`GtkSource.View` syntax highlighting, `Rsvg.Handle::render_cairo`, `Soup`, `Secret`, `Notify`, `--dark`, `--smoke`, `--screenshot`).
