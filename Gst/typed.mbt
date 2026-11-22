@@ -48,7 +48,7 @@ pub fn Bus::messages_stream(
 pub async fn Element::wait_eos_async(
   self : Element,
 ) -> Unit raise @LinuxRuntime.GError {
-  let bus = match self.get_bus() {
+  let bus = match self.bus() {
     Some(b) => b
     None =>
       raise @LinuxRuntime.GError::Failed(
@@ -68,7 +68,7 @@ pub async fn Element::wait_eos_async(
     cond.broadcast()
   })
   let sid_err = bus.connect_message(detail="error", fn(_b, msg) {
-    let detail = match msg.get_structure() {
+    let detail = match msg.structure() {
       Some(st) => st.to_string()
       None => "GStreamer pipeline error"
     }

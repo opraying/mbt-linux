@@ -63,17 +63,17 @@ fn main {
 
   // Probe Soup, Secret, Notify cleanly before launching UI
   let msg = @Soup.Message::new("GET", "https://opraying.org/linux/wave3").unwrap()
-  msg.get_request_headers().append("User-Agent", "mbt-linux/0.1")
-  let ua = msg.get_request_headers().get_one("User-Agent").unwrap_or("none")
+  msg.request_headers().append("User-Agent", "mbt-linux/0.1")
+  let ua = msg.request_headers().get_one("User-Agent").unwrap_or("none")
 
   let sec = @Secret.Value::new("ok-secret", -1L, "text/plain")
-  let sec_ok = sec.get_text() == Some("ok-secret")
+  let sec_ok = sec.text() == Some("ok-secret")
 
-  ignore(@Notify.init_(app_name="mbt-code-studio"))
+  ignore(@Notify.init_("mbt-code-studio"))
   let notify_ok = @Notify.is_initted()
 
   let app = @Adw.Application::new(
-    application_id="org.opraying.linux.code_studio",
+    "org.opraying.linux.code_studio",
   )
   let dark_mode : Ref[Bool] = { val: initial_dark }
   let smoke_ok : Ref[Bool] = { val: false }
@@ -83,7 +83,7 @@ fn main {
     @Adw.StyleManager::get_default().set_prefer_dark(initial_dark)
 
     let win = @Adw.ApplicationWindow::new(a)
-    win.set_title(title="MoonBit Code Studio")
+    win.set_title("MoonBit Code Studio")
     win.set_default_size(740, 660)
 
     let toolbar_view = @Adw.ToolbarView::new()
@@ -92,10 +92,10 @@ fn main {
       "MoonBit Code Studio",
       "Wave 3A • GtkSource 5 • Rsvg 2.58 • Soup • Secret • Notify",
     )
-    header.set_title_widget(title_widget=title)
+    header.set_title_widget(title)
 
     let badge = @Gtk.Label::new(
-      str=if initial_dark { "Adwaita-dark" } else { "Adwaita" },
+      if initial_dark { "Adwaita-dark" } else { "Adwaita" },
     )
     badge.set_css_classes(["caption", "dim-label"])
     header.pack_end(badge)
@@ -118,7 +118,7 @@ fn main {
     logo_area.set_margin_top(10)
     logo_area.set_margin_bottom(10)
     logo_area.set_margin_start(14)
-    logo_area.set_draw_func(draw_func=fn(_da, cr : @Cairo.Context, _w, _h) {
+    logo_area.set_draw_func(Some(fn(_da, cr : @Cairo.Context, _w, _h) {
       try {
         let svg = build_logo_svg(dark_mode.val)
         let h = @Rsvg.Handle::new_from_data(@LinuxRuntime.utf8_bytes(svg))
@@ -126,7 +126,7 @@ fn main {
       } catch {
         e => println("rsvg draw error: \{e}")
       }
-    })
+    }))
     hero_card.append(logo_area)
 
     let meta_box = @Gtk.Box::new(@Gtk.Orientation::Vertical, 4)
@@ -134,13 +134,13 @@ fn main {
     meta_box.set_hexpand(true)
     meta_box.set_margin_end(14)
 
-    let h_title = @Gtk.Label::new(str="Vector Emblem Rendered via Rsvg.Handle")
+    let h_title = @Gtk.Label::new("Vector Emblem Rendered via Rsvg.Handle")
     h_title.set_halign(@Gtk.Align::Start)
     h_title.set_css_classes(["heading"])
     meta_box.append(h_title)
 
     let h_sub = @Gtk.Label::new(
-      str="Soup UA=\{ua} • Secret=\{sec_ok} • Notify=\{notify_ok}",
+      "Soup UA=\{ua} • Secret=\{sec_ok} • Notify=\{notify_ok}",
     )
     h_sub.set_halign(@Gtk.Align::Start)
     h_sub.set_css_classes(["caption", "dim-label"])
@@ -162,7 +162,7 @@ fn main {
 
     let buffer = match lang {
       Some(l) => @GtkSource.Buffer::new_with_language(l)
-      None => @GtkSource.Buffer::new()
+      None => @GtkSource.Buffer::new(None)
     }
     buffer.as_gtk_text_buffer().set_text(sample_source(), -1)
 
@@ -170,7 +170,7 @@ fn main {
       if initial_dark { "Adwaita-dark" } else { "Adwaita" },
     )
     match init_scheme {
-      Some(s) => buffer.set_style_scheme(scheme=s)
+      Some(s) => buffer.set_style_scheme(Some(s))
       None => ()
     }
 
@@ -182,11 +182,11 @@ fn main {
     source_view.as_gtk_text_view().set_editable(false)
     source_view.as_gtk_widget().set_vexpand(true)
 
-    let editor_frame = @Gtk.Frame::new()
+    let editor_frame = @Gtk.Frame::new(None)
     let scroller = @Gtk.ScrolledWindow::new()
     scroller.set_vexpand(true)
-    scroller.set_child(child=source_view)
-    editor_frame.set_child(child=scroller)
+    scroller.set_child(Some(source_view))
+    editor_frame.set_child(Some(scroller))
     root.append(editor_frame)
 
     let buf_weak = @LinuxRuntime.WeakRef::new(buffer)
@@ -195,7 +195,7 @@ fn main {
 
     let _ = theme_switch.connect_notify(detail="active", fn(obj, _pspec) {
       let active = match (@LinuxRuntime.cast(obj) : @Gtk.Switch?) {
-        Some(sw) => sw.get_active()
+        Some(sw) => sw.active()
         None => dark_mode.val
       }
       dark_mode.val = active
@@ -208,7 +208,7 @@ fn main {
               let b : @GtkSource.Buffer = @LinuxRuntime.GObjectClass::from_gobject(
                 bh,
               )
-              b.set_style_scheme(scheme=s)
+              b.set_style_scheme(Some(s))
             }
             None => ()
           }
@@ -230,8 +230,8 @@ fn main {
       }
     })
 
-    toolbar_view.set_content(content=root)
-    win.set_content(content=toolbar_view)
+    toolbar_view.set_content(Some(root))
+    win.set_content(Some(toolbar_view))
     win.present()
 
     if smoke {
@@ -239,29 +239,29 @@ fn main {
         @LinuxRuntime.yield_now()
         theme_switch.set_active(!initial_dark)
         @LinuxRuntime.yield_now()
-        smoke_ok.val = sec_ok && notify_ok && source_view.get_show_line_numbers()
+        smoke_ok.val = sec_ok && notify_ok && source_view.show_line_numbers()
         @Adw.StyleManager::get_default().set_prefer_dark(false)
         win.close()
       })
     } else if !screenshot_path.is_empty() {
       scope.spawn_bg(async fn() {
         @LinuxRuntime.sleep_ms(320)
-        let mut w = win.get_width().to_double()
-        let mut h = win.get_height().to_double()
+        let mut w = win.width().to_double()
+        let mut h = win.height().to_double()
         if w <= 1.0 {
           w = 740.0
         }
         if h <= 1.0 {
           h = 660.0
         }
-        let paintable = @Gtk.WidgetPaintable::new(widget=win)
+        let paintable = @Gtk.WidgetPaintable::new(Some(win))
         let snap = @Gtk.Snapshot::new()
         paintable.snapshot(snap, w, h)
         match snap.to_node() {
           Some(node) => {
             let renderer = @Gsk.CairoRenderer::new()
             let ok = try {
-              ignore(renderer.realize())
+              ignore(renderer.realize(None))
               let tex = renderer.render_texture(node)
               let saved = tex.save_to_png(screenshot_path)
               renderer.unrealize()

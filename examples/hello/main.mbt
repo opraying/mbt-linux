@@ -22,8 +22,8 @@ fn main {
   let fired : Ref[Int] = { val: 0 }
   let _ = action.connect_activate(fn(_a, _v) { fired.val += 1 })
   store.append(action)
-  action.activate()
-  println("ListStore n=\{store.get_n_items()} fired=\{fired.val}")
+  action.activate(None)
+  println("ListStore n=\{store.n_items()} fired=\{fired.val}")
 
   let loop_ = @GLib.MainLoop::new(None, false)
   let _ = @LinuxRuntime.timeout_add_once(5U, fn() { loop_.quit() })

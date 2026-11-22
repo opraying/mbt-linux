@@ -4,3 +4,8 @@ soname = "libadwaita-1.so.0"
 max_version = "1.5"
 docs_base = "https://gnome.pages.gitlab.gnome.org/libadwaita/doc/1-latest/"
 required-crates = ["GLib", "GObject", "Gio", "Gdk", "Gsk", "Gtk", "Pango", "Cairo", "Graphene"]
+
+# Everyday API takes non-optional values (API_CONSISTENCY.md D10/L3).
+[nonnull]
+"Application::new" = true
+"HeaderBar::set_title_widget" = true

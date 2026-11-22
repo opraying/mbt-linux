@@ -15,7 +15,7 @@ fn main {
   }
 
   let app = @Gtk.Application::new(
-    application_id="org.opraying.linux.counter",
+    "org.opraying.linux.counter",
   )
   let count : Ref[Int] = { val: 0 }
   let final_label : Ref[String] = { val: "" }
@@ -23,11 +23,11 @@ fn main {
   let _ = app.connect_activate(fn(gio_app) {
     let gapp : @Gtk.Application = @LinuxRuntime.cast(gio_app).unwrap()
     let win = @Gtk.ApplicationWindow::new(gapp)
-    win.set_title(title="MoonBit GTK 4 Counter")
+    win.set_title("MoonBit GTK 4 Counter")
     win.set_default_size(360, 220)
 
     let header = @Gtk.HeaderBar::new()
-    win.set_titlebar(titlebar=header)
+    win.set_titlebar(Some(header))
 
     let vbox = @Gtk.Box::new(@Gtk.Orientation::Vertical, 12)
     vbox.set_margin_top(24)
@@ -37,7 +37,7 @@ fn main {
     vbox.set_halign(@Gtk.Align::Center)
     vbox.set_valign(@Gtk.Align::Center)
 
-    let label = @Gtk.Label::new(str="Count: 0")
+    let label = @Gtk.Label::new("Count: 0")
     let btn = @Gtk.Button::new_with_label("Increment")
     let _ = btn.connect_clicked(fn(_b) {
       count.val += 1
@@ -46,13 +46,13 @@ fn main {
 
     vbox.append(label)
     vbox.append(btn)
-    win.set_child(child=vbox)
+    win.set_child(Some(vbox))
     win.present()
 
     if smoke {
       @LinuxRuntime.emit_void(btn, "clicked")
       @LinuxRuntime.emit_void(btn, "clicked")
-      final_label.val = label.get_label()
+      final_label.val = label.label()
       let _ = @LinuxRuntime.idle_add(fn() {
         win.close()
         gapp.quit()

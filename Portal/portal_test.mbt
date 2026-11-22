@@ -25,7 +25,7 @@ test "portal: ColorScheme enum, GVariant payload builders and decoders, 0 leaks"
       body="Wave 2 compiled cleanly",
       priority="normal",
     )
-    assert_eq(notif.get_type_string(), "(sa{sv})")
+    assert_eq(notif.type_string(), "(sa{sv})")
     assert_eq(notif.get_child_value(0UL).as_string(), Some("mbt-id-1"))
     let props = notif.get_child_value(1UL).as_dict().unwrap()
     assert_eq(props.get("title").unwrap().as_string(), Some("Build Done"))
@@ -63,9 +63,9 @@ test "portal: ColorScheme enum, GVariant payload builders and decoders, 0 leaks"
       handle_token="tok_save",
     ).as_dict().unwrap()
     assert_eq(save_opts.get("current_name").unwrap().as_string(), Some("report.pdf"))
-    assert_eq(save_opts.get("current_folder").unwrap().get_type_string(), "ay")
+    assert_eq(save_opts.get("current_folder").unwrap().type_string(), "ay")
     assert_eq(
-      save_opts.get("current_folder").unwrap().get_data_as_bytes().to_bytes(),
+      save_opts.get("current_folder").unwrap().data_as_bytes().to_bytes(),
       @LinuxRuntime.utf8_cstr("/tmp"),
     )
     assert_eq(save_opts.get("accept_label").unwrap().as_string(), Some("Save Here"))
@@ -119,14 +119,14 @@ test "portal: live session D-Bus async ListNames when DBUS_SESSION_BUS_ADDRESS i
       "ListNames",
       reply_type=@GLib.VariantType::new("(as)"),
     )
-    if reply.get_type_string() == "(as)" && reply.n_children() >= 1UL {
+    if reply.type_string() == "(as)" && reply.n_children() >= 1UL {
       match reply.get_child_value(0UL).as_strv() {
         Some(names) => got_dbus.val = names.contains("org.freedesktop.DBus")
         None => ()
       }
     }
 
-    let unique = client.connection().get_unique_name().unwrap()
+    let unique = client.connection().unique_name().unwrap()
     let req_path = @Portal.portal_request_path(unique, "test_tok_1")
     let (code, results) = client.await_request_response_async(
       req_path,

@@ -9,9 +9,9 @@ test "soup: Session, Message, URI & MessageHeaders roundtrip, 0 leaks" {
     assert_eq(msg.get_method(), "GET")
     msg.set_method("POST")
     assert_eq(msg.get_method(), "POST")
-    assert_eq(msg.get_uri().to_str(), "http://127.0.0.1:8080/health")
+    assert_eq(msg.uri().to_str(), "http://127.0.0.1:8080/health")
 
-    let req_hdrs = msg.get_request_headers()
+    let req_hdrs = msg.request_headers()
     req_hdrs.append("X-MoonBit-Stack", "opraying/linux")
     assert_eq(req_hdrs.get_one("X-MoonBit-Stack"), Some("opraying/linux"))
 
@@ -40,17 +40,17 @@ test "soup: Server + Session get_text_async / post_bytes_async loopback, 0 leaks
     server.add_handler(None, fn(_srv, smsg, path, _query) {
       let method_ = smsg.get_method()
       if method_ == "GET" && path == "/hello" {
-        seen_header.val = smsg.get_request_headers().get_one("X-Test-Header")
-        smsg.get_response_headers().set_content_type("text/plain")
+        seen_header.val = smsg.request_headers().get_one("X-Test-Header")
+        smsg.response_headers().set_content_type("text/plain")
         smsg
-        .get_response_body()
+        .response_body()
         .append_bytes(@GLib.GBytes::from_bytes(@LinuxRuntime.utf8_bytes("hello from soup")))
         smsg.set_status(200U)
       } else if method_ == "POST" && path == "/echo" {
-        let req_bytes = smsg.get_request_body().flatten().to_bytes()
-        smsg.get_response_headers().set_content_type("application/octet-stream")
+        let req_bytes = smsg.request_body().flatten().to_bytes()
+        smsg.response_headers().set_content_type("application/octet-stream")
         smsg
-        .get_response_body()
+        .response_body()
         .append_bytes(@GLib.GBytes::from_bytes(req_bytes))
         smsg.set_status(200U)
       } else {
@@ -61,12 +61,12 @@ test "soup: Server + Session get_text_async / post_bytes_async loopback, 0 leaks
     assert_true(
       server.listen_local(0U, options=@Soup.ServerListenOptions::ipv4_only()),
     )
-    let listeners = server.get_listeners()
+    let listeners = server.listeners()
     assert_true(listeners.length() > 0)
     let addr : @Gio.InetSocketAddress = @LinuxRuntime.cast(
-      listeners[0].get_local_address(),
+      listeners[0].local_address(),
     ).unwrap()
-    let port = addr.get_port().to_int()
+    let port = addr.port().to_int()
     let base = "http://127.0.0.1:\{port}"
 
     let session = @Soup.Session::new()

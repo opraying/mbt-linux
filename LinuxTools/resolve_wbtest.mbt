@@ -311,3 +311,13 @@ test "resolve: async open_async naming, nullable finish out param, and 6-param c
     None => abort("expected 6-param callback to resolve")
   }
 }
+
+///|
+test "to_snake_case collapses acronym runs (L8)" {
+  assert_eq(to_snake_case("IOStream"), "io_stream")
+  assert_eq(to_snake_case("GLContext"), "gl_context")
+  assert_eq(to_snake_case("DBusProxy"), "d_bus_proxy")
+  assert_eq(to_snake_case("UTF8"), "utf8")
+  assert_eq(to_snake_case("Button"), "button")
+  assert_eq(to_snake_case("focus-in-event"), "focus_in_event")
+}

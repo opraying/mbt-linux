@@ -22,7 +22,7 @@ fn main {
   }
 
   let app = @Adw.Application::new(
-    application_id="org.opraying.linux.adw_showcase",
+    "org.opraying.linux.adw_showcase",
   )
   let count : Ref[Int] = { val: 42 }
   let dark_mode : Ref[Bool] = { val: initial_dark }
@@ -33,7 +33,7 @@ fn main {
     style.set_prefer_dark(initial_dark)
 
     let win = @Adw.ApplicationWindow::new(a)
-    win.set_title(title="MoonBit × Libadwaita")
+    win.set_title("MoonBit × Libadwaita")
     win.set_default_size(680, 740)
 
     let toast_overlay = @Adw.ToastOverlay::new()
@@ -45,9 +45,9 @@ fn main {
       "MoonBit Native × Libadwaita",
       "GNOME HIG • GLibMainLoopDriver • Wayland/X11 Ready",
     )
-    header.set_title_widget(title_widget=win_title)
+    header.set_title_widget(win_title)
     let badge = @Gtk.Label::new(
-      str=if initial_dark { "Adw 1.5 • Dark" } else { "Adw 1.5 • Light" },
+      if initial_dark { "Adw 1.5 • Dark" } else { "Adw 1.5 • Light" },
     )
     badge.set_css_classes(["caption", "dim-label"])
     header.pack_end(badge)
@@ -68,7 +68,7 @@ fn main {
     let ctrl_group = @Adw.PreferencesGroup::new()
     ctrl_group.set_title("Appearance &amp; Controls")
     ctrl_group.set_description(
-      description="Native Adwaita widgets bound via headerless C ABI + MoonBit GC",
+      Some("Native Adwaita widgets bound via headerless C ABI + MoonBit GC"),
     )
 
     let dark_row = @Adw.SwitchRow::new()
@@ -106,7 +106,7 @@ fn main {
     let chart_group = @Adw.PreferencesGroup::new()
     chart_group.set_title("Cairo 2D Vector Telemetry")
     chart_group.set_description(
-      description="Custom DrawingArea rendered synchronously with active Adwaita palette",
+      Some("Custom DrawingArea rendered synchronously with active Adwaita palette"),
     )
 
     let canvas_frame = @Gtk.Box::new(@Gtk.Orientation::Vertical, 0)
@@ -116,7 +116,7 @@ fn main {
     let canvas = @Gtk.DrawingArea::new()
     canvas.set_content_height(126)
     canvas.set_hexpand(true)
-    canvas.set_draw_func(draw_func=fn(_da, cr : @Cairo.Context, width, height) {
+    canvas.set_draw_func(Some(fn(_da, cr : @Cairo.Context, width, height) {
       let w = width.to_double()
       let h = height.to_double()
       let is_dark = dark_mode.val
@@ -181,7 +181,7 @@ fn main {
         cr.arc(bx + bar_w / 2.0, by - 5.0, 2.5, 0.0, pi2)
         cr.fill()
       }
-    })
+    }))
     canvas_frame.append(canvas)
     chart_group.add(canvas_frame)
     content_box.append(chart_group)
@@ -207,12 +207,12 @@ fn main {
 
     content_box.append(stack_group)
 
-    clamp.set_child(child=content_box)
+    clamp.set_child(Some(content_box))
     let scrolled = @Gtk.ScrolledWindow::new()
-    scrolled.set_child(child=clamp)
-    toolbar_view.set_content(content=scrolled)
-    toast_overlay.set_child(child=toolbar_view)
-    win.set_content(content=toast_overlay)
+    scrolled.set_child(Some(clamp))
+    toolbar_view.set_content(Some(scrolled))
+    toast_overlay.set_child(Some(toolbar_view))
+    win.set_content(Some(toast_overlay))
 
     // Wire signals using WeakRef so window destruction stays 100% cycle-free
     let badge_weak = @LinuxRuntime.WeakRef::new(badge)
@@ -222,7 +222,7 @@ fn main {
 
     let _ = dark_row.connect_notify(detail="active", fn(obj, _pspec) {
       let active = match (@LinuxRuntime.cast(obj) : @Adw.SwitchRow?) {
-        Some(sr) => sr.get_active()
+        Some(sr) => sr.active()
         None => dark_mode.val
       }
       dark_mode.val = active
@@ -305,22 +305,22 @@ fn main {
     } else if !screenshot_path.is_empty() {
       scope.spawn_bg(async fn() {
         @LinuxRuntime.sleep_ms(300)
-        let mut w = win.get_width().to_double()
-        let mut h = win.get_height().to_double()
+        let mut w = win.width().to_double()
+        let mut h = win.height().to_double()
         if w <= 1.0 {
           w = 680.0
         }
         if h <= 1.0 {
           h = 680.0
         }
-        let paintable = @Gtk.WidgetPaintable::new(widget=win)
+        let paintable = @Gtk.WidgetPaintable::new(Some(win))
         let snap = @Gtk.Snapshot::new()
         paintable.snapshot(snap, w, h)
         match snap.to_node() {
           Some(node) => {
             let renderer = @Gsk.CairoRenderer::new()
             let ok = try {
-              ignore(renderer.realize())
+              ignore(renderer.realize(None))
               let tex = renderer.render_texture(node)
               let saved = tex.save_to_png(screenshot_path)
               renderer.unrealize()

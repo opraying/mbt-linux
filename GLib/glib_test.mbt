@@ -21,16 +21,16 @@ test "glib: version, program name, path utilities, format_size" {
 ///|
 test "glib: DateTime and TimeZone" {
   let tz = @GLib.TimeZone::new_utc()
-  assert_eq(tz.get_identifier(), "UTC")
+  assert_eq(tz.identifier(), "UTC")
   let dt = @GLib.DateTime::new_from_iso8601("2026-11-21T12:30:45Z", default_tz=tz).unwrap()
-  assert_eq(dt.get_year(), 2026)
-  assert_eq(dt.get_month(), 11)
-  assert_eq(dt.get_day_of_month(), 21)
-  assert_eq(dt.get_hour(), 12)
-  assert_eq(dt.get_minute(), 30)
+  assert_eq(dt.year(), 2026)
+  assert_eq(dt.month(), 11)
+  assert_eq(dt.day_of_month(), 21)
+  assert_eq(dt.hour(), 12)
+  assert_eq(dt.minute(), 30)
   assert_eq(dt.format_iso8601(), Some("2026-11-21T12:30:45Z"))
   let dt2 = dt.add_days(2).unwrap()
-  assert_eq(dt2.get_day_of_month(), 23)
+  assert_eq(dt2.day_of_month(), 23)
 }
 
 ///|
@@ -78,7 +78,7 @@ test "glib: Regex matching and MainLoop quit via timeout" {
   let rx = @GLib.Regex::new(
     "[0-9]+",
   )
-  assert_eq(rx.get_pattern(), "[0-9]+")
+  assert_eq(rx.pattern(), "[0-9]+")
   let replaced = rx.replace("a12b", 4L, 0, "X")
   assert_eq(replaced, "aXb")
 
@@ -99,7 +99,7 @@ test "glib: leak check for boxed handles" {
   fn scope() -> Unit raise {
     let tz = @GLib.TimeZone::new_utc()
     let dt = @GLib.DateTime::new_now(tz).unwrap()
-    assert_true(dt.get_year() >= 2020)
+    assert_true(dt.year() >= 2020)
   }
   scope()
   assert_eq(@LinuxRuntime.live_boxed(), before)
@@ -112,7 +112,7 @@ test "glib: GBytes, Variant, Regex::split, KeyFile::load_from_string, GError::ma
     // GBytes <-> Bytes round trip
     let raw : Bytes = b"hello\x00world\xff"
     let gb = @GLib.GBytes::from_bytes(raw)
-    assert_eq(gb.get_size(), raw.length().to_uint64())
+    assert_eq(gb.size(), raw.length().to_uint64())
     assert_eq(gb.to_bytes(), raw)
 
     // Variant helpers (using g_variant_ref_sink so 0 leaks)
@@ -231,7 +231,7 @@ test "glib: ToVariant (dict_of, tuple_of) and ToBytes, 0 leaks" {
       ("d", (1.5 : Double)),
       ("arr", (["a", "b"] : Array[String])),
     ])
-    assert_eq(dict.get_type_string(), "a{sv}")
+    assert_eq(dict.type_string(), "a{sv}")
     let m = dict.as_dict().unwrap()
     assert_eq(m.length(), 5)
     assert_eq(m.get("s").unwrap().as_string(), Some("k"))
@@ -249,18 +249,18 @@ test "glib: ToVariant (dict_of, tuple_of) and ToBytes, 0 leaks" {
       (false : Bool),
       @GLib.Variant::new_string("raw"),
     ])
-    assert_eq(tup.get_type_string(), "(sixutbs)")
+    assert_eq(tup.type_string(), "(sixutbs)")
     assert_eq(tup.n_children(), 7UL)
     assert_eq(tup.get_child_value(0UL).as_string(), Some("hello"))
     assert_eq(tup.get_child_value(1UL).as_int32(), Some(7))
     assert_eq(tup.get_child_value(2UL).as_int64(), Some(99L))
-    assert_eq(tup.get_child_value(3UL).get_uint32(), 12U)
-    assert_eq(tup.get_child_value(4UL).get_uint64(), 34UL)
+    assert_eq(tup.get_child_value(3UL).uint32(), 12U)
+    assert_eq(tup.get_child_value(4UL).uint64(), 34UL)
     assert_eq(tup.get_child_value(5UL).as_bool(), Some(false))
     assert_eq(tup.get_child_value(6UL).as_string(), Some("raw"))
 
     let unit_tup = @GLib.Variant::tuple_of([])
-    assert_eq(unit_tup.get_type_string(), "()")
+    assert_eq(unit_tup.type_string(), "()")
 
     assert_eq(glib_test_gbytes_roundtrip(("MoonBit 你好" : String)), @LinuxRuntime.utf8_bytes("MoonBit 你好"))
     assert_eq(glib_test_gbytes_roundtrip((b"\x01\x02\xff" : Bytes)), b"\x01\x02\xff")

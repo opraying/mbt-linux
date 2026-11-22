@@ -9,3 +9,7 @@ extra_stubs = ["gio_async.c"]
 [skiplist]
 # Exported by dynamically loaded GIO extension modules, not libgio-2.0.so.0.
 g_io_module_query = true
+
+# Everyday API takes non-optional values (API_CONSISTENCY.md D10/L3).
+[nonnull]
+"Application::new" = true

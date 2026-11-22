@@ -26,6 +26,7 @@ pub struct TranslationConfig {
   nogil : Map[String, Bool]
   boxed : Map[String, BoxedOverride]
   value_structs : Map[String, Bool]
+  nonnull : Map[String, Bool]
 }
 
 ///|
@@ -48,6 +49,7 @@ pub fn empty_config(pkg : String) -> TranslationConfig {
     nogil: Map([]),
     boxed: Map([]),
     value_structs: Map([]),
+    nonnull: Map([]),
   }
 }
 
@@ -205,6 +207,16 @@ pub fn parse_config(pkg : String, text : String) -> Result[TranslationConfig, St
         } else if section == "nogil" {
           if val == "true" {
             cfg.nogil.set(key, true)
+          }
+        } else if section == "nonnull" {
+          // `"Owner::method" = true` (every nullable param) or
+          // `"Owner::method:param" = true` (one param): emit as non-optional.
+          if key == "names" && val.has_prefix("[") {
+            for item in parse_str_array(val) {
+              cfg.nonnull.set(item, true)
+            }
+          } else if val == "true" {
+            cfg.nonnull.set(key, true)
           }
         } else if section == "value_structs" {
           if val == "true" {

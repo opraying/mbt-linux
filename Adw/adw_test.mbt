@@ -15,17 +15,17 @@ test "adw: version, StyleManager, ToolbarView, Clamp, PreferencesGroup, ActionRo
     assert_false(style.is_dark())
 
     let title = @Adw.WindowTitle::new("MoonBit Adw", "Libadwaita Test")
-    assert_eq(title.get_title(), "MoonBit Adw")
-    assert_eq(title.get_subtitle(), "Libadwaita Test")
+    assert_eq(title.title(), "MoonBit Adw")
+    assert_eq(title.subtitle(), "Libadwaita Test")
 
     let header = @Adw.HeaderBar::new()
-    header.set_title_widget(title_widget=title)
+    header.set_title_widget(title)
 
     let switch_row = @Adw.SwitchRow::new()
     switch_row.set_title("Dark Mode")
-    assert_false(switch_row.get_active())
+    assert_false(switch_row.active())
     switch_row.set_active(true)
-    assert_true(switch_row.get_active())
+    assert_true(switch_row.active())
 
     let action_row = @Adw.ActionRow::new()
     action_row.set_title("Async Engine")
@@ -38,14 +38,14 @@ test "adw: version, StyleManager, ToolbarView, Clamp, PreferencesGroup, ActionRo
 
     let clamp = @Adw.Clamp::new()
     clamp.set_maximum_size(600)
-    clamp.set_child(child=group)
+    clamp.set_child(Some(group))
 
     let view = @Adw.ToolbarView::new()
     view.add_top_bar(header)
-    view.set_content(content=clamp)
+    view.set_content(Some(clamp))
 
     let overlay = @Adw.ToastOverlay::new()
-    overlay.set_child(child=view)
+    overlay.set_child(Some(view))
     let toast = @Adw.Toast::new("Adw toast verified")
     overlay.add_toast(toast)
   }
@@ -62,7 +62,7 @@ test "adw: Application::run_async + ApplicationWindow + SwitchRow signal, 0 leak
   let toggled : Ref[Int] = { val: 0 }
   let seen_dark : Ref[Bool] = { val: false }
   fn run_case() -> Unit {
-    let app = @Adw.Application::new()
+    let app = @Adw.Application::new("org.opraying.linux.adwtest")
 
     app.run_async(fn(a, scope) {
       let win = @Adw.ApplicationWindow::new(a)
@@ -76,7 +76,7 @@ test "adw: Application::run_async + ApplicationWindow + SwitchRow signal, 0 leak
         match (@LinuxRuntime.cast(obj) : @Adw.SwitchRow?) {
           Some(sr) => {
             toggled.val += 1
-            let active = sr.get_active()
+            let active = sr.active()
             let style = @Adw.StyleManager::get_default()
             style.set_prefer_dark(active)
             seen_dark.val = style.is_dark()
@@ -96,9 +96,9 @@ test "adw: Application::run_async + ApplicationWindow + SwitchRow signal, 0 leak
 
       let group = @Adw.PreferencesGroup::new()
       group.add(switch_row)
-      view.set_content(content=group)
-      overlay.set_child(child=view)
-      win.set_content(content=overlay)
+      view.set_content(Some(group))
+      overlay.set_child(Some(view))
+      win.set_content(Some(overlay))
       win.present()
 
       scope.spawn_bg(async fn() {

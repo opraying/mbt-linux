@@ -14,7 +14,7 @@ async fn Application::run_async_loop(
   let quit_cond = @LinuxRuntime.AsyncCond::new()
   let closed : Ref[Bool] = { val: false }
   let sid_rm = self.connect_window_removed(fn(app, _win) {
-    if app.get_windows().is_empty() {
+    if app.windows().is_empty() {
       closed.val = true
       quit_cond.broadcast()
     }
@@ -30,7 +30,7 @@ async fn Application::run_async_loop(
   try {
     @LinuxRuntime.with_async_scope(async fn(scope) {
       on_activate(self, scope)
-      while !closed.val && !self.get_windows().is_empty() {
+      while !closed.val && !self.windows().is_empty() {
         quit_cond.wait()
       }
       scope.return_immediately()

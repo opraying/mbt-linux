@@ -611,10 +611,11 @@ test "emit: finish_extra_nulls emits NULL slots and trailing TBitfield becomes o
       "g_socket_listener_accept_finish(linux_unwrap_gobject(self_h), linux_unwrap_gobject(res_h), NULL, &gerr);",
     ),
   )
-  // inherent constructor: both trailing nullable + trailing TBitfield are optional with ::empty() default
+  // inherent constructor: a leading nullable stays positional `T?` (D10/L3);
+  // the trailing TBitfield is optional with an ::empty() default
   assert_true(
     mbt_src.contains(
-      "pub fn Application::new(application_id? : String, flags? : @Gio.ApplicationFlags = @Gio.ApplicationFlags::empty()) -> Application",
+      "pub fn Application::new(application_id : String?, flags? : @Gio.ApplicationFlags = @Gio.ApplicationFlags::empty()) -> Application",
     ),
   )
   // trait method: trailing TBitfield optional in trait & impl without default, unwrapped with match

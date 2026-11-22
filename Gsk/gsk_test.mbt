@@ -3,7 +3,7 @@ test "gsk: Transform identity, parse out-param, transfer-full chain, enums" {
   let before = @LinuxRuntime.live_boxed()
   fn scope() -> Unit raise {
     let t = @Gsk.Transform::new()
-    assert_eq(t.get_category(), @Gsk.TransformCategory::Identity)
+    assert_eq(t.category(), @Gsk.TransformCategory::Identity)
     assert_eq(t.to_str(), "none")
     let parsed = @Gsk.Transform::parse("translate(10, 20) scale(2)")
     assert_true(parsed is Some(_))

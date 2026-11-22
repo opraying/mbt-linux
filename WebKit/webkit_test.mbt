@@ -10,11 +10,11 @@ test "webkit: version, Settings, WebView::new & load_html, 0 closure leaks" {
     settings.set_hardware_acceleration_policy(
       @WebKit.HardwareAccelerationPolicy::Never,
     )
-    assert_true(settings.get_enable_javascript())
+    assert_true(settings.enable_javascript())
 
     let view = @WebKit.WebView::new()
     view.set_settings(settings)
-    assert_true(view.get_settings().get_enable_javascript())
+    assert_true(view.settings().enable_javascript())
     view.load_html("<!doctype html><html><body><h1>MoonBit WebKit</h1></body></html>")
   }
 

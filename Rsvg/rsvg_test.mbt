@@ -10,17 +10,17 @@ test "rsvg: parse inline SVG, intrinsic size, render to Pixbuf, 0 leaks" {
       #|  <circle cx="32" cy="24" r="10" fill="#ffffff"/>
       #|</svg>
     let handle = @Rsvg.Handle::new_from_data(@LinuxRuntime.utf8_bytes(svg))
-    match handle.get_intrinsic_size_in_pixels() {
+    match handle.intrinsic_size_in_pixels() {
       Some((w, h)) => {
         assert_eq(w.to_int(), 64)
         assert_eq(h.to_int(), 48)
       }
       None => abort("expected intrinsic pixel dimensions from SVG")
     }
-    let pb = handle.get_pixbuf().unwrap()
-    assert_eq(pb.get_width(), 64)
-    assert_eq(pb.get_height(), 48)
-    assert_true(pb.get_has_alpha())
+    let pb = handle.pixbuf().unwrap()
+    assert_eq(pb.width(), 64)
+    assert_eq(pb.height(), 48)
+    assert_true(pb.has_alpha())
   }
 
   scope()

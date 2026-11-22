@@ -4,3 +4,7 @@ soname = "libnotify.so.4"
 max_version = "0.8"
 docs_base = "https://gnome.pages.gitlab.gnome.org/libnotify/"
 required-crates = ["GLib", "GObject", "GdkPixbuf"]
+
+# Everyday API takes non-optional values (API_CONSISTENCY.md D10/L3).
+[nonnull]
+"Notify::init" = true

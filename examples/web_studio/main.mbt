@@ -79,7 +79,7 @@ fn probe_gst() -> (String, Bool) {
   try {
     ignore(@Gst.init_check())
     let pipe = @Gst.parse_launch("fakesrc num-buffers=2 ! fakesink")
-    let bus = pipe.get_bus().unwrap()
+    let bus = pipe.bus().unwrap()
     if pipe.set_state(@Gst.State::Playing) != @Gst.StateChangeReturn::Failure {
       match bus.timed_pop_filtered(2_000_000_000UL, types=@Gst.MessageType::eos()) {
         Some(_) => ok_ref.val = true
@@ -118,14 +118,14 @@ fn main {
   let smoke_ok : Ref[Bool] = { val: false }
 
   let app = @Adw.Application::new(
-    application_id="org.opraying.linux.web_studio",
+    "org.opraying.linux.web_studio",
   )
 
   app.run_async(fn(a, scope) {
     @Adw.StyleManager::get_default().set_prefer_dark(initial_dark)
 
     let win = @Adw.ApplicationWindow::new(a)
-    win.set_title(title="MoonBit Web & Media Studio")
+    win.set_title("MoonBit Web & Media Studio")
     win.set_default_size(780, 520)
 
     let toolbar_view = @Adw.ToolbarView::new()
@@ -134,9 +134,9 @@ fn main {
       "MoonBit Web & Media Studio",
       "Wave 3B • WebKitGTK 6.0 • JavaScriptCore • GStreamer 1.24",
     )
-    header.set_title_widget(title_widget=title)
+    header.set_title_widget(title)
     let badge = @Gtk.Label::new(
-      str=if initial_dark { "WebKit 6 • Dark" } else { "WebKit 6 • Light" },
+      if initial_dark { "WebKit 6 • Dark" } else { "WebKit 6 • Light" },
     )
     badge.set_css_classes(["caption", "dim-label"])
     header.pack_end(badge)
@@ -169,8 +169,8 @@ fn main {
       println("web_studio web-process-terminated reason=\{reason}")
     })
 
-    toolbar_view.set_content(content=web)
-    win.set_content(content=toolbar_view)
+    toolbar_view.set_content(Some(web))
+    win.set_content(Some(toolbar_view))
     win.present()
 
     let html = build_html(initial_dark, gst_ver, gst_ok)
@@ -206,22 +206,22 @@ fn main {
           win.close()
         } else {
           @LinuxRuntime.sleep_ms(400)
-          let mut w = win.get_width().to_double()
-          let mut h = win.get_height().to_double()
+          let mut w = win.width().to_double()
+          let mut h = win.height().to_double()
           if w <= 1.0 {
             w = 780.0
           }
           if h <= 1.0 {
             h = 520.0
           }
-          let paintable = @Gtk.WidgetPaintable::new(widget=win)
+          let paintable = @Gtk.WidgetPaintable::new(Some(win))
           let snap = @Gtk.Snapshot::new()
           paintable.snapshot(snap, w, h)
           match snap.to_node() {
             Some(node) => {
               let renderer = @Gsk.CairoRenderer::new()
               let ok = try {
-                ignore(renderer.realize())
+                ignore(renderer.realize(None))
                 let tex = renderer.render_texture(node)
                 let saved = tex.save_to_png(screenshot_path)
                 renderer.unrealize()

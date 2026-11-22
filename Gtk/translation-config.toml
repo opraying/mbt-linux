@@ -10,3 +10,19 @@ required-crates = ["GLib", "GObject", "Gio", "Cairo", "Graphene", "Pango", "Pang
 StyleContext = true
 "StyleContext::add_provider_for_display" = true
 "StyleContext::remove_provider_for_display" = true
+
+# Everyday API takes non-optional values (API_CONSISTENCY.md D10/L3).
+[nonnull]
+"Window::set_title" = true
+"Label::new" = true
+"Label::new_with_mnemonic" = true
+"Label::set_label" = true
+"HeaderBar::set_title_widget" = true
+"Image::new_from_icon_name" = true
+"Image::set_from_icon_name" = true
+"Button::new_from_icon_name" = true
+"Button::set_icon_name" = true
+"CheckButton::new_with_label" = true
+"Window::set_icon_name" = true
+"AboutDialog::set_program_name" = true
+"Application::new" = true

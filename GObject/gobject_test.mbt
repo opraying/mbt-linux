@@ -71,7 +71,7 @@ test "gobject: with_freeze_notify coalesces notifications with 0 leaks" {
     let obj = @GObject.Object::from_gobject(@LinuxRuntime.new_object(gtype).unwrap())
     let notified : Array[String] = []
     let sid = obj.connect_notify(fn(_o, pspec) {
-      notified.push(pspec.get_name())
+      notified.push(pspec.name())
     })
     @GObject.with_freeze_notify(obj, fn() raise {
       @LinuxRuntime.set_property_string(obj, "title", Some("first"))

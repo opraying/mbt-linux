@@ -92,7 +92,7 @@ pub async fn PortalClient::connect_session_async(
 
 ///|
 fn extract_string_or_objpath(v : @GLib.Variant) -> String? {
-  let ty = v.get_type_string()
+  let ty = v.type_string()
   if ty == "s" || ty == "o" || ty == "g" {
     Some(@LinuxRuntime.gvariant_get_string(v.as_boxed()))
   } else {
@@ -104,18 +104,18 @@ fn extract_string_or_objpath(v : @GLib.Variant) -> String? {
 /// Unwrap a Settings `Read` / `ReadOne` reply (`(v)` or nested `v` -> `u`) into `ColorScheme`.
 pub fn decode_settings_color_scheme(reply : @GLib.Variant) -> ColorScheme {
   let mut cur = reply
-  while cur.get_type_string() == "(v)" || cur.get_type_string() == "v" {
-    if cur.get_type_string() == "(v)" {
+  while cur.type_string() == "(v)" || cur.type_string() == "v" {
+    if cur.type_string() == "(v)" {
       if cur.n_children() == 0UL {
         return NoPreference
       }
-      cur = cur.get_child_value(0UL).get_variant()
+      cur = cur.get_child_value(0UL).variant()
     } else {
-      cur = cur.get_variant()
+      cur = cur.variant()
     }
   }
-  if cur.get_type_string() == "u" {
-    ColorScheme::from_portal_uint(cur.get_uint32())
+  if cur.type_string() == "u" {
+    ColorScheme::from_portal_uint(cur.uint32())
   } else {
     NoPreference
   }
@@ -247,15 +247,15 @@ pub fn portal_request_path(sender_unique_name : String, token : String) -> Strin
 pub fn decode_portal_response(
   params : @GLib.Variant,
 ) -> (UInt, Map[String, @GLib.Variant])? {
-  if params.get_type_string() != "(ua{sv})" || params.n_children() < 2UL {
+  if params.type_string() != "(ua{sv})" || params.n_children() < 2UL {
     return None
   }
   let code_v = params.get_child_value(0UL)
-  if code_v.get_type_string() != "u" {
+  if code_v.type_string() != "u" {
     return None
   }
   match params.get_child_value(1UL).as_dict() {
-    Some(results) => Some((code_v.get_uint32(), results))
+    Some(results) => Some((code_v.uint32(), results))
     None => None
   }
 }
@@ -271,7 +271,7 @@ fn next_portal_token() -> String {
 
 ///|
 fn predicted_request_path(conn : @Gio.DBusConnection, token : String) -> String {
-  match conn.get_unique_name() {
+  match conn.unique_name() {
     Some(unique) => portal_request_path(unique, token)
     None => "/org/freedesktop/portal/desktop/request/0/\{token}"
   }
@@ -317,7 +317,7 @@ pub async fn PortalClient::await_request_response_async(
 ///|
 /// Decode an `(o)` object-path reply from a portal method returning a request handle.
 pub fn decode_request_handle(reply : @GLib.Variant) -> String? {
-  if reply.get_type_string() == "(o)" && reply.n_children() >= 1UL {
+  if reply.type_string() == "(o)" && reply.n_children() >= 1UL {
     extract_string_or_objpath(reply.get_child_value(0UL))
   } else {
     extract_string_or_objpath(reply)
@@ -343,7 +343,7 @@ pub async fn PortalClient::read_setting_async(
     cancellable?,
   )
   if reply.n_children() >= 1UL {
-    reply.get_child_value(0UL).get_variant()
+    reply.get_child_value(0UL).variant()
   } else {
     reply
   }

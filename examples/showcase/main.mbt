@@ -78,7 +78,7 @@ fn main {
   }
 
   let app = @Gtk.Application::new(
-    application_id="org.opraying.linux.showcase",
+    "org.opraying.linux.showcase",
   )
   let count : Ref[Int] = { val: 42 }
   let smoke_label : Ref[String] = { val: "" }
@@ -86,7 +86,7 @@ fn main {
 
   app.run_async(async fn(gapp, scope) {
     let win = @Gtk.ApplicationWindow::new(gapp)
-    win.set_title(title="MoonBit Native × GTK 4")
+    win.set_title("MoonBit Native × GTK 4")
     win.set_default_size(660, 620)
 
     let css = @Gtk.CssProvider::new()
@@ -98,12 +98,12 @@ fn main {
 
     // HeaderBar with badge
     let header = @Gtk.HeaderBar::new()
-    let title_lbl = @Gtk.Label::new(str="MoonBit GTK 4 Showcase")
-    header.set_title_widget(title_widget=title_lbl)
-    let badge = @Gtk.Label::new(str="opraying/linux • GTK 4.14")
+    let title_lbl = @Gtk.Label::new("MoonBit GTK 4 Showcase")
+    header.set_title_widget(title_lbl)
+    let badge = @Gtk.Label::new("opraying/linux • GTK 4.14")
     badge.set_css_classes(["badge-pill"])
     header.pack_end(badge)
-    win.set_titlebar(titlebar=header)
+    win.set_titlebar(Some(header))
 
     let root = @Gtk.Box::new(@Gtk.Orientation::Vertical, 14)
     root.set_margin_top(18)
@@ -112,11 +112,11 @@ fn main {
     root.set_margin_end(20)
 
     // Hero banner
-    let hero_title = @Gtk.Label::new(str="MoonBit Native Desktop (Linux GTK 4)")
+    let hero_title = @Gtk.Label::new("MoonBit Native Desktop (Linux GTK 4)")
     hero_title.set_halign(@Gtk.Align::Start)
     hero_title.set_css_classes(["hero-title"])
     let hero_sub = @Gtk.Label::new(
-      str="Zero-Rust Headerless FFI  •  GLib + core/async  •  Idiomatic GStrv & Signals",
+      "Zero-Rust Headerless FFI  •  GLib + core/async  •  Idiomatic GStrv & Signals",
     )
     hero_sub.set_halign(@Gtk.Align::Start)
     hero_sub.set_css_classes(["hero-sub"])
@@ -126,13 +126,13 @@ fn main {
     // Card 1: Counter Controls
     let card1 = @Gtk.Box::new(@Gtk.Orientation::Vertical, 10)
     card1.set_css_classes(["card"])
-    let c1_title = @Gtk.Label::new(str="Interactive Signal Controls")
+    let c1_title = @Gtk.Label::new("Interactive Signal Controls")
     c1_title.set_halign(@Gtk.Align::Start)
     c1_title.set_css_classes(["section-title"])
     card1.append(c1_title)
 
     let row1 = @Gtk.Box::new(@Gtk.Orientation::Horizontal, 10)
-    let count_lbl = @Gtk.Label::new(str="Count: \{count.val}")
+    let count_lbl = @Gtk.Label::new("Count: \{count.val}")
     count_lbl.set_css_classes(["count-readout"])
     count_lbl.set_halign(@Gtk.Align::Start)
     count_lbl.set_hexpand(true)
@@ -152,7 +152,7 @@ fn main {
     // Card 2: Form & Status Widgets
     let card2 = @Gtk.Box::new(@Gtk.Orientation::Vertical, 12)
     card2.set_css_classes(["card"])
-    let c2_title = @Gtk.Label::new(str="Widgets, UTF-8 Marshaling & Async Progress")
+    let c2_title = @Gtk.Label::new("Widgets, UTF-8 Marshaling & Async Progress")
     c2_title.set_halign(@Gtk.Align::Start)
     c2_title.set_css_classes(["section-title"])
     card2.append(c2_title)
@@ -162,10 +162,10 @@ fn main {
     card2.append(entry)
 
     let toggle_row = @Gtk.Box::new(@Gtk.Orientation::Horizontal, 16)
-    let sw_lbl = @Gtk.Label::new(str="GLib Async Driver")
+    let sw_lbl = @Gtk.Label::new("GLib Async Driver")
     let sw = @Gtk.Switch::new()
     sw.set_active(true)
-    let chk = @Gtk.CheckButton::new_with_label(label="ASan + TSan Verified (0 leaks)")
+    let chk = @Gtk.CheckButton::new_with_label("ASan + TSan Verified (0 leaks)")
     chk.set_active(true)
     toggle_row.append(sw_lbl)
     toggle_row.append(sw)
@@ -184,14 +184,14 @@ fn main {
     let progress = @Gtk.ProgressBar::new()
     progress.set_fraction(0.76)
     progress.set_show_text(true)
-    progress.set_text(text="76% — Native GTK 4 Pipeline Active")
+    progress.set_text(Some("76% — Native GTK 4 Pipeline Active"))
     card2.append(progress)
     root.append(card2)
 
     // Card 3: StringList (Array[String] -> GStrv) capability chips
     let card3 = @Gtk.Box::new(@Gtk.Orientation::Vertical, 8)
     card3.set_css_classes(["card"])
-    let c3_title = @Gtk.Label::new(str="StringList (Array[String] Auto-Conversion)")
+    let c3_title = @Gtk.Label::new("StringList (Array[String] Auto-Conversion)")
     c3_title.set_halign(@Gtk.Align::Start)
     c3_title.set_css_classes(["section-title"])
     card3.append(c3_title)
@@ -206,7 +206,7 @@ fn main {
     ])
     for item in items.iter() {
       smoke_tags.val.push(item)
-      let chip = @Gtk.Label::new(str=item)
+      let chip = @Gtk.Label::new(item)
       chip.set_css_classes(["chip"])
       chips.append(chip)
     }
@@ -217,7 +217,7 @@ fn main {
     let card4 = @Gtk.Box::new(@Gtk.Orientation::Vertical, 8)
     card4.set_css_classes(["card"])
     let c4_title = @Gtk.Label::new(
-      str="Custom Cairo 2D Canvas (DrawingArea::set_draw_func)",
+      "Custom Cairo 2D Canvas (DrawingArea::set_draw_func)",
     )
     c4_title.set_halign(@Gtk.Align::Start)
     c4_title.set_css_classes(["section-title"])
@@ -226,7 +226,7 @@ fn main {
     let canvas = @Gtk.DrawingArea::new()
     canvas.set_content_height(96)
     canvas.set_hexpand(true)
-    canvas.set_draw_func(draw_func=fn(_da, cr : @Cairo.Context, width, height) {
+    canvas.set_draw_func(Some(fn(_da, cr : @Cairo.Context, width, height) {
       let w = width.to_double()
       let h = height.to_double()
       // Soft chart card frame
@@ -274,7 +274,7 @@ fn main {
         cr.arc(bx + bar_w / 2.0, by - 4.0, 2.5, 0.0, pi2)
         cr.fill()
       }
-    })
+    }))
     card4.append(canvas)
     root.append(card4)
 
@@ -294,7 +294,7 @@ fn main {
       canvas.queue_draw()
     })
 
-    win.set_child(child=root)
+    win.set_child(Some(root))
     win.present()
 
     if smoke {
@@ -302,27 +302,27 @@ fn main {
       @LinuxRuntime.emit_void(inc_btn, "clicked")
       @LinuxRuntime.emit_void(dec_btn, "clicked")
       @LinuxRuntime.yield_now()
-      smoke_label.val = count_lbl.get_label()
+      smoke_label.val = count_lbl.label()
       win.close()
     } else if !screenshot_path.is_empty() {
       scope.spawn_bg(async fn() {
         @LinuxRuntime.sleep_ms(250)
-        let mut w = win.get_width().to_double()
-        let mut h = win.get_height().to_double()
+        let mut w = win.width().to_double()
+        let mut h = win.height().to_double()
         if w <= 1.0 {
           w = 660.0
         }
         if h <= 1.0 {
           h = 620.0
         }
-        let paintable = @Gtk.WidgetPaintable::new(widget=win)
+        let paintable = @Gtk.WidgetPaintable::new(Some(win))
         let snap = @Gtk.Snapshot::new()
         paintable.snapshot(snap, w, h)
         match snap.to_node() {
           Some(node) => {
             let renderer = @Gsk.CairoRenderer::new()
             let ok = try {
-              ignore(renderer.realize())
+              ignore(renderer.realize(None))
               let tex = renderer.render_texture(node)
               let saved = tex.save_to_png(screenshot_path)
               renderer.unrealize()

@@ -5,8 +5,8 @@ test "gio: File paths, Menu, ListStore, SimpleAction, Application" {
 
   fn scope() -> Unit raise {
     let f = @Gio.File::new_for_path("/tmp/mbt-linux-nonexistent-file")
-    assert_eq(f.get_basename(), Some("mbt-linux-nonexistent-file"))
-    assert_eq(f.get_path(), Some("/tmp/mbt-linux-nonexistent-file"))
+    assert_eq(f.basename(), Some("mbt-linux-nonexistent-file"))
+    assert_eq(f.path(), Some("/tmp/mbt-linux-nonexistent-file"))
     assert_true(!f.query_exists())
 
     // Opening a nonexistent file raises GError cleanly.
@@ -28,12 +28,12 @@ test "gio: File paths, Menu, ListStore, SimpleAction, Application" {
     let item2 = @Gio.SimpleAction::new("two")
     store.append(item1)
     store.append(item2)
-    assert_eq(store.get_n_items(), 2U)
+    assert_eq(store.n_items(), 2U)
     assert_eq(changed.val, 2)
     let got = store.get_object(1U).unwrap()
     let act : @Gio.SimpleAction? = @LinuxRuntime.cast(got)
     assert_true(act is Some(_))
-    assert_eq(act.unwrap().get_name(), "two")
+    assert_eq(act.unwrap().name(), "two")
     // Indexing & Iter[Object] on ListStore / ListModel
     assert_eq(store.length(), 2)
     assert_true(!store.is_empty())
@@ -42,7 +42,7 @@ test "gio: File paths, Menu, ListStore, SimpleAction, Application" {
     let names : Array[String] = []
     for obj in store.iter() {
       let a : @Gio.SimpleAction = @LinuxRuntime.cast(obj).unwrap()
-      names.push(a.get_name())
+      names.push(a.name())
     }
     assert_eq(names, ["one", "two"])
     @LinuxRuntime.disconnect(store, sig_id)
@@ -50,7 +50,7 @@ test "gio: File paths, Menu, ListStore, SimpleAction, Application" {
     // SimpleAction activate signal
     let activated : Ref[Int] = { val: 0 }
     let sid2 = item1.connect_activate(fn(_a, _v) { activated.val += 1 })
-    item1.activate()
+    item1.activate(None)
     assert_eq(activated.val, 1)
     @LinuxRuntime.disconnect(item1, sid2)
 
@@ -61,8 +61,8 @@ test "gio: File paths, Menu, ListStore, SimpleAction, Application" {
       @Gio.ApplicationFlags::handles_command_line()
     assert_true(combined.contains(@Gio.ApplicationFlags::handles_open()))
     assert_true(combined.contains(@Gio.ApplicationFlags::handles_command_line()))
-    let app = @Gio.Application::new(application_id="org.opraying.linux.test")
-    assert_eq(app.get_application_id(), Some("org.opraying.linux.test"))
+    let app = @Gio.Application::new("org.opraying.linux.test")
+    assert_eq(app.application_id(), Some("org.opraying.linux.test"))
   }
 
   scope()
@@ -83,9 +83,9 @@ test "gio: ListStoreOf[T], lazy Iter, InputStream::read_into (zero-copy FixedArr
     store.append(@Gio.SimpleAction::new("gamma"))
     assert_eq(store.length(), 3)
     assert_true(!store.is_empty())
-    assert_eq(store[0].unwrap().get_name(), "alpha")
+    assert_eq(store[0].unwrap().name(), "alpha")
     assert_true(store[9] is None)
-    let first_name = store.iter().take(1).map(fn(a) { a.get_name() }).collect()
+    let first_name = store.iter().take(1).map(fn(a) { a.name() }).collect()
     assert_eq(first_name, ["alpha"])
 
     // 2. InputStream::read_into zero-copy FixedArray[Byte]
@@ -166,7 +166,7 @@ test "gio: custom SubclassBuilder implementing GListModel + lazy iter + items-ch
 
     let names = model.iter().take(2).map(fn(o) {
       let a : @Gio.SimpleAction = @LinuxRuntime.cast(o).unwrap()
-      a.get_name()
+      a.name()
     }).collect()
     assert_eq(names, ["act-0", "act-1"])
 
@@ -190,12 +190,12 @@ test "gio async: with_timeout_ms auto-cancels InputStream::read_bytes_async via 
 
   @LinuxRuntime.run_async_with_glib(async fn() {
     let listener = @Gio.SocketListener::new()
-    let port = listener.add_any_inet_port()
+    let port = listener.add_any_inet_port(None)
     let client = @Gio.SocketClient::new()
     let conn = client.connect_to_host_async("127.0.0.1", port)
-    let stream = conn.get_input_stream()
+    let stream = conn.input_stream()
     let res = @LinuxRuntime.with_timeout_ms(30, async fn() {
-      ignore(stream.read_bytes_async(64UL, 0))
+      ignore(stream.read_bytes_async(64UL))
       true
     })
     timed_out.val = res is None

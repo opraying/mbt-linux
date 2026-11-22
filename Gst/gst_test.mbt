@@ -9,7 +9,7 @@ test "gst: init_check, version_string, parse_launch fakesrc->fakesink EOS, 0 lea
 
   fn scope() -> Unit raise {
     let pipe = @Gst.parse_launch("fakesrc num-buffers=3 ! fakesink")
-    let bus = pipe.get_bus().unwrap()
+    let bus = pipe.bus().unwrap()
     let ret = pipe.set_state(@Gst.State::Playing)
     assert_true(ret != @Gst.StateChangeReturn::Failure)
     match bus.timed_pop_filtered(2_000_000_000UL, types=@Gst.MessageType::eos()) {

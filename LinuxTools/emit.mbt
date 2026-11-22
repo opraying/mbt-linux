@@ -470,6 +470,54 @@ fn callable_first_opt(
 }
 
 ///|
+/// Parameters that are always labelled optional regardless of position:
+/// a nullable `Gio.Cancellable` (auto-created for async calls) and GIO's
+/// `io_priority` (defaults to `G_PRIORITY_DEFAULT` = 0).
+fn is_always_labelled(p : ResolvedParam) -> Bool {
+  match p.ty {
+    TGObject("Gio", "Cancellable") => p.nullable
+    TI32 => p.name == "io_priority"
+    _ => false
+  }
+}
+
+///|
+/// Per-parameter calling convention (API_CONSISTENCY.md D10/L3/L4):
+/// `0` positional `T`, `1` positional `T?`, `2` labelled optional `name? : T`.
+/// Nullable/flag params are labelled only when they trail at least one
+/// positional parameter; a sole or leading nullable parameter stays a
+/// positional `T?`.
+fn param_styles(
+  mbt_name : String,
+  params : Array[ResolvedParam],
+  has_cb : Bool,
+) -> Array[Int] {
+  let styles : Array[Int] = []
+  let rest : Array[ResolvedParam] = []
+  let rest_idx : Array[Int] = []
+  for i in 0..<params.length() {
+    let p = params[i]
+    if is_always_labelled(p) && !mbt_name.has_prefix("set_") {
+      styles.push(2)
+    } else {
+      styles.push(if p.nullable { 1 } else { 0 })
+      rest.push(p)
+      rest_idx.push(i)
+    }
+  }
+  if !has_cb {
+    let mut first_opt = callable_first_opt(mbt_name, rest, false)
+    if first_opt == 0 {
+      first_opt = 1
+    }
+    for k in first_opt..<rest.length() {
+      styles[rest_idx[k]] = 2
+    }
+  }
+  styles
+}
+
+///|
 fn callback_mbt_sig(cur_pkg : String, cb : ResolvedCallbackParam) -> String {
   let cb_ps : Array[String] = []
   for p in cb.params {
@@ -1077,7 +1125,7 @@ fn emit_callable_full(
     "extern \"C\" fn \{extern_name}(\{comma(ext_params)}) -> \{ext_ret} = \"\{c_sym}\"\n\n",
   )
 
-  let first_opt = callable_first_opt(c.mbt_name, c.params, c.cb_param is Some(_))
+  let styles = param_styles(c.mbt_name, c.params, c.cb_param is Some(_))
   let sig_params : Array[String] = []
   match trait_owner {
     Some(_) => sig_params.push("self")
@@ -1090,12 +1138,13 @@ fn emit_callable_full(
   for i in 0..<c.params.length() {
     let p = c.params[i]
     let ty_s = mbt_type_str(cur_pkg, p.ty, true)
-    if i >= first_opt {
+    if styles[i] == 2 {
       match (trait_owner, p.nullable, p.ty) {
         (None, false, TBitfield(bp, bn)) =>
           sig_params.push(
             "\{p.name}? : \{ty_s} = \{qual_pkg(cur_pkg, bp)}\{bn}::empty()",
           )
+        (None, false, TI32) => sig_params.push("\{p.name}? : \{ty_s} = 0")
         _ => sig_params.push("\{p.name}? : \{ty_s}")
       }
     } else if p.nullable {
@@ -1107,9 +1156,21 @@ fn emit_callable_full(
   match c.cb_param {
     Some(cb) => {
       let cb_ty = callback_mbt_sig(cur_pkg, cb)
+      // A sole nullable callback stays a positional Option (D10/L3).
+      let cb_positional = cb.nullable && c.params.is_empty()
       match trait_owner {
-        Some(_) => sig_params.push(if cb.nullable { "\{cb.mbt_name}?" } else { cb.mbt_name })
-        None => sig_params.push(if cb.nullable { "\{cb.mbt_name}? : \{cb_ty}" } else { "\{cb.mbt_name} : \{cb_ty}" })
+        Some(_) =>
+          sig_params.push(if cb.nullable && !cb_positional { "\{cb.mbt_name}?" } else { cb.mbt_name })
+        None =>
+          sig_params.push(
+            if cb_positional {
+              "\{cb.mbt_name} : (\{cb_ty})?"
+            } else if cb.nullable {
+              "\{cb.mbt_name}? : \{cb_ty}"
+            } else {
+              "\{cb.mbt_name} : \{cb_ty}"
+            },
+          )
       }
     }
     None => ()
@@ -1213,11 +1274,13 @@ fn emit_callable_full(
       TGType => call_args.push("\{p.name}.raw()")
       TEnum(_, _) => call_args.push("\{p.name}.to_raw()")
       TBitfield(_, _) =>
-        if i >= first_opt && !p.nullable && trait_owner is Some(_) {
+        if styles[i] == 2 && !p.nullable && trait_owner is Some(_) {
           call_args.push("match \{p.name} { Some(f) => f.raw; None => 0U }")
         } else {
           call_args.push("\{p.name}.raw")
         }
+      TI32 if styles[i] == 2 && trait_owner is Some(_) =>
+        call_args.push("\{p.name}.unwrap_or(0)")
       _ => call_args.push(p.name)
     }
   }
@@ -1533,12 +1596,12 @@ fn emit_async_method(
   }
 
   // Async trait default impl method
-  let first_opt = callable_first_opt(am.mbt_name, am.params, false)
+  let styles = param_styles(am.mbt_name, am.params, false)
   let sig_params : Array[String] = ["self"]
   for i in 0..<am.params.length() {
     let p = am.params[i]
     let ty_s = mbt_type_str(cur_pkg, p.ty, true)
-    if i >= first_opt {
+    if styles[i] == 2 {
       sig_params.push("\{p.name}? : \{ty_s}")
     } else if p.nullable {
       sig_params.push("\{p.name} : \{ty_s}?")
@@ -1613,11 +1676,12 @@ fn emit_async_method(
       TGType => call_args.push("\{p.name}.raw()")
       TEnum(_, _) => call_args.push("\{p.name}.to_raw()")
       TBitfield(_, _) =>
-        if i >= first_opt && !p.nullable {
+        if styles[i] == 2 && !p.nullable {
           call_args.push("match \{p.name} { Some(f) => f.raw; None => 0U }")
         } else {
           call_args.push("\{p.name}.raw")
         }
+      TI32 if styles[i] == 2 => call_args.push("\{p.name}.unwrap_or(0)")
       _ => call_args.push(p.name)
     }
   }
@@ -2414,12 +2478,12 @@ pub fn emit_package_sources(
     mbt.write_string("pub(open) trait Is\{cl.name}: \{super_trait} {\n")
     mbt.write_string("  \{conv}(Self) -> \{cl.name}\n")
     for m in cl.methods {
-      let first_opt = callable_first_opt(m.mbt_name, m.params, m.cb_param is Some(_))
+      let styles = param_styles(m.mbt_name, m.params, m.cb_param is Some(_))
       let tparams : Array[String] = ["Self"]
       for i in 0..<m.params.length() {
         let p = m.params[i]
         let ty_s = mbt_type_str(pkg, p.ty, true)
-        if i >= first_opt {
+        if styles[i] == 2 {
           tparams.push("\{p.name}? : \{ty_s}")
         } else if p.nullable {
           tparams.push("\{ty_s}?")
@@ -2430,7 +2494,15 @@ pub fn emit_package_sources(
       match m.cb_param {
         Some(cb) => {
           let cb_s = callback_mbt_sig(pkg, cb)
-          tparams.push(if cb.nullable { "\{cb.mbt_name}? : \{cb_s}" } else { cb_s })
+          tparams.push(
+            if cb.nullable && m.params.is_empty() {
+              "(\{cb_s})?"
+            } else if cb.nullable {
+              "\{cb.mbt_name}? : \{cb_s}"
+            } else {
+              cb_s
+            },
+          )
         }
         None => ()
       }
@@ -2439,12 +2511,12 @@ pub fn emit_package_sources(
       mbt.write_string("  \{m.mbt_name}(\{comma(tparams)}) -> \{ret_f}\{raise_s} = _\n")
     }
     for am in cl.async_methods {
-      let first_opt = callable_first_opt(am.mbt_name, am.params, false)
+      let styles = param_styles(am.mbt_name, am.params, false)
       let tparams : Array[String] = ["Self"]
       for i in 0..<am.params.length() {
         let p = am.params[i]
         let ty_s = mbt_type_str(pkg, p.ty, true)
-        if i >= first_opt {
+        if styles[i] == 2 {
           tparams.push("\{p.name}? : \{ty_s}")
         } else if p.nullable {
           tparams.push("\{ty_s}?")

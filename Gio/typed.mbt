@@ -10,13 +10,13 @@ pub fn Application::run(self : Application) -> Int {
 ///|
 /// Number of items in `self`.
 pub fn ListModel::length(self : ListModel) -> Int {
-  self.get_n_items().reinterpret_as_int()
+  self.n_items().reinterpret_as_int()
 }
 
 ///|
 /// `true` when `self` has no items.
 pub fn ListModel::is_empty(self : ListModel) -> Bool {
-  self.get_n_items() == 0U
+  self.n_items() == 0U
 }
 
 ///|
@@ -33,7 +33,7 @@ pub fn ListModel::at(self : ListModel, index : Int) -> @GObject.Object? {
 ///|
 /// Lazy `Iter` over items of `self`.
 pub fn ListModel::iter(self : ListModel) -> Iter[@GObject.Object] {
-  let n = self.get_n_items()
+  let n = self.n_items()
   let mut i = 0U
   Iter::new(
     fn() {
@@ -109,7 +109,7 @@ pub fn[T : @LinuxRuntime.GObjectClass] ListModelOf::at(
 pub fn[T : @LinuxRuntime.GObjectClass] ListModelOf::iter(
   self : ListModelOf[T],
 ) -> Iter[T] {
-  let n = self.model.get_n_items()
+  let n = self.model.n_items()
   let mut i = 0U
   Iter::new(
     fn() {

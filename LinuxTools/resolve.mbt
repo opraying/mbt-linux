@@ -875,7 +875,9 @@ fn ascii_lower_char(ch : Char) -> Char {
 pub fn to_snake_case(raw : String) -> String {
   let out = StringBuilder()
   let mut prev_underscore = true
-  for ch in raw {
+  let chars = raw.to_array()
+  for i in 0..<chars.length() {
+    let ch = chars[i]
     if ch == '-' || ch == '_' || ch == ' ' || ch == '.' {
       if !prev_underscore {
         out.write_char('_')
@@ -884,7 +886,14 @@ pub fn to_snake_case(raw : String) -> String {
     } else {
       let c = ch.to_int()
       if c >= 65 && c <= 90 {
-        if !prev_underscore {
+        // Acronym runs collapse: `IOStream` -> `io_stream`, `GLContext` -> `gl_context`.
+        // Break before an uppercase letter that follows a lowercase/digit, or
+        // that starts a new word inside an uppercase run (`OS` + `tream`).
+        let prev_is_upper = i > 0 && chars[i - 1].to_int() >= 65 && chars[i - 1].to_int() <= 90
+        let next_is_lower = i + 1 < chars.length() &&
+          chars[i + 1].to_int() >= 97 &&
+          chars[i + 1].to_int() <= 122
+        if !prev_underscore && (!prev_is_upper || next_is_lower) {
           out.write_char('_')
         }
         out.write_char(ascii_lower_char(ch))
@@ -1515,6 +1524,17 @@ fn resolve_callable(
     })
   }
 
+  // Curated `[nonnull]` pins (API_CONSISTENCY.md D10): everyday setters and
+  // constructors take a non-optional value even when the GIR says nullable.
+  let pin_all = cfg.nonnull.contains("\{owner}::\{c.name}")
+  for k in 0..<rparams.length() {
+    let rp = rparams[k]
+    if rp.nullable &&
+        (pin_all || cfg.nonnull.contains("\{owner}::\{c.name}:\{rp.name}")) {
+      rparams[k] = { ..rp, nullable: false }
+    }
+  }
+
   let raw_ret_ty = match allow_override_ret {
     Some(override_ty) =>
       match resolve_return_type(world, cur_ns, c.ret.type_ref, allowed_pkgs) {
@@ -1812,6 +1832,67 @@ fn resolve_signal(
     params: rparams,
     ret_ty,
   })
+}
+
+///|
+/// Post-process a type's resolved methods:
+/// - L4: drop `*_finish` methods whose `async fn` twin is emitted;
+/// - L2: zero-argument `get_x` instance methods are named `x` unless the
+///   stripped name collides with another member of the type (`taken`), a
+///   keyword, or a reserved runtime name.
+fn finalize_methods(
+  cfg : TranslationConfig,
+  owner : String,
+  is_gobject : Bool,
+  meths : Array[ResolvedCallable],
+  async_meths : Array[ResolvedAsyncMethod],
+  taken : Map[String, Bool],
+) -> Array[ResolvedCallable] {
+  let finish_ids : Map[String, Bool] = Map([])
+  for am in async_meths {
+    finish_ids.set(am.finish_c_id, true)
+  }
+  let out : Array[ResolvedCallable] = []
+  for m in meths {
+    if !finish_ids.contains(m.c_identifier) {
+      out.push(m)
+    }
+  }
+  let names : Map[String, Bool] = Map([])
+  for k, _ in taken {
+    names.set(k, true)
+  }
+  for m in out {
+    names.set(m.mbt_name, true)
+  }
+  names.set("cast", true)
+  for i in 0..<out.length() {
+    let m = out[i]
+    if m.kind != "method" || !m.params.is_empty() || m.cb_param is Some(_) ||
+        !m.gir_name.has_prefix("get_") ||
+        m.mbt_name != to_snake_case(m.gir_name) ||
+        cfg.renames.contains("\{owner}::\{m.gir_name}") ||
+        cfg.renames.contains(m.gir_name) {
+      continue
+    }
+    let stripped = m.gir_name[4:].to_owned()
+    if stripped.is_empty() {
+      continue
+    }
+    let cand = method_mbt_name(cfg, owner, stripped, is_gobject)
+    if cand != to_snake_case(stripped) ||
+        cand.has_suffix("_") ||
+        cand.has_prefix("v_") ||
+        cand.has_prefix("as_") ||
+        cand.has_prefix("set_") ||
+        cand.has_prefix("connect_") ||
+        names.contains(cand) {
+      continue
+    }
+    names.set(cand, true)
+    out[i] = { ..m, mbt_name: cand }
+  }
+  out
 }
 
 ///|
@@ -2118,6 +2199,7 @@ pub fn resolve_package(
         Err(reason) => skips.push("\{iface.name} signal \{s.name}: \{reason}")
       }
     }
+    let meths = finalize_methods(cfg, iface.name, true, meths, async_meths, seen)
     out_classes.push({
       pkg: cfg.pkg,
       name: mbt_name,
@@ -2227,6 +2309,7 @@ pub fn resolve_package(
           Err(reason) => skips.push("\{cl.name} signal \{s.name}: \{reason}")
         }
       }
+      let meths = finalize_methods(cfg, cl.name, true, meths, async_meths, seen)
       out_classes.push({
         pkg: cfg.pkg,
         name: mbt_name,
@@ -2294,6 +2377,7 @@ pub fn resolve_package(
           Err(reason) => skips.push("\{cl.name}::\{f.name}: \{reason}")
         }
       }
+      let meths = finalize_methods(cfg, cl.name, false, meths, [], seen)
       out_records.push({
         pkg: cfg.pkg,
         name: mbt_name,
@@ -2416,6 +2500,7 @@ pub fn resolve_package(
           Err(reason) => skips.push("\{rec.name}::\{f.name}: \{reason}")
         }
       }
+    let meths = finalize_methods(cfg, rec.name, false, meths, [], seen)
     out_records.push({
       pkg: cfg.pkg,
       name: mbt_name,

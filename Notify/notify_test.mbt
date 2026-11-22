@@ -4,7 +4,7 @@ test "notify: init, app name, Notification construction & urgency, uninit, 0 lea
   let before_cls = @LinuxRuntime.live_closures()
 
   fn scope() -> Unit raise {
-    assert_true(@Notify.init_(app_name="mbt-linux-test"))
+    assert_true(@Notify.init_("mbt-linux-test"))
     assert_true(@Notify.is_initted())
     assert_eq(@Notify.get_app_name(), "mbt-linux-test")
 

@@ -23,19 +23,19 @@ pub fn Application::on_activate(
 ///|
 /// Create a `GtkStringList` populated with `strings` (`Array[String]` -> `GStrv`).
 pub fn StringList::from_array(strings : Array[String]) -> StringList {
-  StringList::new(strings~)
+  StringList::new(Some(strings))
 }
 
 ///|
 /// Number of strings in `self`.
 pub fn StringList::length(self : StringList) -> Int {
-  self.get_n_items().reinterpret_as_int()
+  self.n_items().reinterpret_as_int()
 }
 
 ///|
 /// `true` when `self` has no strings.
 pub fn StringList::is_empty(self : StringList) -> Bool {
-  self.get_n_items() == 0U
+  self.n_items() == 0U
 }
 
 ///|
@@ -65,7 +65,7 @@ pub fn StringList::set(
 ///|
 /// Lazy `Iter` over the strings in `self`.
 pub fn StringList::iter(self : StringList) -> Iter[String] {
-  let n = self.get_n_items()
+  let n = self.n_items()
   let mut i = 0U
   Iter::new(
     fn() {
@@ -138,7 +138,7 @@ fn[Item : @LinuxRuntime.GObjectClass, Widget : @LinuxRuntime.GObjectClass] with_
   f : (Item, Widget) -> Unit,
 ) -> Unit {
   let list_item : ListItem = @LinuxRuntime.cast(obj).unwrap()
-  match (list_item.get_item(), list_item.get_child()) {
+  match (list_item.item(), list_item.child()) {
     (Some(raw_item), Some(raw_child)) =>
       match
         (
@@ -164,7 +164,7 @@ pub fn[Item : @LinuxRuntime.GObjectClass, Widget : IsWidget + @LinuxRuntime.GObj
   ignore(
     factory.connect_setup(fn(_f, obj) {
       let list_item : ListItem = @LinuxRuntime.cast(obj).unwrap()
-      list_item.set_child(child=setup())
+      list_item.set_child(Some(setup()))
     }),
   )
   ignore(
@@ -184,7 +184,7 @@ pub fn[Item : @LinuxRuntime.GObjectClass, Widget : IsWidget + @LinuxRuntime.GObj
       ignore(
         factory.connect_teardown(fn(_f, obj) {
           let list_item : ListItem = @LinuxRuntime.cast(obj).unwrap()
-          match list_item.get_child() {
+          match list_item.child() {
             Some(raw_child) =>
               match (@LinuxRuntime.cast(raw_child) : Widget?) {
                 Some(widget) => teardown_fn(widget)

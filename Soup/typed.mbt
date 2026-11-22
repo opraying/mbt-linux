@@ -19,7 +19,7 @@ fn make_message(
   }
   match headers {
     Some(hdrs) => {
-      let req_hdrs = msg.get_request_headers()
+      let req_hdrs = msg.request_headers()
       for pair in hdrs {
         req_hdrs.append(pair.0, pair.1)
       }
@@ -39,8 +39,8 @@ pub async fn Session::get_bytes_async(
   cancellable? : &@Gio.IsCancellable,
 ) -> (UInt, Bytes) raise @LinuxRuntime.GError {
   let msg = make_message("GET", url, headers?)
-  let gbytes = self.send_and_read_async(msg, priority, cancellable?)
-  let status = msg.get_status().to_raw().reinterpret_as_uint()
+  let gbytes = self.send_and_read_async(msg, io_priority=priority, cancellable?)
+  let status = msg.status().to_raw().reinterpret_as_uint()
   (status, gbytes.to_bytes())
 }
 
@@ -74,8 +74,8 @@ pub async fn Session::post_bytes_async(
   cancellable? : &@Gio.IsCancellable,
 ) -> (UInt, Bytes) raise @LinuxRuntime.GError {
   let msg = make_message("POST", url, headers?)
-  msg.set_request_body_from_bytes(content_type~, bytes=body.to_gbytes())
-  let gbytes = self.send_and_read_async(msg, priority, cancellable?)
-  let status = msg.get_status().to_raw().reinterpret_as_uint()
+  msg.set_request_body_from_bytes(Some(content_type), bytes=body.to_gbytes())
+  let gbytes = self.send_and_read_async(msg, io_priority=priority, cancellable?)
+  let status = msg.status().to_raw().reinterpret_as_uint()
   (status, gbytes.to_bytes())
 }

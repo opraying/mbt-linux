@@ -18,7 +18,7 @@ async fn Application::run_async_loop(
   let quit_cond = @LinuxRuntime.AsyncCond::new()
   let closed : Ref[Bool] = { val: false }
   let sid_rm = self.as_gtk_application().connect_window_removed(fn(app, _win) {
-    if app.get_windows().is_empty() {
+    if app.windows().is_empty() {
       closed.val = true
       quit_cond.broadcast()
     }
@@ -34,7 +34,7 @@ async fn Application::run_async_loop(
   try {
     @LinuxRuntime.with_async_scope(async fn(scope) {
       on_activate(self, scope)
-      while !closed.val && !self.as_gtk_application().get_windows().is_empty() {
+      while !closed.val && !self.as_gtk_application().windows().is_empty() {
         quit_cond.wait()
       }
       scope.return_immediately()
@@ -83,5 +83,5 @@ pub fn StyleManager::set_prefer_dark(self : StyleManager, dark : Bool) -> Unit {
 ///|
 /// Returns `true` when Libadwaita's effective appearance is dark.
 pub fn StyleManager::is_dark(self : StyleManager) -> Bool {
-  self.get_dark()
+  self.dark()
 }

@@ -46,7 +46,7 @@ pub fn Variant::from_double(v : Double) -> Variant {
 ///|
 /// Extract a `String` if `self` has type `"s"`, else `None`.
 pub fn Variant::as_string(self : Variant) -> String? {
-  if self.get_type_string() == "s" {
+  if self.type_string() == "s" {
     Some(@LinuxRuntime.gvariant_get_string(self.as_boxed()))
   } else {
     None
@@ -56,8 +56,8 @@ pub fn Variant::as_string(self : Variant) -> String? {
 ///|
 /// Extract an `Int` if `self` has type `"i"`, else `None`.
 pub fn Variant::as_int32(self : Variant) -> Int? {
-  if self.get_type_string() == "i" {
-    Some(self.get_int32())
+  if self.type_string() == "i" {
+    Some(self.int32())
   } else {
     None
   }
@@ -66,8 +66,8 @@ pub fn Variant::as_int32(self : Variant) -> Int? {
 ///|
 /// Extract an `Int64` if `self` has type `"x"`, else `None`.
 pub fn Variant::as_int64(self : Variant) -> Int64? {
-  if self.get_type_string() == "x" {
-    Some(self.get_int64())
+  if self.type_string() == "x" {
+    Some(self.int64())
   } else {
     None
   }
@@ -76,8 +76,8 @@ pub fn Variant::as_int64(self : Variant) -> Int64? {
 ///|
 /// Extract a `Bool` if `self` has type `"b"`, else `None`.
 pub fn Variant::as_bool(self : Variant) -> Bool? {
-  if self.get_type_string() == "b" {
-    Some(self.get_boolean())
+  if self.type_string() == "b" {
+    Some(self.boolean())
   } else {
     None
   }
@@ -86,8 +86,8 @@ pub fn Variant::as_bool(self : Variant) -> Bool? {
 ///|
 /// Extract a `Double` if `self` has type `"d"`, else `None`.
 pub fn Variant::as_double(self : Variant) -> Double? {
-  if self.get_type_string() == "d" {
-    Some(self.get_double())
+  if self.type_string() == "d" {
+    Some(self.double())
   } else {
     None
   }
@@ -106,7 +106,7 @@ pub fn Variant::from_strv(items : Array[String]) -> Variant {
 ///|
 /// Extract an `Array[String]` if `self` has type `"as"`, else `None`.
 pub fn Variant::as_strv(self : Variant) -> Array[String]? {
-  if self.get_type_string() != "as" {
+  if self.type_string() != "as" {
     return None
   }
   let n = self.n_children().to_int()
@@ -137,7 +137,7 @@ pub fn Variant::from_dict(entries : Array[(String, Variant)]) -> Variant {
 ///|
 /// Extract an `a{sv}` `GVariant` dictionary as a `Map[String, Variant]`.
 pub fn Variant::as_dict(self : Variant) -> Map[String, Variant]? {
-  if self.get_type_string() != "a{sv}" {
+  if self.type_string() != "a{sv}" {
     return None
   }
   let n = self.n_children().to_int()
@@ -145,7 +145,7 @@ pub fn Variant::as_dict(self : Variant) -> Map[String, Variant]? {
   for i in 0..<n {
     let entry = self.get_child_value(i.to_uint64())
     match entry.get_child_value(0UL).as_string() {
-      Some(k) => out.set(k, entry.get_child_value(1UL).get_variant())
+      Some(k) => out.set(k, entry.get_child_value(1UL).variant())
       None => return None
     }
   }

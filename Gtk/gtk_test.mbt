@@ -7,7 +7,7 @@ test "gtk: version, StringList, StringObject, Adjustment, CssProvider" {
   let before_obj = @LinuxRuntime.live_gobjects()
   fn scope() -> Unit raise {
     let list = @Gtk.StringList::from_array(["first", "second"])
-    assert_eq(list.get_n_items(), 2U)
+    assert_eq(list.n_items(), 2U)
     assert_eq(list.length(), 2)
     assert_eq(list[0], Some("first"))
     assert_eq(list[1], Some("second"))
@@ -15,16 +15,16 @@ test "gtk: version, StringList, StringObject, Adjustment, CssProvider" {
     assert_eq(list.iter().collect(), ["first", "second"])
     let item = list.get_object(1U).unwrap()
     let so : @Gtk.StringObject = @LinuxRuntime.cast(item).unwrap()
-    assert_eq(so.get_string(), "second")
+    assert_eq(so.string(), "second")
 
-    let lbl = @Gtk.Label::new(str="CSS")
+    let lbl = @Gtk.Label::new("CSS")
     lbl.set_css_classes(["title-1", "accent"])
-    assert_eq(lbl.get_css_classes(), ["title-1", "accent"])
+    assert_eq(lbl.css_classes(), ["title-1", "accent"])
 
     let adj = @Gtk.Adjustment::new(50.0, 0.0, 100.0, 1.0, 10.0, 0.0)
-    assert_eq(adj.get_value(), 50.0)
+    assert_eq(adj.value(), 50.0)
     adj.set_value(75.0)
-    assert_eq(adj.get_value(), 75.0)
+    assert_eq(adj.value(), 75.0)
 
     let css = @Gtk.CssProvider::new()
     css.load_from_string("label { font-weight: bold; }")
@@ -47,16 +47,16 @@ test "gtk: Application, ApplicationWindow, Box, Label, Button, signals, 0 leaks"
   let cast_win_ok : Ref[Bool] = { val: false }
 
   fn run_app() -> Int {
-    let app = @Gtk.Application::new(application_id="org.opraying.linux.gtktest")
+    let app = @Gtk.Application::new("org.opraying.linux.gtktest")
     let _ = app.connect_activate(fn(gio_app) {
       let gapp : @Gtk.Application = @LinuxRuntime.cast(gio_app).unwrap()
       activated.val = true
       let win = @Gtk.ApplicationWindow::new(gapp)
-      win.set_title(title="GTK 4 Test")
+      win.set_title("GTK 4 Test")
       win.set_default_size(320, 200)
 
       let vbox = @Gtk.Box::new(@Gtk.Orientation::Vertical, 8)
-      let label = @Gtk.Label::new(str="Clicks: 0")
+      let label = @Gtk.Label::new("Clicks: 0")
       let btn = @Gtk.Button::new_with_label("Click me")
       let _ = btn.connect_clicked(fn(_b) {
         clicks.val += 1
@@ -64,7 +64,7 @@ test "gtk: Application, ApplicationWindow, Box, Label, Button, signals, 0 leaks"
       })
       vbox.append(label)
       vbox.append(btn)
-      win.set_child(child=vbox)
+      win.set_child(Some(vbox))
       win.present()
 
       btn_floating.val = btn.is_floating()
@@ -73,7 +73,7 @@ test "gtk: Application, ApplicationWindow, Box, Label, Button, signals, 0 leaks"
 
       @LinuxRuntime.emit_void(btn, "clicked")
       @LinuxRuntime.emit_void(btn, "clicked")
-      seen_label.val = label.get_label()
+      seen_label.val = label.label()
 
       let _ = @LinuxRuntime.idle_add(fn() {
         win.close()
@@ -106,7 +106,7 @@ test "gtk: measure (4-tuple), compute_bounds (OutStruct), CustomFilter, DrawingA
 
   fn run_widget_tests() -> Int {
     let app = @Gtk.Application::new(
-      application_id="org.opraying.linux.gtk_wave1_test",
+      "org.opraying.linux.gtk_wave1_test",
     )
     let ok_all : Ref[Bool] = { val: false }
     let drew_count : Ref[Int] = { val: 0 }
@@ -117,19 +117,19 @@ test "gtk: measure (4-tuple), compute_bounds (OutStruct), CustomFilter, DrawingA
       win.set_default_size(320, 220)
 
       let vbox = @Gtk.Box::new(@Gtk.Orientation::Vertical, 6)
-      let lbl = @Gtk.Label::new(str="Wave 1 GTK4")
+      let lbl = @Gtk.Label::new("Wave 1 GTK4")
       let area = @Gtk.DrawingArea::new()
       area.set_content_width(240)
       area.set_content_height(64)
-      area.set_draw_func(draw_func=fn(_da, cr, w, h) {
+      area.set_draw_func(Some(fn(_da, cr, w, h) {
         drew_count.val += 1
         cr.set_source_rgba(0.17, 0.35, 0.76, 1.0)
         cr.rounded_rect(4.0, 4.0, w.to_double() - 8.0, h.to_double() - 8.0, 8.0)
         cr.fill()
-      })
+      }))
       vbox.append(lbl)
       vbox.append(area)
-      win.set_child(child=vbox)
+      win.set_child(Some(vbox))
       win.present()
 
       // Pump main context briefly so realize/snapshot/measure run cleanly
@@ -141,15 +141,15 @@ test "gtk: measure (4-tuple), compute_bounds (OutStruct), CustomFilter, DrawingA
 
       // 2. OutStruct: Gtk.Widget::compute_bounds -> @Graphene.Rect?
       let bounds_ok = match lbl.compute_bounds(vbox) {
-        Some(rect) => rect.get_width() >= 0.0F && rect.get_height() >= 0.0F
+        Some(rect) => rect.width() >= 0.0F && rect.height() >= 0.0F
         None => true // Offscreen/unallocated fallback
       }
 
       // 3. Notified callback: Gtk.CustomFilter::new + Filter::match_
-      let filter = @Gtk.CustomFilter::new(match_func=fn(item) {
+      let filter = @Gtk.CustomFilter::new(Some(fn(item) {
         let so : @Gtk.StringObject = @LinuxRuntime.cast(item).unwrap()
-        so.get_string().contains("keep")
-      })
+        so.string().contains("keep")
+      }))
       let keep_item = @Gtk.StringObject::new("keep-me")
       let drop_item = @Gtk.StringObject::new("drop-me")
       let filter_ok = filter.match_(keep_item) && !filter.match_(drop_item)
@@ -178,7 +178,7 @@ async fn _gtk_alert_typecheck(
   dlg : @Gtk.AlertDialog,
   win : @Gtk.Window,
 ) -> Int raise @LinuxRuntime.GError {
-  dlg.choose_async(parent=win)
+  dlg.choose_async(Some(win))
 }
 
 ///|
@@ -189,7 +189,7 @@ test "gtk: unified Application::run_async + on_clicked_async + Gio async IO, 0 l
 
   fn run_case() -> Unit {
     let app = @Gtk.Application::new(
-      application_id="org.opraying.linux.async_ui_test",
+      "org.opraying.linux.async_ui_test",
     )
     let tmp = "/tmp/mbt-linux-gtk-run-async.txt"
 
@@ -198,14 +198,13 @@ test "gtk: unified Application::run_async + on_clicked_async + Gio async IO, 0 l
       let out = f.replace(None, false, flags=@Gio.FileCreateFlags::replace_destination())
       let _ = out.as_gio_output_stream().write_bytes_async(
         @GLib.GBytes::from_bytes(@LinuxRuntime.utf8_bytes("GTK4+core/async ok")),
-        0,
       )
       ignore(out.close())
 
       let win = @Gtk.ApplicationWindow::new(gapp)
       win.set_default_size(280, 140)
       let vbox = @Gtk.Box::new(@Gtk.Orientation::Vertical, 6)
-      let lbl = @Gtk.Label::new(str="pending")
+      let lbl = @Gtk.Label::new("pending")
       let btn = @Gtk.Button::new_with_label("Load Async")
 
       let win_weak = @LinuxRuntime.WeakRef::new(win)
@@ -213,7 +212,7 @@ test "gtk: unified Application::run_async + on_clicked_async + Gio async IO, 0 l
         let data = f.load_contents_async()
         let txt = @LinuxRuntime.string_from_utf8(data)
         lbl.set_label(txt)
-        async_text.val = lbl.get_label()
+        async_text.val = lbl.label()
         ignore(f.delete())
         match win_weak.get() {
           Some(h) => {
@@ -226,7 +225,7 @@ test "gtk: unified Application::run_async + on_clicked_async + Gio async IO, 0 l
 
       vbox.append(lbl)
       vbox.append(btn)
-      win.set_child(child=vbox)
+      win.set_child(Some(vbox))
       win.present()
 
       scope.spawn_bg(async fn() {
@@ -251,7 +250,7 @@ test "gtk: high-load 10,000-item ListStore + CustomFilter + SingleSelection + 50
   let draws : Ref[Int] = { val: 0 }
 
   let app = @Gtk.Application::new(
-    application_id="org.opraying.linux.gtk_stress_ui",
+    "org.opraying.linux.gtk_stress_ui",
   )
   app.run_async(fn(gapp, scope) {
     // Build 10,000-item ListStore of GtkStringObject
@@ -259,24 +258,24 @@ test "gtk: high-load 10,000-item ListStore + CustomFilter + SingleSelection + 50
     for i in 0..<10000 {
       store.append(@Gtk.StringObject::new("row-\{i}"))
     }
-    let filter = @Gtk.CustomFilter::new(match_func=fn(item) {
+    let filter = @Gtk.CustomFilter::new(Some(fn(item) {
       let so : @Gtk.StringObject = @LinuxRuntime.cast(item).unwrap()
-      so.get_string().has_suffix("0")
-    })
+      so.string().has_suffix("0")
+    }))
     let flm = @Gtk.FilterListModel::from_gobject(
       @LinuxRuntime.new_object(@Gtk.FilterListModel::static_gtype()).unwrap(),
     )
-    flm.set_model(model=store)
-    flm.set_filter(filter~)
+    flm.set_model(Some(store))
+    flm.set_filter(Some(filter))
     let sel = @Gtk.SingleSelection::from_gobject(
       @LinuxRuntime.new_object(@Gtk.SingleSelection::static_gtype()).unwrap(),
     )
-    sel.set_model(model=flm)
-    filtered_count.val = flm.as_gio_list_model().get_n_items()
-    match sel.get_selected_item() {
+    sel.set_model(Some(flm))
+    filtered_count.val = flm.as_gio_list_model().n_items()
+    match sel.selected_item() {
       Some(obj) => {
         let so : @Gtk.StringObject = @LinuxRuntime.cast(obj).unwrap()
-        selected_str.val = so.get_string()
+        selected_str.val = so.string()
       }
       None => ()
     }
@@ -286,13 +285,13 @@ test "gtk: high-load 10,000-item ListStore + CustomFilter + SingleSelection + 50
     let area = @Gtk.DrawingArea::new()
     area.set_content_width(280)
     area.set_content_height(120)
-    area.set_draw_func(draw_func=fn(_da, cr : @Cairo.Context, w, h) {
+    area.set_draw_func(Some(fn(_da, cr : @Cairo.Context, w, h) {
       draws.val += 1
       cr.set_source_rgba(0.15, 0.4, 0.85, 1.0)
       cr.rounded_rect(4.0, 4.0, w.to_double() - 8.0, h.to_double() - 8.0, 6.0)
       cr.fill()
-    })
-    win.set_child(child=area)
+    }))
+    win.set_child(Some(area))
     win.present()
 
     scope.spawn_bg(async fn() {
@@ -355,16 +354,16 @@ test "gtk: StringList lazy iter & set, cascade UI construction, custom ListModel
     assert_eq(sl.iter().collect(), ["one", "updated", "three"])
 
     // 2. Cascade (`..`) UI construction
-    let lbl = @Gtk.Label::new(str="Cascade")
+    let lbl = @Gtk.Label::new("Cascade")
     let btn = @Gtk.Button::new_with_label("Action")
     let vbox = @Gtk.Box::new(@Gtk.Orientation::Vertical, 6)
       ..append(lbl)
       ..append(btn)
-    let first = vbox.get_first_child().unwrap()
-    let second = first.get_next_sibling().unwrap()
+    let first = vbox.first_child().unwrap()
+    let second = first.next_sibling().unwrap()
     assert_eq(first.as_gobject(), lbl.as_gobject())
     assert_eq(second.as_gobject(), btn.as_gobject())
-    assert_eq(vbox.get_last_child().unwrap().as_gobject(), btn.as_gobject())
+    assert_eq(vbox.last_child().unwrap().as_gobject(), btn.as_gobject())
 
     // 3. Custom GListModel subclass passed directly into Gtk.SingleSelection
     let raw = @LinuxRuntime.new_object(gtype).unwrap()
@@ -373,11 +372,11 @@ test "gtk: StringList lazy iter & set, cascade UI construction, custom ListModel
     let sel = @Gtk.SingleSelection::from_gobject(
       @LinuxRuntime.new_object(@Gtk.SingleSelection::static_gtype()).unwrap(),
     )
-    sel.set_model(model=custom_model)
+    sel.set_model(Some(custom_model))
     let selected : @Gtk.StringObject = @LinuxRuntime.cast(
-      sel.get_selected_item().unwrap(),
+      sel.selected_item().unwrap(),
     ).unwrap()
-    assert_eq(selected.get_string(), "first-custom")
+    assert_eq(selected.string(), "first-custom")
   }
 
   scope()
@@ -399,7 +398,7 @@ test "gtk: Builder::from_xml/get, TypedListItemFactory + ListView, Application::
     #|</interface>
   let builder = @Gtk.Builder::from_xml(xml)
   let title_lbl : @Gtk.Label = builder.get("title_lbl").unwrap()
-  assert_eq(title_lbl.get_label(), "Builder XML OK")
+  assert_eq(title_lbl.label(), "Builder XML OK")
   assert_true((builder.get("missing_id") : @Gtk.Label?) is None)
 
   let bind_count : Ref[Int] = { val: 0 }
@@ -411,7 +410,7 @@ test "gtk: Builder::from_xml/get, TypedListItemFactory + ListView, Application::
 
   fn run_case() -> Unit {
     let app = @Gtk.Application::new(
-      application_id="org.opraying.linux.gtk_typed_list_test",
+      "org.opraying.linux.gtk_typed_list_test",
     )
     app.run_async(fn(gapp, scope) {
       ignore(gapp.add_simple_action("ping", fn() { ping_count.val += 1 }))
@@ -426,10 +425,10 @@ test "gtk: Builder::from_xml/get, TypedListItemFactory + ListView, Application::
       store.append(@Gtk.StringObject::new("row-c"))
 
       let factory : @Gtk.TypedListItemFactory[@Gtk.StringObject, @Gtk.Label] = @Gtk.TypedListItemFactory::new(
-        setup=fn() { @Gtk.Label::new() },
+        setup=fn() { @Gtk.Label::new("") },
         bind=fn(item, lbl) {
           bind_count.val += 1
-          let s = item.get_string()
+          let s = item.string()
           bound_texts.push(s)
           lbl.set_label(s)
         },
@@ -440,12 +439,12 @@ test "gtk: Builder::from_xml/get, TypedListItemFactory + ListView, Application::
         teardown=fn(_lbl) { teardown_count.val += 1 },
       )
 
-      let sel = @Gtk.SingleSelection::new(model=store.as_model().as_model())
-      let lv = @Gtk.ListView::new(model=sel, factory=factory.as_factory())
+      let sel = @Gtk.SingleSelection::new(Some(store.as_model().as_model()))
+      let lv = @Gtk.ListView::new(Some(sel), factory=factory.as_factory())
 
       let win = @Gtk.ApplicationWindow::new(gapp)
       win.set_default_size(240, 180)
-      win.set_child(child=lv)
+      win.set_child(Some(lv))
       win.present()
 
       scope.spawn_bg(async fn() {
