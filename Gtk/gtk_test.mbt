@@ -862,3 +862,120 @@ test "gtk: on_display_frame subscription" {
   @LinuxRuntime.pump_glib_events_ms(0)
   assert_eq(@LinuxRuntime.live_closures(), before_cls)
 }
+
+///|
+test "gtk: Widget::set_standard_cursor, on_file_drop, popup_context_menu, 0 leaks" {
+  assert_true(@Gtk.init_check())
+  let before_obj = @LinuxRuntime.live_gobjects()
+  let before_cls = @LinuxRuntime.live_closures()
+
+  let cursor_names : Array[String?] = []
+  let drop_active_before : Ref[Bool] = { val: false }
+  let drop_active_after : Ref[Bool] = { val: true }
+  let drop_actions : Ref[@Gdk.DragAction] = { val: @Gdk.DragAction::empty() }
+  let drop_ret : Ref[Bool] = { val: false }
+  let dropped_paths : Array[String] = []
+  let dropped_xy : Ref[(Double, Double)] = { val: (0.0, 0.0) }
+  let menu_active_before : Ref[Bool] = { val: false }
+  let menu_active_after : Ref[Bool] = { val: true }
+  let menu_hits : Array[String] = []
+
+  fn run_case() -> Unit {
+    let app = @Gtk.Application::new("org.opraying.linux.wave12_helpers_test")
+    app.run_async(fn(gapp, scope) {
+      let win = @Gtk.ApplicationWindow::new(gapp)
+      win.set_default_size(240, 180)
+      let box_ = @Gtk.Box::new(@Gtk.Orientation::Vertical, 0)
+      let lbl = @Gtk.Label::new("wave12")
+      box_.append(lbl)
+      win.set_child(Some(box_))
+
+      // 1. set_standard_cursor
+      let w = lbl.as_gtk_widget()
+      w.set_standard_cursor("pointer")
+      cursor_names.push(w.cursor().bind(fn(c) { c.name() }))
+      w.set_standard_cursor("text")
+      cursor_names.push(w.cursor().bind(fn(c) { c.name() }))
+
+      // 2. on_file_drop
+      let drop_sub = w.on_file_drop(fn(paths, x, y) {
+        for p in paths {
+          dropped_paths.push(p)
+        }
+        dropped_xy.val = (x, y)
+        true
+      })
+      drop_active_before.val = drop_sub.is_active()
+
+      // Find the DropTarget controller and simulate a GdkFileList drop emission
+      let ctrls = w.observe_controllers()
+      let mut found_dt : @Gtk.DropTarget? = None
+      for i in 0U..<ctrls.n_items() {
+        match ctrls.get_object(i).bind(@Gtk.DropTarget::cast) {
+          Some(dt) => found_dt = Some(dt)
+          None => ()
+        }
+      }
+      let dt = found_dt.unwrap()
+      drop_actions.val = dt.actions()
+      let fl = @Gdk.FileList::new_from_array([
+        @Gio.File::new_for_path("/tmp/wave12_a.txt"),
+        @Gio.File::new_for_path("/tmp/wave12_b.txt"),
+      ])
+      let inner_gv = @GObject.Value::new(@Gdk.FileList::static_gtype())
+      inner_gv.set_boxed(Some(fl.as_boxed()))
+      let outer_gv = @GObject.Value::new(@GObject.Value::static_gtype())
+      outer_gv.set_boxed(Some(inner_gv.as_boxed()))
+      let ret_gv = @GObject.Value::new(@LinuxRuntime.GType::boolean())
+      @LinuxRuntime.signal_emit_gvalues(
+        dt,
+        "drop",
+        [
+          outer_gv.as_boxed(),
+          @GObject.Value::from_double(12.5).as_boxed(),
+          @GObject.Value::from_double(34.5).as_boxed(),
+        ],
+        ret_gvalue=ret_gv.as_boxed(),
+      )
+      drop_ret.val = ret_gv.boolean()
+      drop_sub.cancel()
+      drop_active_after.val = drop_sub.is_active()
+
+      // 3. popup_context_menu
+      win.present()
+      let menu_sub = w.popup_context_menu(
+        [
+          ("Copy", fn() { menu_hits.push("copy") }),
+          ("Paste", fn() { menu_hits.push("paste") }),
+        ],
+        15.0,
+        25.0,
+      )
+      menu_active_before.val = menu_sub.is_active()
+      let pop = w.last_child().bind(@Gtk.PopoverMenu::cast).unwrap()
+      ignore(pop.activate_action_variant("ctx.item_1"))
+      menu_sub.cancel()
+      menu_active_after.val = menu_sub.is_active()
+
+      scope.spawn_bg(async fn() {
+        @LinuxRuntime.sleep_ms(10)
+        win.close()
+      })
+    })
+  }
+
+  run_case()
+  assert_eq(cursor_names, [Some("pointer"), Some("text")])
+  assert_true(drop_active_before.val)
+  assert_true(!drop_active_after.val)
+  assert_eq(drop_actions.val, @Gdk.DragAction::copy())
+  assert_true(drop_ret.val)
+  assert_eq(dropped_paths, ["/tmp/wave12_a.txt", "/tmp/wave12_b.txt"])
+  assert_eq(dropped_xy.val, (12.5, 34.5))
+  assert_true(menu_active_before.val)
+  assert_true(!menu_active_after.val)
+  assert_eq(menu_hits, ["paste"])
+  @LinuxRuntime.pump_glib_events_ms(10)
+  assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
+  assert_eq(@LinuxRuntime.live_closures(), before_cls)
+}

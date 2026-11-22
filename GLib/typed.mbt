@@ -600,3 +600,157 @@ pub fn user_locale() -> String {
   }
   "en-US"
 }
+
+///|
+#borrow(kf)
+extern "C" fn c_glib_key_file_to_bytes(
+  kf : @LinuxRuntime.BoxedHandle,
+) -> Bytes = "mbt_glib_key_file_to_bytes"
+
+///|
+/// Serialize `self` to UTF-8 INI `Bytes` (`g_key_file_to_data`).
+pub fn KeyFile::to_bytes(self : KeyFile) -> Bytes raise @LinuxRuntime.GError {
+  let h = self.as_boxed()
+  let out = c_glib_key_file_to_bytes(h)
+  @LinuxRuntime.keep_alive_boxed(h)
+  @LinuxRuntime.check_gerror()
+  out
+}
+
+///|
+const APP_PREFS_GROUP : String = "prefs"
+
+///|
+/// Persistent INI key-value store backed by `GLib.KeyFile`,
+/// `GLib.get_user_config_dir()`, and atomic `GLib.file_set_contents`.
+pub struct AppPrefs {
+  priv kf : KeyFile
+  priv path : String
+}
+
+///|
+/// Open an INI preferences store at `<user_config_dir>/<app_id>/prefs.ini`
+/// (or `<dir>/prefs.ini` when `dir` is provided). Missing or unreadable files
+/// start empty without raising.
+pub fn AppPrefs::open(app_id : String, dir? : String) -> AppPrefs {
+  let safe_id = if app_id.is_empty() { "app" } else { app_id }
+  let base_dir = match dir {
+    Some(d) => d
+    None => build_filenamev([get_user_config_dir(), safe_id])
+  }
+  let path = build_filenamev([base_dir, "prefs.ini"])
+  let kf = KeyFile::new()
+  try {
+    ignore(kf.load_from_file(path))
+  } catch {
+    _ => ()
+  }
+  { kf, path }
+}
+
+///|
+/// Return the backing INI file path.
+pub fn AppPrefs::path(self : AppPrefs) -> String {
+  self.path
+}
+
+///|
+/// Read a string value from `self`, returning `None` if missing or invalid.
+pub fn AppPrefs::get_string(
+  self : AppPrefs,
+  key : String,
+  group? : String = APP_PREFS_GROUP,
+) -> String? {
+  try {
+    Some(self.kf.get_string(group, key))
+  } catch {
+    _ => None
+  }
+}
+
+///|
+/// Store a string value in `self` (call `save()` to persist atomically).
+pub fn AppPrefs::set_string(
+  self : AppPrefs,
+  key : String,
+  value : String,
+  group? : String = APP_PREFS_GROUP,
+) -> Unit {
+  self.kf.set_string(group, key, value)
+}
+
+///|
+/// Read an integer value from `self`, returning `None` if missing or invalid.
+pub fn AppPrefs::get_int(
+  self : AppPrefs,
+  key : String,
+  group? : String = APP_PREFS_GROUP,
+) -> Int? {
+  try {
+    Some(self.kf.get_integer(group, key))
+  } catch {
+    _ => None
+  }
+}
+
+///|
+/// Store an integer value in `self` (call `save()` to persist atomically).
+pub fn AppPrefs::set_int(
+  self : AppPrefs,
+  key : String,
+  value : Int,
+  group? : String = APP_PREFS_GROUP,
+) -> Unit {
+  self.kf.set_integer(group, key, value)
+}
+
+///|
+/// Read a boolean value from `self`, returning `None` if missing or invalid.
+pub fn AppPrefs::get_bool(
+  self : AppPrefs,
+  key : String,
+  group? : String = APP_PREFS_GROUP,
+) -> Bool? {
+  try {
+    Some(self.kf.get_boolean(group, key))
+  } catch {
+    _ => None
+  }
+}
+
+///|
+/// Store a boolean value in `self` (call `save()` to persist atomically).
+pub fn AppPrefs::set_bool(
+  self : AppPrefs,
+  key : String,
+  value : Bool,
+  group? : String = APP_PREFS_GROUP,
+) -> Unit {
+  self.kf.set_boolean(group, key, value)
+}
+
+///|
+/// Remove `key` from `self` if present (call `save()` to persist).
+pub fn AppPrefs::remove(
+  self : AppPrefs,
+  key : String,
+  group? : String = APP_PREFS_GROUP,
+) -> Unit {
+  try {
+    ignore(self.kf.remove_key(group, key))
+  } catch {
+    _ => ()
+  }
+}
+
+///|
+/// Atomically persist `self` to disk using `g_file_set_contents`, creating
+/// parent directories if needed.
+pub fn AppPrefs::save(self : AppPrefs) -> Unit raise @LinuxRuntime.GError {
+  let parent = path_get_dirname(self.path)
+  if !parent.is_empty() {
+    ignore(mkdir_with_parents(parent, 0o700))
+  }
+  let data = self.kf.to_bytes()
+  ignore(file_set_contents(self.path, data))
+}

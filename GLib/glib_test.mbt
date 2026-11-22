@@ -432,3 +432,76 @@ test "glib: sha256, sha512, hmac_sha256, random_bytes, user_locale" {
   }
   assert_true(!@GLib.user_locale().is_empty())
 }
+
+///|
+test "glib: AppPrefs persistent INI KV (get/set/remove/save/reload, 0 leaks)" {
+  let before_boxed = @LinuxRuntime.live_boxed()
+  let nonce = @GLib.get_monotonic_time()
+  let tmp_dir = @GLib.build_filenamev([
+    @GLib.get_tmp_dir(),
+    "mbt-linux-prefs-\{nonce}",
+  ])
+
+  fn scope() -> Unit raise {
+    // 1. Default AppPrefs::open(app_id) resolves under get_user_config_dir()
+    let app_id = "org.opraying.linux.wave12-test-\{nonce}"
+    let default_prefs = @GLib.AppPrefs::open(app_id)
+    assert_true(
+      default_prefs.path().has_prefix(@GLib.get_user_config_dir()),
+    )
+    assert_eq(default_prefs.get_string("missing"), None)
+    assert_eq(default_prefs.get_int("missing"), None)
+    assert_eq(default_prefs.get_bool("missing"), None)
+    default_prefs.set_string("greeting", "hello-xdg")
+    default_prefs.save()
+    let default_reloaded = @GLib.AppPrefs::open(app_id)
+    assert_eq(default_reloaded.get_string("greeting"), Some("hello-xdg"))
+    ignore(@GLib.unlink(default_prefs.path()))
+    ignore(@GLib.rmdir(@GLib.path_get_dirname(default_prefs.path())))
+
+    // 2. Isolated directory roundtrip: string (UTF-8), int, bool, remove, overwrite
+    let prefs = @GLib.AppPrefs::open("test.app", dir=tmp_dir)
+    assert_eq(prefs.get_string("theme"), None)
+    prefs.set_string("theme", "dark")
+    prefs.set_string("title", "你好 MoonBit 🚀\nline2=ok")
+    prefs.set_int("count", -42)
+    prefs.set_int("port", 8080)
+    prefs.set_bool("enabled", true)
+    prefs.set_bool("compact", false)
+    prefs.save()
+    assert_true(@GLib.file_test(prefs.path(), test_=@GLib.FileTest::exists()))
+
+    let reloaded = @GLib.AppPrefs::open("test.app", dir=tmp_dir)
+    assert_eq(reloaded.get_string("theme"), Some("dark"))
+    assert_eq(reloaded.get_string("title"), Some("你好 MoonBit 🚀\nline2=ok"))
+    assert_eq(reloaded.get_int("count"), Some(-42))
+    assert_eq(reloaded.get_int("port"), Some(8080))
+    assert_eq(reloaded.get_bool("enabled"), Some(true))
+    assert_eq(reloaded.get_bool("compact"), Some(false))
+
+    // Mutate, remove, and verify invalid conversions return None
+    reloaded.set_string("theme", "light")
+    reloaded.set_string("bad_int", "not-a-number")
+    reloaded.remove("port")
+    reloaded.remove("does_not_exist")
+    reloaded.save()
+
+    let reloaded2 = @GLib.AppPrefs::open("test.app", dir=tmp_dir)
+    assert_eq(reloaded2.get_string("theme"), Some("light"))
+    assert_eq(reloaded2.get_int("port"), None)
+    assert_eq(reloaded2.get_int("bad_int"), None)
+    assert_eq(reloaded2.get_bool("bad_int"), None)
+    assert_eq(reloaded2.get_bool("enabled"), Some(true))
+
+    // 3. Corrupt INI on disk starts empty cleanly without raising
+    ignore(@GLib.file_set_contents(reloaded2.path(), b"not valid ini [[["))
+    let corrupt = @GLib.AppPrefs::open("test.app", dir=tmp_dir)
+    assert_eq(corrupt.get_string("theme"), None)
+
+    ignore(@GLib.unlink(reloaded2.path()))
+    ignore(@GLib.rmdir(tmp_dir))
+  }
+
+  scope()
+  assert_eq(@LinuxRuntime.live_boxed(), before_boxed)
+}

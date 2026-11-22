@@ -89,3 +89,146 @@ test "soup: Server + Session get_text_async / post_bytes_async loopback, 0 leaks
   assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
   assert_eq(@LinuxRuntime.live_closures(), before_cls)
 }
+
+///|
+test "soup: fetch_bytes_async + WebSocket loopback (text, bytes, closed), 0 leaks" {
+  let before_obj = @LinuxRuntime.live_gobjects()
+  let before_cls = @LinuxRuntime.live_closures()
+  let fetch_get_status : Ref[Int] = { val: 0 }
+  let fetch_get_body : Ref[String] = { val: "" }
+  let fetch_get_hdr : Ref[String?] = { val: None }
+  let fetch_post_status : Ref[Int] = { val: 0 }
+  let fetch_post_body : Ref[Bytes] = { val: b"" }
+  let invalid_url_failed : Ref[Bool] = { val: false }
+  let ws_texts : Array[String] = []
+  let ws_bins : Array[Bytes] = []
+  let ws_closed : Ref[Bool] = { val: false }
+
+  @LinuxRuntime.run_async_with_glib(async fn() {
+    let server = @Soup.Server::from_gobject(
+      @LinuxRuntime.new_object(@Soup.Server::static_gtype()).unwrap(),
+    )
+    server.add_handler(None, fn(_srv, smsg, path, _query) {
+      let m = smsg.get_method()
+      if m == "GET" && path == "/fetch" {
+        let req_val = smsg.request_headers().get_one("X-Wave").unwrap_or("")
+        smsg.response_headers().set_content_type("text/plain")
+        smsg.response_headers().append("X-Reply-Wave", req_val)
+        smsg.response_body().append_bytes(@LinuxRuntime.utf8_bytes("wave12-ok"))
+        smsg.set_status(200U)
+      } else if m == "POST" && path == "/echo-bin" {
+        let req_bytes = smsg.request_body().flatten()
+        let ct = smsg
+          .request_headers()
+          .get_one("Content-Type")
+          .unwrap_or("application/octet-stream")
+        smsg.response_headers().set_content_type(ct)
+        smsg.response_body().append_bytes(req_bytes)
+        smsg.set_status(201U)
+      } else {
+        smsg.set_status(404U)
+      }
+    })
+    let server_conns : Array[@Soup.WebsocketConnection] = []
+    let server_subs : Array[@LinuxRuntime.Subscription] = []
+    server.add_websocket_handler(Some("/ws"), None, None, fn(
+      _srv,
+      _smsg,
+      _path,
+      sconn,
+    ) {
+      server_conns.push(sconn)
+      server_subs.push(
+        sconn.on_text_message(fn(txt) { sconn.send_text("echo:" + txt) }),
+      )
+      server_subs.push(
+        sconn.on_bytes_message(fn(data) { sconn.send_bytes(data) }),
+      )
+      server_subs.push(
+        sconn.on_closed(fn() { () }),
+      )
+    })
+    defer {
+      for sub in server_subs {
+        sub.cancel()
+      }
+      server_subs.clear()
+      server_conns.clear()
+      server.disconnect()
+    }
+    assert_true(
+      server.listen_local(0U, options=@Soup.ServerListenOptions::ipv4_only()),
+    )
+    let addr : @Gio.InetSocketAddress = @LinuxRuntime.cast(
+      server.listeners()[0].local_address(),
+    ).unwrap()
+    let port = addr.port().to_int()
+    let base = "http://127.0.0.1:\{port}"
+
+    // 1. fetch_bytes_async GET + POST + invalid URL error
+    let (st1, hdrs1, body1) = @Soup.fetch_bytes_async(
+      "\{base}/fetch",
+      headers=[("X-Wave", "12")],
+    )
+    fetch_get_status.val = st1
+    fetch_get_body.val = @LinuxRuntime.string_from_utf8(body1)
+    for pair in hdrs1 {
+      if pair.0.to_lower() == "x-reply-wave" {
+        fetch_get_hdr.val = Some(pair.1)
+      }
+    }
+
+    let payload : Bytes = b"\x00\x01\xfe\xffhello"
+    let (st2, _hdrs2, body2) = @Soup.fetch_bytes_async(
+      "\{base}/echo-bin",
+      method_="POST",
+      headers=[("Content-Type", "application/octet-stream")],
+      body=Some(payload),
+    )
+    fetch_post_status.val = st2
+    fetch_post_body.val = body2
+
+    try {
+      ignore(@Soup.fetch_bytes_async("://invalid-url"))
+    } catch {
+      _ => invalid_url_failed.val = true
+    }
+
+    // 2. WebSocket client connect, send_text, send_bytes, on_text_message, on_bytes_message, on_closed
+    let ws = @Soup.connect_websocket_async("ws://127.0.0.1:\{port}/ws")
+    let sub_txt = ws.on_text_message(fn(t) { ws_texts.push(t) })
+    let sub_bin = ws.on_bytes_message(fn(b) { ws_bins.push(b) })
+    let sub_cls = ws.on_closed(fn() { ws_closed.val = true })
+    ws.send_text("hello-ws")
+    ws.send_bytes(b"\xde\xad\xbe\xef")
+
+    let mut ticks = 0
+    while (ws_texts.is_empty() || ws_bins.is_empty()) && ticks < 100 {
+      ticks += 1
+      @LinuxRuntime.sleep_ms(10)
+    }
+    ws.close(@Soup.WebsocketCloseCode::Normal.to_raw().to_uint16())
+    let mut close_ticks = 0
+    while !ws_closed.val && close_ticks < 100 {
+      close_ticks += 1
+      @LinuxRuntime.sleep_ms(10)
+    }
+    @LinuxRuntime.keep_alive_gobject(ws.as_gobject())
+    sub_txt.cancel()
+    sub_bin.cancel()
+    sub_cls.cancel()
+  })
+
+  assert_eq(fetch_get_status.val, 200)
+  assert_eq(fetch_get_body.val, "wave12-ok")
+  assert_eq(fetch_get_hdr.val, Some("12"))
+  assert_eq(fetch_post_status.val, 201)
+  assert_eq(fetch_post_body.val, b"\x00\x01\xfe\xffhello")
+  assert_true(invalid_url_failed.val)
+  assert_eq(ws_texts, ["echo:hello-ws"])
+  assert_eq(ws_bins, [b"\xde\xad\xbe\xef"])
+  assert_true(ws_closed.val)
+  @LinuxRuntime.pump_glib_events_ms(20)
+  assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
+  assert_eq(@LinuxRuntime.live_closures(), before_cls)
+}

@@ -8,7 +8,15 @@
 #include <moonbit.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 #include <unistd.h>
+
+int32_t linux_gil_release(void);
+void linux_gil_restore_ptr(int32_t *token);
+void *linux_unwrap_boxed(void *wrapped);
+void linux_stash_gerror(void *gerror);
+void g_free(void *mem);
+char *g_key_file_to_data(void *key_file, size_t *length, void **error);
 
 void *g_checksum_new(int32_t checksum_type);
 void g_checksum_update(void *checksum, const uint8_t *data, ptrdiff_t length);
@@ -126,4 +134,30 @@ MOONBIT_FFI_EXPORT int32_t mbt_linux_random_bytes(uint8_t *out_ptr,
   }
   close(fd);
   return 0;
+}
+
+MOONBIT_FFI_EXPORT moonbit_bytes_t mbt_glib_key_file_to_bytes(void *kf_h) {
+  void *kf = linux_unwrap_boxed(kf_h);
+  if (kf == NULL) {
+    return moonbit_make_bytes_raw(0);
+  }
+  size_t length = 0;
+  void *gerr = NULL;
+  char *data = NULL;
+  {
+    int32_t tok = linux_gil_release();
+    data = g_key_file_to_data(kf, &length, &gerr);
+    linux_gil_restore_ptr(&tok);
+  }
+  linux_stash_gerror(gerr);
+  if (data == NULL || length > (size_t)INT32_MAX) {
+    g_free(data);
+    return moonbit_make_bytes_raw(0);
+  }
+  moonbit_bytes_t out = moonbit_make_bytes_raw((int32_t)length);
+  if (length > 0) {
+    memcpy(out, data, length);
+  }
+  g_free(data);
+  return out;
 }

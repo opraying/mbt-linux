@@ -396,6 +396,132 @@ pub fn[W : IsWidget] on_display_frame(
 }
 
 ///|
+/// Set a standard CSS cursor by name (e.g. `"pointer"`, `"text"`, `"grab"`).
+/// Uses `Gdk.Cursor::new_from_name(name, None)` -> `widget.set_cursor(...)`.
+pub fn Widget::set_standard_cursor(self : Widget, name : String) -> Unit {
+  match @Gdk.Cursor::new_from_name(name) {
+    Some(c) => self.set_cursor(Some(c))
+    None => self.set_cursor((None : &@Gdk.IsCursor?))
+  }
+}
+
+///|
+/// Attach a `Gtk.DropTarget` accepting `Gdk.FileList` (`Gdk.DragAction::copy()`).
+/// Invokes `handler(paths, x, y)` on drop with local file paths (or URIs for
+/// non-local files). `cancel()` disconnects and removes the controller.
+pub fn Widget::on_file_drop(
+  self : Widget,
+  handler : (Array[String], Double, Double) -> Bool,
+) -> @LinuxRuntime.Subscription {
+  let dt = DropTarget::new(
+    @Gdk.FileList::static_gtype(),
+    actions=@Gdk.DragAction::copy(),
+  )
+  let sid = dt.connect_drop(fn(_dt, val, x, y) {
+    match val.get_boxed() {
+      Some(bh) => {
+        let fl = @Gdk.FileList::from_boxed(bh)
+        let paths : Array[String] = []
+        for f in fl.files() {
+          match f.path() {
+            Some(p) => paths.push(p)
+            None => paths.push(f.uri())
+          }
+        }
+        @LinuxRuntime.keep_alive_boxed(val.as_boxed())
+        handler(paths, x, y)
+      }
+      None => false
+    }
+  })
+  widget_controller_subscription(self, dt, sid)
+}
+
+///|
+/// Show a `Gtk.PopoverMenu` backed by `Gio.Menu` and `Gio.SimpleActionGroup`
+/// at widget coordinates `(x, y)`. `cancel()` (or closing the popover) pops down,
+/// disconnects handlers, removes the action group, and unparents the popover.
+pub fn Widget::popup_context_menu(
+  self : Widget,
+  items : Array[(String, () -> Unit)],
+  x : Double,
+  y : Double,
+) -> @LinuxRuntime.Subscription {
+  if items.is_empty() {
+    return @LinuxRuntime.Subscription::empty()
+  }
+  let menu = @Gio.Menu::new()
+  let group = @Gio.SimpleActionGroup::new()
+  let act_sids : Array[(@Gio.SimpleAction, @LinuxRuntime.SignalHandlerId)] = []
+  for i, item in items {
+    let action_name = "item_\{i}"
+    let act = @Gio.SimpleAction::new(action_name)
+    let cb = item.1
+    let sid = act.connect_activate(fn(_a, _param) { cb() })
+    act_sids.push((act, sid))
+    group.add_action(act)
+    menu.append(Some(item.0), detailed_action="ctx.\{action_name}")
+  }
+  let popover = PopoverMenu::new_from_model(Some(menu))
+  popover.insert_action_group("ctx", group~)
+  popover.set_parent(self)
+  popover.set_pointing_to(
+    Some(@Gdk.Rectangle::new(x=x.to_int(), y=y.to_int(), width=1, height=1)),
+  )
+
+  let active : Ref[Bool] = { val: true }
+  let weak_pop = @LinuxRuntime.WeakRef::new(popover.as_gobject())
+  let closed_sid : Ref[@LinuxRuntime.SignalHandlerId?] = { val: None }
+
+  let cleanup = fn() {
+    if active.val {
+      active.val = false
+      for pair in act_sids {
+        if @LinuxRuntime.is_connected(pair.0, pair.1) {
+          @LinuxRuntime.disconnect(pair.0, pair.1)
+        }
+      }
+      act_sids.clear()
+      match weak_pop.get() {
+        Some(ph) => {
+          let pop = PopoverMenu::from_gobject(ph)
+          match closed_sid.val {
+            Some(csid) =>
+              if @LinuxRuntime.is_connected(pop, csid) {
+                @LinuxRuntime.disconnect(pop, csid)
+              }
+            None => ()
+          }
+          pop.insert_action_group("ctx")
+          if pop.parent() is Some(_) {
+            pop.popdown()
+            pop.unparent()
+          }
+        }
+        None => ()
+      }
+    }
+  }
+
+  closed_sid.val = Some(
+    popover.connect_closed(fn(_p) {
+      ignore(
+        @LinuxRuntime.idle_add(fn() {
+          cleanup()
+          false
+        }),
+      )
+    }),
+  )
+  popover.popup()
+
+  @LinuxRuntime.Subscription::new(
+    cleanup,
+    is_active=fn() { active.val && weak_pop.get() is Some(_) },
+  )
+}
+
+///|
 /// Create a `GtkStringList` populated with `strings` (`Array[String]` -> `GStrv`).
 pub fn StringList::from_array(strings : Array[String]) -> StringList {
   StringList::new(Some(strings))

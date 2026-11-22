@@ -78,3 +78,102 @@ pub async fn Session::post_bytes_async(
   let status = msg.status().to_raw().reinterpret_as_uint()
   (status, gbytes)
 }
+
+///|
+/// Perform an async HTTP request returning `(status_code, response_headers, body_bytes)`.
+pub async fn fetch_bytes_async(
+  url : String,
+  method_? : String = "GET",
+  headers? : Array[(String, String)] = [],
+  body? : Bytes? = None,
+  session? : Session,
+  cancellable? : &@Gio.IsCancellable,
+) -> (Int, Array[(String, String)], Bytes) raise @LinuxRuntime.GError {
+  let sess = match session {
+    Some(s) => s
+    None => Session::new()
+  }
+  let msg = make_message(method_, url, headers~)
+  match body {
+    Some(b) => msg.set_request_body_from_bytes(None, bytes=b)
+    None => ()
+  }
+  let resp_bytes = sess.send_and_read_async(msg, cancellable?)
+  @LinuxRuntime.keep_alive_gobject(sess.as_gobject())
+  let status = msg.status().to_raw()
+  let resp_headers : Array[(String, String)] = []
+  msg.response_headers().foreach(fn(k, v) { resp_headers.push((k, v)) })
+  (status, resp_headers, resp_bytes)
+}
+
+///|
+/// Connect a WebSocket client to `url` (`ws://` or `wss://`).
+pub async fn connect_websocket_async(
+  url : String,
+  protocols? : Array[String] = [],
+  headers? : Array[(String, String)] = [],
+  origin? : String,
+  session? : Session,
+  cancellable? : &@Gio.IsCancellable,
+) -> WebsocketConnection raise @LinuxRuntime.GError {
+  let sess = match session {
+    Some(s) => s
+    None => Session::new()
+  }
+  let msg = make_message("GET", url, headers~)
+  let conn = if protocols.is_empty() {
+    sess.websocket_connect_async(msg, origin?, cancellable?)
+  } else {
+    sess.websocket_connect_async(msg, origin?, protocols~, cancellable?)
+  }
+  @LinuxRuntime.keep_alive_gobject(sess.as_gobject())
+  conn
+}
+
+///|
+/// Subscribe to incoming UTF-8 text WebSocket messages on `self`.
+pub fn WebsocketConnection::on_text_message(
+  self : WebsocketConnection,
+  f : (String) -> Unit,
+) -> @LinuxRuntime.Subscription {
+  self
+  .connect_message(fn(_conn, data_type, gbytes) {
+    if WebsocketDataType::from_raw(data_type) == WebsocketDataType::Text {
+      f(@LinuxRuntime.string_from_utf8(gbytes.to_bytes()))
+    }
+  })
+  .to_subscription(self)
+}
+
+///|
+/// Subscribe to incoming binary WebSocket messages on `self`.
+pub fn WebsocketConnection::on_bytes_message(
+  self : WebsocketConnection,
+  f : (Bytes) -> Unit,
+) -> @LinuxRuntime.Subscription {
+  self
+  .connect_message(fn(_conn, data_type, gbytes) {
+    if WebsocketDataType::from_raw(data_type) == WebsocketDataType::Binary {
+      f(gbytes.to_bytes())
+    }
+  })
+  .to_subscription(self)
+}
+
+///|
+/// Subscribe to WebSocket `"closed"` events on `self`.
+pub fn WebsocketConnection::on_closed(
+  self : WebsocketConnection,
+  f : () -> Unit,
+) -> @LinuxRuntime.Subscription {
+  self.connect_closed(fn(_conn) { f() }).to_subscription(self)
+}
+
+///|
+/// Send a binary WebSocket message on `self`.
+pub fn WebsocketConnection::send_bytes(
+  self : WebsocketConnection,
+  data : Bytes,
+) -> Unit {
+  self.send_message(WebsocketDataType::Binary, data)
+}
