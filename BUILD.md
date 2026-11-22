@@ -6,20 +6,22 @@ How to fetch GIR metadata, regenerate bindings, run host and Linux Docker tests,
 
 ```bash
 direnv allow                  # optional: loads flake.nix toolchain
-./scripts/fetch-gir.sh        # clones gtk-rs reference repos & snapshots metadata/gir/*.gir
+./scripts/fetch-gir.sh        # pinned gtk-rs/gir-files + 13 distro GIRs (/usr/share/gir-1.0 or the mbt-linux-ci image) -> metadata/gir/*.gir
+./scripts/linux-build.sh generate   # required on a cold checkout: generated/* is gitignored
 ```
 
 ## Forced recipes & measured timings
 
 | # | Situation | Command | Measured wall (this machine) |
 | --- | --- | --- | --- |
-| R1 | Inner loop (one package) | `./scripts/linux-build.sh generate <Pkg> --with-deps` then `./scripts/linux-build.sh check` | **~0.79s** (release) |
-| R2 | Regenerate all 27 packages | `./scripts/linux-build.sh generate -j 8` then `./scripts/linux-build.sh check` | **~0.76s** stamp-hit / **~0.82s** full `--force` |
-| R3 | Whole-module 0-warning check (1 moon process) | `./scripts/linux-build.sh check` | **~0.11s** warm (named subset: **~0.08s**) |
-| R4 | Host native unit tests | `./scripts/linux-build.sh test` | **~1.03s** (72 tests) |
+| R1 | Inner loop (one package) | `./scripts/linux-build.sh generate <Pkg> --with-deps` then `./scripts/linux-build.sh check` | **~0.72s** (release) |
+| R2 | Regenerate all 27 packages | `./scripts/linux-build.sh generate -j 8` then `./scripts/linux-build.sh check` | **~0.70s** stamp-hit / **~0.84s** full `--force` |
+| R3 | Whole-module 0-warning check (1 moon process) | `./scripts/linux-build.sh check` | **~0.09s** warm (named subset: **~0.08s**) |
+| R4 | Host native unit tests | `./scripts/linux-build.sh test` | **~1.15s** (77 tests) |
 | R5 | Tree invariants | `./scripts/check-tree.sh` | ~0.1s |
+| R5b | Library floor gate (no symbol newer than `max_version`) | `./scripts/check-min-version.sh` | **~1.2s** |
 | R6 | PR gate (once; add `--docker` for Ubuntu GTK + Xvfb) | `./scripts/ci.sh` | **~1.9s** host |
-| R7 | Consumer SDK tarball | `./scripts/linux-build.sh pack --check` | **~3.09s** |
+| R7 | Consumer SDK tarball | `./scripts/linux-build.sh pack --check` | **~3.35s** |
 | R12 | Real GTK on Linux | `./scripts/ci.sh --docker` or `./scripts/test-linux-docker.sh` | — |
 | R14 | Ignore emit stamps (`_cache/emit-stamps/`) | `./scripts/linux-build.sh generate … --force` | **~0.79s** (1 pkg) / **~0.82s** (full) |
 | R15 | Refresh package READMEs only | `moon run LinuxTools --target native -- --readmes` | — |
