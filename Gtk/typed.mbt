@@ -373,6 +373,29 @@ pub fn Widget::on_tick(
 }
 
 ///|
+/// Register a per-frame display callback on `self`, passing the frame clock's
+/// timestamp in milliseconds (`fc.frame_time().to_double() / 1000.0`).
+pub fn Widget::on_display_frame(
+  self : Widget,
+  handler : (Double) -> Unit,
+) -> @LinuxRuntime.Subscription {
+  self.on_tick(fn(_w, fc) {
+    handler(fc.frame_time().to_double() / 1000.0)
+    true
+  })
+}
+
+///|
+/// Register a per-frame display callback on any `IsWidget`, passing the frame
+/// clock's timestamp in milliseconds.
+pub fn[W : IsWidget] on_display_frame(
+  widget : W,
+  handler : (Double) -> Unit,
+) -> @LinuxRuntime.Subscription {
+  widget.as_gtk_widget().on_display_frame(handler)
+}
+
+///|
 /// Create a `GtkStringList` populated with `strings` (`Array[String]` -> `GStrv`).
 pub fn StringList::from_array(strings : Array[String]) -> StringList {
   StringList::new(Some(strings))
@@ -1236,4 +1259,31 @@ pub fn[T : IsAccessible] Accessible::set_accessibility_label(
   .update_property([
     (AccessibleProperty::Label, @GObject.Value::from_string(Some(label))),
   ])
+}
+
+///|
+/// Return whether `gtk-application-prefer-dark-theme` is enabled on `self`.
+pub fn Settings::is_dark_mode(self : Settings) -> Bool {
+  @LinuxRuntime.get_property_bool(self, "gtk-application-prefer-dark-theme")
+}
+
+///|
+/// Return whether reduced motion is enabled (`!gtk-enable-animations`).
+pub fn Settings::is_reduce_motion_enabled(self : Settings) -> Bool {
+  !@LinuxRuntime.get_property_bool(self, "gtk-enable-animations")
+}
+
+///|
+/// Subscribe to `notify::gtk-application-prefer-dark-theme` on `self`, passing
+/// the new `is_dark_mode()` value to `f`.
+pub fn Settings::on_dark_mode_changed(
+  self : Settings,
+  f : (Bool) -> Unit,
+) -> @LinuxRuntime.Subscription {
+  @LinuxRuntime.connect_notify_weak(
+    self,
+    "gtk-application-prefer-dark-theme",
+    self,
+    fn(s) { f(s.is_dark_mode()) },
+  ).to_subscription(self)
 }

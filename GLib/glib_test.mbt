@@ -294,3 +294,141 @@ test "glib: ToVariant (dict_of, tuple_of) and ToBytes, 0 leaks" {
   scope()
   assert_eq(@LinuxRuntime.live_boxed(), before)
 }
+
+///|
+fn bytes_to_hex(bs : Bytes) -> String {
+  let hex = "0123456789abcdef"
+  let sb = StringBuilder()
+  for b in bs {
+    let v = b.to_int()
+    sb.write_char(hex[(v >> 4) & 0xf].to_int().unsafe_to_char())
+    sb.write_char(hex[v & 0xf].to_int().unsafe_to_char())
+  }
+  sb.to_string()
+}
+
+///|
+test "glib: sha256, sha512, hmac_sha256, random_bytes, user_locale" {
+  // NIST FIPS 180-4 SHA-1 vectors
+  assert_eq(
+    bytes_to_hex(@GLib.sha1(b"")),
+    "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+  )
+  assert_eq(
+    bytes_to_hex(@GLib.sha1(b"abc")),
+    "a9993e364706816aba3e25717850c26c9cd0d89d",
+  )
+
+  // NIST FIPS 180-4 SHA-256 vectors
+  assert_eq(
+    bytes_to_hex(@GLib.sha256(b"")),
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  )
+  assert_eq(
+    bytes_to_hex(@GLib.sha256(b"abc")),
+    "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+  )
+
+  // NIST FIPS 180-4 SHA-384 vectors
+  assert_eq(
+    bytes_to_hex(@GLib.sha384(b"")),
+    "38b060a751ac96384cd9327eb1b1e36a21fdb71114be07434c0cc7bf63f6e1da274edebfe76f65fbd51ad2f14898b95b",
+  )
+  assert_eq(
+    bytes_to_hex(@GLib.sha384(b"abc")),
+    "cb00753f45a35e8bb5a03d699ac65007272c32ab0eded1631a8b605a43ff5bed8086072ba1e7cc2358baeca134c825a7",
+  )
+
+  // NIST FIPS 180-4 SHA-512 vectors
+  assert_eq(
+    bytes_to_hex(@GLib.sha512(b"")),
+    "cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e",
+  )
+  assert_eq(
+    bytes_to_hex(@GLib.sha512(b"abc")),
+    "ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f",
+  )
+
+  // RFC 2202 HMAC-SHA1 vectors (Test Case 1 & Test Case 2)
+  assert_eq(
+    bytes_to_hex(@GLib.hmac_sha1(Bytes::make(20, b'\x0b'), b"Hi There")),
+    "b617318655057264e28bc0b6fb378c8ef146be00",
+  )
+  assert_eq(
+    bytes_to_hex(@GLib.hmac_sha1(b"Jefe", b"what do ya want for nothing?")),
+    "effcdf6ae5eb2fa2d27416d5f184df9c259a7c79",
+  )
+
+  // RFC 4231 HMAC-SHA256 vectors (Test Case 1 & Test Case 2) and empty key/data
+  assert_eq(
+    bytes_to_hex(@GLib.hmac_sha256(Bytes::make(20, b'\x0b'), b"Hi There")),
+    "b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7",
+  )
+  assert_eq(
+    bytes_to_hex(@GLib.hmac_sha256(b"Jefe", b"what do ya want for nothing?")),
+    "5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843",
+  )
+  assert_eq(
+    bytes_to_hex(@GLib.hmac_sha256(b"", b"")),
+    "b613679a0814d9ec772f95d778c35fc5ff1697c493715653c6c712144292c5ad",
+  )
+
+  // RFC 4231 HMAC-SHA384 vectors (Test Case 1 & Test Case 2)
+  assert_eq(
+    bytes_to_hex(@GLib.hmac_sha384(Bytes::make(20, b'\x0b'), b"Hi There")),
+    "afd03944d84895626b0825f4ab46907f15f9dadbe4101ec682aa034c7cebc59cfaea9ea9076ede7f4af152e8b2fa9cb6",
+  )
+  assert_eq(
+    bytes_to_hex(@GLib.hmac_sha384(b"Jefe", b"what do ya want for nothing?")),
+    "af45d2e376484031617f78d2b58a6b1b9c7ef464f5a01b47e42ec3736322445e8e2240ca5e69e2c78b3239ecfab21649",
+  )
+
+  // RFC 4231 HMAC-SHA512 vectors (Test Case 1 & Test Case 2)
+  assert_eq(
+    bytes_to_hex(@GLib.hmac_sha512(Bytes::make(20, b'\x0b'), b"Hi There")),
+    "87aa7cdea5ef619d4ff0b4241a1d6cb02379f4e2ce4ec2787ad0b30545e17cdedaa833b7d6b8a702038b274eaea3f4e4be9d914eeb61f1702e696c203a126854",
+  )
+  assert_eq(
+    bytes_to_hex(@GLib.hmac_sha512(b"Jefe", b"what do ya want for nothing?")),
+    "164b7a7bfcf819e2e395fbe73b56e0a387bd64222e831fd610270cd7ea2505549758bf75c05a994a6d034f65f8f0e6fdcaeab1a34d4a6b4b636e070a38bce737",
+  )
+
+  // CSPRNG random_bytes
+  assert_eq(@GLib.random_bytes(0).length(), 0)
+  let r1 = @GLib.random_bytes(32)
+  let r2 = @GLib.random_bytes(32)
+  assert_eq(r1.length(), 32)
+  assert_eq(r2.length(), 32)
+  assert_true(r1 != Bytes::make(32, b'\x00'))
+  assert_true(r1 != r2)
+
+  // user_locale normalization & precedence
+  let keys = ["LC_ALL", "LC_TIME", "LC_NUMERIC", "LC_MESSAGES", "LANG"]
+  let saved : Array[(String, String?)] = []
+  for k in keys {
+    saved.push((k, @GLib.getenv(k)))
+    @GLib.unsetenv(k)
+  }
+  defer {
+    for pair in saved {
+      match pair.1 {
+        Some(v) => ignore(@GLib.setenv(pair.0, v, true))
+        None => @GLib.unsetenv(pair.0)
+      }
+    }
+  }
+  ignore(@GLib.setenv("LANG", "ja_JP.UTF-8", true))
+  assert_eq(@GLib.user_locale(), "ja-JP")
+  ignore(@GLib.setenv("LC_ALL", "C.UTF-8", true))
+  assert_eq(@GLib.user_locale(), "ja-JP")
+  ignore(@GLib.setenv("LC_MESSAGES", "fr_FR@euro", true))
+  assert_eq(@GLib.user_locale(), "fr-FR")
+  ignore(@GLib.setenv("LC_ALL", "zh_CN.UTF-8@hans", true))
+  assert_eq(@GLib.user_locale(), "zh-CN")
+  ignore(@GLib.setenv("LC_ALL", "de_DE@euro.UTF-8", true))
+  assert_eq(@GLib.user_locale(), "de-DE")
+  for k in keys {
+    ignore(@GLib.setenv(k, "C", true))
+  }
+  assert_true(!@GLib.user_locale().is_empty())
+}

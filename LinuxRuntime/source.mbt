@@ -87,3 +87,75 @@ pub fn main_run_for(ms : UInt) -> Unit {
 pub fn main_iterate_pending() -> Int {
   linux_main_iterate_pending_ffi()
 }
+
+///|
+priv struct WakerBox {
+  mut handler : () -> Unit
+}
+
+///|
+/// Lock-free cross-thread main-loop wakeup handle.
+/// `wake()` may be called from any foreign thread without acquiring the
+/// MoonBit GIL or allocating on the MoonBit heap, coalescing bursts into a
+/// single idle callback on GLib's default `GMainContext`.
+pub type MainLoopWaker
+
+///|
+#borrow(box)
+extern "C" fn linux_waker_new_ffi(
+  invoke : FuncRef[(WakerBox) -> Unit],
+  box : WakerBox,
+) -> MainLoopWaker = "linux_waker_new"
+
+///|
+#borrow(w)
+extern "C" fn linux_waker_wake_ffi(w : MainLoopWaker) -> Unit = "linux_waker_wake"
+
+///|
+#borrow(w)
+extern "C" fn linux_waker_is_active_ffi(w : MainLoopWaker) -> Bool = "linux_waker_is_active"
+
+///|
+#borrow(w)
+extern "C" fn linux_waker_close_ffi(w : MainLoopWaker) -> Unit = "linux_waker_close"
+
+///|
+#borrow(w)
+extern "C" fn linux_keep_alive_waker_ffi(w : MainLoopWaker) -> Unit = "linux_keep_alive"
+
+///|
+/// Create a `MainLoopWaker` that invokes `on_wake` on the GLib main loop.
+pub fn MainLoopWaker::new(on_wake : () -> Unit) -> MainLoopWaker {
+  let box : WakerBox = { handler: on_wake }
+  linux_waker_new_ffi(fn(b) { (b.handler)() }, box)
+}
+
+///|
+/// Schedule `on_wake` on the GLib default main loop. Lock-free and safe from
+/// foreign threads (coalesces concurrent/repeated wakes while pending).
+pub fn MainLoopWaker::wake(self : MainLoopWaker) -> Unit {
+  linux_waker_wake_ffi(self)
+  linux_keep_alive_waker_ffi(self)
+}
+
+///|
+/// `true` until `close()` is called.
+pub fn MainLoopWaker::is_active(self : MainLoopWaker) -> Bool {
+  let active = linux_waker_is_active_ffi(self)
+  linux_keep_alive_waker_ffi(self)
+  active
+}
+
+///|
+/// Deactivate the waker, release the callback closure, and suppress any
+/// pending or future wakeups. Safe to call multiple times.
+pub fn MainLoopWaker::close(self : MainLoopWaker) -> Unit {
+  linux_waker_close_ffi(self)
+  linux_keep_alive_waker_ffi(self)
+}
+
+///|
+/// Wrap this waker as a `Subscription` whose `cancel()` calls `close()`.
+pub fn MainLoopWaker::to_subscription(self : MainLoopWaker) -> Subscription {
+  Subscription::new(fn() { self.close() }, is_active=fn() { self.is_active() })
+}

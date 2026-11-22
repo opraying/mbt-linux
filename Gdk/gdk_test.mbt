@@ -58,8 +58,19 @@ test "gdk: LNX-02/04/11/12 Texture download, ContentProvider::new_union, KeyEven
     match @Gdk.Display::get_default() {
       Some(d) => {
         let cb = d.clipboard()
+        let hits : Ref[Int] = { val: 0 }
+        let sub = cb.on_changed(fn(_c) { hits.val += 1 })
+        assert_true(sub.is_active())
         cb.set_text("moonbit-clipboard")
+        let _ = @LinuxRuntime.main_iterate_pending()
+        assert_true(cb.has_text())
+        assert_true(hits.val >= 1)
+        sub.cancel()
+        assert_true(!sub.is_active())
+        let before_hits = hits.val
         cb.set_texture(tex)
+        let _ = @LinuxRuntime.main_iterate_pending()
+        assert_eq(hits.val, before_hits)
       }
       None => ()
     }

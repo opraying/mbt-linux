@@ -3,6 +3,7 @@ pkg_config = ["glib-2.0"]
 soname = "libglib-2.0.so.0"
 max_version = "2.80"
 docs_base = "https://docs.gtk.org/glib/"
+extra_stubs = ["glib_crypto.c"]
 
 [skiplist]
 # C header inline helper (no exported symbol in libglib-2.0.so.0)

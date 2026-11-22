@@ -919,3 +919,91 @@ test "weak: typed WeakRef[T] (L10)" {
   assert_true(w.get() is Some(_))
   keep_alive_gobject(o)
 }
+
+///|
+test "subscription: empty and combine" {
+  let empty = Subscription::empty()
+  assert_true(!empty.is_active())
+  empty.cancel()
+  assert_true(!empty.is_active())
+
+  let empty_combined = Subscription::combine([])
+  assert_true(!empty_combined.is_active())
+  empty_combined.cancel()
+  assert_true(!empty_combined.is_active())
+
+  let c1 : Ref[Int] = { val: 0 }
+  let a1 : Ref[Bool] = { val: true }
+  let s1 = Subscription::new(
+    fn() {
+      c1.val += 1
+      a1.val = false
+    },
+    is_active=fn() { a1.val },
+  )
+  let c2 : Ref[Int] = { val: 0 }
+  let a2 : Ref[Bool] = { val: true }
+  let s2 = Subscription::new(
+    fn() {
+      c2.val += 1
+      a2.val = false
+    },
+    is_active=fn() { a2.val },
+  )
+  let combined = Subscription::combine([empty, s1, s2])
+  assert_true(combined.is_active())
+  s1.cancel()
+  assert_eq(c1.val, 1)
+  assert_true(combined.is_active())
+  combined.cancel()
+  combined.cancel()
+  assert_true(!combined.is_active())
+  assert_eq(c1.val, 1)
+  assert_eq(c2.val, 1)
+  assert_true(!s1.is_active())
+  assert_true(!s2.is_active())
+}
+
+///|
+test "waker: coalescing, re-wake, close, and to_subscription, 0 leaks" {
+  let base_closures = live_closures()
+  let hits : Ref[Int] = { val: 0 }
+  let waker = MainLoopWaker::new(fn() { hits.val += 1 })
+  assert_true(waker.is_active())
+
+  for _ in 0..<100 {
+    waker.wake()
+  }
+  let _ = main_iterate_pending()
+  assert_eq(hits.val, 1)
+
+  waker.wake()
+  pump_glib_events_ms(0)
+  assert_eq(hits.val, 2)
+
+  // wake() followed by close() before iteration suppresses firing
+  waker.wake()
+  waker.close()
+  waker.close()
+  assert_true(!waker.is_active())
+  waker.wake()
+  let _ = main_iterate_pending()
+  assert_eq(hits.val, 2)
+
+  // to_subscription delegates cancel -> close and is_active
+  let hits2 : Ref[Int] = { val: 0 }
+  let waker2 = MainLoopWaker::new(fn() { hits2.val += 1 })
+  let sub = waker2.to_subscription()
+  assert_true(sub.is_active())
+  waker2.wake()
+  let _ = main_iterate_pending()
+  assert_eq(hits2.val, 1)
+  sub.cancel()
+  assert_true(!sub.is_active())
+  assert_true(!waker2.is_active())
+  waker2.wake()
+  let _ = main_iterate_pending()
+  assert_eq(hits2.val, 1)
+
+  assert_eq(live_closures(), base_closures)
+}

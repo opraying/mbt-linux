@@ -422,3 +422,181 @@ pub fn Variant::as_nested_dict(
 pub impl ToVariant for Bytes with to_variant(self) {
   Variant::from_bytes(self)
 }
+
+///|
+#borrow(data, out)
+extern "C" fn c_glib_checksum_bytes(
+  alg : Int,
+  data : Bytes,
+  len : Int,
+  out : FixedArray[Byte],
+  expected_len : Int,
+) -> Int = "mbt_glib_checksum_bytes"
+
+///|
+#borrow(key, data, out)
+extern "C" fn c_glib_hmac_bytes(
+  alg : Int,
+  key : Bytes,
+  key_len : Int,
+  data : Bytes,
+  data_len : Int,
+  out : FixedArray[Byte],
+  expected_len : Int,
+) -> Int = "mbt_glib_hmac_bytes"
+
+///|
+#borrow(out)
+extern "C" fn c_linux_random_bytes(
+  out : FixedArray[Byte],
+  len : Int,
+) -> Int = "mbt_linux_random_bytes"
+
+///|
+fn digest_bytes(alg : ChecksumType, out_len : Int, data : Bytes) -> Bytes {
+  let out = FixedArray::make(out_len, b'\x00')
+  let rc = c_glib_checksum_bytes(
+    alg.to_raw(),
+    data,
+    data.length(),
+    out,
+    out_len,
+  )
+  @LinuxRuntime.keep_alive_bytes(data)
+  @LinuxRuntime.keep_alive_fixed_bytes(out)
+  if rc != 0 {
+    abort("GLib digest failed")
+  }
+  Bytes::from_array(out)
+}
+
+///|
+fn hmac_bytes(
+  alg : ChecksumType,
+  out_len : Int,
+  key : Bytes,
+  data : Bytes,
+) -> Bytes {
+  let out = FixedArray::make(out_len, b'\x00')
+  let rc = c_glib_hmac_bytes(
+    alg.to_raw(),
+    key,
+    key.length(),
+    data,
+    data.length(),
+    out,
+    out_len,
+  )
+  @LinuxRuntime.keep_alive_bytes(key)
+  @LinuxRuntime.keep_alive_bytes(data)
+  @LinuxRuntime.keep_alive_fixed_bytes(out)
+  if rc != 0 {
+    abort("GLib HMAC failed")
+  }
+  Bytes::from_array(out)
+}
+
+///|
+/// Compute the raw 20-byte SHA-1 digest of `data`.
+pub fn sha1(data : Bytes) -> Bytes {
+  digest_bytes(ChecksumType::Sha1, 20, data)
+}
+
+///|
+/// Compute the raw 32-byte SHA-256 digest of `data`.
+pub fn sha256(data : Bytes) -> Bytes {
+  digest_bytes(ChecksumType::Sha256, 32, data)
+}
+
+///|
+/// Compute the raw 48-byte SHA-384 digest of `data`.
+pub fn sha384(data : Bytes) -> Bytes {
+  digest_bytes(ChecksumType::Sha384, 48, data)
+}
+
+///|
+/// Compute the raw 64-byte SHA-512 digest of `data`.
+pub fn sha512(data : Bytes) -> Bytes {
+  digest_bytes(ChecksumType::Sha512, 64, data)
+}
+
+///|
+/// Compute the raw 20-byte HMAC-SHA1 digest of `data` using `key`.
+pub fn hmac_sha1(key : Bytes, data : Bytes) -> Bytes {
+  hmac_bytes(ChecksumType::Sha1, 20, key, data)
+}
+
+///|
+/// Compute the raw 32-byte HMAC-SHA256 digest of `data` using `key`.
+pub fn hmac_sha256(key : Bytes, data : Bytes) -> Bytes {
+  hmac_bytes(ChecksumType::Sha256, 32, key, data)
+}
+
+///|
+/// Compute the raw 48-byte HMAC-SHA384 digest of `data` using `key`.
+pub fn hmac_sha384(key : Bytes, data : Bytes) -> Bytes {
+  hmac_bytes(ChecksumType::Sha384, 48, key, data)
+}
+
+///|
+/// Compute the raw 64-byte HMAC-SHA512 digest of `data` using `key`.
+pub fn hmac_sha512(key : Bytes, data : Bytes) -> Bytes {
+  hmac_bytes(ChecksumType::Sha512, 64, key, data)
+}
+
+///|
+/// Read `len` cryptographically secure random bytes from `/dev/urandom`.
+pub fn random_bytes(len : Int) -> Bytes {
+  if len <= 0 {
+    return Bytes::make(0, b'\x00')
+  }
+  let out = FixedArray::make(len, b'\x00')
+  let rc = c_linux_random_bytes(out, len)
+  @LinuxRuntime.keep_alive_fixed_bytes(out)
+  if rc != 0 {
+    abort("GLib::random_bytes failed")
+  }
+  Bytes::from_array(out)
+}
+
+///|
+fn normalize_locale_tag(raw : String) -> String? {
+  let no_mod : StringView = match raw.find("@") {
+    Some(i) => raw[:i]
+    None => raw[:]
+  }
+  let base : StringView = match no_mod.find(".") {
+    Some(i) => no_mod[:i]
+    None => no_mod
+  }
+  let trimmed = base.trim().to_owned()
+  if trimmed.is_empty() || trimmed == "C" || trimmed == "POSIX" {
+    None
+  } else {
+    Some(trimmed.replace_all(old="_", new="-"))
+  }
+}
+
+///|
+/// Return the normalized BCP-47-style user locale tag (e.g. `"en-US"`),
+/// inspecting `LC_ALL`, `LC_TIME`, `LC_NUMERIC`, `LC_MESSAGES`, `LANG`,
+/// then `get_language_names()`, and falling back to `"en-US"`.
+pub fn user_locale() -> String {
+  for key in ["LC_ALL", "LC_TIME", "LC_NUMERIC", "LC_MESSAGES", "LANG"] {
+    match getenv(key) {
+      Some(v) =>
+        match normalize_locale_tag(v) {
+          Some(loc) => return loc
+          None => ()
+        }
+      None => ()
+    }
+  }
+  for name in get_language_names() {
+    match normalize_locale_tag(name) {
+      Some(loc) => return loc
+      None => ()
+    }
+  }
+  "en-US"
+}

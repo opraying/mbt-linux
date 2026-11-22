@@ -9,6 +9,6 @@ import {
 supported_targets = "native"
 
 options(
-  "native-stub": [ "glib.generated.c" ],
+  "native-stub": [ "glib.generated.c", "glib_crypto.c" ],
   "link": { "native": { "stub-cc-flags": "-ffunction-sections -fdata-sections" } },
 )

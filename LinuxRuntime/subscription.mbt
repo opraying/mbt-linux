@@ -36,6 +36,28 @@ pub fn Subscription::is_active(self : Subscription) -> Bool {
 }
 
 ///|
+/// A no-op `Subscription` that is already inactive (`is_active() == false`).
+pub fn Subscription::empty() -> Subscription {
+  Subscription::new(fn() { () }, is_active=fn() { false })
+}
+
+///|
+/// Combine multiple subscriptions into one. `cancel()` cancels every child
+/// (idempotently), and `is_active()` is `true` while not cancelled and at
+/// least one child remains active.
+pub fn Subscription::combine(subs : Array[Subscription]) -> Subscription {
+  let items = subs.copy()
+  Subscription::new(
+    fn() {
+      for sub in items {
+        sub.cancel()
+      }
+    },
+    is_active=fn() { items.iter().any(fn(sub) { sub.is_active() }) },
+  )
+}
+
+///|
 /// A `Subscription` that disconnects this handler from `obj`. Holds `obj`
 /// weakly, so storing the subscription inside the handler's closure does not
 /// create a reference cycle.

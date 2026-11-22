@@ -789,3 +789,76 @@ test "gtk: PasswordEntry::set_max_length and Accessible::set_accessibility_label
   @Gtk.Accessible::set_accessibility_label(btn, "Confirm Action")
   assert_true(@Gtk.test_accessible_has_property(btn, @Gtk.AccessibleProperty::Label))
 }
+
+///|
+test "gtk: Settings::is_dark_mode, on_dark_mode_changed, is_reduce_motion_enabled" {
+  assert_true(@Gtk.init_check())
+  match @Gtk.Settings::get_default() {
+    Some(settings) => {
+      let orig = settings.is_dark_mode()
+      let seen : Array[Bool] = []
+      let sub = settings.on_dark_mode_changed(fn(dark) { seen.push(dark) })
+      assert_true(sub.is_active())
+      @LinuxRuntime.set_property_bool(
+        settings,
+        "gtk-application-prefer-dark-theme",
+        !orig,
+      )
+      assert_eq(settings.is_dark_mode(), !orig)
+      assert_eq(seen, [!orig])
+      sub.cancel()
+      assert_true(!sub.is_active())
+      @LinuxRuntime.set_property_bool(
+        settings,
+        "gtk-application-prefer-dark-theme",
+        orig,
+      )
+      assert_eq(settings.is_dark_mode(), orig)
+      assert_eq(seen, [!orig])
+
+      let orig_anim = @LinuxRuntime.get_property_bool(
+        settings,
+        "gtk-enable-animations",
+      )
+      assert_eq(settings.is_reduce_motion_enabled(), !orig_anim)
+      @LinuxRuntime.set_property_bool(settings, "gtk-enable-animations", false)
+      assert_true(settings.is_reduce_motion_enabled())
+      @LinuxRuntime.set_property_bool(settings, "gtk-enable-animations", orig_anim)
+    }
+    None => ()
+  }
+}
+
+///|
+test "gtk: on_display_frame subscription" {
+  assert_true(@Gtk.init_check())
+  let before_cls = @LinuxRuntime.live_closures()
+  let frames : Array[Double] = []
+  let active_before : Ref[Bool] = { val: false }
+  let active_after : Ref[Bool] = { val: true }
+  let app = @Gtk.Application::new("org.opraying.linux.display_frame_test")
+  app.run_async(fn(gapp, scope) {
+    let win = @Gtk.ApplicationWindow::new(gapp)
+    win.set_default_size(100, 100)
+    let lbl = @Gtk.Label::new("frame")
+    win.set_child(Some(lbl))
+    let sub = @Gtk.on_display_frame(lbl, fn(ts_ms) { frames.push(ts_ms) })
+    active_before.val = sub.is_active()
+    win.present()
+    scope.spawn_bg(async fn() {
+      let mut spins = 0
+      while frames.is_empty() && spins < 80 {
+        spins += 1
+        @LinuxRuntime.sleep_ms(10)
+      }
+      sub.cancel()
+      active_after.val = sub.is_active()
+      win.close()
+    })
+  })
+  assert_true(active_before.val)
+  assert_true(!frames.is_empty())
+  assert_true(!active_after.val)
+  @LinuxRuntime.pump_glib_events_ms(0)
+  assert_eq(@LinuxRuntime.live_closures(), before_cls)
+}

@@ -3136,3 +3136,137 @@ MOONBIT_FFI_EXPORT void *linux_async_stream_try_pop_gobject(
   }
   return NULL;
 }
+
+/* --- Lock-free MainLoopWaker -------------------------------------------- */
+typedef struct {
+  _Atomic int refs;
+  _Atomic int active;
+  _Atomic int pending;
+  _Atomic int source_held;
+  void *invoke;
+  void *box;
+} linux_waker_state_t;
+
+typedef struct {
+  linux_waker_state_t *state;
+} linux_waker_handle_t;
+
+static void linux_waker_state_unref(void *data) {
+  linux_waker_state_t *s = (linux_waker_state_t *)data;
+  if (s == NULL) {
+    return;
+  }
+  if (atomic_fetch_sub_explicit(&s->refs, 1, memory_order_acq_rel) == 1) {
+    free(s);
+  }
+}
+
+static void linux_waker_close_state(linux_waker_state_t *s) {
+  if (s == NULL) {
+    return;
+  }
+  if (atomic_exchange_explicit(&s->active, 0, memory_order_acq_rel) != 1) {
+    return;
+  }
+  atomic_store_explicit(&s->pending, 0, memory_order_release);
+  void *box = s->box;
+  s->box = NULL;
+  if (box != NULL) {
+    atomic_fetch_sub(&linux_live_closures_n, 1);
+    linux_release_mbt_ptr(box);
+  }
+  if (atomic_exchange_explicit(&s->source_held, 0, memory_order_acq_rel) == 1) {
+    linux_gil_source_release();
+  }
+}
+
+static void linux_waker_handle_finalize(void *wrapped) {
+  linux_waker_handle_t *h = (linux_waker_handle_t *)wrapped;
+  if (h != NULL && h->state != NULL) {
+    linux_waker_state_t *s = h->state;
+    h->state = NULL;
+    linux_waker_close_state(s);
+    linux_waker_state_unref(s);
+  }
+}
+
+static int linux_waker_idle_cb(void *data) {
+  linux_waker_state_t *s = (linux_waker_state_t *)data;
+  if (s == NULL ||
+      atomic_load_explicit(&s->active, memory_order_acquire) != 1) {
+    return 0;
+  }
+  atomic_store_explicit(&s->pending, 0, memory_order_release);
+  LINUX_GIL_HOLD_SCOPE;
+  if (atomic_load_explicit(&s->active, memory_order_acquire) != 1 ||
+      s->box == NULL) {
+    return 0;
+  }
+  void *box = s->box;
+  moonbit_incref(box);
+  ((void (*)(void *))s->invoke)(box);
+  moonbit_decref(box);
+  return 0; /* G_SOURCE_REMOVE */
+}
+
+MOONBIT_FFI_EXPORT void *linux_waker_new(void *invoke, void *box) {
+  LINUX_GIL_HOLD_SCOPE;
+  linux_waker_state_t *s =
+      (linux_waker_state_t *)calloc(1, sizeof(linux_waker_state_t));
+  atomic_init(&s->refs, 1);
+  atomic_init(&s->active, 1);
+  atomic_init(&s->pending, 0);
+  atomic_init(&s->source_held, 1);
+  s->invoke = invoke;
+  moonbit_incref(box);
+  s->box = box;
+  atomic_fetch_add(&linux_live_closures_n, 1);
+  linux_gil_source_acquire();
+  linux_waker_handle_t *h =
+      (linux_waker_handle_t *)moonbit_make_external_object(
+          linux_waker_handle_finalize, sizeof(linux_waker_handle_t));
+  h->state = s;
+  return h;
+}
+
+/* Lock-free, zero-GIL, zero-MoonBit-alloc wakeup safe from any foreign thread. */
+MOONBIT_FFI_EXPORT void linux_waker_wake(void *wrapped) {
+  linux_waker_handle_t *h = (linux_waker_handle_t *)wrapped;
+  if (h == NULL) {
+    return;
+  }
+  linux_waker_state_t *s = h->state;
+  if (s == NULL ||
+      atomic_load_explicit(&s->active, memory_order_acquire) != 1) {
+    return;
+  }
+  int expected = 0;
+  if (atomic_compare_exchange_strong_explicit(
+          &s->pending, &expected, 1, memory_order_acq_rel,
+          memory_order_acquire)) {
+    if (atomic_load_explicit(&s->active, memory_order_acquire) != 1) {
+      atomic_store_explicit(&s->pending, 0, memory_order_release);
+      return;
+    }
+    atomic_fetch_add_explicit(&s->refs, 1, memory_order_relaxed);
+    /* G_PRIORITY_HIGH_IDLE = 100 */
+    g_idle_add_full(100, linux_waker_idle_cb, s, linux_waker_state_unref);
+  }
+}
+
+MOONBIT_FFI_EXPORT int32_t linux_waker_is_active(void *wrapped) {
+  linux_waker_handle_t *h = (linux_waker_handle_t *)wrapped;
+  if (h == NULL || h->state == NULL) {
+    return 0;
+  }
+  return atomic_load_explicit(&h->state->active, memory_order_acquire) == 1 ? 1
+                                                                            : 0;
+}
+
+MOONBIT_FFI_EXPORT void linux_waker_close(void *wrapped) {
+  linux_waker_handle_t *h = (linux_waker_handle_t *)wrapped;
+  if (h == NULL || h->state == NULL) {
+    return;
+  }
+  linux_waker_close_state(h->state);
+}

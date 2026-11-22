@@ -134,3 +134,20 @@ pub fn KeyEvent::matches_key(self : KeyEvent, key : Int) -> Bool {
 pub fn EventSequence::addr(self : EventSequence) -> UInt64 {
   self.as_boxed().addr()
 }
+
+///|
+/// Return `true` if `self` currently advertises plain UTF-8 or plain text.
+pub fn Clipboard::has_text(self : Clipboard) -> Bool {
+  let fmts = self.formats()
+  fmts.contain_mime_type("text/plain;charset=utf-8") ||
+  fmts.contain_mime_type("text/plain")
+}
+
+///|
+/// Subscribe to `GdkClipboard::changed`, returning a cancellable `Subscription`.
+pub fn Clipboard::on_changed(
+  self : Clipboard,
+  f : (Clipboard) -> Unit,
+) -> @LinuxRuntime.Subscription {
+  self.connect_changed(f).to_subscription(self)
+}
