@@ -5,3 +5,6 @@ max_version = "1.10"
 docs_base = "https://ebassi.github.io/graphene/docs/"
 docs_style = "gtk-doc"
 required-crates = ["GLib", "GObject"]
+
+[skiplist]
+"Rect::new_zero" = true

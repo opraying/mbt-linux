@@ -222,3 +222,23 @@ test "gio: T::cast checked downcasts (classes and interfaces)" {
     None => fail("cast failed")
   }
 }
+
+///|
+test "gio: LNX-10 DBusNodeInfo & DBusMethodInvocation export XML introspection" {
+  let xml =
+    #|<node>
+    #|  <interface name="org.opraying.TestEcho">
+    #|    <method name="Echo">
+    #|      <arg type="s" name="input" direction="in"/>
+    #|      <arg type="s" name="output" direction="out"/>
+    #|    </method>
+    #|  </interface>
+    #|</node>
+  let node = @Gio.DBusNodeInfo::new_for_xml(xml)
+  let iface = node.lookup_interface("org.opraying.TestEcho")
+  assert_true(iface is Some(_))
+  let m = iface.unwrap().lookup_method("Echo")
+  assert_true(m is Some(_))
+  let fd_list = @Gio.UnixFDList::new()
+  assert_eq(fd_list.length(), 0)
+}

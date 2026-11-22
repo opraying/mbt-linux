@@ -1,0 +1,7 @@
+gir = "metadata/gir/GstApp-1.0.gir"
+pkg_config = ["gstreamer-app-1.0"]
+soname = "libgstapp-1.0.so.0"
+max_version = "1.24"
+docs_base = "https://gstreamer.freedesktop.org/documentation/app/"
+docs_style = "hotdoc"
+required-crates = ["GLib", "GObject", "Gst", "GstBase"]

@@ -290,3 +290,135 @@ pub fn KeyFile::load_from_string(
   let byte_len = @LinuxRuntime.utf8_bytes(data).length().to_uint64()
   ignore(self.load_from_data(data, byte_len, flags~))
 }
+
+///|
+/// Create a `GVariant` byte array (`ay`) from `Bytes`.
+pub fn Variant::from_bytes(bytes : Bytes) -> Variant {
+  Variant::new_from_bytes(VariantType::new("ay"), bytes, true)
+}
+
+///|
+/// Extract `Bytes` if `self` has type `"ay"`, else `None`.
+pub fn Variant::as_bytes(self : Variant) -> Bytes? {
+  if self.type_string() == "ay" {
+    Some(self.data_as_bytes())
+  } else {
+    None
+  }
+}
+
+///|
+/// Create a `GVariant` D-Bus object path (`o`).
+pub fn Variant::from_object_path(path : String) -> Variant {
+  Variant::new_object_path(path)
+}
+
+///|
+/// Extract an object path `String` if `self` has type `"o"`, else `None`.
+pub fn Variant::as_object_path(self : Variant) -> String? {
+  if self.type_string() == "o" {
+    Some(@LinuxRuntime.gvariant_get_string(self.as_boxed()))
+  } else {
+    None
+  }
+}
+
+///|
+/// Create a `GVariant` Unix FD index (`h`).
+pub fn Variant::from_handle(h : Int) -> Variant {
+  Variant::new_handle(h)
+}
+
+///|
+/// Extract a handle index `Int` if `self` has type `"h"`, else `None`.
+pub fn Variant::as_handle(self : Variant) -> Int? {
+  if self.type_string() == "h" {
+    Some(self.handle())
+  } else {
+    None
+  }
+}
+
+///|
+pub fn Variant::from_uint32(v : UInt) -> Variant {
+  Variant::new_uint32(v)
+}
+
+///|
+pub fn Variant::as_uint32(self : Variant) -> UInt? {
+  if self.type_string() == "u" {
+    Some(self.uint32())
+  } else {
+    None
+  }
+}
+
+///|
+pub fn Variant::from_uint64(v : UInt64) -> Variant {
+  Variant::new_uint64(v)
+}
+
+///|
+pub fn Variant::as_uint64(self : Variant) -> UInt64? {
+  if self.type_string() == "t" {
+    Some(self.uint64())
+  } else {
+    None
+  }
+}
+
+///|
+/// Extract the elements of a tuple `GVariant` (`(...)`), or `None` if `self` is not a tuple.
+pub fn Variant::as_tuple(self : Variant) -> Array[Variant]? {
+  let ts = self.type_string()
+  if !ts.has_prefix("(") {
+    return None
+  }
+  let n = self.n_children().to_int()
+  let out : Array[Variant] = Array(capacity=n)
+  for i in 0..<n {
+    out.push(self.get_child_value(i.to_uint64()))
+  }
+  Some(out)
+}
+
+///|
+/// Build an `a{sa{sv}}` nested dictionary `GVariant` (e.g. `org.freedesktop.DBus.ObjectManager.GetManagedObjects`).
+pub fn Variant::from_nested_dict(
+  entries : Array[(String, Array[(String, Variant)])],
+) -> Variant {
+  let b = VariantBuilder::new(VariantType::new("a{sa{sv}}"))
+  for pair in entries {
+    let entry = Variant::new_dict_entry(
+      Variant::new_string(pair.0),
+      Variant::from_dict(pair.1),
+    )
+    b.add_value(entry)
+  }
+  b.end()
+}
+
+///|
+/// Extract an `a{sa{sv}}` nested dictionary `GVariant`.
+pub fn Variant::as_nested_dict(
+  self : Variant,
+) -> Map[String, Map[String, Variant]]? {
+  if self.type_string() != "a{sa{sv}}" {
+    return None
+  }
+  let n = self.n_children().to_int()
+  let out : Map[String, Map[String, Variant]] = Map([])
+  for i in 0..<n {
+    let entry = self.get_child_value(i.to_uint64())
+    match (entry.get_child_value(0UL).as_string(), entry.get_child_value(1UL).as_dict()) {
+      (Some(k), Some(inner)) => out.set(k, inner)
+      _ => return None
+    }
+  }
+  Some(out)
+}
+
+///|
+pub impl ToVariant for Bytes with to_variant(self) {
+  Variant::from_bytes(self)
+}

@@ -4,7 +4,7 @@ Generated MoonBit bindings for `Gsk` (via `LinuxTools` from `metadata/gir/Gsk-4.
 
 Requires Gsk ≥ 4.14 (`libgtk-4.so.1`) at run time. This is the compile-time floor: nothing newer is emitted, so there are no runtime availability guards.
 
-Key types: `Path`, `Stroke`, `GLShader`, `Transform`, `PathBuilder`, `ShaderArgsBuilder`.
+Key types: `Path`, `Stroke`, `GLShader`, `Transform`, `PathBuilder`, `RoundedRect`.
 
 Official API reference: [Gsk documentation](https://docs.gtk.org/gsk4/).
 

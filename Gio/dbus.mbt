@@ -61,3 +61,154 @@ pub async fn DBusConnection::call_method_async(
     cancellable?,
   )
 }
+
+///|
+/// Export a D-Bus interface described by `interface_info` on `self` at
+/// `object_path` using closures for method calls and optional property getters/setters.
+pub fn DBusConnection::export_interface(
+  self : DBusConnection,
+  object_path : String,
+  interface_info : DBusInterfaceInfo,
+  on_method_call : (
+    DBusConnection,
+    String,
+    String,
+    String,
+    String,
+    @GLib.Variant,
+    DBusMethodInvocation,
+  ) -> Unit,
+  on_get_property? : (DBusConnection, String, String, String, String) -> @GLib.Variant?,
+  on_set_property? : (
+    DBusConnection,
+    String,
+    String,
+    String,
+    String,
+    @GLib.Variant,
+  ) -> Bool,
+) -> UInt raise @LinuxRuntime.GError {
+  let method_closure = @GObject.Closure::new(fn(args) {
+    if args.length() >= 7 {
+      match (args[0].object(), args[5].variant(), args[6].object()) {
+        (Some(co), Some(params), Some(io)) =>
+          match (DBusConnection::cast(co), DBusMethodInvocation::cast(io)) {
+            (Some(conn), Some(inv)) =>
+              on_method_call(
+                conn,
+                args[1].string().unwrap_or(""),
+                args[2].string().unwrap_or(""),
+                args[3].string().unwrap_or(""),
+                args[4].string().unwrap_or(""),
+                params,
+                inv,
+              )
+            _ => ()
+          }
+        _ => ()
+      }
+    }
+    None
+  })
+  let get_closure = on_get_property.map(fn(cb) {
+    @GObject.Closure::new(fn(args) {
+      if args.length() >= 5 {
+        match args[0].object() {
+          Some(co) =>
+            match DBusConnection::cast(co) {
+              Some(conn) => {
+                let res = cb(
+                  conn,
+                  args[1].string().unwrap_or(""),
+                  args[2].string().unwrap_or(""),
+                  args[3].string().unwrap_or(""),
+                  args[4].string().unwrap_or(""),
+                )
+                return Some(@GObject.Value::from_variant(res))
+              }
+              None => ()
+            }
+          None => ()
+        }
+      }
+      None
+    })
+  })
+  let set_closure = on_set_property.map(fn(cb) {
+    @GObject.Closure::new(fn(args) {
+      if args.length() >= 6 {
+        match (args[0].object(), args[5].variant()) {
+          (Some(co), Some(val)) =>
+            match DBusConnection::cast(co) {
+              Some(conn) => {
+                let ok = cb(
+                  conn,
+                  args[1].string().unwrap_or(""),
+                  args[2].string().unwrap_or(""),
+                  args[3].string().unwrap_or(""),
+                  args[4].string().unwrap_or(""),
+                  val,
+                )
+                return Some(@GObject.Value::from_bool(ok))
+              }
+              None => ()
+            }
+          _ => ()
+        }
+      }
+      Some(@GObject.Value::from_bool(false))
+    })
+  })
+  self.register_object_with_closures(
+    object_path,
+    interface_info,
+    method_call_closure=method_closure,
+    get_property_closure?=get_closure,
+    set_property_closure?=set_closure,
+  )
+}
+
+///|
+/// Parse XML introspection text and export `interface_name` at `object_path`.
+pub fn DBusConnection::export_xml_interface(
+  self : DBusConnection,
+  object_path : String,
+  introspection_xml : String,
+  interface_name : String,
+  on_method_call : (
+    DBusConnection,
+    String,
+    String,
+    String,
+    String,
+    @GLib.Variant,
+    DBusMethodInvocation,
+  ) -> Unit,
+  on_get_property? : (DBusConnection, String, String, String, String) -> @GLib.Variant?,
+  on_set_property? : (
+    DBusConnection,
+    String,
+    String,
+    String,
+    String,
+    @GLib.Variant,
+  ) -> Bool,
+) -> UInt raise @LinuxRuntime.GError {
+  let node = DBusNodeInfo::new_for_xml(introspection_xml)
+  match node.lookup_interface(interface_name) {
+    Some(iface) =>
+      self.export_interface(
+        object_path,
+        iface,
+        on_method_call,
+        on_get_property?,
+        on_set_property?,
+      )
+    None =>
+      raise @LinuxRuntime.GError::new(
+        "g-dbus-error",
+        0,
+        "D-Bus interface '\{interface_name}' not found in XML",
+      )
+  }
+}

@@ -5,6 +5,7 @@ max_version = "4.14"
 skip_deprecated = true
 docs_base = "https://docs.gtk.org/gtk4/"
 required-crates = ["GLib", "GObject", "Gio", "Cairo", "Graphene", "Pango", "PangoCairo", "GdkPixbuf", "Gdk", "Gsk"]
+extra_stubs = ["gtk_subclass.c"]
 
 [keep]
 StyleContext = true

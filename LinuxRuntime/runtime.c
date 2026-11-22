@@ -42,6 +42,8 @@ void g_boxed_free(linux_gtype_t type, void *boxed);
 void g_error_free(void *error);
 const char *g_quark_to_string(uint32_t quark);
 void g_free(void *mem);
+void *g_malloc0(size_t n_bytes);
+void *g_strdup(const char *str);
 void g_list_free(void *list);
 void g_slist_free(void *list);
 void g_strfreev(char **str_array);
@@ -105,10 +107,36 @@ void g_value_set_uint(void *value, unsigned v);
 unsigned g_value_get_uint(const void *value);
 void g_value_set_boolean(void *value, int v);
 int g_value_get_boolean(const void *value);
+void g_value_set_float(void *value, float v);
+float g_value_get_float(const void *value);
 void g_value_set_double(void *value, double v);
 double g_value_get_double(const void *value);
 void g_value_set_object(void *value, void *v);
 void *g_value_get_object(const void *value);
+void g_value_set_boxed(void *value, const void *v);
+void *g_value_get_boxed(const void *value);
+void *g_value_dup_boxed(const void *value);
+void g_value_set_enum(void *value, int v);
+int g_value_get_enum(const void *value);
+void g_value_set_flags(void *value, unsigned v);
+unsigned g_value_get_flags(const void *value);
+void g_value_set_variant(void *value, void *v);
+void *g_value_get_variant(const void *value);
+void *g_value_dup_variant(const void *value);
+void g_value_copy(const void *src_value, void *dest_value);
+size_t g_value_get_type(void);
+void *g_variant_ref_sink(void *value);
+void g_variant_unref(void *value);
+void *g_object_class_find_property(void *oclass, const char *property_name);
+void *g_type_class_ref(linux_gtype_t type);
+void g_type_class_unref(void *g_class);
+void *g_closure_new_simple(unsigned sizeof_closure, void *data);
+void g_closure_set_marshal(void *closure, void *marshal);
+void g_closure_add_finalize_notifier(void *closure, void *notify_data,
+                                     void (*notify_func)(void *, void *));
+void g_signal_emitv(const void *instance_and_params, unsigned signal_id,
+                    uint32_t detail, void *return_value);
+unsigned g_signal_lookup(const char *name, linux_gtype_t itype);
 void *g_weak_ref_get(void *weak);
 void g_weak_ref_init(void *weak, void *object);
 void g_weak_ref_clear(void *weak);
@@ -118,9 +146,11 @@ void g_weak_ref_clear(void *weak);
 #define LINUX_G_TYPE_INT ((linux_gtype_t)(6 << 2))
 #define LINUX_G_TYPE_UINT ((linux_gtype_t)(7 << 2))
 #define LINUX_G_TYPE_INT64 ((linux_gtype_t)(10 << 2))
+#define LINUX_G_TYPE_FLOAT ((linux_gtype_t)(14 << 2))
 #define LINUX_G_TYPE_DOUBLE ((linux_gtype_t)(15 << 2))
 #define LINUX_G_TYPE_STRING ((linux_gtype_t)(16 << 2))
 #define LINUX_G_TYPE_OBJECT ((linux_gtype_t)(20 << 2))
+#define LINUX_G_TYPE_VARIANT ((linux_gtype_t)(21 << 2))
 #define LINUX_G_PRIORITY_HIGH (-100)
 #define LINUX_G_PRIORITY_DEFAULT 0
 
@@ -531,6 +561,137 @@ MOONBIT_FFI_EXPORT void *linux_unwrap_boxed(void *wrapped) {
 
 MOONBIT_FFI_EXPORT uint64_t linux_boxed_addr(void *wrapped) {
   return (uint64_t)(uintptr_t)linux_unwrap_boxed(wrapped);
+}
+
+void *linux_wrap_boxed_addr(uint64_t addr, size_t gtype, void *copy_fn,
+                            void *free_fn, int32_t transfer_full) {
+  return linux_wrap_boxed((void *)(uintptr_t)addr, gtype, copy_fn, free_fn,
+                          transfer_full);
+}
+
+MOONBIT_FFI_EXPORT void *linux_wrap_boxed_gtype_addr(uint64_t addr,
+                                                     uint64_t gtype,
+                                                     int32_t transfer_full) {
+  return linux_wrap_boxed((void *)(uintptr_t)addr, (size_t)gtype, NULL, NULL,
+                          transfer_full);
+}
+
+MOONBIT_FFI_EXPORT void *linux_wrap_variant_addr(uint64_t addr,
+                                                 int32_t transfer_full) {
+  return linux_wrap_boxed((void *)(uintptr_t)addr, 0,
+                          (void *)g_variant_ref_sink, (void *)g_variant_unref,
+                          transfer_full);
+}
+
+MOONBIT_FFI_EXPORT moonbit_string_t linux_take_utf8_addr(uint64_t addr,
+                                                         int32_t free_after) {
+  return linux_utf8_to_string((const char *)(uintptr_t)addr, free_after);
+}
+
+MOONBIT_FFI_EXPORT void *linux_take_strv_addr(uint64_t addr,
+                                              int32_t transfer_mode) {
+  return linux_strv_to_mbt((char **)(uintptr_t)addr, transfer_mode);
+}
+
+void *linux_boxed_alloc0(size_t size) {
+  return g_malloc0(size > 0 ? size : 1);
+}
+
+void linux_boxed_free_gfree(void *ptr) {
+  g_free(ptr);
+}
+
+void linux_disarm_borrowed_boxed(void *wrapped) {
+  if (wrapped != NULL) {
+    ((linux_boxed_t *)wrapped)->ptr = NULL;
+  }
+}
+
+char *linux_string_to_gstrdup(moonbit_string_t s) {
+  char *u = linux_string_to_utf8(s);
+  if (u == NULL) return NULL;
+  char *g = g_strdup(u);
+  free(u);
+  return g;
+}
+
+void **linux_pack_gobject_array(void *arr, int32_t transfer_full,
+                                size_t *out_len) {
+  if (out_len) *out_len = 0;
+  if (arr == NULL) return NULL;
+  int32_t n = Moonbit_array_length(arr);
+  if (out_len) *out_len = (size_t)(n > 0 ? n : 0);
+  if (n <= 0) return NULL;
+  void **items = (void **)arr;
+  void **out = (void **)calloc((size_t)n, sizeof(void *));
+  for (int32_t i = 0; i < n; i++) {
+    void *raw = linux_unwrap_gobject(items[i]);
+    out[i] = (transfer_full && raw != NULL) ? g_object_ref(raw) : raw;
+  }
+  return out;
+}
+
+void *linux_pack_boxed_array(void *arr, size_t elem_size, size_t fixed_count,
+                             size_t *out_len) {
+  int32_t n = arr != NULL ? Moonbit_array_length(arr) : 0;
+  size_t count = fixed_count > 0 ? fixed_count : (size_t)(n > 0 ? n : 0);
+  if (out_len) *out_len = count;
+  if (count == 0 || elem_size == 0) return NULL;
+  uint8_t *buf = (uint8_t *)calloc(count, elem_size);
+  void **items = (void **)arr;
+  int32_t copy_n = (size_t)n < count ? n : (int32_t)count;
+  for (int32_t i = 0; i < copy_n; i++) {
+    void *raw = linux_unwrap_boxed(items[i]);
+    if (raw != NULL) {
+      memcpy(buf + (size_t)i * elem_size, raw, elem_size);
+    }
+  }
+  return buf;
+}
+
+void *linux_f32_array_to_mbt(const float *p, size_t n, int32_t transfer_full) {
+  if (p == NULL || n == 0) {
+    if (transfer_full && p != NULL) g_free((void *)p);
+    return moonbit_make_float_array_raw(0);
+  }
+  float *out = moonbit_make_float_array_raw((int32_t)n);
+  memcpy(out, p, n * sizeof(float));
+  if (transfer_full) g_free((void *)p);
+  return out;
+}
+
+void *linux_gtype_array_to_mbt(const size_t *p, size_t n,
+                               int32_t transfer_full) {
+  if (p == NULL || n == 0) {
+    if (transfer_full && p != NULL) g_free((void *)p);
+    return moonbit_make_int64_array_raw(0);
+  }
+  uint64_t *out = (uint64_t *)moonbit_make_int64_array_raw((int32_t)n);
+  for (size_t i = 0; i < n; i++) {
+    out[i] = (uint64_t)p[i];
+  }
+  if (transfer_full) g_free((void *)p);
+  return out;
+}
+
+void *linux_strv_n_to_mbt(const char *const *p, size_t n,
+                          int32_t transfer_mode) {
+  if (p == NULL || n == 0) {
+    return moonbit_make_ref_array_raw(0);
+  }
+  void **arr = moonbit_make_ref_array_raw((int32_t)n);
+  for (size_t i = 0; i < n; i++) {
+    arr[i] = linux_utf8_to_string_nonnull(p[i], 0);
+  }
+  if (transfer_mode == 2) g_strfreev((char **)p);
+  else if (transfer_mode == 1) g_free((void *)p);
+  return arr;
+}
+
+MOONBIT_FFI_EXPORT int32_t linux_boxed_is_a(void *wrapped, uint64_t type) {
+  void *b = linux_unwrap_boxed(wrapped);
+  if (b == NULL || type == 0) return 0;
+  return g_type_check_instance_is_a(b, (linux_gtype_t)type) ? 1 : 0;
 }
 
 static void *linux_null_boxed_handle = NULL;
@@ -1783,6 +1944,376 @@ MOONBIT_FFI_EXPORT void *linux_get_property_object(void *wrapped,
   return out;
 }
 
+static size_t linux_find_prop_value_type(void *obj, const char *name) {
+  if (obj == NULL || name == NULL) return 0;
+  void *g_class = *(void **)obj;
+  if (g_class == NULL) return 0;
+  void *pspec = g_object_class_find_property(g_class, name);
+  if (pspec == NULL) return 0;
+  /* GParamSpec.value_type is at offset 24 on LP64. */
+  return *(const size_t *)((const char *)pspec + 24);
+}
+
+static size_t linux_class_find_prop_value_type(size_t gtype, const char *name) {
+  void *klass = g_type_class_ref((linux_gtype_t)gtype);
+  if (klass == NULL) return 0;
+  void *pspec = g_object_class_find_property(klass, name);
+  size_t vt = pspec != NULL ? *(const size_t *)((const char *)pspec + 24) : 0;
+  g_type_class_unref(klass);
+  return vt;
+}
+
+LINUX_PROP_SCALAR(float, float, LINUX_G_TYPE_FLOAT, g_value_set_float,
+                  g_value_get_float, 0.0f)
+
+MOONBIT_FFI_EXPORT void linux_set_property_enum(void *wrapped,
+                                                moonbit_string_t name,
+                                                int32_t v) {
+  void *o = linux_unwrap_gobject(wrapped);
+  LINUX_PROP_NAME(n, n_buf, name)
+  size_t vt = linux_find_prop_value_type(o, n);
+  if (o != NULL && vt != 0) {
+    linux_value_t val = {{0, 0, 0}};
+    g_value_init(&val, vt);
+    g_value_set_enum(&val, v);
+    g_object_set_property(o, n, &val);
+    g_value_unset(&val);
+  }
+  LINUX_PROP_FREE(n, n_buf)
+}
+
+MOONBIT_FFI_EXPORT int32_t linux_get_property_enum(void *wrapped,
+                                                   moonbit_string_t name) {
+  void *o = linux_unwrap_gobject(wrapped);
+  char n_buf[128];
+  char *n = linux_string_to_utf8_buf(name, n_buf, sizeof(n_buf));
+  int32_t out = 0;
+  size_t vt = linux_find_prop_value_type(o, n);
+  if (o != NULL && n != NULL && vt != 0) {
+    linux_value_t val = {{0, 0, 0}};
+    g_value_init(&val, vt);
+    g_object_get_property(o, n, &val);
+    out = g_value_get_enum(&val);
+    g_value_unset(&val);
+  }
+  if (n != n_buf) free(n);
+  return out;
+}
+
+MOONBIT_FFI_EXPORT void linux_set_property_flags(void *wrapped,
+                                                 moonbit_string_t name,
+                                                 uint32_t v) {
+  void *o = linux_unwrap_gobject(wrapped);
+  LINUX_PROP_NAME(n, n_buf, name)
+  size_t vt = linux_find_prop_value_type(o, n);
+  if (o != NULL && vt != 0) {
+    linux_value_t val = {{0, 0, 0}};
+    g_value_init(&val, vt);
+    g_value_set_flags(&val, v);
+    g_object_set_property(o, n, &val);
+    g_value_unset(&val);
+  }
+  LINUX_PROP_FREE(n, n_buf)
+}
+
+MOONBIT_FFI_EXPORT uint32_t linux_get_property_flags(void *wrapped,
+                                                     moonbit_string_t name) {
+  void *o = linux_unwrap_gobject(wrapped);
+  char n_buf[128];
+  char *n = linux_string_to_utf8_buf(name, n_buf, sizeof(n_buf));
+  uint32_t out = 0;
+  size_t vt = linux_find_prop_value_type(o, n);
+  if (o != NULL && n != NULL && vt != 0) {
+    linux_value_t val = {{0, 0, 0}};
+    g_value_init(&val, vt);
+    g_object_get_property(o, n, &val);
+    out = g_value_get_flags(&val);
+    g_value_unset(&val);
+  }
+  if (n != n_buf) free(n);
+  return out;
+}
+
+MOONBIT_FFI_EXPORT void linux_set_property_boxed(void *wrapped,
+                                                 moonbit_string_t name,
+                                                 void *value_wrapped) {
+  void *o = linux_unwrap_gobject(wrapped);
+  LINUX_PROP_NAME(n, n_buf, name)
+  size_t vt = linux_find_prop_value_type(o, n);
+  if (o != NULL && vt != 0) {
+    linux_value_t val = {{0, 0, 0}};
+    g_value_init(&val, vt);
+    g_value_set_boxed(&val, linux_unwrap_boxed(value_wrapped));
+    g_object_set_property(o, n, &val);
+    g_value_unset(&val);
+  }
+  LINUX_PROP_FREE(n, n_buf)
+}
+
+MOONBIT_FFI_EXPORT void *linux_get_property_boxed(void *wrapped,
+                                                  moonbit_string_t name) {
+  void *o = linux_unwrap_gobject(wrapped);
+  char n_buf[128];
+  char *n = linux_string_to_utf8_buf(name, n_buf, sizeof(n_buf));
+  void *out = NULL;
+  size_t vt = linux_find_prop_value_type(o, n);
+  if (o != NULL && n != NULL && vt != 0) {
+    linux_value_t val = {{0, 0, 0}};
+    g_value_init(&val, vt);
+    g_object_get_property(o, n, &val);
+    void *dup = g_value_dup_boxed(&val);
+    out = linux_wrap_boxed(dup, vt, NULL, NULL, 1);
+    g_value_unset(&val);
+  }
+  if (n != n_buf) free(n);
+  return out;
+}
+
+MOONBIT_FFI_EXPORT void linux_set_property_variant(void *wrapped,
+                                                   moonbit_string_t name,
+                                                   void *value_wrapped) {
+  void *o = linux_unwrap_gobject(wrapped);
+  LINUX_PROP_NAME(n, n_buf, name)
+  if (o != NULL) {
+    linux_value_t val = {{0, 0, 0}};
+    g_value_init(&val, LINUX_G_TYPE_VARIANT);
+    g_value_set_variant(&val, linux_unwrap_boxed(value_wrapped));
+    g_object_set_property(o, n, &val);
+    g_value_unset(&val);
+  }
+  LINUX_PROP_FREE(n, n_buf)
+}
+
+MOONBIT_FFI_EXPORT void *linux_get_property_variant(void *wrapped,
+                                                    moonbit_string_t name) {
+  void *o = linux_unwrap_gobject(wrapped);
+  char n_buf[128];
+  char *n = linux_string_to_utf8_buf(name, n_buf, sizeof(n_buf));
+  void *out = NULL;
+  if (o != NULL && n != NULL) {
+    linux_value_t val = {{0, 0, 0}};
+    g_value_init(&val, LINUX_G_TYPE_VARIANT);
+    g_object_get_property(o, n, &val);
+    void *dup = g_value_dup_variant(&val);
+    out = linux_wrap_boxed(dup, 0, (void *)g_variant_ref_sink,
+                           (void *)g_variant_unref, 1);
+    g_value_unset(&val);
+  }
+  if (n != n_buf) free(n);
+  return out;
+}
+
+/* Construct-only / multi-property object construction (`g_object_new_with_properties`). */
+MOONBIT_FFI_EXPORT void *linux_object_new_with_properties(
+    uint64_t type, void *names_arr, int32_t *kinds, int64_t *ivals,
+    double *dvals, void *svals, void *objs, void *boxes) {
+  int32_t n = names_arr != NULL ? Moonbit_array_length(names_arr) : 0;
+  if (n <= 0) {
+    return linux_object_new(type);
+  }
+  moonbit_string_t *mnames = (moonbit_string_t *)names_arr;
+  moonbit_string_t *mstrs = (moonbit_string_t *)svals;
+  void **mobjs = (void **)objs;
+  void **mboxes = (void **)boxes;
+  const char **cnames = (const char **)calloc((size_t)n, sizeof(char *));
+  linux_value_t *vals = (linux_value_t *)calloc((size_t)n, sizeof(linux_value_t));
+  int32_t actual = 0;
+  for (int32_t i = 0; i < n; i++) {
+    char *cn = linux_string_to_utf8(mnames[i]);
+    if (cn == NULL) continue;
+    int32_t k = kinds[i];
+    size_t vt = 0;
+    if (k == 1) vt = LINUX_G_TYPE_STRING;
+    else if (k == 2) vt = LINUX_G_TYPE_INT;
+    else if (k == 3) vt = LINUX_G_TYPE_BOOLEAN;
+    else if (k == 4) vt = LINUX_G_TYPE_DOUBLE;
+    else if (k == 5) vt = LINUX_G_TYPE_INT64;
+    else if (k == 6) vt = 7 << 2; /* G_TYPE_UINT */
+    else if (k == 7) vt = LINUX_G_TYPE_FLOAT;
+    else if (k == 8) vt = linux_class_find_prop_value_type((size_t)type, cn);
+    else if (k == 9 || k == 10 || k == 11) vt = linux_class_find_prop_value_type((size_t)type, cn);
+    else if (k == 12) vt = LINUX_G_TYPE_VARIANT;
+    if (k == 8 && vt == 0) vt = LINUX_G_TYPE_OBJECT;
+    if (vt == 0) {
+      free(cn);
+      continue;
+    }
+    cnames[actual] = cn;
+    g_value_init(&vals[actual], vt);
+    if (k == 1) {
+      char *sv = linux_string_to_utf8(mstrs[i]);
+      g_value_set_string(&vals[actual], sv);
+      free(sv);
+    } else if (k == 2) {
+      g_value_set_int(&vals[actual], (int32_t)ivals[i]);
+    } else if (k == 3) {
+      g_value_set_boolean(&vals[actual], ivals[i] != 0 ? 1 : 0);
+    } else if (k == 4) {
+      g_value_set_double(&vals[actual], dvals[i]);
+    } else if (k == 5) {
+      g_value_set_int64(&vals[actual], ivals[i]);
+    } else if (k == 6) {
+      g_value_set_uint(&vals[actual], (uint32_t)ivals[i]);
+    } else if (k == 7) {
+      g_value_set_float(&vals[actual], (float)dvals[i]);
+    } else if (k == 8) {
+      g_value_set_object(&vals[actual], linux_unwrap_gobject(mobjs[i]));
+    } else if (k == 9) {
+      g_value_set_boxed(&vals[actual], linux_unwrap_boxed(mboxes[i]));
+    } else if (k == 10) {
+      g_value_set_enum(&vals[actual], (int32_t)ivals[i]);
+    } else if (k == 11) {
+      g_value_set_flags(&vals[actual], (uint32_t)ivals[i]);
+    } else if (k == 12) {
+      g_value_set_variant(&vals[actual], linux_unwrap_boxed(mboxes[i]));
+    }
+    actual++;
+  }
+  void *o = NULL;
+  {
+    LINUX_GIL_RELEASE_SCOPE;
+    o = g_object_new_with_properties((linux_gtype_t)type, (unsigned)actual,
+                                     cnames, vals);
+  }
+  for (int32_t i = 0; i < actual; i++) {
+    g_value_unset(&vals[i]);
+    free((void *)cnames[i]);
+  }
+  free(cnames);
+  free(vals);
+  return linux_wrap_gobject_full(o);
+}
+
+MOONBIT_FFI_EXPORT void *linux_object_new_with_gvalues(uint64_t type,
+                                                       void *names_arr,
+                                                       void *gvals_arr) {
+  int32_t n = names_arr != NULL ? Moonbit_array_length(names_arr) : 0;
+  if (n <= 0 || gvals_arr == NULL) {
+    return linux_object_new(type);
+  }
+  moonbit_string_t *mnames = (moonbit_string_t *)names_arr;
+  void **mgvals = (void **)gvals_arr;
+  const char **cnames = (const char **)calloc((size_t)n, sizeof(char *));
+  linux_value_t *vals =
+      (linux_value_t *)calloc((size_t)n, sizeof(linux_value_t));
+  int32_t actual = 0;
+  for (int32_t i = 0; i < n; i++) {
+    char *cn = linux_string_to_utf8(mnames[i]);
+    const void *src = linux_unwrap_boxed(mgvals[i]);
+    if (cn == NULL || src == NULL) {
+      free(cn);
+      continue;
+    }
+    size_t vt = *(const size_t *)src;
+    if (vt == 0) {
+      free(cn);
+      continue;
+    }
+    cnames[actual] = cn;
+    g_value_init(&vals[actual], vt);
+    g_value_copy(src, &vals[actual]);
+    actual++;
+  }
+  void *o = NULL;
+  {
+    LINUX_GIL_RELEASE_SCOPE;
+    o = g_object_new_with_properties((linux_gtype_t)type, (unsigned)actual,
+                                     cnames, vals);
+  }
+  for (int32_t i = 0; i < actual; i++) {
+    g_value_unset(&vals[i]);
+    free((void *)cnames[i]);
+  }
+  free(cnames);
+  free(vals);
+  return linux_wrap_gobject_full(o);
+}
+
+/* GValue & GClosure helpers. */
+MOONBIT_FFI_EXPORT void *linux_gvalue_new(uint64_t gtype) {
+  linux_value_t *v = (linux_value_t *)g_malloc0(sizeof(linux_value_t));
+  if (gtype != 0) {
+    g_value_init(v, (linux_gtype_t)gtype);
+  }
+  return linux_wrap_boxed(v, g_value_get_type(), NULL, NULL, 1);
+}
+
+MOONBIT_FFI_EXPORT void *linux_gvalue_get_boxed(void *wrapped) {
+  void *v = linux_unwrap_boxed(wrapped);
+  if (v == NULL) return NULL;
+  size_t vt = *(const size_t *)v;
+  void *ptr = g_value_get_boxed(v);
+  return linux_wrap_boxed(ptr, vt, NULL, NULL, 0);
+}
+
+MOONBIT_FFI_EXPORT void *linux_gvalue_dup_boxed(void *wrapped) {
+  void *v = linux_unwrap_boxed(wrapped);
+  if (v == NULL) return NULL;
+  size_t vt = *(const size_t *)v;
+  void *ptr = g_value_dup_boxed(v);
+  return linux_wrap_boxed(ptr, vt, NULL, NULL, 1);
+}
+
+MOONBIT_FFI_EXPORT void linux_gvalue_set_boxed(void *wrapped, void *box_wrapped) {
+  void *v = linux_unwrap_boxed(wrapped);
+  if (v != NULL) {
+    g_value_set_boxed(v, linux_unwrap_boxed(box_wrapped));
+  }
+}
+
+static void linux_gclosure_marshal(void *closure, void *return_value,
+                                   unsigned n_param_values,
+                                   const void *param_values,
+                                   void *invocation_hint, void *marshal_data) {
+  (void)closure;
+  (void)invocation_hint;
+  (void)marshal_data;
+  /* GClosure.data is at offset 16 (after ref/flags/marshal) — wait: pass cb as marshal_data or read GClosure.data */
+  void *cb_ptr = *(void **)((char *)closure + 16);
+  linux_cb *cb = (linux_cb *)cb_ptr;
+  if (cb == NULL || cb->closure == NULL) return;
+  LINUX_GIL_HOLD_SCOPE;
+  size_t gv_gt = g_value_get_type();
+  void **arr = moonbit_make_ref_array_raw((int32_t)n_param_values);
+  const char *pv = (const char *)param_values;
+  for (unsigned i = 0; i < n_param_values; i++) {
+    void *copy = g_malloc0(sizeof(linux_value_t));
+    const void *src = (const void *)(pv + (size_t)i * sizeof(linux_value_t));
+    size_t vt = *(const size_t *)src;
+    if (vt != 0) {
+      g_value_init(copy, vt);
+      g_value_copy(src, copy);
+    }
+    arr[i] = linux_wrap_boxed(copy, gv_gt, NULL, NULL, 1);
+  }
+  moonbit_incref(cb->closure);
+  void *ret_wrapped = ((void *(*)(void *, void *))cb->invoke)(cb->closure, arr);
+  moonbit_decref(cb->closure);
+  if (return_value != NULL && ret_wrapped != NULL) {
+    void *rv = linux_unwrap_boxed(ret_wrapped);
+    if (rv != NULL) {
+      g_value_copy(rv, return_value);
+    }
+  }
+  if (ret_wrapped != NULL) {
+    moonbit_decref(ret_wrapped);
+  }
+}
+
+static void linux_gclosure_finalize(void *notify_data, void *closure) {
+  (void)closure;
+  linux_cb_destroy_notify(notify_data);
+}
+
+MOONBIT_FFI_EXPORT void *linux_closure_new(void *invoke, void *closure,
+                                           size_t closure_gtype) {
+  linux_cb *cb = linux_cb_new(invoke, closure);
+  void *gc = g_closure_new_simple(32, cb);
+  g_closure_set_marshal(gc, (void *)linux_gclosure_marshal);
+  g_closure_add_finalize_notifier(gc, cb, linux_gclosure_finalize);
+  return linux_wrap_boxed(gc, closure_gtype, NULL, NULL, 1);
+}
+
 /* --- String helpers exposed to MoonBit ---------------------------------- */
 
 /* UTF-8 bytes of `s` (no trailing NUL). Empty Bytes for the `None` sentinel. */
@@ -2249,11 +2780,35 @@ void linux_value_set_string_val(void *gvalue, const char *s) {
 void linux_value_set_int_val(void *gvalue, int32_t v) {
   g_value_set_int(gvalue, v);
 }
+void linux_value_set_int64_val(void *gvalue, int64_t v) {
+  g_value_set_int64(gvalue, v);
+}
+void linux_value_set_uint_val(void *gvalue, uint32_t v) {
+  g_value_set_uint(gvalue, v);
+}
 void linux_value_set_bool_val(void *gvalue, int32_t v) {
   g_value_set_boolean(gvalue, v ? 1 : 0);
 }
+void linux_value_set_float_val(void *gvalue, float v) {
+  g_value_set_float(gvalue, v);
+}
 void linux_value_set_double_val(void *gvalue, double v) {
   g_value_set_double(gvalue, v);
+}
+void linux_value_set_object_val(void *gvalue, void *obj) {
+  g_value_set_object(gvalue, obj);
+}
+void linux_value_set_boxed_val(void *gvalue, const void *boxed) {
+  g_value_set_boxed(gvalue, boxed);
+}
+void linux_value_set_enum_val(void *gvalue, int32_t v) {
+  g_value_set_enum(gvalue, v);
+}
+void linux_value_set_flags_val(void *gvalue, uint32_t v) {
+  g_value_set_flags(gvalue, v);
+}
+void linux_value_set_variant_val(void *gvalue, void *variant) {
+  g_value_set_variant(gvalue, variant);
 }
 const char *linux_value_get_string_val(const void *gvalue) {
   return g_value_get_string(gvalue);
@@ -2261,11 +2816,74 @@ const char *linux_value_get_string_val(const void *gvalue) {
 int32_t linux_value_get_int_val(const void *gvalue) {
   return g_value_get_int(gvalue);
 }
+int64_t linux_value_get_int64_val(const void *gvalue) {
+  return g_value_get_int64(gvalue);
+}
+uint32_t linux_value_get_uint_val(const void *gvalue) {
+  return g_value_get_uint(gvalue);
+}
 int32_t linux_value_get_bool_val(const void *gvalue) {
   return g_value_get_boolean(gvalue) ? 1 : 0;
 }
+float linux_value_get_float_val(const void *gvalue) {
+  return g_value_get_float(gvalue);
+}
 double linux_value_get_double_val(const void *gvalue) {
   return g_value_get_double(gvalue);
+}
+void *linux_value_get_object_val(const void *gvalue) {
+  return g_value_get_object(gvalue);
+}
+void *linux_value_get_boxed_val(const void *gvalue) {
+  return g_value_get_boxed(gvalue);
+}
+int32_t linux_value_get_enum_val(const void *gvalue) {
+  return g_value_get_enum(gvalue);
+}
+uint32_t linux_value_get_flags_val(const void *gvalue) {
+  return g_value_get_flags(gvalue);
+}
+void *linux_value_get_variant_val(const void *gvalue) {
+  return g_value_get_variant(gvalue);
+}
+
+MOONBIT_FFI_EXPORT void linux_signal_emit_gvalues(void *wrapped,
+                                                  moonbit_string_t name,
+                                                  void *params_arr,
+                                                  void *ret_gval_wrapped) {
+  void *obj = linux_unwrap_gobject(wrapped);
+  char n_buf[128];
+  char *n = linux_string_to_utf8_buf(name, n_buf, sizeof(n_buf));
+  if (obj != NULL && n != NULL) {
+    size_t gt = ((const size_t **)obj)[0][0];
+    unsigned sig_id = g_signal_lookup(n, (linux_gtype_t)gt);
+    if (sig_id != 0) {
+      int32_t np = params_arr != NULL ? Moonbit_array_length(params_arr) : 0;
+      void **pboxes = (void **)params_arr;
+      linux_value_t *args = (linux_value_t *)calloc((size_t)(np + 1), sizeof(linux_value_t));
+      g_value_init(&args[0], (linux_gtype_t)gt);
+      g_value_set_object(&args[0], obj);
+      for (int32_t i = 0; i < np; i++) {
+        void *pv = linux_unwrap_boxed(pboxes[i]);
+        if (pv != NULL && *(const size_t *)pv != 0) {
+          g_value_init(&args[i + 1], *(const size_t *)pv);
+          g_value_copy(pv, &args[i + 1]);
+        }
+      }
+      void *rv = linux_unwrap_boxed(ret_gval_wrapped);
+      {
+        LINUX_GIL_RELEASE_SCOPE;
+        g_signal_emitv(args, sig_id, 0, rv);
+      }
+      for (int32_t i = 0; i <= np; i++) {
+        if (*(const size_t *)&args[i] != 0) {
+          g_value_unset(&args[i]);
+        }
+      }
+      free(args);
+    }
+  }
+  if (n != n_buf) free(n);
 }
 
 /* --- NativeAsyncStream (thread-safe C MPSC queue -> MoonBit async) ------ */

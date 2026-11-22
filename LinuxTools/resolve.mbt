@@ -21,6 +21,9 @@ pub(all) enum MbtTypeKind {
   TString(Bool) // true = filename (same UTF-8 marshaling on Linux)
   TStrv // NULL-terminated UTF-8 char** <-> Array[String]
   TBytes // (ptr, len) binary buffer <-> MoonBit Bytes
+  TArray(MbtTypeKind, Int?, Int) // (elem_ty, fixed_size, elem_struct_size) -> Array[T] (in)
+  TMutByteBuf // writable guint8* buffer without length param -> FixedArray[Byte]
+  TRetArray(MbtTypeKind, Int, String) // (elem_ty, len_c_pos, transfer) -> Array[T] (return)
   TGList(Bool, MbtTypeKind) // (is_slist, elem_ty) -> Array[T] (return only)
   TGObject(String, String) // (pkg, name)
   TBoxed(String, String, String, String, String) // (pkg, name, get_type_fn, copy_fn, free_fn)
@@ -56,7 +59,7 @@ pub struct ResolvedCallbackParam {
 pub(all) enum OutParamKind {
   OutScalar(ResolvedParam)
   OutPtr(ResolvedParam)
-  OutStruct(ResolvedParam, String, Array[(String, MbtTypeKind)])
+  OutStruct(ResolvedParam, String, Int)
 }
 
 ///|
@@ -145,6 +148,10 @@ pub struct ResolvedRecord {
   copy_fn : String
   free_fn : String
   is_fundamental : Bool
+  struct_size : Int
+  parent_fundamental : (String, String)?
+  ancestors : Array[(String, String)]
+  has_subtypes : Bool
   doc : String
   fields : Array[ResolvedRecordField]
   constructors : Array[ResolvedCallable]
@@ -554,7 +561,191 @@ fn GirWorld::fundamental_ref_unref(
 }
 
 ///|
-/// Resolve copy/free functions for a record (explicit config > methods > GType).
+fn align_up(off : Int, align : Int) -> Int {
+  if align <= 1 {
+    off
+  } else {
+    (off + align - 1) / align * align
+  }
+}
+
+///|
+fn field_type_c_layout(
+  world : GirWorld,
+  cur_ns : String,
+  tref : GirTypeRef,
+  depth : Int,
+) -> (Int, Int)? {
+  if depth > 12 {
+    return None
+  }
+  if tref.is_array {
+    match tref.fixed_size {
+      Some(fs) if fs > 0 => {
+        match tref.elem {
+          Some(el) =>
+            match field_type_c_layout(world, cur_ns, el, depth + 1) {
+              Some((sz, al)) => return Some((sz * fs, al))
+              None => return None
+            }
+          None => return None
+        }
+      }
+      _ => return Some((8, 8))
+    }
+  }
+  if is_pointer_c_type(tref.c_type) {
+    return Some((8, 8))
+  }
+  match tref.name {
+    "gboolean" | "gint" | "guint" | "gint32" | "guint32" | "gunichar" | "gfloat" =>
+      return Some((4, 4))
+    "gint8" | "guint8" | "gchar" | "guchar" => return Some((1, 1))
+    "gint16" | "guint16" | "gshort" | "gushort" => return Some((2, 2))
+    "gint64" | "guint64" | "glong" | "gulong" | "gssize" | "gsize" |
+    "gintptr" | "guintptr" | "GType" | "gdouble" | "utf8" | "filename" |
+    "gpointer" | "gconstpointer" => return Some((8, 8))
+    _ => ()
+  }
+  let (tns, tname) = split_qname(cur_ns, tref.name)
+  match world.enums.get(tns) {
+    Some(em) => if em.contains(tname) { return Some((4, 4)) }
+    None => ()
+  }
+  match world.aliases.get(tns) {
+    Some(am) =>
+      match am.get(tname) {
+        Some(target) => return field_type_c_layout(world, tns, target, depth + 1)
+        None => ()
+      }
+    None => ()
+  }
+  match world.records.get(tns) {
+    Some(rm) =>
+      match rm.get(tname) {
+        Some(rec) => return record_c_layout(world, tns, rec, depth + 1)
+        None => ()
+      }
+    None => ()
+  }
+  None
+}
+
+///|
+fn gir_field_c_layout(
+  world : GirWorld,
+  cur_ns : String,
+  fld : GirField,
+  depth : Int,
+) -> (Int, Int)? {
+  if fld.has_bits {
+    return None
+  }
+  if fld.is_callback {
+    return Some((8, 8))
+  }
+  field_type_c_layout(world, cur_ns, fld.type_ref, depth)
+}
+
+///|
+fn record_c_layout(
+  world : GirWorld,
+  cur_ns : String,
+  rec : GirRecord,
+  depth : Int,
+) -> (Int, Int)? {
+  if depth > 12 {
+    return None
+  }
+  if rec.c_type == "graphene_simd4f_t" {
+    return Some((16, 16))
+  }
+  if rec.c_type == "graphene_simd4x4f_t" {
+    return Some((64, 16))
+  }
+  if rec.name == "_Value__data__union" {
+    return Some((8, 8))
+  }
+  if rec.opaque_flag || rec.disguised || (rec.fields.is_empty() && rec.unions.is_empty()) {
+    return None
+  }
+  let mut off = 0
+  let mut max_al = 1
+  for fld in rec.fields {
+    match gir_field_c_layout(world, cur_ns, fld, depth + 1) {
+      Some((sz, al)) => {
+        off = align_up(off, al) + sz
+        if al > max_al {
+          max_al = al
+        }
+      }
+      None => return None
+    }
+  }
+  for un in rec.unions {
+    let mut u_sz = 0
+    let mut u_al = 1
+    for uf in un.fields {
+      match gir_field_c_layout(world, cur_ns, uf, depth + 1) {
+        Some((sz, al)) => {
+          if sz > u_sz { u_sz = sz }
+          if al > u_al { u_al = al }
+        }
+        None => return None
+      }
+    }
+    for sub_flds in un.subrecords {
+      let mut s_off = 0
+      let mut s_al = 1
+      for sf in sub_flds {
+        match gir_field_c_layout(world, cur_ns, sf, depth + 1) {
+          Some((sz, al)) => {
+            s_off = align_up(s_off, al) + sz
+            if al > s_al { s_al = al }
+          }
+          None => return None
+        }
+      }
+      let s_tot = align_up(s_off, s_al)
+      if s_tot > u_sz { u_sz = s_tot }
+      if s_al > u_al { u_al = s_al }
+    }
+    if u_sz > 0 {
+      let aligned_u_sz = align_up(u_sz, u_al)
+      off = align_up(off, u_al) + aligned_u_sz
+      if u_al > max_al {
+        max_al = u_al
+      }
+    }
+  }
+  let total = align_up(off, max_al)
+  if total <= 0 {
+    None
+  } else {
+    Some((total, max_al))
+  }
+}
+
+///|
+fn is_plain_value_struct_eligible(rec : GirRecord) -> Bool {
+  if !rec.glib_is_gtype_struct_for.is_empty() || rec.disguised || rec.opaque_flag {
+    return false
+  }
+  match rec.name {
+    "Mutex" | "RecMutex" | "RWLock" | "Cond" | "Private" | "Once" | "HookList" =>
+      return false
+    _ => ()
+  }
+  for fld in rec.fields {
+    if fld.is_callback {
+      return false
+    }
+  }
+  true
+}
+
+///|
+/// Resolve copy/free functions for a record (explicit config > methods > GType > plain value struct).
 fn resolve_record_ops(
   world : GirWorld,
   ns : String,
@@ -585,6 +776,11 @@ fn resolve_record_ops(
   }
   if !gt.is_empty() || (!copy_fn.is_empty() && !free_fn.is_empty()) {
     Some((gt, copy_fn, free_fn))
+  } else if is_plain_value_struct_eligible(rec) {
+    match record_c_layout(world, ns, rec, 0) {
+      Some((sz, _)) => Some(("", "__memcopy__:\{sz}", "g_free"))
+      None => None
+    }
   } else {
     None
   }
@@ -602,6 +798,7 @@ fn resolve_type(
   tref : GirTypeRef,
   allowed_pkgs : Map[String, Bool],
   depth : Int,
+  allow_by_value? : Bool = false,
 ) -> Result[MbtTypeKind, String] {
   if depth > 12 {
     return Err("alias cycle")
@@ -766,10 +963,11 @@ fn resolve_type(
           if rec.deprecated && world.skip_deprecated_for(tns, rec.name) {
             return Err("deprecated record \{tns}.\{tname}")
           }
-          if !rec.glib_is_gtype_struct_for.is_empty() || rec.disguised {
+          if !rec.glib_is_gtype_struct_for.is_empty() ||
+              (rec.disguised && (rec.glib_get_type.is_empty() || rec.glib_get_type == "intern")) {
             return Err("disguised/class record \{tns}.\{tname}")
           }
-          if !is_pointer_c_type(tref.c_type) && !tref.c_type.is_empty() {
+          if !allow_by_value && !is_pointer_c_type(tref.c_type) && !tref.c_type.is_empty() {
             return Err("by-value struct \{tref.c_type} not yet supported")
           }
           match resolve_record_ops(world, tns, rec) {
@@ -1016,78 +1214,36 @@ fn has_sub(s : String, pat : String) -> Bool {
 }
 
 ///|
-fn is_scalar_field_ty(ty : MbtTypeKind) -> Bool {
-  match ty {
-    TBool | TI8 | TI16 | TI32 | TI64 | TU8 | TU16 | TU32 | TU64 | TF32 | TF64 =>
-      true
-    _ => false
-  }
-}
-
-///|
-fn flatten_boxed_fields(
-  world : GirWorld,
-  cur_ns : String,
-  tname : String,
-  allowed_pkgs : Map[String, Bool],
-  prefix : String,
-  depth : Int,
-  out_fields : Array[(String, MbtTypeKind)],
-) -> String? {
-  if depth > 4 {
-    return None
-  }
-  let (tns, name) = split_qname(cur_ns, tname)
-  let rec = match world.records.get(tns) {
-    Some(rm) =>
-      match rm.get(name) {
-        Some(r) => r
-        None => return None
-      }
-    None => return None
-  }
-  if rec.opaque_flag || rec.fields.is_empty() {
-    return None
-  }
-  for fld in rec.fields {
-    if fld.is_private {
-      return None
-    }
-    let fn_n = prefix + to_snake_case(fld.name)
-    match resolve_type(world, tns, fld.type_ref, allowed_pkgs, 0) {
-      Ok(fty) =>
-        if is_scalar_field_ty(fty) {
-          out_fields.push((fn_n, fty))
-        } else {
-          return None
-        }
-      Err(_) => {
-        if !fld.type_ref.name.is_empty() && !is_pointer_c_type(fld.type_ref.c_type) {
-          match flatten_boxed_fields(world, tns, fld.type_ref.name, allowed_pkgs, fn_n + "_", depth + 1, out_fields) {
-            Some(_) => ()
-            None => return None
-          }
-        } else {
-          return None
-        }
-      }
-    }
-  }
-  let gt = if rec.glib_get_type == "intern" { "" } else { rec.glib_get_type }
-  if gt.is_empty() {
-    None
-  } else {
-    Some(gt)
-  }
-}
-
-///|
 fn resolve_return_type(
   world : GirWorld,
   cur_ns : String,
   tref : GirTypeRef,
   allowed_pkgs : Map[String, Bool],
+  c_opt? : GirCallable? = None,
 ) -> Result[MbtTypeKind, String] {
+  if tref.is_array {
+    match (c_opt, tref.array_len_param) {
+      (Some(c), Some(len_idx)) if len_idx >= 0 && len_idx < c.params.length() => {
+        let lp = c.params[len_idx]
+        if lp.direction == "out" {
+          match tref.elem {
+            Some(el) =>
+              if el.name == "utf8" || el.name == "filename" {
+                return Ok(TRetArray(TString(el.name == "filename"), len_idx, ""))
+              } else {
+                match resolve_type(world, cur_ns, el, allowed_pkgs, 0) {
+                  Ok(TF32) => return Ok(TRetArray(TF32, len_idx, ""))
+                  Ok(TGType) => return Ok(TRetArray(TGType, len_idx, ""))
+                  _ => ()
+                }
+              }
+            None => ()
+          }
+        }
+      }
+      _ => ()
+    }
+  }
   if !tref.is_array {
     let (tns, tname) = split_qname(cur_ns, tref.name)
     if tns == "GLib" && (tname == "List" || tname == "SList") && allowed_pkgs.contains("GLib") {
@@ -1104,6 +1260,111 @@ fn resolve_return_type(
     }
   }
   resolve_type(world, cur_ns, tref, allowed_pkgs, 0)
+}
+
+///|
+fn resolve_boxed_elem_struct_size(
+  world : GirWorld,
+  cur_ns : String,
+  tref : GirTypeRef,
+) -> Int? {
+  if tref.c_type.contains("**") {
+    return None
+  }
+  let (tns, tname) = split_qname(cur_ns, tref.name)
+  match world.records.get(tns) {
+    Some(rm) =>
+      match rm.get(tname) {
+        Some(rec) =>
+          match record_c_layout(world, tns, rec, 0) {
+            Some((sz, _)) => Some(sz)
+            None => None
+          }
+        None => None
+      }
+    None => None
+  }
+}
+
+///|
+fn is_supported_array_param(
+  world : GirWorld,
+  cur_ns : String,
+  c : GirCallable,
+  idx : Int,
+  allowed_pkgs : Map[String, Bool],
+) -> (MbtTypeKind, Int?, MbtTypeKind)? {
+  let p = c.params[idx]
+  if !p.type_ref.is_array || p.direction != "in" {
+    return None
+  }
+  let el = match p.type_ref.elem {
+    Some(e) => e
+    None => return None
+  }
+  // Writable raw byte buffer without length parameter (e.g. Gdk.Texture::download)
+  if p.type_ref.array_len_param is None &&
+      p.type_ref.fixed_size is None &&
+      !p.type_ref.zero_terminated &&
+      !p.nullable &&
+      (el.name == "guint8" || el.name == "guchar") &&
+      (p.type_ref.c_type == "guchar*" || p.type_ref.c_type == "guint8*") {
+    return Some((TMutByteBuf, None, TUnit))
+  }
+  let len_info : (Int, MbtTypeKind)? = match p.type_ref.array_len_param {
+    Some(k) if k >= 0 && k < c.params.length() && k != idx => {
+      let lp = c.params[k]
+      if lp.direction != "in" || lp.nullable {
+        return None
+      }
+      match resolve_type(world, cur_ns, lp.type_ref, allowed_pkgs, 0) {
+        Ok(TI32) | Ok(TU32) | Ok(TI64) | Ok(TU64) as ok_lt =>
+          match ok_lt {
+            Ok(lt) => Some((k, lt))
+            Err(_) => return None
+          }
+        _ => return None
+      }
+    }
+    Some(_) => return None
+    None => None
+  }
+  let fixed_sz = p.type_ref.fixed_size
+  if len_info is None && fixed_sz is None {
+    return None
+  }
+  // Length-paired string array (e.g. Gdk.ContentFormats::new)
+  if (el.name == "utf8" || el.name == "filename") && !p.type_ref.c_type.contains("***") {
+    match len_info {
+      Some((k, lt)) => return Some((TStrv, Some(k), lt))
+      None => return None
+    }
+  }
+  let el_ty = match resolve_type(world, cur_ns, el, allowed_pkgs, 0, allow_by_value=true) {
+    Ok(t) => t
+    Err(_) => return None
+  }
+  let allow_elem = match el_ty {
+    TF32 | TF64 | TI32 | TU32 | TGType | TEnum(_, _) | TBitfield(_, _) => true
+    TGObject(_, _) => !p.nullable || len_info is Some(_)
+    TBoxed(_, _, _, _, _) =>
+      match resolve_boxed_elem_struct_size(world, cur_ns, el) {
+        Some(sz) =>
+          match len_info {
+            Some((k, lt)) => return Some((TArray(el_ty, fixed_sz, sz), Some(k), lt))
+            None => return Some((TArray(el_ty, fixed_sz, sz), None, TUnit))
+          }
+        None => false
+      }
+    _ => false
+  }
+  if !allow_elem {
+    return None
+  }
+  match len_info {
+    Some((k, lt)) => Some((TArray(el_ty, fixed_sz, 0), Some(k), lt))
+    None => Some((TArray(el_ty, fixed_sz, 0), None, TUnit))
+  }
 }
 
 ///|
@@ -1268,7 +1529,7 @@ fn is_safe_nogil(
     return false
   }
   for p in params {
-    if p.ty is TStrv || p.ty is TBytes {
+    if p.ty is TStrv || p.ty is TBytes || p.ty is TArray(_, _, _) || p.ty is TMutByteBuf {
       return false
     }
   }
@@ -1362,15 +1623,29 @@ fn resolve_callable(
     return Err("not in allowlist")
   }
   let self_transfer_full = c.instance_transfer == "full"
-  if self_transfer_full && self_boxed_copy.is_empty() {
+  if self_transfer_full && !is_gobject && self_boxed_copy.is_empty() {
     return Err("transfer-full instance parameter")
   }
 
   let consumed : Map[Int, Bool] = Map([])
   let bytes_len_map : Map[Int, (Int, MbtTypeKind)] = Map([])
+  let array_param_map : Map[Int, (MbtTypeKind, Int?, MbtTypeKind)] = Map([])
   let mut cb_param : ResolvedCallbackParam? = None
 
-  // Pre-scan for (buffer, len) byte pairs and notified/call callbacks
+  // Pre-scan for return-value length out param
+  if c.ret.type_ref.is_array {
+    match c.ret.type_ref.array_len_param {
+      Some(li) if li >= 0 && li < c.params.length() && c.params[li].direction == "out" =>
+        match resolve_return_type(world, cur_ns, c.ret.type_ref, allowed_pkgs, c_opt=Some(c)) {
+          Ok(TRetArray(_, _, _)) => consumed.set(li, true)
+          _ => ()
+        }
+      _ => ()
+    }
+  }
+
+  let arr_len_consumed : Map[Int, Bool] = Map([])
+  // Pre-scan for (buffer, len) byte pairs, arrays, and notified/call callbacks
   for idx in 0..<c.params.length() {
     if consumed.contains(idx) {
       continue
@@ -1397,6 +1672,21 @@ fn resolve_callable(
         if !consumed.contains(len_idx) {
           consumed.set(len_idx, true)
           bytes_len_map.set(idx, (len_idx, len_ty))
+          continue
+        }
+      }
+      None => ()
+    }
+    match is_supported_array_param(world, cur_ns, c, idx, allowed_pkgs) {
+      Some((arr_ty, opt_len_idx, len_ty)) => {
+        match opt_len_idx {
+          Some(li) =>
+            if !consumed.contains(li) || arr_len_consumed.contains(li) {
+              consumed.set(li, true)
+              arr_len_consumed.set(li, true)
+              array_param_map.set(idx, (arr_ty, Some(li), len_ty))
+            }
+          None => array_param_map.set(idx, (arr_ty, None, len_ty))
         }
       }
       None => ()
@@ -1406,7 +1696,6 @@ fn resolve_callable(
   let rparams : Array[ResolvedParam] = []
   let seen_names : Map[String, Int] = Map([])
   let out_params : Array[OutParamKind] = []
-  let mut seen_out = false
 
   for idx in 0..<c.params.length() {
     if consumed.contains(idx) {
@@ -1417,17 +1706,24 @@ fn resolve_callable(
       if c.throws || cb_param is Some(_) {
         return Err("out/inout param '\{p.name}'")
       }
-      seen_out = true
       let oty = match resolve_type(world, cur_ns, p.type_ref, allowed_pkgs, 0) {
         Ok(t) => t
         Err(e) => return Err("out param '\{p.name}': \{e}")
       }
       if p.caller_allocates {
         match oty {
-          TBoxed(_, _, gt, _, _) if !gt.is_empty() => {
-            let flds : Array[(String, MbtTypeKind)] = []
-            match flatten_boxed_fields(world, cur_ns, p.type_ref.name, allowed_pkgs, "", 0, flds) {
-              Some(flat_gt) => {
+          TBoxed(_, _, gt, copy_fn, _) if !gt.is_empty() || !copy_fn.is_empty() => {
+            let (rtns, rname) = split_qname(cur_ns, p.type_ref.name)
+            let sz_opt = match world.records.get(rtns) {
+              Some(rm) =>
+                match rm.get(rname) {
+                  Some(rec) => record_c_layout(world, rtns, rec, 0)
+                  None => None
+                }
+              None => None
+            }
+            match sz_opt {
+              Some((sz, _)) =>
                 out_params.push(OutStruct({
                   name: to_snake_case(p.name),
                   ty: oty,
@@ -1437,8 +1733,7 @@ fn resolve_callable(
                   c_pos: idx,
                   bytes_len_pos: None,
                   bytes_len_ty: TUnit,
-                }, flat_gt, flds))
-              }
+                }, gt, sz))
               None => return Err("out/inout param '\{p.name}'")
             }
           }
@@ -1469,24 +1764,26 @@ fn resolve_callable(
       }
       continue
     }
-    if seen_out {
-      return Err("in param after out param '\{p.name}'")
-    }
     if p.direction != "in" {
       return Err("out/inout param '\{p.name}'")
     }
     let (ty, len_pos_opt, len_ty_val) = match bytes_len_map.get(idx) {
       Some((lp, lt)) => (TBytes, Some(lp), lt)
       None =>
-        match resolve_type(world, cur_ns, p.type_ref, allowed_pkgs, 0) {
-          Ok(t) => (t, None, TUnit)
-          Err(e) => return Err("param '\{p.name}': \{e}")
+        match array_param_map.get(idx) {
+          Some((aty, lp_opt, lt)) => (aty, lp_opt, lt)
+          None =>
+            match resolve_type(world, cur_ns, p.type_ref, allowed_pkgs, 0) {
+              Ok(t) => (t, None, TUnit)
+              Err(e) => return Err("param '\{p.name}': \{e}")
+            }
         }
     }
     if p.transfer == "full" {
       let allow_full = match ty {
         TGObject(_, _) => true
         TBoxed(_, _, _, copy_fn, _) => !copy_fn.is_empty()
+        TArray(TGObject(_, _), _, _) => true
         _ => false
       }
       if !allow_full {
@@ -1495,7 +1792,8 @@ fn resolve_callable(
     }
     match ty {
       TUnit => return Err("void param '\{p.name}'")
-      TString(_) | TStrv | TGObject(_, _) | TBoxed(_, _, _, _, _) | TBytes => ()
+      TString(_) | TStrv | TBytes | TArray(_, _, _) | TGObject(_, _) | TBoxed(_, _, _, _, _) => ()
+      TMutByteBuf => ()
       _ =>
         if p.nullable {
           return Err("nullable primitive param '\{p.name}'")
@@ -1537,13 +1835,13 @@ fn resolve_callable(
 
   let raw_ret_ty = match allow_override_ret {
     Some(override_ty) =>
-      match resolve_return_type(world, cur_ns, c.ret.type_ref, allowed_pkgs) {
+      match resolve_return_type(world, cur_ns, c.ret.type_ref, allowed_pkgs, c_opt=Some(c)) {
         Ok(TGObject(_, _)) => override_ty
         Ok(t) => t
         Err(e) => return Err("return: \{e}")
       }
     None =>
-      match resolve_return_type(world, cur_ns, c.ret.type_ref, allowed_pkgs) {
+      match resolve_return_type(world, cur_ns, c.ret.type_ref, allowed_pkgs, c_opt=Some(c)) {
         Ok(t) => t
         Err(e) => return Err("return: \{e}")
       }
@@ -1552,36 +1850,32 @@ fn resolve_callable(
   let (ret_ty, ret_nullable) = if out_params.is_empty() {
     let null_flag = if c.throws {
       match raw_ret_ty {
-        TGObject(_, _) | TBoxed(_, _, _, _, _) | TString(_) | TStrv => false
+        TGObject(_, _) | TBoxed(_, _, _, _, _) | TString(_) | TStrv | TRetArray(_, _, _) => false
         TGList(_, _) => false
         _ => c.ret.nullable
       }
-    } else if raw_ret_ty is TGList(_, _) {
+    } else if raw_ret_ty is TGList(_, _) || raw_ret_ty is TRetArray(_, _, _) {
       false
     } else {
       c.ret.nullable
     }
     (raw_ret_ty, null_flag)
   } else {
-    if !(raw_ret_ty is TBool || raw_ret_ty is TUnit) {
-      return Err("out/inout param with non-bool/void return")
+    if out_params.length() > 8 {
+      return Err("more than 8 out params")
     }
-    if out_params.length() > 4 {
-      return Err("more than 4 out params")
-    }
-    if out_params.length() > 1 {
-      // Multi-out: all must be scalars
-      for ok in out_params {
-        if !(ok is OutScalar(_)) {
-          return Err("multi-out with non-scalar param")
+    if raw_ret_ty is TBool || raw_ret_ty is TUnit {
+      if out_params.length() > 1 {
+        (TUnit, raw_ret_ty is TBool)
+      } else {
+        match out_params[0] {
+          OutPtr(op) | OutStruct(op, _, _) => (op.ty, raw_ret_ty is TBool)
+          OutScalar(op) => (op.ty, raw_ret_ty is TBool)
         }
       }
-      (TUnit, raw_ret_ty is TBool)
     } else {
-      match out_params[0] {
-        OutPtr(op) | OutStruct(op, _, _) => (op.ty, raw_ret_ty is TBool)
-        OutScalar(op) => (op.ty, raw_ret_ty is TBool)
-      }
+      // Non-void/bool primary return + out params -> tuple (primary, outs...)
+      (raw_ret_ty, c.ret.nullable)
     }
   }
 
@@ -1792,19 +2086,40 @@ fn resolve_signal(
     return Err("skiplist")
   }
   let ret_ty = match resolve_type(world, cur_ns, s.ret.type_ref, allowed_pkgs, 0) {
-    Ok(TUnit) => TUnit
-    Ok(TBool) => TBool
+    Ok(TUnit) | Ok(TBool) | Ok(TEnum(_, _)) | Ok(TBitfield(_, _)) |
+    Ok(TI32) | Ok(TU32) | Ok(TI64) | Ok(TU64) | Ok(TF32) | Ok(TF64) |
+    Ok(TString(_)) | Ok(TGObject(_, _)) | Ok(TBoxed(_, _, _, _, _)) as ok_r =>
+      match ok_r {
+        Ok(t) => t
+        Err(_) => return Err("unreachable")
+      }
     Ok(_) => return Err("unsupported signal return type")
     Err(e) => return Err("signal return: \{e}")
   }
   let rparams : Array[ResolvedParam] = []
   for p in s.params {
-    if p.direction != "in" {
+    let is_out_box = p.direction == "out" && p.caller_allocates
+    if p.direction != "in" && !is_out_box {
       return Err("out signal param")
     }
     let ty = match resolve_type(world, cur_ns, p.type_ref, allowed_pkgs, 0) {
       Ok(t) => t
       Err(e) => return Err("signal param '\{p.name}': \{e}")
+    }
+    if is_out_box && !(ty is TBoxed(_, _, _, _, _)) {
+      return Err("out signal param")
+    }
+    let mut is_disguised_box = false
+    if ty is TBoxed(_, _, _, _, _) {
+      let (tns, tname) = split_qname(cur_ns, p.type_ref.name)
+      match world.records.get(tns) {
+        Some(rm) =>
+          match rm.get(tname) {
+            Some(rec) => if rec.disguised { is_disguised_box = true }
+            None => ()
+          }
+        None => ()
+      }
     }
     match ty {
       TUnit => return Err("void signal param")
@@ -1814,15 +2129,15 @@ fn resolve_signal(
       name: to_snake_case(p.name),
       ty,
       nullable: p.nullable,
-      transfer: "none",
+      transfer: if is_out_box || is_disguised_box { "out_borrowed" } else { "none" },
       c_type: p.type_ref.c_type,
       c_pos: 0,
       bytes_len_pos: None,
       bytes_len_ty: TUnit,
     })
   }
-  if rparams.length() > 4 {
-    return Err("signal with > 4 params")
+  if rparams.length() > 6 {
+    return Err("signal with > 6 params")
   }
   Ok({
     gir_name: s.name,
@@ -1900,7 +2215,8 @@ fn record_import(seen : Map[String, Bool], ty : MbtTypeKind) -> Unit {
   match ty {
     TGObject(p, _) | TBoxed(p, _, _, _, _) | TEnum(p, _) | TBitfield(p, _) =>
       seen.set(p, true)
-    TGList(_, inner) => record_import(seen, inner)
+    TGList(_, inner) | TArray(inner, _, _) | TRetArray(inner, _, _) =>
+      record_import(seen, inner)
     _ => ()
   }
 }
@@ -2343,6 +2659,46 @@ pub fn resolve_package(
         top_skips.push("fundamental class \{cl.name}: no ref/unref")
         continue
       }
+      let f_ancestors : Array[(String, String)] = []
+      let mut parent_fund : (String, String)? = None
+      let mut f_cur_ns = ns.name
+      let mut f_par_ref = cl.parent
+      let mut f_steps = 0
+      while !f_par_ref.is_empty() && f_steps < 16 {
+        let (pns, pname) = split_qname(f_cur_ns, f_par_ref)
+        let ppkg = world.pkg_for_ns(pns)
+        if !allowed_pkgs.contains(ppkg) {
+          break
+        }
+        match world.classes.get(pns) {
+          Some(cm) =>
+            match cm.get(pname) {
+              Some(pcl) => {
+                let psan = sanitize_type_name(pcl.name)
+                if f_steps == 0 {
+                  parent_fund = Some((ppkg, psan))
+                }
+                f_ancestors.push((ppkg, psan))
+                used_pkgs.set(ppkg, true)
+                f_cur_ns = pns
+                f_par_ref = pcl.parent
+                f_steps += 1
+              }
+              None => break
+            }
+          None => break
+        }
+      }
+      let mut has_subtypes = false
+      for other_cl in ns.classes {
+        if !other_cl.parent.is_empty() {
+          let (opns, opname) = split_qname(ns.name, other_cl.parent)
+          if opns == ns.name && opname == cl.name {
+            has_subtypes = true
+            break
+          }
+        }
+      }
       let ctors : Array[ResolvedCallable] = []
       let meths : Array[ResolvedCallable] = []
       let fns : Array[ResolvedCallable] = []
@@ -2350,6 +2706,16 @@ pub fn resolve_package(
       let seen : Map[String, Bool] = Map([])
       seen.set("from_boxed", true)
       seen.set("as_boxed", true)
+      if !gt.is_empty() {
+        seen.set("static_gtype", true)
+      }
+      if has_subtypes || parent_fund is Some(_) {
+        seen.set("cast", true)
+        seen.set("as_\{cfg.pkg.to_lower()}_\{to_snake_case(mbt_name)}", true)
+        for anc in f_ancestors {
+          seen.set("as_\{anc.0.to_lower()}_\{to_snake_case(anc.1)}", true)
+        }
+      }
       for c in cl.constructors {
         match resolve_callable(world, cfg, ns.name, cl.name, c, allowed_pkgs, false, None, "") {
           Ok(rc) =>
@@ -2395,6 +2761,10 @@ pub fn resolve_package(
         copy_fn: rfn,
         free_fn: ufn,
         is_fundamental: true,
+        struct_size: 0,
+        parent_fundamental: parent_fund,
+        ancestors: f_ancestors,
+        has_subtypes,
         doc: cl.doc,
         fields: [],
         constructors: ctors,
@@ -2407,7 +2777,8 @@ pub fn resolve_package(
 
   // Boxed Records
   for rec in ns.records {
-    if !rec.glib_is_gtype_struct_for.is_empty() || rec.disguised {
+    if !rec.glib_is_gtype_struct_for.is_empty() ||
+        (rec.disguised && (rec.glib_get_type.is_empty() || rec.glib_get_type == "intern")) {
       continue
     }
     if !version_allowed(rec.version, cfg.max_version) ||
@@ -2424,6 +2795,10 @@ pub fn resolve_package(
         }
         continue
       }
+    }
+    let rec_sz = match record_c_layout(world, ns.name, rec, 0) {
+      Some((sz, _)) => sz
+      None => 0
     }
     let mbt_name = sanitize_type_name(rec.name)
     let rfields : Array[ResolvedRecordField] = []
@@ -2467,6 +2842,9 @@ pub fn resolve_package(
     let seen : Map[String, Bool] = Map([])
     seen.set("from_boxed", true)
     seen.set("as_boxed", true)
+    if !gt.is_empty() {
+      seen.set("static_gtype", true)
+    }
     for fld in rfields {
       seen.set(fld.name, true)
       if fld.writable {
@@ -2518,6 +2896,10 @@ pub fn resolve_package(
       copy_fn: cfn,
       free_fn: ffn,
       is_fundamental: false,
+      struct_size: rec_sz,
+      parent_fundamental: None,
+      ancestors: [],
+      has_subtypes: false,
       doc: rec.doc,
       fields: rfields,
       constructors: ctors,

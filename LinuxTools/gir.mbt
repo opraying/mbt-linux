@@ -78,7 +78,15 @@ pub struct GirField {
   type_ref : GirTypeRef
   writable : Bool
   is_private : Bool
+  has_bits : Bool
+  is_callback : Bool
   doc : String
+}
+
+///|
+pub struct GirUnion {
+  fields : Array[GirField]
+  subrecords : Array[Array[GirField]]
 }
 
 ///|
@@ -134,6 +142,7 @@ pub struct GirRecord {
   deprecated : Bool
   doc : String
   fields : Array[GirField]
+  unions : Array[GirUnion]
   constructors : Array[GirCallable]
   methods : Array[GirCallable]
   functions : Array[GirCallable]
@@ -540,18 +549,41 @@ pub fn parse_gir(root : XmlNode) -> Result[GirNamespace, String] {
       })
     } else if c.name == "record" {
       let fields : Array[GirField] = []
+      let unions : Array[GirUnion] = []
       let constructors : Array[GirCallable] = []
       let methods : Array[GirCallable] = []
       let fns : Array[GirCallable] = []
+      fn parse_field_node(sub : XmlNode) -> GirField {
+        {
+          name: sub.attr_or("name", ""),
+          type_ref: parse_type_ref(sub),
+          writable: sub.flag("writable"),
+          is_private: sub.flag("private"),
+          has_bits: !(sub.attr_or("bits", "").is_empty()),
+          is_callback: sub.child("callback") is Some(_),
+          doc: doc_text(sub),
+        }
+      }
       for sub in c.children {
         if sub.name == "field" {
-          fields.push({
-            name: sub.attr_or("name", ""),
-            type_ref: parse_type_ref(sub),
-            writable: sub.flag("writable"),
-            is_private: sub.flag("private"),
-            doc: doc_text(sub),
-          })
+          fields.push(parse_field_node(sub))
+        } else if sub.name == "union" {
+          let ufields : Array[GirField] = []
+          let usubs : Array[Array[GirField]] = []
+          for u in sub.children {
+            if u.name == "field" {
+              ufields.push(parse_field_node(u))
+            } else if u.name == "record" {
+              let sf : Array[GirField] = []
+              for rf in u.children {
+                if rf.name == "field" {
+                  sf.push(parse_field_node(rf))
+                }
+              }
+              usubs.push(sf)
+            }
+          }
+          unions.push({ fields: ufields, subrecords: usubs })
         } else if sub.name == "constructor" {
           constructors.push(parse_callable(sub, "constructor"))
         } else if sub.name == "method" {
@@ -574,6 +606,7 @@ pub fn parse_gir(root : XmlNode) -> Result[GirNamespace, String] {
         deprecated: c.flag("deprecated"),
         doc: doc_text(c),
         fields,
+        unions,
         constructors,
         methods,
         functions: fns,

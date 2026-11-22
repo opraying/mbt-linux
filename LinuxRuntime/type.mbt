@@ -62,6 +62,71 @@ pub fn GType::is_a(self : GType, parent : GType) -> Bool {
 }
 
 ///|
+pub fn GType::none() -> GType {
+  { raw: 4UL }
+}
+
+///|
+pub fn GType::boolean() -> GType {
+  { raw: 20UL }
+}
+
+///|
+pub fn GType::int() -> GType {
+  { raw: 24UL }
+}
+
+///|
+pub fn GType::uint() -> GType {
+  { raw: 28UL }
+}
+
+///|
+pub fn GType::int64() -> GType {
+  { raw: 40UL }
+}
+
+///|
+pub fn GType::uint64() -> GType {
+  { raw: 44UL }
+}
+
+///|
+pub fn GType::float() -> GType {
+  { raw: 56UL }
+}
+
+///|
+pub fn GType::double() -> GType {
+  { raw: 60UL }
+}
+
+///|
+pub fn GType::string() -> GType {
+  { raw: 64UL }
+}
+
+///|
+pub fn GType::pointer() -> GType {
+  { raw: 68UL }
+}
+
+///|
+pub fn GType::boxed() -> GType {
+  { raw: 72UL }
+}
+
+///|
+pub fn GType::object() -> GType {
+  { raw: 80UL }
+}
+
+///|
+pub fn GType::variant() -> GType {
+  { raw: 84UL }
+}
+
+///|
 pub impl Eq for GType with equal(self, other) {
   self.raw == other.raw
 }

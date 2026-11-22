@@ -54,8 +54,19 @@ int32_t linux_is_null(void *p);
  * g_boxed_copy when a transfer-none value has to be duplicated. */
 void *linux_wrap_boxed(void *ptr, size_t gtype, void *copy_fn, void *free_fn,
                        int32_t transfer_full);
+void *linux_wrap_boxed_addr(uint64_t addr, size_t gtype, void *copy_fn,
+                            void *free_fn, int32_t transfer_full);
 void *linux_unwrap_boxed(void *wrapped);
 void *linux_null_boxed(void);
+void *linux_boxed_alloc0(size_t size);
+void linux_boxed_free_gfree(void *ptr);
+void linux_disarm_borrowed_boxed(void *wrapped);
+char *linux_string_to_gstrdup(moonbit_string_t s);
+void **linux_pack_gobject_array(void *arr, int32_t transfer_full, size_t *out_len);
+void *linux_pack_boxed_array(void *arr, size_t elem_size, size_t fixed_count, size_t *out_len);
+void *linux_f32_array_to_mbt(const float *p, size_t n, int32_t transfer_full);
+void *linux_gtype_array_to_mbt(const size_t *p, size_t n, int32_t transfer_full);
+void *linux_strv_n_to_mbt(const char *const *p, size_t n, int32_t transfer_mode);
 
 /* --- Strings (MoonBit String is UTF-16LE; GLib is UTF-8) ----------------- */
 
@@ -71,6 +82,7 @@ char *linux_string_to_utf8_buf(moonbit_string_t s, char *stack_buf,
 char *linux_string_to_utf8(moonbit_string_t s);
 /* UTF-8 -> String; NULL -> the `None` sentinel. `free_after` g_free's `p`. */
 moonbit_string_t linux_utf8_to_string(const char *p, int32_t free_after);
+moonbit_string_t linux_utf8_to_string_nonnull(const char *p, int32_t free_after);
 
 /* --- Bytes helpers ------------------------------------------------------- */
 moonbit_bytes_t linux_null_bytes(void);
@@ -113,12 +125,28 @@ void *linux_glist_to_string_array(void *list, int32_t is_slist,
 /* --- GValue / GType helpers used by subclassing -------------------------- */
 void linux_value_set_string_val(void *gvalue, const char *s);
 void linux_value_set_int_val(void *gvalue, int32_t v);
+void linux_value_set_int64_val(void *gvalue, int64_t v);
+void linux_value_set_uint_val(void *gvalue, uint32_t v);
 void linux_value_set_bool_val(void *gvalue, int32_t v);
+void linux_value_set_float_val(void *gvalue, float v);
 void linux_value_set_double_val(void *gvalue, double v);
+void linux_value_set_object_val(void *gvalue, void *obj);
+void linux_value_set_boxed_val(void *gvalue, const void *boxed);
+void linux_value_set_enum_val(void *gvalue, int32_t v);
+void linux_value_set_flags_val(void *gvalue, uint32_t v);
+void linux_value_set_variant_val(void *gvalue, void *variant);
 const char *linux_value_get_string_val(const void *gvalue);
 int32_t linux_value_get_int_val(const void *gvalue);
+int64_t linux_value_get_int64_val(const void *gvalue);
+uint32_t linux_value_get_uint_val(const void *gvalue);
 int32_t linux_value_get_bool_val(const void *gvalue);
+float linux_value_get_float_val(const void *gvalue);
 double linux_value_get_double_val(const void *gvalue);
+void *linux_value_get_object_val(const void *gvalue);
+void *linux_value_get_boxed_val(const void *gvalue);
+int32_t linux_value_get_enum_val(const void *gvalue);
+uint32_t linux_value_get_flags_val(const void *gvalue);
+void *linux_value_get_variant_val(const void *gvalue);
 
 /* --- Thread-safe async notification & MPSC stream ------------------------ */
 void linux_async_signal_notify(void);

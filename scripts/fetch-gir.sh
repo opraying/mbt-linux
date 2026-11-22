@@ -47,7 +47,7 @@ done
 # Not in gtk-rs/gir-files: taken from the Ubuntu 24.04 floor distro's
 # /usr/share/gir-1.0 (the -dev packages in scripts/docker/Dockerfile), either
 # on this host or from the mbt-linux-ci image when the host lacks them.
-SYS_GIRS=(Adw-1 GtkSource-5 Gst-1.0 GstBase-1.0 GstAudio-1.0 GstVideo-1.0 GstTag-1.0
+SYS_GIRS=(Adw-1 GtkSource-5 Gst-1.0 GstBase-1.0 GstAudio-1.0 GstVideo-1.0 GstApp-1.0 GstTag-1.0
   JavaScriptCore-6.0 WebKit-6.0 Notify-0.7 Rsvg-2.0 Secret-1 Soup-3.0)
 SYS_DIR="${GIR_SYSTEM_DIR:-/usr/share/gir-1.0}"
 missing=()

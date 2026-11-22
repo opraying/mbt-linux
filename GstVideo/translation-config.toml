@@ -5,3 +5,4 @@ max_version = "1.24"
 docs_base = "https://gstreamer.freedesktop.org/documentation/video/"
 docs_style = "hotdoc"
 required-crates = ["GLib", "GObject", "Gst", "GstBase"]
+extra_stubs = ["gstvideo_extra.c"]

@@ -13,6 +13,6 @@ import {
 supported_targets = "native"
 
 options(
-  "native-stub": [ "gstvideo.generated.c" ],
+  "native-stub": [ "gstvideo.generated.c", "gstvideo_extra.c" ],
   "link": { "native": { "stub-cc-flags": "-ffunction-sections -fdata-sections" } },
 )

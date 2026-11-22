@@ -13,6 +13,6 @@ import {
 supported_targets = "native"
 
 options(
-  "native-stub": [ "gdkx11.generated.c" ],
+  "native-stub": [ "gdkx11.generated.c", "gdkx11_handles.c" ],
   "link": { "native": { "stub-cc-flags": "-ffunction-sections -fdata-sections" } },
 )

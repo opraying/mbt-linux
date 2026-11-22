@@ -486,3 +486,142 @@ test "gtk: Builder::from_xml/get, TypedListItemFactory + ListView, Application::
   @LinuxRuntime.pump_glib_events_ms(0)
   assert_eq(@LinuxRuntime.live_closures(), before_cls)
 }
+
+///|
+test "gtk: LNX-01/02/03/05/11 custom WidgetSubclassBuilder vfuncs, Snapshot, TextBuffer, Overlay, Accessible" {
+  assert_true(@Gtk.init_check())
+
+  // 1. LNX-02 / LNX-03 Snapshot, TextIter, TextBuffer, IMContext, DropTarget, Overlay
+  let _scratch_iter = @Gtk.TextIter::new()
+  let buf = @Gtk.TextBuffer::new(None)
+  buf.set_text("hello gtk4", -1)
+  let (s_it, e_it) = buf.bounds()
+  assert_eq(s_it.offset(), 0)
+  assert_eq(e_it.offset(), 10)
+  let st = buf.start_iter()
+  let en = buf.end_iter()
+  assert_eq(st.offset(), 0)
+  assert_eq(en.offset(), 10)
+  let mid = buf.get_iter_at_offset(5)
+  assert_eq(mid.offset(), 5)
+  let iter2 = buf.start_iter()
+  iter2.assign(mid)
+  assert_eq(iter2.offset(), 5)
+  assert_eq(buf.char_count(), 10)
+
+  let im = @Gtk.IMContextSimple::new()
+  let (preedit, _attrs, cur_pos) = im.as_gtk_im_context().preedit_string()
+  assert_eq(preedit, "")
+  assert_eq(cur_pos, 0)
+
+  let dt = @Gtk.DropTarget::new(@LinuxRuntime.GType::string(), actions=@Gdk.DragAction::copy())
+  dt.set_gtypes(Some([@LinuxRuntime.GType::string()]))
+
+  let snap = @Gtk.Snapshot::new()
+  let rr = @Gsk.RoundedRect::new()
+  let rect = @Graphene.Rect::new(x=0.0F, y=0.0F, width=60.0F, height=30.0F)
+  ignore(rr.init_from_rect(rect, 6.0F))
+  snap.push_rounded_clip(rr)
+  let c0 = @Gdk.RGBA::new(red=1.0F, green=0.0F, blue=0.0F, alpha=1.0F)
+  snap.append_border(rr, [1.0F, 1.0F, 1.0F, 1.0F], [c0, c0, c0, c0])
+  let cs0 = @Gsk.ColorStop::new()
+  let pt0 = @Graphene.Point::new(x=0.0F, y=0.0F)
+  let pt1 = @Graphene.Point::new(x=60.0F, y=0.0F)
+  snap.append_linear_gradient(rect, pt0, pt1, [cs0, cs0])
+  snap.append_outset_shadow(rr, c0, 1.0F, 1.0F, 0.0F, 2.0F)
+  snap.pop()
+
+  let overlay = @Gtk.Overlay::new()
+  let ov_sid = overlay.connect_get_child_position(fn(_ov, _child, alloc) {
+    alloc.set_x(10)
+    alloc.set_y(12)
+    alloc.set_width(40)
+    alloc.set_height(20)
+    true
+  })
+  @LinuxRuntime.disconnect(overlay, ov_sid)
+
+  // 2. LNX-11 Accessible::update_property & update_state
+  let lbl = @Gtk.Label::new("acc")
+  lbl.as_gtk_accessible().update_property([
+    (@Gtk.AccessibleProperty::Description, @GObject.Value::from_string(Some("desc"))),
+  ])
+  lbl.as_gtk_accessible().update_state([
+    (@Gtk.AccessibleState::Disabled, @GObject.Value::from_bool(false)),
+  ])
+
+  // 3. LNX-01 WidgetSubclassBuilder vfuncs (measure, size_allocate, snapshot, realize, map) + AccessibleRange + Paintable
+  let measured : Ref[Bool] = { val: false }
+  let allocated : Ref[Bool] = { val: false }
+  let realized : Ref[Bool] = { val: false }
+  let mapped : Ref[Bool] = { val: false }
+  let snapshotted : Ref[Bool] = { val: false }
+
+  let b = @Gtk.Widget::custom_subclass("MbtCustomCanvasWidget")
+    .measure(fn(_w, _orient, _for_sz) {
+      measured.val = true
+      (40, 80, -1, -1)
+    })
+    .size_allocate(fn(_w, _width, _height, _baseline) {
+      allocated.val = true
+    })
+    .snapshot(fn(_w, s) {
+      snapshotted.val = true
+      let rc = @Graphene.Rect::new(x=0.0F, y=0.0F, width=20.0F, height=20.0F)
+      let col = @Gdk.RGBA::new(red=0.2F, green=0.6F, blue=0.9F, alpha=1.0F)
+      s.append_color(col, rc)
+    })
+    .realize(fn(_w) { realized.val = true })
+    .map(fn(_w) { mapped.val = true })
+    .contains(fn(_w, x, y) { x >= 0.0 && y >= 0.0 })
+    .implement_accessible_range(fn(_w, _val) { true })
+  @Gtk.implement_paintable(
+    b.builder(),
+    snapshot=fn(_obj, _s, _w, _h) { () },
+    get_intrinsic_width=fn(_obj) { 64 },
+    get_intrinsic_height=fn(_obj) { 64 },
+  )
+  let custom_gt = b.register()
+  // Prime GType class_init/interface_init once so permanent class vtable closures are in baseline.
+  ignore(@LinuxRuntime.new_object(custom_gt))
+  let before_cls = @LinuxRuntime.live_closures()
+
+  let acc_ok : Ref[Bool] = { val: false }
+  let paint_ok : Ref[Bool] = { val: false }
+  let contains_ok : Ref[Bool] = { val: false }
+
+  fn run_widget() -> Unit {
+    let app = @Gtk.Application::new("org.opraying.linux.customwidget")
+    app.run_async(fn(gapp, scope) {
+      let win = @Gtk.ApplicationWindow::new(gapp)
+      win.set_default_size(120, 100)
+      let cw = @Gtk.Widget::from_gobject(
+        @LinuxRuntime.new_object(custom_gt).unwrap(),
+      )
+      acc_ok.val = @Gtk.AccessibleRange::cast(cw) is Some(_)
+      paint_ok.val = @Gdk.Paintable::cast(cw) is Some(_)
+      win.set_child(Some(cw))
+      win.present()
+      scope.spawn_bg(async fn() {
+        let mut ticks = 0
+        while (!snapshotted.val || !allocated.val || !mapped.val) && ticks < 80 {
+          ticks += 1
+          @LinuxRuntime.sleep_ms(10)
+        }
+        contains_ok.val = cw.contains(1.0, 1.0)
+        win.close()
+      })
+    })
+  }
+  run_widget()
+  assert_true(acc_ok.val)
+  assert_true(paint_ok.val)
+  assert_true(contains_ok.val)
+  assert_true(measured.val)
+  assert_true(allocated.val)
+  assert_true(realized.val)
+  assert_true(mapped.val)
+  assert_true(snapshotted.val)
+  @LinuxRuntime.pump_glib_events_ms(0)
+  assert_eq(@LinuxRuntime.live_closures(), before_cls)
+}

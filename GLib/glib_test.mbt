@@ -266,6 +266,30 @@ test "glib: ToVariant (dict_of, tuple_of) and ToBytes, 0 leaks" {
     assert_eq(glib_test_gbytes_roundtrip((b"\x01\x02\xff" : Bytes)), b"\x01\x02\xff")
     let gb = @GLib.GBytes::from_bytes(b"direct")
     assert_eq(glib_test_gbytes_roundtrip(gb), b"direct")
+
+    // LNX-10 Variant ay/o/h/u/t/tuple/a{sa{sv}} + KeyFile::groups
+    let vb = @GLib.Variant::from_bytes(b"\xde\xad\xbe\xef")
+    assert_eq(vb.as_bytes(), Some(b"\xde\xad\xbe\xef"))
+    let vo = @GLib.Variant::from_object_path("/org/opraying/Test")
+    assert_eq(vo.as_object_path(), Some("/org/opraying/Test"))
+    let vh = @GLib.Variant::from_handle(3)
+    assert_eq(vh.as_handle(), Some(3))
+    assert_eq(@GLib.Variant::from_uint32(77U).as_uint32(), Some(77U))
+    assert_eq(@GLib.Variant::from_uint64(88UL).as_uint64(), Some(88UL))
+
+    let tup2 = @GLib.Variant::tuple_of([
+      ("k" : String),
+      (b"\x01\x02" : Bytes),
+    ])
+    let items = tup2.as_tuple().unwrap()
+    assert_eq(items.length(), 2)
+    assert_eq(items[1].as_bytes(), Some(b"\x01\x02"))
+
+    let nested = @GLib.Variant::from_nested_dict([
+      ("/obj/1", [("iface.A", @GLib.Variant::from_dict([("count", @GLib.Variant::from_int32(5))]))]),
+    ])
+    let m = nested.as_nested_dict().unwrap()
+    assert_true(m.contains("/obj/1"))
   }
   scope()
   assert_eq(@LinuxRuntime.live_boxed(), before)

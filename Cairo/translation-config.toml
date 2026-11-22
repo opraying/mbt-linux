@@ -6,3 +6,7 @@ docs_base = "https://www.cairographics.org/manual/"
 docs_style = "none"
 required-crates = ["GLib", "GObject"]
 extra_stubs = ["cairo_draw.c"]
+
+[skiplist]
+# Broken 0-arg GIR entry; typed Surface::create_image lives in Cairo/typed.mbt.
+cairo_image_surface_create = true

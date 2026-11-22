@@ -22,3 +22,14 @@ test "webkit: version, Settings, WebView::new & load_html, 0 closure leaks" {
   let _ = @LinuxRuntime.main_iterate_pending()
   assert_eq(@LinuxRuntime.live_closures(), before_cls)
 }
+
+///|
+test "webkit: LNX-09 WebView::new_with_properties construct-only settings" {
+  assert_true(@Gtk.init_check())
+  let settings = @WebKit.Settings::new()
+  settings.set_enable_javascript(false)
+  let view = @WebKit.WebView::new_with_properties([
+    ("settings", @GObject.Value::from_object(Some(settings))),
+  ])
+  assert_true(!view.settings().enable_javascript())
+}

@@ -55,6 +55,46 @@ extern "C" fn linux_set_property_object_ffi(obj : GObjectHandle, name : String, 
 extern "C" fn linux_get_property_object_ffi(obj : GObjectHandle, name : String) -> NullableHandle = "linux_get_property_object"
 
 ///|
+#borrow(obj, name)
+extern "C" fn linux_set_property_float_ffi(obj : GObjectHandle, name : String, v : Float) -> Unit = "linux_set_property_float"
+
+///|
+#borrow(obj, name)
+extern "C" fn linux_get_property_float_ffi(obj : GObjectHandle, name : String) -> Float = "linux_get_property_float"
+
+///|
+#borrow(obj, name)
+extern "C" fn linux_set_property_enum_ffi(obj : GObjectHandle, name : String, v : Int) -> Unit = "linux_set_property_enum"
+
+///|
+#borrow(obj, name)
+extern "C" fn linux_get_property_enum_ffi(obj : GObjectHandle, name : String) -> Int = "linux_get_property_enum"
+
+///|
+#borrow(obj, name)
+extern "C" fn linux_set_property_flags_ffi(obj : GObjectHandle, name : String, v : UInt) -> Unit = "linux_set_property_flags"
+
+///|
+#borrow(obj, name)
+extern "C" fn linux_get_property_flags_ffi(obj : GObjectHandle, name : String) -> UInt = "linux_get_property_flags"
+
+///|
+#borrow(obj, name, v)
+extern "C" fn linux_set_property_boxed_ffi(obj : GObjectHandle, name : String, v : BoxedHandle) -> Unit = "linux_set_property_boxed"
+
+///|
+#borrow(obj, name)
+extern "C" fn linux_get_property_boxed_ffi(obj : GObjectHandle, name : String) -> NullableHandle = "linux_get_property_boxed"
+
+///|
+#borrow(obj, name, v)
+extern "C" fn linux_set_property_variant_ffi(obj : GObjectHandle, name : String, v : BoxedHandle) -> Unit = "linux_set_property_variant"
+
+///|
+#borrow(obj, name)
+extern "C" fn linux_get_property_variant_ffi(obj : GObjectHandle, name : String) -> NullableHandle = "linux_get_property_variant"
+
+///|
 /// Set a `string` property by name (`g_object_set_property`).
 pub fn[T : IsGObject] set_property_string(obj : T, name : String, value : String?) -> Unit {
   let h = obj.as_gobject()
@@ -168,6 +208,93 @@ pub fn[T : IsGObject, V : IsGObject] set_property_object(
 pub fn[T : IsGObject] get_property_object(obj : T, name : String) -> GObjectHandle? {
   let h = obj.as_gobject()
   let r = adopt_gobject(linux_get_property_object_ffi(h, name))
+  keep_alive_gobject(h)
+  r
+}
+
+///|
+pub fn[T : IsGObject] set_property_float(obj : T, name : String, value : Float) -> Unit {
+  let h = obj.as_gobject()
+  linux_set_property_float_ffi(h, name, value)
+  keep_alive_gobject(h)
+}
+
+///|
+pub fn[T : IsGObject] get_property_float(obj : T, name : String) -> Float {
+  let h = obj.as_gobject()
+  let r = linux_get_property_float_ffi(h, name)
+  keep_alive_gobject(h)
+  r
+}
+
+///|
+pub fn[T : IsGObject] set_property_enum(obj : T, name : String, value : Int) -> Unit {
+  let h = obj.as_gobject()
+  linux_set_property_enum_ffi(h, name, value)
+  keep_alive_gobject(h)
+}
+
+///|
+pub fn[T : IsGObject] get_property_enum(obj : T, name : String) -> Int {
+  let h = obj.as_gobject()
+  let r = linux_get_property_enum_ffi(h, name)
+  keep_alive_gobject(h)
+  r
+}
+
+///|
+pub fn[T : IsGObject] set_property_flags(obj : T, name : String, value : UInt) -> Unit {
+  let h = obj.as_gobject()
+  linux_set_property_flags_ffi(h, name, value)
+  keep_alive_gobject(h)
+}
+
+///|
+pub fn[T : IsGObject] get_property_flags(obj : T, name : String) -> UInt {
+  let h = obj.as_gobject()
+  let r = linux_get_property_flags_ffi(h, name)
+  keep_alive_gobject(h)
+  r
+}
+
+///|
+pub fn[T : IsGObject] set_property_boxed(
+  obj : T,
+  name : String,
+  value : BoxedHandle?,
+) -> Unit {
+  let h = obj.as_gobject()
+  let b = boxed_or_none(value)
+  linux_set_property_boxed_ffi(h, name, b)
+  keep_alive_gobject(h)
+  keep_alive_boxed(b)
+}
+
+///|
+pub fn[T : IsGObject] get_property_boxed(obj : T, name : String) -> BoxedHandle? {
+  let h = obj.as_gobject()
+  let r = adopt_boxed(linux_get_property_boxed_ffi(h, name))
+  keep_alive_gobject(h)
+  r
+}
+
+///|
+pub fn[T : IsGObject] set_property_variant(
+  obj : T,
+  name : String,
+  value : BoxedHandle?,
+) -> Unit {
+  let h = obj.as_gobject()
+  let b = boxed_or_none(value)
+  linux_set_property_variant_ffi(h, name, b)
+  keep_alive_gobject(h)
+  keep_alive_boxed(b)
+}
+
+///|
+pub fn[T : IsGObject] get_property_variant(obj : T, name : String) -> BoxedHandle? {
+  let h = obj.as_gobject()
+  let r = adopt_boxed(linux_get_property_variant_ffi(h, name))
   keep_alive_gobject(h)
   r
 }

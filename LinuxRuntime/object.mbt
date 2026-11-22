@@ -45,6 +45,22 @@ extern "C" fn linux_wrap_gobject_full_addr(raw : UInt64) -> NullableHandle = "li
 extern "C" fn linux_wrap_gobject_none_addr(raw : UInt64) -> NullableHandle = "linux_wrap_gobject_none"
 
 ///|
+extern "C" fn linux_wrap_boxed_gtype_addr_ffi(
+  raw : UInt64,
+  gtype : UInt64,
+  transfer_full : Int,
+) -> NullableHandle = "linux_wrap_boxed_gtype_addr"
+
+///|
+extern "C" fn linux_take_utf8_addr_ffi(raw : UInt64, free_after : Int) -> String = "linux_take_utf8_addr"
+
+///|
+extern "C" fn linux_take_strv_addr_ffi(
+  raw : UInt64,
+  transfer_mode : Int,
+) -> FixedArray[String] = "linux_take_strv_addr"
+
+///|
 #borrow(h)
 extern "C" fn linux_gobject_ref_count_ffi(h : GObjectHandle) -> Int = "linux_gobject_ref_count"
 
@@ -154,6 +170,54 @@ pub fn wrap_raw_full(raw : UInt64) -> GObjectHandle? {
 /// (`g_object_ref_sink`). For hand-written bindings.
 pub fn wrap_raw_none(raw : UInt64) -> GObjectHandle? {
   adopt_gobject(linux_wrap_gobject_none_addr(raw))
+}
+
+///|
+/// Wrap a raw boxed pointer by `GType` (used by multi-out C stubs).
+pub fn wrap_boxed_raw(
+  raw : UInt64,
+  gtype : GType,
+  transfer_full? : Bool = true,
+) -> BoxedHandle? {
+  adopt_boxed(
+    linux_wrap_boxed_gtype_addr_ffi(
+      raw,
+      gtype.raw(),
+      if transfer_full { 1 } else { 0 },
+    ),
+  )
+}
+
+///|
+/// Wrap a raw `GVariant *` (non-GBoxed refcounted value).
+extern "C" fn linux_wrap_variant_addr_ffi(
+  raw : UInt64,
+  transfer_full : Int,
+) -> NullableHandle = "linux_wrap_variant_addr"
+
+///|
+pub fn wrap_variant_raw(
+  raw : UInt64,
+  transfer_full? : Bool = true,
+) -> BoxedHandle? {
+  adopt_boxed(
+    linux_wrap_variant_addr_ffi(raw, if transfer_full { 1 } else { 0 }),
+  )
+}
+
+///|
+/// Decode a raw `char *` address into a MoonBit `String?` (optionally `g_free`ing it).
+pub fn take_utf8_raw(raw : UInt64, free_after? : Bool = true) -> String? {
+  string_or_none(linux_take_utf8_addr_ffi(raw, if free_after { 1 } else { 0 }))
+}
+
+///|
+/// Decode a raw `char **` address into `Array[String]?`.
+pub fn take_strv_raw(
+  raw : UInt64,
+  transfer_mode? : Int = 2,
+) -> Array[String]? {
+  strv_or_none(linux_take_strv_addr_ffi(raw, transfer_mode))
 }
 
 ///|
@@ -345,6 +409,17 @@ pub fn[T : IsGObject] application_run(app : T) -> Int {
 }
 
 ///|
+#borrow(h)
+extern "C" fn linux_boxed_is_a_ffi(h : BoxedHandle, ty : UInt64) -> Bool = "linux_boxed_is_a"
+
+///|
+pub fn boxed_is_a(h : BoxedHandle, ty : GType) -> Bool {
+  let ok = linux_boxed_is_a_ffi(h, ty.raw())
+  keep_alive_boxed(h)
+  ok
+}
+
+///|
 /// Create a plain instance of `ty` (`g_object_new(ty, NULL)`). `None` when the
 /// type is not instantiable.
 pub fn new_object(ty : GType) -> GObjectHandle? {
@@ -378,8 +453,110 @@ pub fn[T : IsGObject, U : GObjectClass] cast(obj : T) -> U? {
 extern "C" fn linux_exit_process_ffi(code : Int) -> Unit = "linux_exit_process"
 
 ///|
+extern "C" fn linux_gvalue_new_ffi(gtype : UInt64) -> NullableHandle = "linux_gvalue_new"
+
+///|
+#borrow(gval)
+extern "C" fn linux_gvalue_get_boxed_ffi(gval : BoxedHandle) -> NullableHandle = "linux_gvalue_get_boxed"
+
+///|
+#borrow(gval)
+extern "C" fn linux_gvalue_dup_boxed_ffi(gval : BoxedHandle) -> NullableHandle = "linux_gvalue_dup_boxed"
+
+///|
+#borrow(gval, box_)
+extern "C" fn linux_gvalue_set_boxed_ffi(gval : BoxedHandle, box_ : BoxedHandle) -> Unit = "linux_gvalue_set_boxed"
+
+///|
+#borrow(closure)
+extern "C" fn linux_closure_new_ffi(
+  invoke : FuncRef[((FixedArray[NullableHandle]) -> BoxedHandle, FixedArray[NullableHandle]) -> BoxedHandle],
+  closure : (FixedArray[NullableHandle]) -> BoxedHandle,
+  closure_gtype : UInt64,
+) -> NullableHandle = "linux_closure_new"
+
+///|
+#borrow(obj, name, params, ret_val)
+extern "C" fn linux_signal_emit_gvalues_ffi(
+  obj : GObjectHandle,
+  name : String,
+  params : FixedArray[BoxedHandle],
+  ret_val : BoxedHandle,
+) -> Unit = "linux_signal_emit_gvalues"
+
+///|
 /// Terminate the process with `code` (C `exit`), e.g. to propagate a
 /// `g_application_run` status from `run_app`.
 pub fn exit_process(code : Int) -> Unit {
   linux_exit_process_ffi(code)
+}
+
+///|
+pub fn gvalue_new(gtype : GType) -> BoxedHandle {
+  adopt_boxed(linux_gvalue_new_ffi(gtype.raw())).unwrap()
+}
+
+///|
+pub fn gvalue_get_boxed(gval : BoxedHandle) -> BoxedHandle? {
+  let r = adopt_boxed(linux_gvalue_get_boxed_ffi(gval))
+  keep_alive_boxed(gval)
+  r
+}
+
+///|
+pub fn gvalue_dup_boxed(gval : BoxedHandle) -> BoxedHandle? {
+  let r = adopt_boxed(linux_gvalue_dup_boxed_ffi(gval))
+  keep_alive_boxed(gval)
+  r
+}
+
+///|
+pub fn gvalue_set_boxed(gval : BoxedHandle, value : BoxedHandle?) -> Unit {
+  let b = boxed_or_none(value)
+  linux_gvalue_set_boxed_ffi(gval, b)
+  keep_alive_boxed(gval)
+  keep_alive_boxed(b)
+}
+
+///|
+pub fn closure_new(
+  closure_gtype : GType,
+  f : (Array[BoxedHandle]) -> BoxedHandle?,
+) -> BoxedHandle {
+  let raw_fn : (FixedArray[NullableHandle]) -> BoxedHandle = fn(arr) {
+    let out : Array[BoxedHandle] = Array(capacity=arr.length())
+    for item in arr {
+      match adopt_boxed(item) {
+        Some(b) => out.push(b)
+        None => ()
+      }
+    }
+    boxed_or_none(f(out))
+  }
+  adopt_boxed(
+    linux_closure_new_ffi(
+      fn(g, args) { g(args) },
+      raw_fn,
+      closure_gtype.raw(),
+    ),
+  ).unwrap()
+}
+
+///|
+pub fn[T : IsGObject] signal_emit_gvalues(
+  obj : T,
+  signal_name : String,
+  params : Array[BoxedHandle],
+  ret_gvalue? : BoxedHandle,
+) -> Unit {
+  let h = obj.as_gobject()
+  let arr : FixedArray[BoxedHandle] = FixedArray::from_array(params)
+  let rv = boxed_or_none(ret_gvalue)
+  linux_signal_emit_gvalues_ffi(h, signal_name, arr, rv)
+  keep_alive_gobject(h)
+  keep_alive_string(signal_name)
+  for p in params {
+    keep_alive_boxed(p)
+  }
+  keep_alive_boxed(rv)
 }

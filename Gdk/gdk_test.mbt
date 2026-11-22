@@ -29,3 +29,41 @@ test "gdk: RGBA parse, fields, Rectangle" {
   scope()
   assert_eq(@LinuxRuntime.live_boxed(), before)
 }
+
+///|
+test "gdk: LNX-02/04/11/12 Texture download, ContentProvider::new_union, KeyEvent, Clipboard" {
+  let before_obj = @LinuxRuntime.live_gobjects()
+  fn scope() -> Unit raise {
+    assert_true(@Gdk.Texture::static_gtype().raw() != 0UL)
+    let pixels = Bytes::make(16, b'\xff')
+    let mtex = @Gdk.MemoryTexture::new(
+      2,
+      2,
+      @Gdk.MemoryFormat::R8g8b8a8Premultiplied,
+      pixels,
+      8UL,
+    )
+    let tex = mtex.as_gdk_texture()
+    let downloaded = tex.download_bytes()
+    assert_eq(downloaded.length(), 16)
+    assert_eq(downloaded[0], b'\xff')
+
+    let cp1 = @Gdk.ContentProvider::new_for_bytes("text/plain", b"hi")
+    let cp2 = @Gdk.ContentProvider::new_for_bytes("application/octet-stream", b"\x01\x02")
+    let union_cp = @Gdk.ContentProvider::new_union(Some([cp1, cp2]))
+    assert_true(union_cp.ref_formats().contain_mime_type("text/plain"))
+
+    let _builder = @Gdk.DmabufTextureBuilder::new()
+    let _ret_key : Int = @Gdk.KEY_RETURN
+    match @Gdk.Display::get_default() {
+      Some(d) => {
+        let cb = d.clipboard()
+        cb.set_text("moonbit-clipboard")
+        cb.set_texture(tex)
+      }
+      None => ()
+    }
+  }
+  scope()
+  assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
+}

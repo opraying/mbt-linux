@@ -17,6 +17,6 @@ import {
 supported_targets = "native"
 
 options(
-  "native-stub": [ "gtk.generated.c" ],
+  "native-stub": [ "gtk.generated.c", "gtk_subclass.c" ],
   "link": { "native": { "stub-cc-flags": "-ffunction-sections -fdata-sections" } },
 )

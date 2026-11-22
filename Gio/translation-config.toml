@@ -9,6 +9,8 @@ extra_stubs = ["gio_async.c"]
 [skiplist]
 # Exported by dynamically loaded GIO extension modules, not libgio-2.0.so.0.
 g_io_module_query = true
+# Handwritten 0-arg Application::run wrapper lives in Gio/typed.mbt and Gtk/typed.mbt.
+g_application_run = true
 
 # Everyday API takes non-optional values (API_CONSISTENCY.md D10/L3).
 [nonnull]

@@ -93,3 +93,39 @@ test "gobject: with_freeze_notify coalesces notifications with 0 leaks" {
   assert_eq(@LinuxRuntime.live_closures(), before_cls)
   assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
 }
+
+///|
+test "gobject: LNX-04 Value::new/boxed/object/variant, Closure::new, static_gtype" {
+  let before_box = @LinuxRuntime.live_boxed()
+  let before_obj = @LinuxRuntime.live_gobjects()
+  fn scope() -> Unit raise {
+    assert_true(@GObject.Value::static_gtype().raw() != 0UL)
+    assert_true(@GObject.Closure::static_gtype().raw() != 0UL)
+
+    let vi = @GObject.Value::from_int(42)
+    assert_eq(vi.int(), 42)
+    let vf = @GObject.Value::from_float(2.5F)
+    assert_eq(vf.float(), 2.5F)
+    let vu = @GObject.Value::from_uint(9U)
+    assert_eq(vu.uint(), 9U)
+    let v64 = @GObject.Value::from_int64(-99L)
+    assert_eq(v64.int64(), -99L)
+    let vv = @GObject.Value::from_variant(Some(@GLib.Variant::new_string("abc")))
+    assert_eq(vv.get_variant().unwrap().as_string(), Some("abc"))
+
+    let vboxed = @GObject.Value::new(@GLib.DateTime::static_gtype())
+    let dt = @GLib.DateTime::new_now_utc().unwrap()
+    vboxed.set_boxed(Some(dt.as_boxed()))
+    assert_true(vboxed.get_boxed() is Some(_))
+    assert_true(vboxed.dup_boxed() is Some(_))
+
+    let cl = @GObject.Closure::new(fn(args) {
+      let n = args.length()
+      Some(@GObject.Value::from_int(n + 10))
+    })
+    ignore(cl.as_boxed())
+  }
+  scope()
+  assert_eq(@LinuxRuntime.live_boxed(), before_box)
+  assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
+}

@@ -56,7 +56,7 @@ host_test_packages() {
       echo "LinuxRuntime LinuxTools GLib GObject Gio GLibUnix Portal Cairo"
     fi
   else
-    echo "LinuxRuntime LinuxTools GLib GObject Gio GLibUnix GioUnix Portal Cairo Graphene Pango PangoCairo GdkPixbuf Gdk GdkWayland GdkX11 Gsk Gtk Adw Rsvg Secret Notify Soup GtkSource Gst GstBase GstAudio GstVideo JavaScriptCore WebKit"
+    echo "LinuxRuntime LinuxTools GLib GObject Gio GLibUnix GioUnix Portal Cairo Graphene Pango PangoCairo GdkPixbuf Gdk GdkWayland GdkX11 Gsk Gtk Adw Rsvg Secret Notify Soup GtkSource Gst GstBase GstAudio GstVideo GstApp JavaScriptCore WebKit"
   fi
 }
 

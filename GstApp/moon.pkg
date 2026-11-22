@@ -1,0 +1,17 @@
+// Generated package manifest (`LinuxTools`). Do not add link flags here;
+// `scripts/prebuild.py` reads `generated/GstApp/link.json`.
+
+import {
+  "opraying/linux/Gst",
+  "moonbitlang/core/debug",
+  "opraying/linux/GObject",
+  "opraying/linux/GstBase",
+  "opraying/linux/LinuxRuntime",
+}
+
+supported_targets = "native"
+
+options(
+  "native-stub": [ "gstapp.generated.c" ],
+  "link": { "native": { "stub-cc-flags": "-ffunction-sections -fdata-sections" } },
+)

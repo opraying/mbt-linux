@@ -394,3 +394,644 @@ pub fn Application::set_shortcut(
 ) -> Unit {
   self.set_accels_for_action(detailed_action, [accel])
 }
+
+///|
+#borrow(invoke, closure)
+extern "C" fn c_gtk_widget_class_install_vfunc_void(
+  klass_addr : UInt64,
+  kind : Int,
+  invoke : FuncRef[((Widget) -> Unit, @LinuxRuntime.NullableHandle) -> Unit],
+  closure : (Widget) -> Unit,
+) -> Unit = "mbt_gtk_widget_class_install_void"
+
+///|
+#borrow(invoke, closure)
+extern "C" fn c_gtk_widget_class_install_vfunc_size_allocate(
+  klass_addr : UInt64,
+  kind : Int,
+  invoke : FuncRef[
+    ((Widget, Int, Int, Int) -> Unit, @LinuxRuntime.NullableHandle, Int, Int, Int) -> Unit
+  ],
+  closure : (Widget, Int, Int, Int) -> Unit,
+) -> Unit = "mbt_gtk_widget_class_install_size_allocate"
+
+///|
+extern "C" fn c_gtk_measure_write(
+  out4_addr : UInt64,
+  min_v : Int,
+  nat_v : Int,
+  min_b : Int,
+  nat_b : Int,
+) -> Unit = "mbt_gtk_measure_write"
+
+///|
+#borrow(invoke, closure)
+extern "C" fn c_gtk_widget_class_install_vfunc_measure(
+  klass_addr : UInt64,
+  kind : Int,
+  invoke : FuncRef[
+    ((Widget, Orientation, Int, UInt64) -> Unit, @LinuxRuntime.NullableHandle, Int, Int, UInt64) -> Unit
+  ],
+  closure : (Widget, Orientation, Int, UInt64) -> Unit,
+) -> Unit = "mbt_gtk_widget_class_install_measure"
+
+///|
+#borrow(invoke, closure)
+extern "C" fn c_gtk_widget_class_install_vfunc_focus(
+  klass_addr : UInt64,
+  kind : Int,
+  invoke : FuncRef[
+    ((Widget, DirectionType) -> Bool, @LinuxRuntime.NullableHandle, Int) -> Int
+  ],
+  closure : (Widget, DirectionType) -> Bool,
+) -> Unit = "mbt_gtk_widget_class_install_focus"
+
+///|
+#borrow(invoke, closure)
+extern "C" fn c_gtk_widget_class_install_vfunc_snapshot(
+  klass_addr : UInt64,
+  kind : Int,
+  invoke : FuncRef[
+    ((Widget, Snapshot) -> Unit, @LinuxRuntime.NullableHandle, @LinuxRuntime.NullableHandle) -> Unit
+  ],
+  closure : (Widget, Snapshot) -> Unit,
+) -> Unit = "mbt_gtk_widget_class_install_snapshot"
+
+///|
+#borrow(invoke, closure)
+extern "C" fn c_gtk_widget_class_install_vfunc_contains(
+  klass_addr : UInt64,
+  kind : Int,
+  invoke : FuncRef[
+    ((Widget, Double, Double) -> Bool, @LinuxRuntime.NullableHandle, Double, Double) -> Int
+  ],
+  closure : (Widget, Double, Double) -> Bool,
+) -> Unit = "mbt_gtk_widget_class_install_contains"
+
+///|
+#borrow(invoke, closure)
+extern "C" fn c_gtk_accessible_range_install(
+  iface_addr : UInt64,
+  invoke : FuncRef[
+    ((Widget, Double) -> Bool, @LinuxRuntime.NullableHandle, Double) -> Int
+  ],
+  closure : (Widget, Double) -> Bool,
+) -> Unit = "mbt_gtk_accessible_range_iface_install"
+
+///|
+#borrow(invoke, closure)
+extern "C" fn c_gdk_paintable_install_snapshot(
+  iface_addr : UInt64,
+  slot : Int,
+  invoke : FuncRef[
+    ((@GObject.Object, @Gdk.Snapshot, Double, Double) -> Unit, @LinuxRuntime.NullableHandle, @LinuxRuntime.NullableHandle, Double, Double) -> Unit
+  ],
+  closure : (@GObject.Object, @Gdk.Snapshot, Double, Double) -> Unit,
+) -> Unit = "mbt_gdk_paintable_install_snapshot"
+
+///|
+#borrow(invoke, closure)
+extern "C" fn c_gdk_paintable_install_current_image(
+  iface_addr : UInt64,
+  slot : Int,
+  invoke : FuncRef[
+    ((@GObject.Object) -> @Gdk.Paintable, @LinuxRuntime.NullableHandle) -> @LinuxRuntime.GObjectHandle
+  ],
+  closure : (@GObject.Object) -> @Gdk.Paintable,
+) -> Unit = "mbt_gdk_paintable_install_current_image"
+
+///|
+#borrow(invoke, closure)
+extern "C" fn c_gdk_paintable_install_flags(
+  iface_addr : UInt64,
+  slot : Int,
+  invoke : FuncRef[
+    ((@GObject.Object) -> @Gdk.PaintableFlags, @LinuxRuntime.NullableHandle) -> UInt
+  ],
+  closure : (@GObject.Object) -> @Gdk.PaintableFlags,
+) -> Unit = "mbt_gdk_paintable_install_flags"
+
+///|
+#borrow(invoke, closure)
+extern "C" fn c_gdk_paintable_install_i32(
+  iface_addr : UInt64,
+  slot : Int,
+  invoke : FuncRef[
+    ((@GObject.Object) -> Int, @LinuxRuntime.NullableHandle) -> Int
+  ],
+  closure : (@GObject.Object) -> Int,
+) -> Unit = "mbt_gdk_paintable_install_i32"
+
+///|
+#borrow(invoke, closure)
+extern "C" fn c_gdk_paintable_install_f64(
+  iface_addr : UInt64,
+  slot : Int,
+  invoke : FuncRef[
+    ((@GObject.Object) -> Double, @LinuxRuntime.NullableHandle) -> Double
+  ],
+  closure : (@GObject.Object) -> Double,
+) -> Unit = "mbt_gdk_paintable_install_f64"
+
+///|
+#borrow(acc, keys, vals)
+extern "C" fn c_gtk_accessible_update_values(
+  acc : @LinuxRuntime.GObjectHandle,
+  kind : Int,
+  keys : FixedArray[Int],
+  vals : FixedArray[@LinuxRuntime.BoxedHandle],
+  count : Int,
+) -> Unit = "mbt_gtk_accessible_update_values"
+
+///|
+/// Ergonomic builder for custom `Gtk.Widget` subclasses (`LNX-01`), supporting
+/// `GtkWidgetClass` vfuncs (`measure`, `size_allocate`, `snapshot`, `contains`,
+/// `focus`, `realize`, `unrealize`, `map`, `unmap`) and GObject interfaces.
+pub struct WidgetSubclassBuilder {
+  priv inner : @LinuxRuntime.SubclassBuilder
+  priv mut on_map : ((Widget) -> Unit)?
+  priv mut on_unmap : ((Widget) -> Unit)?
+  priv mut on_realize : ((Widget) -> Unit)?
+  priv mut on_unrealize : ((Widget) -> Unit)?
+  priv mut on_size_allocate : ((Widget, Int, Int, Int) -> Unit)?
+  priv mut on_measure : ((Widget, Orientation, Int) -> (Int, Int, Int, Int))?
+  priv mut on_focus : ((Widget, DirectionType) -> Bool)?
+  priv mut on_snapshot : ((Widget, Snapshot) -> Unit)?
+  priv mut on_contains : ((Widget, Double, Double) -> Bool)?
+}
+
+///|
+/// Create a `WidgetSubclassBuilder` deriving from `parent_type` (default `Gtk.Widget`).
+pub fn WidgetSubclassBuilder::new(
+  name : String,
+  parent_type? : @LinuxRuntime.GType = Widget::static_gtype(),
+) -> WidgetSubclassBuilder {
+  {
+    inner: @LinuxRuntime.SubclassBuilder::new(name, parent_type),
+    on_map: None,
+    on_unmap: None,
+    on_realize: None,
+    on_unrealize: None,
+    on_size_allocate: None,
+    on_measure: None,
+    on_focus: None,
+    on_snapshot: None,
+    on_contains: None,
+  }
+}
+
+///|
+/// Start registering a custom `Gtk.Widget` subclass with `GtkWidgetClass` vfunc
+/// overrides (`measure`, `size_allocate`, `snapshot`, `contains`, `focus`,
+/// `realize`, `unrealize`, `map`, `unmap`).
+pub fn Widget::custom_subclass(
+  name : String,
+  parent_type? : @LinuxRuntime.GType = Widget::static_gtype(),
+) -> WidgetSubclassBuilder {
+  WidgetSubclassBuilder::new(name, parent_type~)
+}
+
+///|
+/// Access the underlying `@LinuxRuntime.SubclassBuilder` to add properties,
+/// signals, `init`, `dispose`, `finalize`, or custom interfaces.
+pub fn WidgetSubclassBuilder::builder(
+  self : WidgetSubclassBuilder,
+) -> @LinuxRuntime.SubclassBuilder {
+  self.inner
+}
+
+///|
+pub fn WidgetSubclassBuilder::map(
+  self : WidgetSubclassBuilder,
+  f : (Widget) -> Unit,
+) -> WidgetSubclassBuilder {
+  self.on_map = Some(f)
+  self
+}
+
+///|
+pub fn WidgetSubclassBuilder::unmap(
+  self : WidgetSubclassBuilder,
+  f : (Widget) -> Unit,
+) -> WidgetSubclassBuilder {
+  self.on_unmap = Some(f)
+  self
+}
+
+///|
+pub fn WidgetSubclassBuilder::realize(
+  self : WidgetSubclassBuilder,
+  f : (Widget) -> Unit,
+) -> WidgetSubclassBuilder {
+  self.on_realize = Some(f)
+  self
+}
+
+///|
+pub fn WidgetSubclassBuilder::unrealize(
+  self : WidgetSubclassBuilder,
+  f : (Widget) -> Unit,
+) -> WidgetSubclassBuilder {
+  self.on_unrealize = Some(f)
+  self
+}
+
+///|
+pub fn WidgetSubclassBuilder::size_allocate(
+  self : WidgetSubclassBuilder,
+  f : (Widget, Int, Int, Int) -> Unit,
+) -> WidgetSubclassBuilder {
+  self.on_size_allocate = Some(f)
+  self
+}
+
+///|
+/// Override `GtkWidgetClass::measure(widget, orientation, for_size) -> (min, nat, min_baseline, nat_baseline)`.
+pub fn WidgetSubclassBuilder::measure(
+  self : WidgetSubclassBuilder,
+  f : (Widget, Orientation, Int) -> (Int, Int, Int, Int),
+) -> WidgetSubclassBuilder {
+  self.on_measure = Some(f)
+  self
+}
+
+///|
+pub fn WidgetSubclassBuilder::focus(
+  self : WidgetSubclassBuilder,
+  f : (Widget, DirectionType) -> Bool,
+) -> WidgetSubclassBuilder {
+  self.on_focus = Some(f)
+  self
+}
+
+///|
+pub fn WidgetSubclassBuilder::snapshot(
+  self : WidgetSubclassBuilder,
+  f : (Widget, Snapshot) -> Unit,
+) -> WidgetSubclassBuilder {
+  self.on_snapshot = Some(f)
+  self
+}
+
+///|
+pub fn WidgetSubclassBuilder::contains(
+  self : WidgetSubclassBuilder,
+  f : (Widget, Double, Double) -> Bool,
+) -> WidgetSubclassBuilder {
+  self.on_contains = Some(f)
+  self
+}
+
+///|
+/// Implement `Gtk.AccessibleRange` (`set_current_value`) on this widget subclass.
+pub fn WidgetSubclassBuilder::implement_accessible_range(
+  self : WidgetSubclassBuilder,
+  set_current_value : (Widget, Double) -> Bool,
+) -> WidgetSubclassBuilder {
+  let _ = self.inner.add_interface(AccessibleRange::static_gtype(), fn(
+    iface_addr,
+  ) {
+    c_gtk_accessible_range_install(
+      iface_addr,
+      fn(g, w_raw, val) {
+        let w = Widget::from_gobject(@LinuxRuntime.adopt_gobject(w_raw).unwrap())
+        if g(w, val) {
+          1
+        } else {
+          0
+        }
+      },
+      set_current_value,
+    )
+  })
+  self
+}
+
+///|
+/// Implement `Gdk.Paintable` on any `SubclassBuilder` (`GObject` or `Gtk.Widget`).
+pub fn implement_paintable(
+  builder : @LinuxRuntime.SubclassBuilder,
+  snapshot~ : (@GObject.Object, @Gdk.Snapshot, Double, Double) -> Unit,
+  get_current_image? : (@GObject.Object) -> @Gdk.Paintable,
+  get_flags? : (@GObject.Object) -> @Gdk.PaintableFlags,
+  get_intrinsic_width? : (@GObject.Object) -> Int,
+  get_intrinsic_height? : (@GObject.Object) -> Int,
+  get_intrinsic_aspect_ratio? : (@GObject.Object) -> Double,
+) -> Unit {
+  let _ = builder.add_interface(@Gdk.Paintable::static_gtype(), fn(
+    iface_addr,
+  ) {
+    c_gdk_paintable_install_snapshot(
+      iface_addr,
+      0,
+      fn(g, obj_raw, snap_raw, w, h) {
+        let obj = @GObject.Object::from_gobject(
+          @LinuxRuntime.adopt_gobject(obj_raw).unwrap(),
+        )
+        let snap = @Gdk.Snapshot::from_gobject(
+          @LinuxRuntime.adopt_gobject(snap_raw).unwrap(),
+        )
+        g(obj, snap, w, h)
+      },
+      snapshot,
+    )
+    match get_current_image {
+      Some(cb) =>
+        c_gdk_paintable_install_current_image(
+          iface_addr,
+          1,
+          fn(g, obj_raw) {
+            let obj = @GObject.Object::from_gobject(
+              @LinuxRuntime.adopt_gobject(obj_raw).unwrap(),
+            )
+            g(obj).as_gobject()
+          },
+          cb,
+        )
+      None => ()
+    }
+    match get_flags {
+      Some(cb) =>
+        c_gdk_paintable_install_flags(
+          iface_addr,
+          2,
+          fn(g, obj_raw) {
+            let obj = @GObject.Object::from_gobject(
+              @LinuxRuntime.adopt_gobject(obj_raw).unwrap(),
+            )
+            g(obj).raw
+          },
+          cb,
+        )
+      None => ()
+    }
+    match get_intrinsic_width {
+      Some(cb) =>
+        c_gdk_paintable_install_i32(
+          iface_addr,
+          3,
+          fn(g, obj_raw) {
+            let obj = @GObject.Object::from_gobject(
+              @LinuxRuntime.adopt_gobject(obj_raw).unwrap(),
+            )
+            g(obj)
+          },
+          cb,
+        )
+      None => ()
+    }
+    match get_intrinsic_height {
+      Some(cb) =>
+        c_gdk_paintable_install_i32(
+          iface_addr,
+          4,
+          fn(g, obj_raw) {
+            let obj = @GObject.Object::from_gobject(
+              @LinuxRuntime.adopt_gobject(obj_raw).unwrap(),
+            )
+            g(obj)
+          },
+          cb,
+        )
+      None => ()
+    }
+    match get_intrinsic_aspect_ratio {
+      Some(cb) =>
+        c_gdk_paintable_install_f64(
+          iface_addr,
+          5,
+          fn(g, obj_raw) {
+            let obj = @GObject.Object::from_gobject(
+              @LinuxRuntime.adopt_gobject(obj_raw).unwrap(),
+            )
+            g(obj)
+          },
+          cb,
+        )
+      None => ()
+    }
+  })
+}
+
+///|
+/// Register the `Gtk.Widget` subclass with GLib and return its `@LinuxRuntime.GType`.
+pub fn WidgetSubclassBuilder::register(
+  self : WidgetSubclassBuilder,
+) -> @LinuxRuntime.GType {
+  let map_cb = self.on_map
+  let unmap_cb = self.on_unmap
+  let realize_cb = self.on_realize
+  let unrealize_cb = self.on_unrealize
+  let alloc_cb = self.on_size_allocate
+  let measure_cb = self.on_measure
+  let focus_cb = self.on_focus
+  let snap_cb = self.on_snapshot
+  let contains_cb = self.on_contains
+  let _ = self.inner.on_class_init(fn(klass_addr, _parent_addr) {
+    match map_cb {
+      Some(f) =>
+        c_gtk_widget_class_install_vfunc_void(
+          klass_addr,
+          0,
+          fn(g, w_raw) {
+            g(Widget::from_gobject(@LinuxRuntime.adopt_gobject(w_raw).unwrap()))
+          },
+          f,
+        )
+      None => ()
+    }
+    match unmap_cb {
+      Some(f) =>
+        c_gtk_widget_class_install_vfunc_void(
+          klass_addr,
+          1,
+          fn(g, w_raw) {
+            g(Widget::from_gobject(@LinuxRuntime.adopt_gobject(w_raw).unwrap()))
+          },
+          f,
+        )
+      None => ()
+    }
+    match realize_cb {
+      Some(f) =>
+        c_gtk_widget_class_install_vfunc_void(
+          klass_addr,
+          2,
+          fn(g, w_raw) {
+            g(Widget::from_gobject(@LinuxRuntime.adopt_gobject(w_raw).unwrap()))
+          },
+          f,
+        )
+      None => ()
+    }
+    match unrealize_cb {
+      Some(f) =>
+        c_gtk_widget_class_install_vfunc_void(
+          klass_addr,
+          3,
+          fn(g, w_raw) {
+            g(Widget::from_gobject(@LinuxRuntime.adopt_gobject(w_raw).unwrap()))
+          },
+          f,
+        )
+      None => ()
+    }
+    match alloc_cb {
+      Some(f) =>
+        c_gtk_widget_class_install_vfunc_size_allocate(
+          klass_addr,
+          4,
+          fn(g, w_raw, w, h, baseline) {
+            g(
+              Widget::from_gobject(@LinuxRuntime.adopt_gobject(w_raw).unwrap()),
+              w,
+              h,
+              baseline,
+            )
+          },
+          f,
+        )
+      None => ()
+    }
+    match measure_cb {
+      Some(f) => {
+        let wrapped = fn(
+          w : Widget,
+          orient : Orientation,
+          for_size : Int,
+          out4_addr : UInt64,
+        ) {
+          let (min_v, nat_v, min_b, nat_b) = f(w, orient, for_size)
+          c_gtk_measure_write(out4_addr, min_v, nat_v, min_b, nat_b)
+        }
+        c_gtk_widget_class_install_vfunc_measure(
+          klass_addr,
+          5,
+          fn(g, w_raw, orient_raw, for_size, out4_addr) {
+            g(
+              Widget::from_gobject(@LinuxRuntime.adopt_gobject(w_raw).unwrap()),
+              Orientation::from_raw(orient_raw),
+              for_size,
+              out4_addr,
+            )
+          },
+          wrapped,
+        )
+      }
+      None => ()
+    }
+    match focus_cb {
+      Some(f) =>
+        c_gtk_widget_class_install_vfunc_focus(
+          klass_addr,
+          6,
+          fn(g, w_raw, dir_raw) {
+            let w = Widget::from_gobject(
+              @LinuxRuntime.adopt_gobject(w_raw).unwrap(),
+            )
+            if g(w, DirectionType::from_raw(dir_raw)) {
+              1
+            } else {
+              0
+            }
+          },
+          f,
+        )
+      None => ()
+    }
+    match snap_cb {
+      Some(f) =>
+        c_gtk_widget_class_install_vfunc_snapshot(
+          klass_addr,
+          7,
+          fn(g, w_raw, snap_raw) {
+            g(
+              Widget::from_gobject(@LinuxRuntime.adopt_gobject(w_raw).unwrap()),
+              Snapshot::from_gobject(
+                @LinuxRuntime.adopt_gobject(snap_raw).unwrap(),
+              ),
+            )
+          },
+          f,
+        )
+      None => ()
+    }
+    match contains_cb {
+      Some(f) =>
+        c_gtk_widget_class_install_vfunc_contains(
+          klass_addr,
+          8,
+          fn(g, w_raw, x, y) {
+            let w = Widget::from_gobject(
+              @LinuxRuntime.adopt_gobject(w_raw).unwrap(),
+            )
+            if g(w, x, y) {
+              1
+            } else {
+              0
+            }
+          },
+          f,
+        )
+      None => ()
+    }
+  })
+  self.inner.register()
+}
+
+///|
+/// Update accessible properties on `self` (`gtk_accessible_update_property_value`).
+pub fn Accessible::update_property(
+  self : Accessible,
+  updates : Array[(AccessibleProperty, @GObject.Value)],
+) -> Unit {
+  if updates.is_empty() {
+    return
+  }
+  let h = self.as_gobject()
+  let keys = FixedArray::makei(updates.length(), fn(i) { updates[i].0.to_raw() })
+  let vals = FixedArray::makei(updates.length(), fn(i) { updates[i].1.as_boxed() })
+  c_gtk_accessible_update_values(h, 0, keys, vals, updates.length())
+  @LinuxRuntime.keep_alive_gobject(h)
+  for pair in updates {
+    @LinuxRuntime.keep_alive_boxed(pair.1.as_boxed())
+  }
+}
+
+///|
+/// Update accessible states on `self` (`gtk_accessible_update_state_value`).
+pub fn Accessible::update_state(
+  self : Accessible,
+  updates : Array[(AccessibleState, @GObject.Value)],
+) -> Unit {
+  if updates.is_empty() {
+    return
+  }
+  let h = self.as_gobject()
+  let keys = FixedArray::makei(updates.length(), fn(i) { updates[i].0.to_raw() })
+  let vals = FixedArray::makei(updates.length(), fn(i) { updates[i].1.as_boxed() })
+  c_gtk_accessible_update_values(h, 1, keys, vals, updates.length())
+  @LinuxRuntime.keep_alive_gobject(h)
+  for pair in updates {
+    @LinuxRuntime.keep_alive_boxed(pair.1.as_boxed())
+  }
+}
+
+///|
+/// Update accessible relations on `self` (`gtk_accessible_update_relation_value`).
+pub fn Accessible::update_relation(
+  self : Accessible,
+  updates : Array[(AccessibleRelation, @GObject.Value)],
+) -> Unit {
+  if updates.is_empty() {
+    return
+  }
+  let h = self.as_gobject()
+  let keys = FixedArray::makei(updates.length(), fn(i) { updates[i].0.to_raw() })
+  let vals = FixedArray::makei(updates.length(), fn(i) { updates[i].1.as_boxed() })
+  c_gtk_accessible_update_values(h, 2, keys, vals, updates.length())
+  @LinuxRuntime.keep_alive_gobject(h)
+  for pair in updates {
+    @LinuxRuntime.keep_alive_boxed(pair.1.as_boxed())
+  }
+}

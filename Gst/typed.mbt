@@ -92,3 +92,24 @@ pub async fn Element::wait_eos_async(
     None => ()
   }
 }
+
+///|
+#borrow(buf, out_ok)
+extern "C" fn c_gst_buffer_map_read(
+  buf : @LinuxRuntime.BoxedHandle,
+  out_ok : FixedArray[Int],
+) -> Bytes = "mbt_gst_buffer_map_read"
+
+///|
+/// Map `self` read-only (`GST_MAP_READ`), copy its bytes into `Bytes`, and unmap.
+pub fn Buffer::map_read(self : Buffer) -> Bytes? {
+  let h = self.as_boxed()
+  let ok : FixedArray[Int] = [0]
+  let b = c_gst_buffer_map_read(h, ok)
+  @LinuxRuntime.keep_alive_boxed(h)
+  if ok[0] != 0 {
+    Some(b)
+  } else {
+    None
+  }
+}

@@ -4,7 +4,7 @@ Generated MoonBit bindings for `GstBase` (via `LinuxTools` from `metadata/gir/Gs
 
 Requires GstBase ≥ 1.24 (`libgstbase-1.0.so.0`) at run time. This is the compile-time floor: nothing newer is emitted, so there are no runtime availability guards.
 
-Key types: `Adapter`, `BaseSrc`, `BaseSink`, `BaseParse`, `Aggregator`, `BaseTransform`.
+Key types: `Adapter`, `BaseSrc`, `BaseSink`, `ByteReader`, `ByteWriter`, `CollectPads`.
 
 Official API reference: [GstBase documentation](https://gstreamer.freedesktop.org/documentation/base/).
 

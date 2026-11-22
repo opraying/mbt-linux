@@ -82,6 +82,30 @@ void *g_param_spec_boolean(const char *name, const char *nick,
 void *g_param_spec_double(const char *name, const char *nick, const char *blurb,
                           double min, double max, double default_value,
                           unsigned flags);
+void *g_param_spec_int64(const char *name, const char *nick, const char *blurb,
+                         int64_t min, int64_t max, int64_t default_value,
+                         unsigned flags);
+void *g_param_spec_uint(const char *name, const char *nick, const char *blurb,
+                        unsigned min, unsigned max, unsigned default_value,
+                        unsigned flags);
+void *g_param_spec_float(const char *name, const char *nick, const char *blurb,
+                         float min, float max, float default_value,
+                         unsigned flags);
+void *g_param_spec_object(const char *name, const char *nick, const char *blurb,
+                          size_t object_type, unsigned flags);
+void *g_param_spec_boxed(const char *name, const char *nick, const char *blurb,
+                         size_t boxed_type, unsigned flags);
+void *g_param_spec_enum(const char *name, const char *nick, const char *blurb,
+                        size_t enum_type, int default_value, unsigned flags);
+void *g_param_spec_flags(const char *name, const char *nick, const char *blurb,
+                         size_t flags_type, unsigned default_value,
+                         unsigned flags);
+void *g_param_spec_variant(const char *name, const char *nick, const char *blurb,
+                           const void *type, void *default_value,
+                           unsigned flags);
+void *g_variant_ref_sink(void *value);
+void g_variant_unref(void *value);
+size_t g_variant_get_gtype(void);
 unsigned g_signal_newv(const char *signal_name, size_t itype, int signal_flags,
                        void *class_closure, void *accumulator, void *accu_data,
                        void *c_marshaller, size_t return_type, unsigned n_params,
@@ -95,7 +119,15 @@ typedef enum {
   LINUX_PROP_STRING = 1,
   LINUX_PROP_INT = 2,
   LINUX_PROP_BOOL = 3,
-  LINUX_PROP_DOUBLE = 4
+  LINUX_PROP_DOUBLE = 4,
+  LINUX_PROP_INT64 = 5,
+  LINUX_PROP_UINT = 6,
+  LINUX_PROP_FLOAT = 7,
+  LINUX_PROP_OBJECT = 8,
+  LINUX_PROP_BOXED = 9,
+  LINUX_PROP_ENUM = 10,
+  LINUX_PROP_FLAGS = 11,
+  LINUX_PROP_VARIANT = 12
 } linux_prop_kind_t;
 
 typedef struct {
@@ -109,7 +141,29 @@ typedef struct {
   double def_double;
   double min_double;
   double max_double;
+  int64_t def_int64;
+  int64_t min_int64;
+  int64_t max_int64;
+  uint32_t def_uint;
+  uint32_t min_uint;
+  uint32_t max_uint;
+  float def_float;
+  float min_float;
+  float max_float;
+  size_t prop_gtype;
 } linux_prop_def_t;
+
+typedef struct {
+  char *name;
+  size_t return_type;
+  unsigned n_params;
+  size_t *param_types;
+} linux_signal_def_t;
+
+typedef struct {
+  size_t iface_type;
+  linux_cb *init_cb;
+} linux_iface_def_t;
 
 typedef struct {
   size_t gtype;
@@ -118,11 +172,17 @@ typedef struct {
   linux_prop_def_t *props;
   int32_t n_props;
   int32_t cap_props;
-  char **signals;
+  linux_signal_def_t *signals;
   int32_t n_signals;
   int32_t cap_signals;
+  linux_iface_def_t *ifaces;
+  int32_t n_ifaces;
+  int32_t cap_ifaces;
+  linux_cb **class_init_hooks;
+  int32_t n_class_hooks;
+  int32_t cap_class_hooks;
   linux_cb *get_prop_cb; /* (obj, name, kind, ctx) -> void */
-  linux_cb *set_prop_cb; /* (obj, name, kind, i64_val, f64_val, str_val) -> void */
+  linux_cb *set_prop_cb; /* (obj, name, kind, i64_val, f64_val, str_val, obj_val, box_val) -> void */
   linux_cb *init_cb;     /* (raw_ptr) -> void */
   linux_cb *dispose_cb;  /* (raw_ptr) -> void */
   linux_cb *finalize_cb; /* (raw_ptr) -> void */
@@ -175,6 +235,8 @@ static void linux_subclass_set_property(void *object, unsigned property_id,
   int64_t ival = 0;
   double dval = 0.0;
   moonbit_string_t sval = moonbit_make_string_raw(0);
+  void *oval = linux_null_gobject();
+  void *bval = linux_null_boxed();
   if (pd->kind == LINUX_PROP_STRING) {
     const char *raw = linux_value_get_string_val(value);
     moonbit_decref(sval);
@@ -185,11 +247,40 @@ static void linux_subclass_set_property(void *object, unsigned property_id,
     ival = linux_value_get_bool_val(value) ? 1 : 0;
   } else if (pd->kind == LINUX_PROP_DOUBLE) {
     dval = linux_value_get_double_val(value);
+  } else if (pd->kind == LINUX_PROP_INT64) {
+    ival = linux_value_get_int64_val(value);
+  } else if (pd->kind == LINUX_PROP_UINT) {
+    ival = (int64_t)(uint64_t)linux_value_get_uint_val(value);
+  } else if (pd->kind == LINUX_PROP_FLOAT) {
+    dval = (double)linux_value_get_float_val(value);
+  } else if (pd->kind == LINUX_PROP_OBJECT) {
+    void *ro = linux_value_get_object_val(value);
+    if (ro != NULL) {
+      moonbit_decref(oval);
+      oval = linux_wrap_gobject_none(ro);
+    }
+  } else if (pd->kind == LINUX_PROP_BOXED) {
+    void *rb = linux_value_get_boxed_val(value);
+    if (rb != NULL) {
+      moonbit_decref(bval);
+      bval = linux_wrap_boxed(rb, pd->prop_gtype, NULL, NULL, 0);
+    }
+  } else if (pd->kind == LINUX_PROP_ENUM) {
+    ival = (int64_t)linux_value_get_enum_val(value);
+  } else if (pd->kind == LINUX_PROP_FLAGS) {
+    ival = (int64_t)(uint64_t)linux_value_get_flags_val(value);
+  } else if (pd->kind == LINUX_PROP_VARIANT) {
+    void *rv = linux_value_get_variant_val(value);
+    if (rv != NULL) {
+      moonbit_decref(bval);
+      bval = linux_wrap_boxed(rv, 0, (void *)g_variant_ref_sink,
+                              (void *)g_variant_unref, 0);
+    }
   }
   moonbit_incref(closure);
   ((void (*)(void *, void *, moonbit_string_t, int32_t, int64_t, double,
-             moonbit_string_t))def->set_prop_cb->invoke)(
-      closure, wobj, pname, pd->kind, ival, dval, sval);
+             moonbit_string_t, void *, void *))def->set_prop_cb->invoke)(
+      closure, wobj, pname, pd->kind, ival, dval, sval, oval, bval);
   moonbit_decref(closure);
 }
 
@@ -323,6 +414,19 @@ static void *linux_subclass_list_get_item(void *list, unsigned position) {
   return out_obj;
 }
 
+static void linux_subclass_custom_iface_init(void *g_iface, void *iface_data) {
+  linux_iface_def_t *idef = (linux_iface_def_t *)iface_data;
+  if (idef == NULL || idef->init_cb == NULL || idef->init_cb->closure == NULL) {
+    return;
+  }
+  LINUX_GIL_HOLD_SCOPE;
+  void *closure = idef->init_cb->closure;
+  moonbit_incref(closure);
+  ((void (*)(void *, uint64_t))idef->init_cb->invoke)(
+      closure, (uint64_t)(uintptr_t)g_iface);
+  moonbit_decref(closure);
+}
+
 static void linux_subclass_list_model_iface_init(void *g_iface,
                                                  void *iface_data) {
   (void)iface_data;
@@ -372,14 +476,57 @@ static void linux_subclass_class_init(void *klass, void *class_data) {
       pspec = g_param_spec_double(pd->name, pd->name, pd->name, pd->min_double,
                                   pd->max_double, pd->def_double,
                                   LINUX_G_PARAM_READWRITE);
+    } else if (pd->kind == LINUX_PROP_INT64) {
+      pspec = g_param_spec_int64(pd->name, pd->name, pd->name, pd->min_int64,
+                                 pd->max_int64, pd->def_int64,
+                                 LINUX_G_PARAM_READWRITE);
+    } else if (pd->kind == LINUX_PROP_UINT) {
+      pspec = g_param_spec_uint(pd->name, pd->name, pd->name, pd->min_uint,
+                                pd->max_uint, pd->def_uint,
+                                LINUX_G_PARAM_READWRITE);
+    } else if (pd->kind == LINUX_PROP_FLOAT) {
+      pspec = g_param_spec_float(pd->name, pd->name, pd->name, pd->min_float,
+                                 pd->max_float, pd->def_float,
+                                 LINUX_G_PARAM_READWRITE);
+    } else if (pd->kind == LINUX_PROP_OBJECT) {
+      pspec = g_param_spec_object(pd->name, pd->name, pd->name, pd->prop_gtype,
+                                  LINUX_G_PARAM_READWRITE);
+    } else if (pd->kind == LINUX_PROP_BOXED) {
+      pspec = g_param_spec_boxed(pd->name, pd->name, pd->name, pd->prop_gtype,
+                                 LINUX_G_PARAM_READWRITE);
+    } else if (pd->kind == LINUX_PROP_ENUM) {
+      pspec = g_param_spec_enum(pd->name, pd->name, pd->name, pd->prop_gtype,
+                                pd->def_int, LINUX_G_PARAM_READWRITE);
+    } else if (pd->kind == LINUX_PROP_FLAGS) {
+      pspec = g_param_spec_flags(pd->name, pd->name, pd->name, pd->prop_gtype,
+                                 pd->def_uint, LINUX_G_PARAM_READWRITE);
+    } else if (pd->kind == LINUX_PROP_VARIANT) {
+      const char *vt = pd->def_str != NULL && pd->def_str[0] != '\0'
+                           ? pd->def_str
+                           : "*";
+      pspec = g_param_spec_variant(pd->name, pd->name, pd->name, vt, NULL,
+                                   LINUX_G_PARAM_READWRITE);
     }
     if (pspec != NULL) {
       g_object_class_install_property(klass, (unsigned)(i + 1), pspec);
     }
   }
   for (int32_t i = 0; i < def->n_signals; i++) {
-    g_signal_newv(def->signals[i], gt, LINUX_G_SIGNAL_RUN_LAST, NULL, NULL,
-                  NULL, NULL, LINUX_G_TYPE_NONE, 0, NULL);
+    linux_signal_def_t *sd = &def->signals[i];
+    size_t rtype = sd->return_type != 0 ? sd->return_type : LINUX_G_TYPE_NONE;
+    g_signal_newv(sd->name, gt, LINUX_G_SIGNAL_RUN_LAST, NULL, NULL, NULL,
+                  NULL, rtype, sd->n_params, sd->param_types);
+  }
+  for (int32_t i = 0; i < def->n_class_hooks; i++) {
+    linux_cb *hook = def->class_init_hooks[i];
+    if (hook != NULL && hook->closure != NULL) {
+      LINUX_GIL_HOLD_SCOPE;
+      moonbit_incref(hook->closure);
+      ((void (*)(void *, uint64_t, uint64_t))hook->invoke)(
+          hook->closure, (uint64_t)(uintptr_t)klass,
+          (uint64_t)(uintptr_t)parent_class);
+      moonbit_decref(hook->closure);
+    }
   }
 }
 
@@ -478,16 +625,174 @@ MOONBIT_FFI_EXPORT void linux_subclass_add_prop_double(
   linux_sub_push_prop(def, p);
 }
 
-MOONBIT_FFI_EXPORT void linux_subclass_add_signal_void(
-    uint64_t def_ptr, moonbit_string_t name) {
+MOONBIT_FFI_EXPORT void linux_subclass_add_prop_int64(
+    uint64_t def_ptr, moonbit_string_t name, int64_t min_v, int64_t max_v,
+    int64_t def_v) {
+  linux_subclass_def_t *def = (linux_subclass_def_t *)(uintptr_t)def_ptr;
+  if (def == NULL) return;
+  linux_prop_def_t p;
+  memset(&p, 0, sizeof(p));
+  p.kind = LINUX_PROP_INT64;
+  p.name = linux_string_to_utf8(name);
+  p.min_int64 = min_v;
+  p.max_int64 = max_v;
+  p.def_int64 = def_v;
+  linux_sub_push_prop(def, p);
+}
+
+MOONBIT_FFI_EXPORT void linux_subclass_add_prop_uint(
+    uint64_t def_ptr, moonbit_string_t name, uint32_t min_v, uint32_t max_v,
+    uint32_t def_v) {
+  linux_subclass_def_t *def = (linux_subclass_def_t *)(uintptr_t)def_ptr;
+  if (def == NULL) return;
+  linux_prop_def_t p;
+  memset(&p, 0, sizeof(p));
+  p.kind = LINUX_PROP_UINT;
+  p.name = linux_string_to_utf8(name);
+  p.min_uint = min_v;
+  p.max_uint = max_v;
+  p.def_uint = def_v;
+  linux_sub_push_prop(def, p);
+}
+
+MOONBIT_FFI_EXPORT void linux_subclass_add_prop_float(
+    uint64_t def_ptr, moonbit_string_t name, float min_v, float max_v,
+    float def_v) {
+  linux_subclass_def_t *def = (linux_subclass_def_t *)(uintptr_t)def_ptr;
+  if (def == NULL) return;
+  linux_prop_def_t p;
+  memset(&p, 0, sizeof(p));
+  p.kind = LINUX_PROP_FLOAT;
+  p.name = linux_string_to_utf8(name);
+  p.min_float = min_v;
+  p.max_float = max_v;
+  p.def_float = def_v;
+  linux_sub_push_prop(def, p);
+}
+
+MOONBIT_FFI_EXPORT void linux_subclass_add_prop_object(
+    uint64_t def_ptr, moonbit_string_t name, uint64_t obj_gtype) {
+  linux_subclass_def_t *def = (linux_subclass_def_t *)(uintptr_t)def_ptr;
+  if (def == NULL) return;
+  linux_prop_def_t p;
+  memset(&p, 0, sizeof(p));
+  p.kind = LINUX_PROP_OBJECT;
+  p.name = linux_string_to_utf8(name);
+  p.prop_gtype = (size_t)obj_gtype;
+  linux_sub_push_prop(def, p);
+}
+
+MOONBIT_FFI_EXPORT void linux_subclass_add_prop_boxed(
+    uint64_t def_ptr, moonbit_string_t name, uint64_t boxed_gtype) {
+  linux_subclass_def_t *def = (linux_subclass_def_t *)(uintptr_t)def_ptr;
+  if (def == NULL) return;
+  linux_prop_def_t p;
+  memset(&p, 0, sizeof(p));
+  p.kind = LINUX_PROP_BOXED;
+  p.name = linux_string_to_utf8(name);
+  p.prop_gtype = (size_t)boxed_gtype;
+  linux_sub_push_prop(def, p);
+}
+
+MOONBIT_FFI_EXPORT void linux_subclass_add_prop_enum(
+    uint64_t def_ptr, moonbit_string_t name, uint64_t enum_gtype,
+    int32_t def_v) {
+  linux_subclass_def_t *def = (linux_subclass_def_t *)(uintptr_t)def_ptr;
+  if (def == NULL) return;
+  linux_prop_def_t p;
+  memset(&p, 0, sizeof(p));
+  p.kind = LINUX_PROP_ENUM;
+  p.name = linux_string_to_utf8(name);
+  p.prop_gtype = (size_t)enum_gtype;
+  p.def_int = def_v;
+  linux_sub_push_prop(def, p);
+}
+
+MOONBIT_FFI_EXPORT void linux_subclass_add_prop_flags(
+    uint64_t def_ptr, moonbit_string_t name, uint64_t flags_gtype,
+    uint32_t def_v) {
+  linux_subclass_def_t *def = (linux_subclass_def_t *)(uintptr_t)def_ptr;
+  if (def == NULL) return;
+  linux_prop_def_t p;
+  memset(&p, 0, sizeof(p));
+  p.kind = LINUX_PROP_FLAGS;
+  p.name = linux_string_to_utf8(name);
+  p.prop_gtype = (size_t)flags_gtype;
+  p.def_uint = def_v;
+  linux_sub_push_prop(def, p);
+}
+
+MOONBIT_FFI_EXPORT void linux_subclass_add_prop_variant(
+    uint64_t def_ptr, moonbit_string_t name, moonbit_string_t vtype) {
+  linux_subclass_def_t *def = (linux_subclass_def_t *)(uintptr_t)def_ptr;
+  if (def == NULL) return;
+  linux_prop_def_t p;
+  memset(&p, 0, sizeof(p));
+  p.kind = LINUX_PROP_VARIANT;
+  p.name = linux_string_to_utf8(name);
+  p.def_str = linux_string_to_utf8(vtype);
+  linux_sub_push_prop(def, p);
+}
+
+MOONBIT_FFI_EXPORT void linux_subclass_add_signal_typed(
+    uint64_t def_ptr, moonbit_string_t name, uint64_t return_type,
+    uint64_t *param_types, int32_t n_params) {
   linux_subclass_def_t *def = (linux_subclass_def_t *)(uintptr_t)def_ptr;
   if (def == NULL) return;
   if (def->n_signals == def->cap_signals) {
     int32_t nc = def->cap_signals == 0 ? 4 : def->cap_signals * 2;
-    def->signals = (char **)realloc(def->signals, (size_t)nc * sizeof(char *));
+    def->signals = (linux_signal_def_t *)realloc(
+        def->signals, (size_t)nc * sizeof(linux_signal_def_t));
     def->cap_signals = nc;
   }
-  def->signals[def->n_signals++] = linux_string_to_utf8(name);
+  linux_signal_def_t sd;
+  sd.name = linux_string_to_utf8(name);
+  sd.return_type = (size_t)return_type;
+  sd.n_params = n_params > 0 ? (unsigned)n_params : 0;
+  sd.param_types = NULL;
+  if (sd.n_params > 0 && param_types != NULL) {
+    sd.param_types = (size_t *)calloc(sd.n_params, sizeof(size_t));
+    for (unsigned i = 0; i < sd.n_params; i++) {
+      sd.param_types[i] = (size_t)param_types[i];
+    }
+  }
+  def->signals[def->n_signals++] = sd;
+}
+
+MOONBIT_FFI_EXPORT void linux_subclass_add_signal_void(
+    uint64_t def_ptr, moonbit_string_t name) {
+  linux_subclass_add_signal_typed(def_ptr, name, LINUX_G_TYPE_NONE, NULL, 0);
+}
+
+MOONBIT_FFI_EXPORT void linux_subclass_add_interface(
+    uint64_t def_ptr, uint64_t iface_type, void *invoke, void *closure) {
+  linux_subclass_def_t *def = (linux_subclass_def_t *)(uintptr_t)def_ptr;
+  if (def == NULL || iface_type == 0 || invoke == NULL || closure == NULL) {
+    return;
+  }
+  if (def->n_ifaces == def->cap_ifaces) {
+    int32_t nc = def->cap_ifaces == 0 ? 4 : def->cap_ifaces * 2;
+    def->ifaces = (linux_iface_def_t *)realloc(
+        def->ifaces, (size_t)nc * sizeof(linux_iface_def_t));
+    def->cap_ifaces = nc;
+  }
+  linux_iface_def_t id;
+  id.iface_type = (size_t)iface_type;
+  id.init_cb = linux_cb_new(invoke, closure);
+  def->ifaces[def->n_ifaces++] = id;
+}
+
+MOONBIT_FFI_EXPORT void linux_subclass_add_class_init_hook(
+    uint64_t def_ptr, void *invoke, void *closure) {
+  linux_subclass_def_t *def = (linux_subclass_def_t *)(uintptr_t)def_ptr;
+  if (def == NULL || invoke == NULL || closure == NULL) return;
+  if (def->n_class_hooks == def->cap_class_hooks) {
+    int32_t nc = def->cap_class_hooks == 0 ? 4 : def->cap_class_hooks * 2;
+    def->class_init_hooks = (linux_cb **)realloc(
+        def->class_init_hooks, (size_t)nc * sizeof(linux_cb *));
+    def->cap_class_hooks = nc;
+  }
+  def->class_init_hooks[def->n_class_hooks++] = linux_cb_new(invoke, closure);
 }
 
 MOONBIT_FFI_EXPORT void linux_subclass_set_handlers(
@@ -581,7 +886,55 @@ MOONBIT_FFI_EXPORT uint64_t linux_subclass_register(uint64_t def_ptr) {
     info.interface_init = linux_subclass_list_model_iface_init;
     g_type_add_interface_static(gt, g_list_model_get_type(), &info);
   }
+  if (gt != 0) {
+    for (int32_t i = 0; i < def->n_ifaces; i++) {
+      linux_ginterface_info_t info;
+      memset(&info, 0, sizeof(info));
+      info.interface_init = linux_subclass_custom_iface_init;
+      info.interface_data = (void *)&def->ifaces[i];
+      g_type_add_interface_static(gt, def->ifaces[i].iface_type, &info);
+    }
+  }
   return (uint64_t)gt;
+}
+
+MOONBIT_FFI_EXPORT void linux_subclass_out_int64(uint64_t gval_ctx, int64_t v) {
+  linux_value_set_int64_val((void *)(uintptr_t)gval_ctx, v);
+}
+
+MOONBIT_FFI_EXPORT void linux_subclass_out_uint(uint64_t gval_ctx, uint32_t v) {
+  linux_value_set_uint_val((void *)(uintptr_t)gval_ctx, v);
+}
+
+MOONBIT_FFI_EXPORT void linux_subclass_out_float(uint64_t gval_ctx, float v) {
+  linux_value_set_float_val((void *)(uintptr_t)gval_ctx, v);
+}
+
+MOONBIT_FFI_EXPORT void linux_subclass_out_value_object(uint64_t gval_ctx,
+                                                         void *wrapped) {
+  linux_value_set_object_val((void *)(uintptr_t)gval_ctx,
+                             linux_unwrap_gobject(wrapped));
+}
+
+MOONBIT_FFI_EXPORT void linux_subclass_out_value_boxed(uint64_t gval_ctx,
+                                                        void *wrapped) {
+  linux_value_set_boxed_val((void *)(uintptr_t)gval_ctx,
+                            linux_unwrap_boxed(wrapped));
+}
+
+MOONBIT_FFI_EXPORT void linux_subclass_out_enum(uint64_t gval_ctx, int32_t v) {
+  linux_value_set_enum_val((void *)(uintptr_t)gval_ctx, v);
+}
+
+MOONBIT_FFI_EXPORT void linux_subclass_out_flags(uint64_t gval_ctx,
+                                                  uint32_t v) {
+  linux_value_set_flags_val((void *)(uintptr_t)gval_ctx, v);
+}
+
+MOONBIT_FFI_EXPORT void linux_subclass_out_variant(uint64_t gval_ctx,
+                                                    void *wrapped) {
+  linux_value_set_variant_val((void *)(uintptr_t)gval_ctx,
+                              linux_unwrap_boxed(wrapped));
 }
 
 MOONBIT_FFI_EXPORT void linux_subclass_out_string(uint64_t gval_ctx,
@@ -633,6 +986,47 @@ MOONBIT_FFI_EXPORT void linux_object_set_data_closure(
     linux_cb *cb = linux_cb_new(invoke, closure);
     LINUX_GIL_RELEASE_SCOPE;
     g_object_set_qdata_full(obj, q, cb, linux_cb_destroy_notify);
+  }
+  if (k != kbuf) free(k);
+}
+
+static void linux_qdata_cleanup_notify(void *data) {
+  linux_cb *cb = (linux_cb *)data;
+  if (cb == NULL) {
+    return;
+  }
+  if (cb->closure != NULL) {
+    LINUX_GIL_HOLD_SCOPE;
+    moonbit_incref(cb->closure);
+    ((void (*)(void *))cb->invoke)(cb->closure);
+    moonbit_decref(cb->closure);
+  }
+  linux_cb_destroy_notify(cb);
+}
+
+MOONBIT_FFI_EXPORT void linux_object_set_qdata_cleanup(
+    void *wrapped, moonbit_string_t key, void *invoke, void *closure) {
+  void *obj = linux_unwrap_gobject(wrapped);
+  char kbuf[128];
+  char *k = linux_string_to_utf8_buf(key, kbuf, sizeof(kbuf));
+  if (obj != NULL && k != NULL) {
+    uint32_t q = g_quark_from_string(k);
+    linux_cb *cb = linux_cb_new(invoke, closure);
+    LINUX_GIL_RELEASE_SCOPE;
+    g_object_set_qdata_full(obj, q, cb, linux_qdata_cleanup_notify);
+  }
+  if (k != kbuf) free(k);
+}
+
+MOONBIT_FFI_EXPORT void linux_object_clear_qdata(void *wrapped,
+                                                 moonbit_string_t key) {
+  void *obj = linux_unwrap_gobject(wrapped);
+  char kbuf[128];
+  char *k = linux_string_to_utf8_buf(key, kbuf, sizeof(kbuf));
+  if (obj != NULL && k != NULL) {
+    uint32_t q = g_quark_from_string(k);
+    LINUX_GIL_RELEASE_SCOPE;
+    g_object_set_qdata_full(obj, q, NULL, NULL);
   }
   if (k != kbuf) free(k);
 }
