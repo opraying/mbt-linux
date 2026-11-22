@@ -8,6 +8,33 @@ pub fn Application::run(self : Application) -> Int {
 }
 
 ///|
+/// Libadwaita twin of `@Gtk.run_app` (`Adw.Application` initialises
+/// libadwaita and its style manager).
+pub fn run_app(
+  app_id : String,
+  on_activate~ : (Application) -> Unit,
+  flags? : @Gio.ApplicationFlags = @Gio.ApplicationFlags::empty(),
+) -> Unit {
+  let app = Application::new(app_id, flags~)
+  let sub = app.connect_activate(on_activate).to_subscription(app)
+  let rc = app.run()
+  sub.cancel()
+  if rc != 0 {
+    @LinuxRuntime.exit_process(rc)
+  }
+}
+
+///|
+/// Libadwaita twin of `@Gtk.run_app_async`.
+pub fn run_app_async(
+  app_id : String,
+  on_activate : async (Application, @LinuxRuntime.AsyncScope) -> Unit,
+  flags? : @Gio.ApplicationFlags = @Gio.ApplicationFlags::empty(),
+) -> Unit {
+  Application::new(app_id, flags~).run_async(on_activate)
+}
+
+///|
 async fn Application::run_async_loop(
   self : Application,
   on_activate : async (Application, @LinuxRuntime.AsyncScope) -> Unit,

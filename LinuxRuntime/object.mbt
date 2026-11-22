@@ -373,3 +373,13 @@ pub fn[T : IsGObject, U : GObjectClass] cast(obj : T) -> U? {
     None
   }
 }
+
+///|
+extern "C" fn linux_exit_process_ffi(code : Int) -> Unit = "linux_exit_process"
+
+///|
+/// Terminate the process with `code` (C `exit`), e.g. to propagate a
+/// `g_application_run` status from `run_app`.
+pub fn exit_process(code : Int) -> Unit {
+  linux_exit_process_ffi(code)
+}

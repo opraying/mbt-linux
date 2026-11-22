@@ -8,16 +8,179 @@ pub fn Application::run(self : Application) -> Int {
 }
 
 ///|
-/// Connect an `"activate"` handler receiving the concrete `Gtk.Application`
-/// without capturing `self` (preventing reference cycles).
+/// Run a GTK application (API_CONSISTENCY.md D2): create `Gtk.Application`
+/// with `app_id`, call `on_activate(app)` on every `"activate"`, run the main
+/// loop and exit the process with its status when it is non-zero.
+///
+/// ```moonbit
+/// fn main {
+///   @Gtk.run_app("org.example.Hello", on_activate=fn(app) {
+///     let win = @Gtk.ApplicationWindow::new(app)
+///     win.set_title("Hello")
+///     win.set_child(Some(@Gtk.Label::new("Hello from MoonBit")))
+///     win.present()
+///   })
+/// }
+/// ```
+pub fn run_app(
+  app_id : String,
+  on_activate~ : (Application) -> Unit,
+  flags? : @Gio.ApplicationFlags = @Gio.ApplicationFlags::empty(),
+) -> Unit {
+  let app = Application::new(app_id, flags~)
+  let sub = app.on_activate(on_activate)
+  let rc = app.run()
+  sub.cancel()
+  if rc != 0 {
+    @LinuxRuntime.exit_process(rc)
+  }
+}
+
+///|
+/// Async twin of `run_app`: `on_activate(app, scope)` runs on the GTK main
+/// thread inside an `AsyncScope` that lives until the last window closes
+/// (see `Application::run_async`).
+pub fn run_app_async(
+  app_id : String,
+  on_activate : async (Application, @LinuxRuntime.AsyncScope) -> Unit,
+  flags? : @Gio.ApplicationFlags = @Gio.ApplicationFlags::empty(),
+) -> Unit {
+  Application::new(app_id, flags~).run_async(on_activate)
+}
+
+///|
+/// `"activate"` handler receiving the concrete `Gtk.Application`.
 pub fn Application::on_activate(
   self : Application,
   f : (Application) -> Unit,
-) -> @LinuxRuntime.SignalHandlerId {
-  self.connect_activate(fn(gio_app) {
-    let app : Application = @LinuxRuntime.cast(gio_app).unwrap()
-    f(app)
-  })
+) -> @LinuxRuntime.Subscription {
+  self.connect_activate(f).to_subscription(self)
+}
+
+///|
+/// `"clicked"` (D6 habit helper; the native `connect_clicked` stays).
+pub fn Button::on_click(
+  self : Button,
+  f : (Button) -> Unit,
+) -> @LinuxRuntime.Subscription {
+  self.connect_clicked(f).to_subscription(self)
+}
+
+///|
+/// `"clicked"` on a `ToggleButton`.
+pub fn ToggleButton::on_click(
+  self : ToggleButton,
+  f : (ToggleButton) -> Unit,
+) -> @LinuxRuntime.Subscription {
+  self.connect_clicked(f).to_subscription(self)
+}
+
+///|
+/// `"toggled"` on a `ToggleButton`.
+pub fn ToggleButton::on_toggled(
+  self : ToggleButton,
+  f : (ToggleButton) -> Unit,
+) -> @LinuxRuntime.Subscription {
+  self.connect_toggled(f).to_subscription(self)
+}
+
+///|
+/// `"toggled"` on a `CheckButton`.
+pub fn CheckButton::on_toggled(
+  self : CheckButton,
+  f : (CheckButton) -> Unit,
+) -> @LinuxRuntime.Subscription {
+  self.connect_toggled(f).to_subscription(self)
+}
+
+///|
+/// `"close-request"`: return `true` to keep the window open.
+pub fn Window::on_close_request(
+  self : Window,
+  f : (Window) -> Bool,
+) -> @LinuxRuntime.Subscription {
+  self.connect_close_request(f).to_subscription(self)
+}
+
+///|
+/// `"close-request"` on an `ApplicationWindow`.
+pub fn ApplicationWindow::on_close_request(
+  self : ApplicationWindow,
+  f : (ApplicationWindow) -> Bool,
+) -> @LinuxRuntime.Subscription {
+  self.connect_close_request(f).to_subscription(self)
+}
+
+///|
+/// `"changed"` on any `Editable`.
+pub fn Editable::on_changed(
+  self : Editable,
+  f : (Editable) -> Unit,
+) -> @LinuxRuntime.Subscription {
+  self.connect_changed(f).to_subscription(self)
+}
+
+///|
+/// `"changed"` on an `Entry`.
+pub fn Entry::on_changed(
+  self : Entry,
+  f : (Entry) -> Unit,
+) -> @LinuxRuntime.Subscription {
+  self.connect_changed(f).to_subscription(self)
+}
+
+///|
+/// `"changed"` on a `SearchEntry`.
+pub fn SearchEntry::on_changed(
+  self : SearchEntry,
+  f : (SearchEntry) -> Unit,
+) -> @LinuxRuntime.Subscription {
+  self.connect_changed(f).to_subscription(self)
+}
+
+///|
+/// `"changed"` on a `PasswordEntry`.
+pub fn PasswordEntry::on_changed(
+  self : PasswordEntry,
+  f : (PasswordEntry) -> Unit,
+) -> @LinuxRuntime.Subscription {
+  self.connect_changed(f).to_subscription(self)
+}
+
+///|
+/// `"state-set"` on a `Switch`: return `true` to stop the default handler.
+pub fn Switch::on_state_set(
+  self : Switch,
+  f : (Switch, Bool) -> Bool,
+) -> @LinuxRuntime.Subscription {
+  self.connect_state_set(f).to_subscription(self)
+}
+
+///|
+/// `"value-changed"` on a `Range`.
+pub fn Range::on_value_changed(
+  self : Range,
+  f : (Range) -> Unit,
+) -> @LinuxRuntime.Subscription {
+  self.connect_value_changed(f).to_subscription(self)
+}
+
+///|
+/// `"value-changed"` on a `Scale`.
+pub fn Scale::on_value_changed(
+  self : Scale,
+  f : (Scale) -> Unit,
+) -> @LinuxRuntime.Subscription {
+  self.connect_value_changed(f).to_subscription(self)
+}
+
+///|
+/// `"value-changed"` on a `SpinButton`.
+pub fn SpinButton::on_value_changed(
+  self : SpinButton,
+  f : (SpinButton) -> Unit,
+) -> @LinuxRuntime.Subscription {
+  self.connect_value_changed(f).to_subscription(self)
 }
 
 ///|

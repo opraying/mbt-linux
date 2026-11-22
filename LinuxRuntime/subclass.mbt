@@ -266,24 +266,41 @@ pub fn SubclassBuilder::on_set_property(
 }
 
 ///|
+/// Run `f(instance)` from `instance_init`. The handle is taken with a plain
+/// `g_object_ref` (a floating reference is never sunk); do not keep it past
+/// the hook unless the object should be kept alive.
 pub fn SubclassBuilder::on_init(
   self : SubclassBuilder,
-  f : (UInt64) -> Unit,
+  f : (GObjectHandle) -> Unit,
 ) -> SubclassBuilder {
-  self.init_fn = Some(f)
+  self.init_fn = Some(fn(addr) {
+    match adopt_gobject(linux_wrap_gobject_nosink_addr_ffi(addr)) {
+      Some(h) => f(h)
+      None => ()
+    }
+  })
   self
 }
 
 ///|
+/// Run `f(instance)` from `dispose` (before chaining up).
 pub fn SubclassBuilder::on_dispose(
   self : SubclassBuilder,
-  f : (UInt64) -> Unit,
+  f : (GObjectHandle) -> Unit,
 ) -> SubclassBuilder {
-  self.dispose_fn = Some(f)
+  self.dispose_fn = Some(fn(addr) {
+    match adopt_gobject(linux_wrap_gobject_nosink_addr_ffi(addr)) {
+      Some(h) => f(h)
+      None => ()
+    }
+  })
   self
 }
 
 ///|
+/// Run `f(address)` from `finalize`. The instance is already past its last
+/// reference, so the hook gets its address (a key for side tables), not a
+/// handle: taking a reference during finalize is invalid in GObject.
 pub fn SubclassBuilder::on_finalize(
   self : SubclassBuilder,
   f : (UInt64) -> Unit,
@@ -291,6 +308,9 @@ pub fn SubclassBuilder::on_finalize(
   self.finalize_fn = Some(f)
   self
 }
+
+///|
+extern "C" fn linux_wrap_gobject_nosink_addr_ffi(addr : UInt64) -> NullableHandle = "linux_wrap_gobject_nosink_addr"
 
 ///|
 pub fn SubclassBuilder::implement_list_model(

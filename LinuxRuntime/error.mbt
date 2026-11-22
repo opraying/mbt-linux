@@ -20,12 +20,16 @@ extern "C" fn linux_gerror_domain_name_ffi() -> String = "linux_gerror_domain_na
 extern "C" fn linux_stash_gerror_addr_ffi(raw : UInt64) -> Unit = "linux_stash_gerror_addr"
 
 ///|
-/// A GLib `GError`: domain quark, its string (`"g-file-error-quark"`), the
-/// domain-specific code and the human-readable message. Raised by every
-/// generated method whose C function takes a `GError **`.
+#borrow(s)
+extern "C" fn linux_quark_from_string_ffi(s : String) -> UInt = "linux_quark_from_string"
+
+///|
+/// A GLib `GError`: domain (`"g-io-error-quark"`), domain-specific code,
+/// human-readable message and the domain quark. Raised by every generated
+/// method whose C function takes a `GError **`.
 #derive(Eq, Debug)
 pub(all) suberror GError {
-  Failed(domain~ : UInt, domain_name~ : String, code~ : Int, message~ : String)
+  Failed(domain~ : String, code~ : Int, message~ : String, quark~ : UInt)
 }
 
 ///|
@@ -38,13 +42,19 @@ pub extend GError with @debug.Debug::{to_repr}
 /// `g-file-error-quark (4): No such file or directory`
 pub impl Show for GError with output(self, logger) {
   match self {
-    Failed(domain_name~, code~, message~, ..) =>
-      logger.write_string("\{domain_name} (\{code}): \{message}")
+    Failed(domain~, code~, message~, ..) =>
+      logger.write_string("\{domain} (\{code}): \{message}")
   }
 }
 
 ///|
 pub extend GError with Show::{output, to_string}
+
+///|
+/// Build a `GError` for `domain` (a quark string such as `"g-io-error-quark"`).
+pub fn GError::new(domain : String, code : Int, message : String) -> GError {
+  Failed(domain~, code~, message~, quark=linux_quark_from_string_ffi(domain))
+}
 
 ///|
 /// The error message (`GError.message`).
@@ -63,10 +73,19 @@ pub fn GError::code(self : GError) -> Int {
 }
 
 ///|
-/// The error domain as a string (`g_quark_to_string(GError.domain)`).
-pub fn GError::domain_name(self : GError) -> String {
+/// The error domain as a string (`g_quark_to_string(GError.domain)`, e.g.
+/// `"g-io-error-quark"`).
+pub fn GError::domain(self : GError) -> String {
   match self {
-    Failed(domain_name~, ..) => domain_name
+    Failed(domain~, ..) => domain
+  }
+}
+
+///|
+/// The domain quark (`GError.domain`).
+pub fn GError::quark(self : GError) -> UInt {
+  match self {
+    Failed(quark~, ..) => quark
   }
 }
 
@@ -74,8 +93,42 @@ pub fn GError::domain_name(self : GError) -> String {
 /// Check whether this `GError` matches a given domain name and error code.
 pub fn GError::matches(self : GError, domain : String, code : Int) -> Bool {
   match self {
-    Failed(domain_name~, code=c, ..) => domain_name == domain && c == code
+    Failed(domain=d, code=c, ..) => d == domain && c == code
   }
+}
+
+///|
+const G_IO_ERROR : String = "g-io-error-quark"
+
+///|
+const G_DBUS_ERROR : String = "g-dbus-error-quark"
+
+///|
+/// `G_IO_ERROR_CANCELLED`: the operation was cancelled (including implicit
+/// cancellation when the MoonBit task awaiting it is cancelled).
+pub fn GError::is_cancelled(self : GError) -> Bool {
+  self.matches(G_IO_ERROR, 19)
+}
+
+///|
+/// `G_IO_ERROR_TIMED_OUT`, `G_DBUS_ERROR_TIMEOUT` / `G_DBUS_ERROR_TIMED_OUT`,
+/// or a timeout raised by `with_timeout`.
+pub fn GError::is_timeout(self : GError) -> Bool {
+  self.matches(G_IO_ERROR, 24) ||
+  self.matches(G_DBUS_ERROR, 12) ||
+  self.matches(G_DBUS_ERROR, 20)
+}
+
+///|
+/// `G_IO_ERROR_NOT_SUPPORTED`, `G_DBUS_ERROR_NOT_SUPPORTED`,
+/// `G_DBUS_ERROR_SERVICE_UNKNOWN` or `G_DBUS_ERROR_UNKNOWN_METHOD` (e.g. a
+/// missing XDG portal). The library floor is a load-time requirement, so
+/// there is no "API too new" case on Linux.
+pub fn GError::is_unavailable(self : GError) -> Bool {
+  self.matches(G_IO_ERROR, 15) ||
+  self.matches(G_DBUS_ERROR, 7) ||
+  self.matches(G_DBUS_ERROR, 2) ||
+  self.matches(G_DBUS_ERROR, 19)
 }
 
 ///|
@@ -97,10 +150,10 @@ pub fn clear_gerror() -> Unit {
 pub fn check_gerror() -> Unit raise GError {
   if linux_gerror_pending_ffi() {
     let err = GError::Failed(
-      domain=linux_gerror_domain_ffi(),
-      domain_name=linux_gerror_domain_name_ffi(),
+      domain=linux_gerror_domain_name_ffi(),
       code=linux_gerror_code_ffi(),
       message=linux_gerror_message_ffi(),
+      quark=linux_gerror_domain_ffi(),
     )
     linux_gerror_clear_ffi()
     raise err

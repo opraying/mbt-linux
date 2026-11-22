@@ -58,7 +58,24 @@ test "gio async: File::load_contents_async, read_async, read_bytes_async, GError
     } catch {
       e => Some(e)
     }
-    cancelled_err.val = cerr is Some(_)
+    cancelled_err.val = match cerr {
+      Some(e) => e.is_cancelled() && !e.is_timeout() && e.domain() == "g-io-error-quark"
+      None => false
+    }
+    // 5. with_timeout raises a GError with is_timeout()
+    let terr : @LinuxRuntime.GError? = try {
+      @LinuxRuntime.with_timeout(20, async fn() { @LinuxRuntime.sleep_ms(2000) })
+      None
+    } catch {
+      @LinuxRuntime.GError::Failed(..) as e => Some(e)
+      _ => None
+    }
+    assert_true(terr is Some(e) && e.is_timeout())
+    // 6. a missing file is not "unavailable"
+    match err {
+      Some(e) => assert_true(!e.is_unavailable() && !e.is_cancelled())
+      None => ()
+    }
   })
 
   assert_eq(ok_content.val, payload)

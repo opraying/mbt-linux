@@ -400,6 +400,29 @@ MOONBIT_FFI_EXPORT void *linux_wrap_gobject_none(void *obj) {
   return linux_make_gobject(obj);
 }
 
+/* Wrap a borrowed object with a plain g_object_ref (never sinks a floating
+ * reference): used for SubclassBuilder hooks that run while the instance is
+ * still being constructed (instance_init) or disposed. */
+MOONBIT_FFI_EXPORT void *linux_wrap_gobject_nosink_addr(uint64_t addr) {
+  void *obj = (void *)(uintptr_t)addr;
+  if (obj == NULL) {
+    return NULL;
+  }
+  g_object_ref(obj);
+  return linux_make_gobject(obj);
+}
+
+uint32_t g_quark_from_string(const char *string);
+char *linux_string_to_utf8(moonbit_string_t s);
+MOONBIT_FFI_EXPORT uint32_t linux_quark_from_string(moonbit_string_t s) {
+  char *u = linux_string_to_utf8(s);
+  uint32_t q = u != NULL ? g_quark_from_string(u) : 0;
+  free(u);
+  return q;
+}
+
+MOONBIT_FFI_EXPORT void linux_exit_process(int32_t code) { exit(code); }
+
 MOONBIT_FFI_EXPORT void *linux_unwrap_gobject(void *wrapped) {
   if (wrapped == NULL) {
     return NULL;

@@ -10,11 +10,10 @@ fn make_message(
   let msg = match Message::new(method_, url) {
     Some(m) => m
     None =>
-      raise @LinuxRuntime.GError::Failed(
-        domain=0U,
-        domain_name="soup-uri-error",
-        code=0,
-        message="Invalid HTTP URL: \{url}",
+      raise @LinuxRuntime.GError::new(
+        "soup-uri-error",
+        0,
+        "Invalid HTTP URL: \{url}",
       )
   }
   match headers {

@@ -323,7 +323,7 @@ pub fn[S : IsGObject, T : IsGObject + GObjectClass] connect_void_weak(
     detailed_signal,
     fn() {
       match weak.get() {
-        Some(h) => f(GObjectClass::from_gobject(h))
+        Some(t) => f(t)
         None => ()
       }
     },
@@ -356,7 +356,7 @@ pub fn[S : IsGObject, T : IsGObject + GObjectClass] connect_notify_weak(
     "notify::\{prop_name}",
     fn(_pspec) {
       match weak.get() {
-        Some(h) => f(GObjectClass::from_gobject(h))
+        Some(t) => f(t)
         None => ()
       }
     },
@@ -380,7 +380,7 @@ pub fn[S : IsGObject, T : IsGObject + GObjectClass] connect_object_weak(
     detailed_signal,
     fn(arg) {
       match weak.get() {
-        Some(h) => f(GObjectClass::from_gobject(h), arg)
+        Some(t) => f(t, arg)
         None => ()
       }
     },

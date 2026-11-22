@@ -54,7 +54,7 @@ test "glib: KeyFile success and GError raise on invalid data" {
   }
   match err {
     Some(e) => {
-      assert_true(!e.domain_name().is_empty())
+      assert_true(!e.domain().is_empty())
       assert_true(!e.message().is_empty())
     }
     None => abort("expected KeyFile::load_from_data to raise GError")
@@ -149,7 +149,7 @@ test "glib: GBytes, Variant, Regex::split, KeyFile::load_from_string, GError::ma
       e => Some(e)
     }
     match err {
-      Some(e) => assert_true(e.matches(e.domain_name(), e.code()))
+      Some(e) => assert_true(e.matches(e.domain(), e.code()))
       None => abort("expected missing group GError")
     }
   }

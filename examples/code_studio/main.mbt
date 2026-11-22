@@ -205,9 +205,7 @@ fn main {
         Some(s) =>
           match buf_weak.get() {
             Some(bh) => {
-              let b : @GtkSource.Buffer = @LinuxRuntime.GObjectClass::from_gobject(
-                bh,
-              )
+              let b : @GtkSource.Buffer = bh
               b.set_style_scheme(Some(s))
             }
             None => ()
@@ -216,14 +214,14 @@ fn main {
       }
       match badge_weak.get() {
         Some(lh) => {
-          let l : @Gtk.Label = @LinuxRuntime.GObjectClass::from_gobject(lh)
+          let l : @Gtk.Label = lh
           l.set_label(scheme_name)
         }
         None => ()
       }
       match logo_weak.get() {
         Some(dh) => {
-          let d : @Gtk.DrawingArea = @LinuxRuntime.GObjectClass::from_gobject(dh)
+          let d : @Gtk.DrawingArea = dh
           d.queue_draw()
         }
         None => ()

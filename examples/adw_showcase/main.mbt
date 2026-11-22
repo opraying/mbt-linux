@@ -229,14 +229,14 @@ fn main {
       @Adw.StyleManager::get_default().set_prefer_dark(active)
       match badge_weak.get() {
         Some(h) => {
-          let b : @Gtk.Label = @LinuxRuntime.GObjectClass::from_gobject(h)
+          let b : @Gtk.Label = h
           b.set_label(if active { "Adw 1.5 • Dark" } else { "Adw 1.5 • Light" })
         }
         None => ()
       }
       match canvas_weak.get() {
         Some(h) => {
-          let c : @Gtk.DrawingArea = @LinuxRuntime.GObjectClass::from_gobject(h)
+          let c : @Gtk.DrawingArea = h
           c.queue_draw()
         }
         None => ()
@@ -247,14 +247,14 @@ fn main {
       count.val += 5
       match counter_weak.get() {
         Some(h) => {
-          let r : @Adw.ActionRow = @LinuxRuntime.GObjectClass::from_gobject(h)
+          let r : @Adw.ActionRow = h
           r.set_subtitle("Count: \{count.val} (updates live Cairo bar series)")
         }
         None => ()
       }
       match canvas_weak.get() {
         Some(h) => {
-          let c : @Gtk.DrawingArea = @LinuxRuntime.GObjectClass::from_gobject(h)
+          let c : @Gtk.DrawingArea = h
           c.queue_draw()
         }
         None => ()
@@ -265,14 +265,14 @@ fn main {
       count.val -= 5
       match counter_weak.get() {
         Some(h) => {
-          let r : @Adw.ActionRow = @LinuxRuntime.GObjectClass::from_gobject(h)
+          let r : @Adw.ActionRow = h
           r.set_subtitle("Count: \{count.val} (updates live Cairo bar series)")
         }
         None => ()
       }
       match canvas_weak.get() {
         Some(h) => {
-          let c : @Gtk.DrawingArea = @LinuxRuntime.GObjectClass::from_gobject(h)
+          let c : @Gtk.DrawingArea = h
           c.queue_draw()
         }
         None => ()
@@ -282,7 +282,7 @@ fn main {
     let _ = toast_btn.connect_clicked(fn(_b) {
       match overlay_weak.get() {
         Some(h) => {
-          let ov : @Adw.ToastOverlay = @LinuxRuntime.GObjectClass::from_gobject(h)
+          let ov : @Adw.ToastOverlay = h
           ov.add_toast(@Adw.Toast::new("Hello from MoonBit × Adw!"))
         }
         None => ()

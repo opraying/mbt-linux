@@ -51,11 +51,10 @@ pub async fn Element::wait_eos_async(
   let bus = match self.bus() {
     Some(b) => b
     None =>
-      raise @LinuxRuntime.GError::Failed(
-        domain=0U,
-        domain_name="gst-bus-error",
-        code=0,
-        message="Element has no GstBus",
+      raise @LinuxRuntime.GError::new(
+        "gst-bus-error",
+        0,
+        "Element has no GstBus",
       )
   }
   bus.add_signal_watch()
@@ -85,11 +84,10 @@ pub async fn Element::wait_eos_async(
   }
   match err_msg.val {
     Some(msg) =>
-      raise @LinuxRuntime.GError::Failed(
-        domain=0U,
-        domain_name="gst-error",
-        code=1,
-        message=msg,
+      raise @LinuxRuntime.GError::new(
+        "gst-error",
+        1,
+        msg,
       )
     None => ()
   }

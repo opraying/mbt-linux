@@ -202,7 +202,7 @@ test "gobject: floating references are sunk exactly once" {
 }
 
 ///|
-fn make_weak() -> WeakRef raise {
+fn make_weak() -> WeakRef[GObjectHandle] raise {
   let o = new_object(g_object_type()).unwrap()
   let w = WeakRef::new(o)
   assert_true(w.get() is Some(_))
@@ -293,7 +293,7 @@ test "gerror: stash, raise, clear" {
     Some(e) => {
       assert_eq(e.code(), 42)
       assert_eq(e.message(), "boom!")
-      assert_eq(e.domain_name(), "test-domain-quark")
+      assert_eq(e.domain(), "test-domain-quark")
       assert_eq(e.to_string(), "test-domain-quark (42): boom!")
     }
     None => abort("expected a pending GError")
@@ -812,8 +812,8 @@ test "subclass: on_init, on_dispose, on_finalize, implement_list_model, 0 leaks"
     Some(t) => t
     None =>
       SubclassBuilder::new("MbtTestListModel", g_object_type())
-      .on_init(fn(raw) { init_log.push(raw) })
-      .on_dispose(fn(raw) { dispose_log.push(raw) })
+      .on_init(fn(h) { init_log.push(h.addr()) })
+      .on_dispose(fn(h) { dispose_log.push(h.addr()) })
       .on_finalize(fn(raw) { finalize_log.push(raw) })
       .implement_list_model(
         g_object_type(),
@@ -865,4 +865,57 @@ test "subclass: on_init, on_dispose, on_finalize, implement_list_model, 0 leaks"
   assert_eq(finalize_log, [addr])
   assert_eq(live_gobjects(), before_objs)
   assert_eq(live_closures(), before_closures)
+}
+
+///|
+test "gerror: domain / is_cancelled / is_timeout / is_unavailable (L5)" {
+  let c = GError::new("g-io-error-quark", 19, "cancelled")
+  assert_eq(c.domain(), "g-io-error-quark")
+  assert_true(c.quark() != 0U)
+  assert_true(c.is_cancelled() && !c.is_timeout() && !c.is_unavailable())
+  assert_true(GError::new("g-io-error-quark", 24, "t").is_timeout())
+  assert_true(GError::new("g-dbus-error-quark", 12, "t").is_timeout())
+  assert_true(GError::new("g-io-error-quark", 15, "n").is_unavailable())
+  assert_true(GError::new("g-dbus-error-quark", 2, "svc").is_unavailable())
+  assert_true(!GError::new("g-file-error-quark", 4, "x").is_unavailable())
+  assert_eq(c.to_string(), "g-io-error-quark (19): cancelled")
+}
+
+///|
+test "subscription: signal to_subscription, idempotent cancel, on_timeout (L9)" {
+  let a = new_object(g_object_type()).unwrap()
+  let hits : Ref[Int] = { val: 0 }
+  let sub = connect_pointer(a, "notify::x", fn(_p) { hits.val += 1 }).to_subscription(
+    a,
+  )
+  assert_true(sub.is_active())
+  sub.cancel()
+  sub.cancel()
+  assert_true(!sub.is_active())
+  let ticks : Ref[Int] = { val: 0 }
+  let t = on_timeout(1, fn() { ticks.val += 1 })
+  let mut spins = 0
+  while ticks.val < 3 && spins < 200 {
+    main_run_for(5U)
+    spins += 1
+  }
+  assert_true(ticks.val >= 3)
+  t.cancel()
+  assert_true(!t.is_active())
+  let frozen = ticks.val
+  main_run_for(20U)
+  assert_eq(ticks.val, frozen)
+  let once = on_timeout(1, fn() { ticks.val += 100 }, once=true)
+  main_run_for(30U)
+  assert_true(!once.is_active())
+  once.cancel()
+  keep_alive_gobject(a)
+}
+
+///|
+test "weak: typed WeakRef[T] (L10)" {
+  let o = new_object(g_object_type()).unwrap()
+  let w : WeakRef[GObjectHandle] = WeakRef::new(o)
+  assert_true(w.get() is Some(_))
+  keep_alive_gobject(o)
 }

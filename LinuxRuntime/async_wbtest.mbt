@@ -183,7 +183,7 @@ test "async: assert_main_thread, dispatch_main_once, run_on_main_async, 0 leaks"
   assert_main_thread("sync test")
 
   let dispatched : Ref[Int] = { val: 0 }
-  dispatch_main_once(fn() {
+  dispatch_main(fn() {
     assert_main_thread("dispatch_main_once")
     dispatched.val += 1
   })
@@ -201,8 +201,8 @@ test "async: assert_main_thread, dispatch_main_once, run_on_main_async, 0 leaks"
     got.val = v
 
     let seq : Array[Int] = []
-    dispatch_main_once(fn() { seq.push(1) })
-    dispatch_main_once(fn() { seq.push(2) })
+    dispatch_main(fn() { seq.push(1) })
+    dispatch_main(fn() { seq.push(2) })
     pump_glib_events_ms(0)
     assert_eq(seq, [1, 2])
   })
@@ -319,7 +319,7 @@ test "async: try_run_async propagates GError" {
     Some(e) => {
       assert_eq(e.code(), 77)
       assert_eq(e.message(), "async boom")
-      assert_eq(e.domain_name(), "mbt-async-err")
+      assert_eq(e.domain(), "mbt-async-err")
     }
     None => abort("expected GError from try_run_async")
   }

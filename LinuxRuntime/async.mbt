@@ -43,14 +43,14 @@ pub fn assert_main_thread(context : String) -> Unit {
 ///|
 /// Schedule `f` to execute once on GLib's default `GMainContext`
 /// (`g_main_context_invoke_full`). Safe to call from any thread.
-pub fn dispatch_main_once(f : () -> Unit) -> Unit {
+pub fn dispatch_main(f : () -> Unit) -> Unit {
   linux_dispatch_main_once_ffi(fn(g) { g() }, f)
 }
 
 ///|
 /// Run `f` on the GTK/GLib main thread and return its result. If already on the
 /// main thread, runs synchronously; otherwise dispatches via
-/// `dispatch_main_once` and waits on an `AsyncCond` woken with
+/// `dispatch_main` and waits on an `AsyncCond` woken with
 /// `linux_async_signal_notify`.
 pub async fn[T] run_on_main_async(f : () -> T) -> T noraise {
   if is_main_thread() {
@@ -58,7 +58,7 @@ pub async fn[T] run_on_main_async(f : () -> T) -> T noraise {
   }
   let cond = AsyncCond::new()
   let result : Ref[T?] = { val: None }
-  dispatch_main_once(fn() {
+  dispatch_main(fn() {
     result.val = Some(f())
     cond.signal()
     linux_async_signal_notify_ffi()
@@ -187,6 +187,18 @@ pub async fn yield_now() -> Unit noraise {
 /// Run `f` with a timeout of `ms` milliseconds, returning `None` on timeout.
 pub async fn[X] with_timeout_ms(ms : Int, f : async () -> X) -> X? {
   @async.with_timeout_opt(ms, f)
+}
+
+///|
+/// Run `f` with a deadline of `ms` milliseconds. On timeout `f` is cancelled
+/// (which cancels the GIO operation it awaits) and a `GError` with
+/// `is_timeout()` (`G_IO_ERROR_TIMED_OUT`) is raised; other errors propagate.
+pub async fn[X] with_timeout(ms : Int, f : async () -> X) -> X {
+  @async.with_timeout(
+    ms,
+    f,
+    error=GError::new("g-io-error-quark", 24, "operation timed out after \{ms} ms"),
+  )
 }
 
 ///|

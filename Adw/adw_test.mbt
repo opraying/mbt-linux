@@ -82,9 +82,7 @@ test "adw: Application::run_async + ApplicationWindow + SwitchRow signal, 0 leak
             seen_dark.val = style.is_dark()
             match overlay_weak.get() {
               Some(h) => {
-                let ov : @Adw.ToastOverlay = @LinuxRuntime.GObjectClass::from_gobject(
-                  h,
-                )
+                let ov : @Adw.ToastOverlay = h
                 ov.add_toast(@Adw.Toast::new("Switched"))
               }
               None => ()

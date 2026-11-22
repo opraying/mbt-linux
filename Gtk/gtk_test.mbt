@@ -1,4 +1,21 @@
 ///|
+test "gtk: Button::on_click Subscription, T::cast (L9/L7)" {
+  let btn = @Gtk.Button::new_with_label("x")
+  let n : Ref[Int] = { val: 0 }
+  let sub = btn.on_click(fn(_b) { n.val += 1 })
+  @LinuxRuntime.emit_void(btn, "clicked")
+  @LinuxRuntime.emit_void(btn, "clicked")
+  assert_eq(n.val, 2)
+  sub.cancel()
+  @LinuxRuntime.emit_void(btn, "clicked")
+  assert_eq(n.val, 2)
+  assert_true(!sub.is_active())
+  let w = btn.as_gtk_widget()
+  assert_true(@Gtk.Button::cast(w) is Some(_))
+  assert_true(@Gtk.Label::cast(w) is None)
+}
+
+///|
 test "gtk: version, StringList, StringObject, Adjustment, CssProvider" {
   assert_eq(@Gtk.get_major_version(), 4U)
   assert_true(@Gtk.init_check())
@@ -216,7 +233,7 @@ test "gtk: unified Application::run_async + on_clicked_async + Gio async IO, 0 l
         ignore(f.delete())
         match win_weak.get() {
           Some(h) => {
-            let w : @Gtk.Window = @Gtk.Window::from_gobject(h)
+            let w : @Gtk.Window = h.as_gtk_window()
             w.close()
           }
           None => ()
