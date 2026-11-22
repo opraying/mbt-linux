@@ -1,7 +1,7 @@
 ///|
 test "rsvg: parse inline SVG, intrinsic size, render to Pixbuf, 0 leaks" {
-  let before_obj = @GtkRuntime.live_gobjects()
-  let before_cls = @GtkRuntime.live_closures()
+  let before_obj = @LinuxRuntime.live_gobjects()
+  let before_cls = @LinuxRuntime.live_closures()
 
   fn scope() -> Unit raise {
     let svg =
@@ -9,7 +9,7 @@ test "rsvg: parse inline SVG, intrinsic size, render to Pixbuf, 0 leaks" {
       #|  <rect x="4" y="4" width="56" height="40" rx="8" fill="#3584e4"/>
       #|  <circle cx="32" cy="24" r="10" fill="#ffffff"/>
       #|</svg>
-    let handle = @Rsvg.Handle::new_from_data(@GtkRuntime.utf8_bytes(svg))
+    let handle = @Rsvg.Handle::new_from_data(@LinuxRuntime.utf8_bytes(svg))
     match handle.get_intrinsic_size_in_pixels() {
       Some((w, h)) => {
         assert_eq(w.to_int(), 64)
@@ -24,6 +24,6 @@ test "rsvg: parse inline SVG, intrinsic size, render to Pixbuf, 0 leaks" {
   }
 
   scope()
-  assert_eq(@GtkRuntime.live_gobjects(), before_obj)
-  assert_eq(@GtkRuntime.live_closures(), before_cls)
+  assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
+  assert_eq(@LinuxRuntime.live_closures(), before_cls)
 }

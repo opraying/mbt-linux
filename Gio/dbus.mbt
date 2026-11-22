@@ -1,11 +1,11 @@
 ///|
-/// Async D-Bus helpers built over `Gio.DBusConnection` and `@GtkRuntime.GioAsyncBox`.
+/// Async D-Bus helpers built over `Gio.DBusConnection` and `@LinuxRuntime.GioAsyncBox`.
 
 ///|
 #borrow(cancel)
 extern "C" fn c_gio_bus_get_start(
   bus_type : Int,
-  cancel : @GtkRuntime.GObjectHandle,
+  cancel : @LinuxRuntime.GObjectHandle,
   cb_addr : UInt64,
   user_data : UInt64,
 ) -> Unit = "mbt_gio_bus_get_start"
@@ -16,20 +16,20 @@ extern "C" fn c_gio_bus_get_start(
 pub async fn bus_get_async(
   bus_type : BusType,
   cancellable? : &IsCancellable,
-) -> DBusConnection raise @GtkRuntime.GError {
-  let cancel_h = @GtkRuntime.gobject_or_none(
-    cancellable.map(fn(c) { @GtkRuntime.IsGObject::as_gobject(c) }),
+) -> DBusConnection raise @LinuxRuntime.GError {
+  let cancel_h = @LinuxRuntime.gobject_or_none(
+    cancellable.map(fn(c) { @LinuxRuntime.IsGObject::as_gobject(c) }),
   )
-  let box_ = @GtkRuntime.GioAsyncBox::new()
+  let box_ = @LinuxRuntime.GioAsyncBox::new()
   c_gio_bus_get_start(
     bus_type.to_raw(),
     cancel_h,
     box_.callback_addr(),
     box_.retain_userdata(),
   )
-  @GtkRuntime.keep_alive_gobject(cancel_h)
+  @LinuxRuntime.keep_alive_gobject(cancel_h)
   let res = match cancellable {
-    Some(c) => box_.wait(cancellable=@GtkRuntime.IsGObject::as_gobject(c))
+    Some(c) => box_.wait(cancellable=@LinuxRuntime.IsGObject::as_gobject(c))
     None => box_.wait()
   }
   bus_get_finish(AsyncResult::from_gobject(res))
@@ -48,7 +48,7 @@ pub async fn DBusConnection::call_method_async(
   flags? : DBusCallFlags = DBusCallFlags::none(),
   timeout_msec? : Int = -1,
   cancellable? : &IsCancellable,
-) -> @GLib.Variant raise @GtkRuntime.GError {
+) -> @GLib.Variant raise @LinuxRuntime.GError {
   self.call_async(
     bus_name,
     object_path,

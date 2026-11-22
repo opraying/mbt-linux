@@ -21,7 +21,7 @@ fn main {
   let final_label : Ref[String] = { val: "" }
 
   let _ = app.connect_activate(fn(gio_app) {
-    let gapp : @Gtk.Application = @GtkRuntime.cast(gio_app).unwrap()
+    let gapp : @Gtk.Application = @LinuxRuntime.cast(gio_app).unwrap()
     let win = @Gtk.ApplicationWindow::new(gapp)
     win.set_title(title="MoonBit GTK 4 Counter")
     win.set_default_size(360, 220)
@@ -50,10 +50,10 @@ fn main {
     win.present()
 
     if smoke {
-      @GtkRuntime.emit_void(btn, "clicked")
-      @GtkRuntime.emit_void(btn, "clicked")
+      @LinuxRuntime.emit_void(btn, "clicked")
+      @LinuxRuntime.emit_void(btn, "clicked")
       final_label.val = label.get_label()
-      let _ = @GtkRuntime.idle_add(fn() {
+      let _ = @LinuxRuntime.idle_add(fn() {
         win.close()
         gapp.quit()
         false

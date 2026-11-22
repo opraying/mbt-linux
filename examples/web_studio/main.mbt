@@ -150,7 +150,7 @@ fn main {
     web.as_gtk_widget().set_hexpand(true)
     web.as_gtk_widget().set_vexpand(true)
 
-    let load_done = @GtkRuntime.AsyncCond::new()
+    let load_done = @LinuxRuntime.AsyncCond::new()
     let log_load = !screenshot_path.is_empty()
     let load_sid = web.connect_load_changed(fn(_wv, ev) {
       if log_load {
@@ -178,7 +178,7 @@ fn main {
 
     if smoke || !screenshot_path.is_empty() {
       scope.spawn_bg(async fn() {
-        let _ = @GtkRuntime.with_timeout_ms(5000, async fn() {
+        let _ = @LinuxRuntime.with_timeout_ms(5000, async fn() {
           while !loaded.val {
             load_done.wait()
           }
@@ -196,16 +196,16 @@ fn main {
             e => println("web_studio eval_js error: \{e}")
           }
         }
-        @GtkRuntime.disconnect(web, load_sid)
-        @GtkRuntime.disconnect(web, fail_sid)
-        @GtkRuntime.disconnect(web, term_sid)
+        @LinuxRuntime.disconnect(web, load_sid)
+        @LinuxRuntime.disconnect(web, fail_sid)
+        @LinuxRuntime.disconnect(web, term_sid)
 
         if smoke {
           smoke_ok.val = loaded.val && jsc_sum.val == 41 && gst_ok
           web.terminate_web_process()
           win.close()
         } else {
-          @GtkRuntime.sleep_ms(400)
+          @LinuxRuntime.sleep_ms(400)
           let mut w = win.get_width().to_double()
           let mut h = win.get_height().to_double()
           if w <= 1.0 {

@@ -22,7 +22,7 @@ Usage:
 
 Commands:
   generate [Pkg ...] [--with-deps] [-j N|--jobs N] [--force]
-                           Run GtkTools GIR -> MoonBit + C generator.
+                           Run LinuxTools GIR -> MoonBit + C generator.
   check [Pkg ...]          Run ONE `moon check --deny-warn --target native` (whole module or named Pkg ...).
   test [Pkg ...]           Run `moon test --target native` on packages (default: host-linkable set).
   build <path>             Run `moon build <path> --target native`.
@@ -51,12 +51,12 @@ strip_pkg_prefix() {
 host_test_packages() {
   if [[ "$(uname -s)" == "Darwin" ]]; then
     if pkg-config --exists gtk4 2>/dev/null || PKG_CONFIG_PATH="/opt/homebrew/lib/pkgconfig:/usr/local/lib/pkgconfig" pkg-config --exists gtk4 2>/dev/null; then
-      echo "GtkRuntime GtkTools GLib GObject Gio GLibUnix Portal Cairo Graphene Pango PangoCairo GdkPixbuf Gdk Gsk Gtk"
+      echo "LinuxRuntime LinuxTools GLib GObject Gio GLibUnix Portal Cairo Graphene Pango PangoCairo GdkPixbuf Gdk Gsk Gtk"
     else
-      echo "GtkRuntime GtkTools GLib GObject Gio GLibUnix Portal Cairo"
+      echo "LinuxRuntime LinuxTools GLib GObject Gio GLibUnix Portal Cairo"
     fi
   else
-    echo "GtkRuntime GtkTools GLib GObject Gio GLibUnix GioUnix Portal Cairo Graphene Pango PangoCairo GdkPixbuf Gdk GdkWayland GdkX11 Gsk Gtk Adw Rsvg Secret Notify Soup GtkSource Gst GstBase GstAudio GstVideo JavaScriptCore WebKit"
+    echo "LinuxRuntime LinuxTools GLib GObject Gio GLibUnix GioUnix Portal Cairo Graphene Pango PangoCairo GdkPixbuf Gdk GdkWayland GdkX11 Gsk Gtk Adw Rsvg Secret Notify Soup GtkSource Gst GstBase GstAudio GstVideo JavaScriptCore WebKit"
   fi
 }
 
@@ -70,7 +70,7 @@ case "${CMD}" in
             echo "error: $1 requires an integer" >&2
             exit 1
           fi
-          # Accepted for CLI parity; GtkTools currently runs in one process.
+          # Accepted for CLI parity; LinuxTools currently runs in one process.
           shift 2
           ;;
         -j*|--jobs=*)
@@ -90,7 +90,7 @@ case "${CMD}" in
           ;;
       esac
     done
-    moon run GtkTools --target native --release -- generate ${gen_args[@]+"${gen_args[@]}"}
+    moon run LinuxTools --target native --release -- generate ${gen_args[@]+"${gen_args[@]}"}
     ;;
   check)
     PKGS=()

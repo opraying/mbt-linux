@@ -121,7 +121,7 @@ fn main {
     logo_area.set_draw_func(draw_func=fn(_da, cr : @Cairo.Context, _w, _h) {
       try {
         let svg = build_logo_svg(dark_mode.val)
-        let h = @Rsvg.Handle::new_from_data(@GtkRuntime.utf8_bytes(svg))
+        let h = @Rsvg.Handle::new_from_data(@LinuxRuntime.utf8_bytes(svg))
         ignore(h.render_cairo(cr))
       } catch {
         e => println("rsvg draw error: \{e}")
@@ -189,12 +189,12 @@ fn main {
     editor_frame.set_child(child=scroller)
     root.append(editor_frame)
 
-    let buf_weak = @GtkRuntime.WeakRef::new(buffer)
-    let badge_weak = @GtkRuntime.WeakRef::new(badge)
-    let logo_weak = @GtkRuntime.WeakRef::new(logo_area)
+    let buf_weak = @LinuxRuntime.WeakRef::new(buffer)
+    let badge_weak = @LinuxRuntime.WeakRef::new(badge)
+    let logo_weak = @LinuxRuntime.WeakRef::new(logo_area)
 
     let _ = theme_switch.connect_notify(detail="active", fn(obj, _pspec) {
-      let active = match (@GtkRuntime.cast(obj) : @Gtk.Switch?) {
+      let active = match (@LinuxRuntime.cast(obj) : @Gtk.Switch?) {
         Some(sw) => sw.get_active()
         None => dark_mode.val
       }
@@ -205,7 +205,7 @@ fn main {
         Some(s) =>
           match buf_weak.get() {
             Some(bh) => {
-              let b : @GtkSource.Buffer = @GtkRuntime.GObjectClass::from_gobject(
+              let b : @GtkSource.Buffer = @LinuxRuntime.GObjectClass::from_gobject(
                 bh,
               )
               b.set_style_scheme(scheme=s)
@@ -216,14 +216,14 @@ fn main {
       }
       match badge_weak.get() {
         Some(lh) => {
-          let l : @Gtk.Label = @GtkRuntime.GObjectClass::from_gobject(lh)
+          let l : @Gtk.Label = @LinuxRuntime.GObjectClass::from_gobject(lh)
           l.set_label(scheme_name)
         }
         None => ()
       }
       match logo_weak.get() {
         Some(dh) => {
-          let d : @Gtk.DrawingArea = @GtkRuntime.GObjectClass::from_gobject(dh)
+          let d : @Gtk.DrawingArea = @LinuxRuntime.GObjectClass::from_gobject(dh)
           d.queue_draw()
         }
         None => ()
@@ -236,16 +236,16 @@ fn main {
 
     if smoke {
       scope.spawn_bg(async fn() {
-        @GtkRuntime.yield_now()
+        @LinuxRuntime.yield_now()
         theme_switch.set_active(!initial_dark)
-        @GtkRuntime.yield_now()
+        @LinuxRuntime.yield_now()
         smoke_ok.val = sec_ok && notify_ok && source_view.get_show_line_numbers()
         @Adw.StyleManager::get_default().set_prefer_dark(false)
         win.close()
       })
     } else if !screenshot_path.is_empty() {
       scope.spawn_bg(async fn() {
-        @GtkRuntime.sleep_ms(320)
+        @LinuxRuntime.sleep_ms(320)
         let mut w = win.get_width().to_double()
         let mut h = win.get_height().to_double()
         if w <= 1.0 {

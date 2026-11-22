@@ -6,7 +6,7 @@ test "gdkwayland: Wayland GTypes resolve and cast checks work" {
   assert_true(surf_gt.raw() != 0UL)
   match @Gdk.Display::get_default() {
     Some(d) => {
-      let _is_wl : @GdkWayland.WaylandDisplay? = @GtkRuntime.cast(d)
+      let _is_wl : @GdkWayland.WaylandDisplay? = @LinuxRuntime.cast(d)
     }
     None => ()
   }

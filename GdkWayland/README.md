@@ -1,6 +1,6 @@
 # GdkWayland
 
-Generated MoonBit bindings for `GdkWayland` (via `GtkTools` from `metadata/gir/GdkWayland-4.0.gir`).
+Generated MoonBit bindings for `GdkWayland` (via `LinuxTools` from `metadata/gir/GdkWayland-4.0.gir`).
 
 Official API reference: [GdkWayland documentation](https://docs.gtk.org/gdk4-wayland/).
 

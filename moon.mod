@@ -1,5 +1,5 @@
 // MoonBit bindings for the Linux desktop. GTK 4 is the toolkit.
-// GLib, GObject, and Gio are the base. GtkTools generates from Gtk-4.0 GIR.
+// GLib, GObject, and Gio are the base. LinuxTools generates from Gtk-4.0 GIR.
 //
 // Shipping: BUILD.md ("Shipping"). Packaging filter: .moonignore.
 

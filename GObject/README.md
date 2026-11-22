@@ -1,6 +1,6 @@
 # GObject
 
-Generated MoonBit bindings for `GObject` (via `GtkTools` from `metadata/gir/GObject-2.0.gir`).
+Generated MoonBit bindings for `GObject` (via `LinuxTools` from `metadata/gir/GObject-2.0.gir`).
 
 Official API reference: [GObject documentation](https://docs.gtk.org/gobject/).
 

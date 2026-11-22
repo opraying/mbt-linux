@@ -1,10 +1,10 @@
 ///|
-/// Hand-written Typed helpers for `Gio` (never overwritten by `GtkTools`).
+/// Hand-written Typed helpers for `Gio` (never overwritten by `LinuxTools`).
 
 ///|
 /// Run the application's main loop (`g_application_run(app, 0, NULL)`).
 pub fn Application::run(self : Application) -> Int {
-  @GtkRuntime.application_run(self)
+  @LinuxRuntime.application_run(self)
 }
 
 ///|
@@ -94,19 +94,19 @@ pub fn[T] ListModelOf::is_empty(self : ListModelOf[T]) -> Bool {
 ///|
 /// Index an item (`model[i]`) safely and downcast to `T`.
 #alias("_[_]")
-pub fn[T : @GtkRuntime.GObjectClass] ListModelOf::at(
+pub fn[T : @LinuxRuntime.GObjectClass] ListModelOf::at(
   self : ListModelOf[T],
   index : Int,
 ) -> T? {
   match self.model.at(index) {
-    Some(obj) => @GtkRuntime.cast(obj)
+    Some(obj) => @LinuxRuntime.cast(obj)
     None => None
   }
 }
 
 ///|
 /// Lazy `Iter[T]` over items of `self`.
-pub fn[T : @GtkRuntime.GObjectClass] ListModelOf::iter(
+pub fn[T : @LinuxRuntime.GObjectClass] ListModelOf::iter(
   self : ListModelOf[T],
 ) -> Iter[T] {
   let n = self.model.get_n_items()
@@ -118,7 +118,7 @@ pub fn[T : @GtkRuntime.GObjectClass] ListModelOf::iter(
         i = i + 1U
         match self.model.get_object(cur) {
           Some(obj) =>
-            match @GtkRuntime.cast(obj) {
+            match @LinuxRuntime.cast(obj) {
               Some(typed) => return Some(typed)
               None => ()
             }
@@ -140,7 +140,7 @@ pub struct ListStoreOf[T] {
 
 ///|
 /// Create an empty `ListStoreOf[T]` using `T::static_gtype()`.
-pub fn[T : @GtkRuntime.GObjectClass] ListStoreOf::new() -> ListStoreOf[T] {
+pub fn[T : @LinuxRuntime.GObjectClass] ListStoreOf::new() -> ListStoreOf[T] {
   { store: ListStore::new(T::static_gtype()), _phantom: None }
 }
 
@@ -212,7 +212,7 @@ pub fn[T] ListStoreOf::is_empty(self : ListStoreOf[T]) -> Bool {
 ///|
 /// Index an item (`store[i]`) safely and downcast to `T`.
 #alias("_[_]")
-pub fn[T : @GtkRuntime.GObjectClass] ListStoreOf::at(
+pub fn[T : @LinuxRuntime.GObjectClass] ListStoreOf::at(
   self : ListStoreOf[T],
   index : Int,
 ) -> T? {
@@ -221,7 +221,7 @@ pub fn[T : @GtkRuntime.GObjectClass] ListStoreOf::at(
 
 ///|
 /// Lazy `Iter[T]` over items of `self`.
-pub fn[T : @GtkRuntime.GObjectClass] ListStoreOf::iter(
+pub fn[T : @LinuxRuntime.GObjectClass] ListStoreOf::iter(
   self : ListStoreOf[T],
 ) -> Iter[T] {
   self.as_model().iter()
@@ -230,11 +230,11 @@ pub fn[T : @GtkRuntime.GObjectClass] ListStoreOf::iter(
 ///|
 #borrow(stream_h, buf, cancel_h)
 extern "C" fn c_gio_input_stream_read_into(
-  stream_h : @GtkRuntime.GObjectHandle,
+  stream_h : @LinuxRuntime.GObjectHandle,
   buf : FixedArray[Byte],
   offset : Int,
   max_len : Int,
-  cancel_h : @GtkRuntime.GObjectHandle,
+  cancel_h : @LinuxRuntime.GObjectHandle,
 ) -> Int64 = "mbt_gio_input_stream_read_into"
 
 ///|
@@ -246,7 +246,7 @@ pub fn read_into_fixed(
   offset? : Int = 0,
   max_len? : Int,
   cancellable? : &IsCancellable,
-) -> Int raise @GtkRuntime.GError {
+) -> Int raise @LinuxRuntime.GError {
   if offset < 0 || offset >= buf.length() {
     return 0
   }
@@ -258,8 +258,8 @@ pub fn read_into_fixed(
     return 0
   }
   let stream_h = stream.as_gio_input_stream().as_gobject()
-  let cancel_h = @GtkRuntime.gobject_or_none(
-    cancellable.map(fn(c) { @GtkRuntime.IsGObject::as_gobject(c) }),
+  let cancel_h = @LinuxRuntime.gobject_or_none(
+    cancellable.map(fn(c) { @LinuxRuntime.IsGObject::as_gobject(c) }),
   )
   let n = c_gio_input_stream_read_into(
     stream_h,
@@ -268,10 +268,10 @@ pub fn read_into_fixed(
     eff_len,
     cancel_h,
   )
-  @GtkRuntime.keep_alive_gobject(stream_h)
-  @GtkRuntime.keep_alive_fixed_bytes(buf)
-  @GtkRuntime.keep_alive_gobject(cancel_h)
-  @GtkRuntime.check_gerror()
+  @LinuxRuntime.keep_alive_gobject(stream_h)
+  @LinuxRuntime.keep_alive_fixed_bytes(buf)
+  @LinuxRuntime.keep_alive_gobject(cancel_h)
+  @LinuxRuntime.check_gerror()
   n.to_int()
 }
 
@@ -284,7 +284,7 @@ pub fn InputStream::read_into(
   offset? : Int = 0,
   max_len? : Int,
   cancellable? : &IsCancellable,
-) -> Int raise @GtkRuntime.GError {
+) -> Int raise @LinuxRuntime.GError {
   read_into_fixed(self, buf, offset~, max_len?, cancellable?)
 }
 
@@ -297,7 +297,7 @@ pub fn FileInputStream::read_into(
   offset? : Int = 0,
   max_len? : Int,
   cancellable? : &IsCancellable,
-) -> Int raise @GtkRuntime.GError {
+) -> Int raise @LinuxRuntime.GError {
   read_into_fixed(self, buf, offset~, max_len?, cancellable?)
 }
 

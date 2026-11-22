@@ -6,7 +6,7 @@ test "gdkx11: X11 GTypes resolve under Xvfb and Display casts cleanly" {
   assert_true(surf_gt.raw() != 0UL)
   match @Gdk.Display::get_default() {
     Some(d) => {
-      let _is_x11 : @GdkX11.X11Display? = @GtkRuntime.cast(d)
+      let _is_x11 : @GdkX11.X11Display? = @LinuxRuntime.cast(d)
     }
     None => ()
   }

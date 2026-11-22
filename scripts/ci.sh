@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Main CI gate: tree integrity, GtkTools tests, 0-warning check across all
+# Main CI gate: tree integrity, LinuxTools tests, 0-warning check across all
 # packages & examples, host native tests, and examples/hello smoke.
 # Pass --docker to also run the full Linux libgtk-4.so.1 + Xvfb suite.
 set -euo pipefail

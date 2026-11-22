@@ -1,6 +1,6 @@
 # Notify
 
-Generated MoonBit bindings for `Notify` (via `GtkTools` from `metadata/gir/Notify-0.7.gir`).
+Generated MoonBit bindings for `Notify` (via `LinuxTools` from `metadata/gir/Notify-0.7.gir`).
 
 Official API reference: [Notify documentation](https://gnome.pages.gitlab.gnome.org/libnotify/).
 

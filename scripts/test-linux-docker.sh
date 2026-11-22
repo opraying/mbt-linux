@@ -4,12 +4,12 @@
 #
 # Usage:
 #   ./scripts/test-linux-docker.sh                 # default package set + examples
-#   ./scripts/test-linux-docker.sh GtkRuntime GLib # only these packages
+#   ./scripts/test-linux-docker.sh LinuxRuntime GLib # only these packages
 #   LINUX_DOCKER_REBUILD=1 ./scripts/test-linux-docker.sh   # rebuild the image
 #
 # The tree is copied into the container (without _build / _cache / .git) so the
 # host's macOS build products never mix with the Linux ones. generated/ is
-# copied: the container needs neither the GIR snapshot nor GtkTools.
+# copied: the container needs neither the GIR snapshot nor LinuxTools.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
@@ -21,7 +21,7 @@ fi
 
 PKGS=("$@")
 if [[ ${#PKGS[@]} -eq 0 ]]; then
-  PKGS=(GtkRuntime GLib GObject Gio GLibUnix GioUnix Portal Cairo Graphene Pango PangoCairo GdkPixbuf Gdk GdkWayland GdkX11 Gsk Gtk Adw Rsvg Secret Notify Soup GtkSource Gst GstBase GstAudio GstVideo JavaScriptCore WebKit)
+  PKGS=(LinuxRuntime GLib GObject Gio GLibUnix GioUnix Portal Cairo Graphene Pango PangoCairo GdkPixbuf Gdk GdkWayland GdkX11 Gsk Gtk Adw Rsvg Secret Notify Soup GtkSource Gst GstBase GstAudio GstVideo JavaScriptCore WebKit)
 fi
 
 docker run --rm -e "PKGS=${PKGS[*]}" -v "$PWD":/src:ro "${IMAGE}" bash -c '

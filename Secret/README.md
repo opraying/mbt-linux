@@ -1,6 +1,6 @@
 # Secret
 
-Generated MoonBit bindings for `Secret` (via `GtkTools` from `metadata/gir/Secret-1.gir`).
+Generated MoonBit bindings for `Secret` (via `LinuxTools` from `metadata/gir/Secret-1.gir`).
 
 Official API reference: [Secret documentation](https://gnome.pages.gitlab.gnome.org/libsecret/libsecret-1/).
 

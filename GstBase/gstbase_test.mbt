@@ -1,8 +1,8 @@
 ///|
 test "gstbase: Adapter construction and clear, 0 leaks" {
   @Gst.init_()
-  let before_obj = @GtkRuntime.live_gobjects()
-  let before_cls = @GtkRuntime.live_closures()
+  let before_obj = @LinuxRuntime.live_gobjects()
+  let before_cls = @LinuxRuntime.live_closures()
 
   fn scope() -> Unit raise {
     let adapter = @GstBase.Adapter::new()
@@ -12,6 +12,6 @@ test "gstbase: Adapter construction and clear, 0 leaks" {
   }
 
   scope()
-  assert_eq(@GtkRuntime.live_gobjects(), before_obj)
-  assert_eq(@GtkRuntime.live_closures(), before_cls)
+  assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
+  assert_eq(@LinuxRuntime.live_closures(), before_cls)
 }

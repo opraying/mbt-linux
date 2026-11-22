@@ -1,5 +1,5 @@
 /*
- * Stress & RSS diagnostic helpers for GtkRuntime tests and benchmarks.
+ * Stress & RSS diagnostic helpers for LinuxRuntime tests and benchmarks.
  */
 #include "runtime.h"
 

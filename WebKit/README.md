@@ -1,6 +1,6 @@
 # WebKit
 
-Generated MoonBit bindings for `WebKit` (via `GtkTools` from `metadata/gir/WebKit-6.0.gir`).
+Generated MoonBit bindings for `WebKit` (via `LinuxTools` from `metadata/gir/WebKit-6.0.gir`).
 
 Official API reference: [WebKit documentation](https://webkitgtk.org/reference/webkitgtk/latest/).
 

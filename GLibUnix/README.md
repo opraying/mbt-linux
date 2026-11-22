@@ -1,6 +1,6 @@
 # GLibUnix
 
-Generated MoonBit bindings for `GLibUnix` (via `GtkTools` from `metadata/gir/GLibUnix-2.0.gir`).
+Generated MoonBit bindings for `GLibUnix` (via `LinuxTools` from `metadata/gir/GLibUnix-2.0.gir`).
 
 Official API reference: [GLibUnix documentation](https://docs.gtk.org/glib-unix/).
 

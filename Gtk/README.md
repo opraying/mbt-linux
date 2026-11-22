@@ -1,6 +1,6 @@
 # Gtk
 
-Generated MoonBit bindings for `Gtk` (via `GtkTools` from `metadata/gir/Gtk-4.0.gir`).
+Generated MoonBit bindings for `Gtk` (via `LinuxTools` from `metadata/gir/Gtk-4.0.gir`).
 
 Official API reference: [Gtk documentation](https://docs.gtk.org/gtk4/).
 

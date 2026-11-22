@@ -1,6 +1,6 @@
 # Graphene
 
-Generated MoonBit bindings for `Graphene` (via `GtkTools` from `metadata/gir/Graphene-1.0.gir`).
+Generated MoonBit bindings for `Graphene` (via `LinuxTools` from `metadata/gir/Graphene-1.0.gir`).
 
 Official API reference: [Graphene documentation](https://ebassi.github.io/graphene/docs/).
 

@@ -239,7 +239,7 @@ pub fn discover_configs() -> Array[TranslationConfig] {
   for entry in list_dir(".") {
     if entry.has_prefix(".") || entry == "generated" || entry == "reference" ||
        entry == "metadata" || entry == "scripts" || entry == "examples" ||
-       entry == "GtkRuntime" || entry == "GtkTools" {
+       entry == "LinuxRuntime" || entry == "LinuxTools" {
       continue
     }
     let path = "\{entry}/translation-config.toml"

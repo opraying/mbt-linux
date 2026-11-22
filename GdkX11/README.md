@@ -1,6 +1,6 @@
 # GdkX11
 
-Generated MoonBit bindings for `GdkX11` (via `GtkTools` from `metadata/gir/GdkX11-4.0.gir`).
+Generated MoonBit bindings for `GdkX11` (via `LinuxTools` from `metadata/gir/GdkX11-4.0.gir`).
 
 Official API reference: [GdkX11 documentation](https://docs.gtk.org/gdk4-x11/).
 

@@ -17,7 +17,7 @@ scripts/logs/
 /reference/
 /metadata/gir/
 
-# Translator emit. Local: `./scripts/linux-build.sh generate` / `moon run GtkTools`.
+# Translator emit. Local: `./scripts/linux-build.sh generate` / `moon run LinuxTools`.
 # Git does not track generated stubs; `moon package` uses `.moonignore`, which
 # replaces this file and includes them.
 /generated/*

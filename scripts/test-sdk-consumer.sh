@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Unpack a packed SDK tarball into a temporary workspace and run a minimal
-# consumer app via moon.work (without GtkTools or GIR metadata).
+# consumer app via moon.work (without LinuxTools or GIR metadata).
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
@@ -19,7 +19,7 @@ fi
 
 SDK="$(basename "${TARBALL}" .tar.gz)"
 tar -xzf "${TARBALL}" -C "${WORK}"
-for d in GtkTools examples reference metadata; do
+for d in LinuxTools examples reference metadata; do
   if [[ -e "${WORK}/${SDK}/${d}" ]]; then
     echo "error: packed SDK contains ${d}/ (see .moonignore / pack-sdk.sh)" >&2
     exit 1
@@ -48,7 +48,7 @@ EOF
 
 cat > "${DEMO}/moon.pkg" <<'EOF'
 import {
-  "opraying/linux/GtkRuntime",
+  "opraying/linux/LinuxRuntime",
   "opraying/linux/GLib",
   "opraying/linux/GObject",
   "opraying/linux/Gio",
@@ -65,7 +65,7 @@ fn main {
   let act = @Gio.SimpleAction::new("demo")
   store.append(act)
   let loop_ = @GLib.MainLoop::new(None, false)
-  let _ = @GtkRuntime.timeout_add_once(5U, fn() { loop_.quit() })
+  let _ = @LinuxRuntime.timeout_add_once(5U, fn() { loop_.quit() })
   loop_.run()
   println("consumer ok: dt=\{dt.format_iso8601().unwrap()} items=\{store.get_n_items()}")
 }

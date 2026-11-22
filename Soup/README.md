@@ -1,6 +1,6 @@
 # Soup
 
-Generated MoonBit bindings for `Soup` (via `GtkTools` from `metadata/gir/Soup-3.0.gir`).
+Generated MoonBit bindings for `Soup` (via `LinuxTools` from `metadata/gir/Soup-3.0.gir`).
 
 Official API reference: [Soup documentation](https://libsoup.org/libsoup-3.0/).
 

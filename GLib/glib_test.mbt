@@ -46,7 +46,7 @@ test "glib: KeyFile success and GError raise on invalid data" {
   assert_true(kf.get_boolean("app", "flag"))
 
   let bad = @GLib.KeyFile::new()
-  let err : @GtkRuntime.GError? = try {
+  let err : @LinuxRuntime.GError? = try {
     let _ = bad.load_from_data("not valid ini", 13UL)
     None
   } catch {
@@ -84,7 +84,7 @@ test "glib: Regex matching and MainLoop quit via timeout" {
 
   let ml = @GLib.MainLoop::new(None, false)
   let ran : Ref[Bool] = { val: false }
-  let _ = @GtkRuntime.timeout_add_once(5U, fn() {
+  let _ = @LinuxRuntime.timeout_add_once(5U, fn() {
     ran.val = true
     ml.quit()
   })
@@ -95,19 +95,19 @@ test "glib: Regex matching and MainLoop quit via timeout" {
 
 ///|
 test "glib: leak check for boxed handles" {
-  let before = @GtkRuntime.live_boxed()
+  let before = @LinuxRuntime.live_boxed()
   fn scope() -> Unit raise {
     let tz = @GLib.TimeZone::new_utc()
     let dt = @GLib.DateTime::new_now(tz).unwrap()
     assert_true(dt.get_year() >= 2020)
   }
   scope()
-  assert_eq(@GtkRuntime.live_boxed(), before)
+  assert_eq(@LinuxRuntime.live_boxed(), before)
 }
 
 ///|
 test "glib: GBytes, Variant, Regex::split, KeyFile::load_from_string, GError::matches" {
-  let before = @GtkRuntime.live_boxed()
+  let before = @LinuxRuntime.live_boxed()
   fn scope() -> Unit raise {
     // GBytes <-> Bytes round trip
     let raw : Bytes = b"hello\x00world\xff"
@@ -142,7 +142,7 @@ test "glib: GBytes, Variant, Regex::split, KeyFile::load_from_string, GError::ma
     let kf = @GLib.KeyFile::new()
     kf.load_from_string("[ui]\ntitle=你好 MoonBit 🚀\n")
     assert_eq(kf.get_string("ui", "title"), "你好 MoonBit 🚀")
-    let err : @GtkRuntime.GError? = try {
+    let err : @LinuxRuntime.GError? = try {
       let _ = kf.get_string("missing", "k")
       None
     } catch {
@@ -154,12 +154,12 @@ test "glib: GBytes, Variant, Regex::split, KeyFile::load_from_string, GError::ma
     }
   }
   scope()
-  assert_eq(@GtkRuntime.live_boxed(), before)
+  assert_eq(@LinuxRuntime.live_boxed(), before)
 }
 
 ///|
 test "glib: Variant containers (strv, a{sv} dict, tuple, print) and Regex::replace_eval" {
-  let before = @GtkRuntime.live_boxed()
+  let before = @LinuxRuntime.live_boxed()
   fn scope() -> Unit raise {
     // 1. Variant strv ("as")
     let vs = @GLib.Variant::from_strv(["alpha", "你好", "🚀"])
@@ -212,7 +212,7 @@ test "glib: Variant containers (strv, a{sv} dict, tuple, print) and Regex::repla
     assert_eq(replaced, "ab")
   }
   scope()
-  assert_eq(@GtkRuntime.live_boxed(), before)
+  assert_eq(@LinuxRuntime.live_boxed(), before)
 }
 
 ///|
@@ -222,7 +222,7 @@ fn glib_test_gbytes_roundtrip(src : &@GLib.ToBytes) -> Bytes {
 
 ///|
 test "glib: ToVariant (dict_of, tuple_of) and ToBytes, 0 leaks" {
-  let before = @GtkRuntime.live_boxed()
+  let before = @LinuxRuntime.live_boxed()
   fn scope() -> Unit raise {
     let dict = @GLib.Variant::dict_of([
       ("s", ("k" : String)),
@@ -262,11 +262,11 @@ test "glib: ToVariant (dict_of, tuple_of) and ToBytes, 0 leaks" {
     let unit_tup = @GLib.Variant::tuple_of([])
     assert_eq(unit_tup.get_type_string(), "()")
 
-    assert_eq(glib_test_gbytes_roundtrip(("MoonBit 你好" : String)), @GtkRuntime.utf8_bytes("MoonBit 你好"))
+    assert_eq(glib_test_gbytes_roundtrip(("MoonBit 你好" : String)), @LinuxRuntime.utf8_bytes("MoonBit 你好"))
     assert_eq(glib_test_gbytes_roundtrip((b"\x01\x02\xff" : Bytes)), b"\x01\x02\xff")
     let gb = @GLib.GBytes::from_bytes(b"direct")
     assert_eq(glib_test_gbytes_roundtrip(gb), b"direct")
   }
   scope()
-  assert_eq(@GtkRuntime.live_boxed(), before)
+  assert_eq(@LinuxRuntime.live_boxed(), before)
 }

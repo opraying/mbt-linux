@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Run GtkRuntime micro-benchmarks (`LINUX_BENCH=1`) and report generated code
+# Run LinuxRuntime micro-benchmarks (`LINUX_BENCH=1`) and report generated code
 # and tarball sizes.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 echo "==> Runtime micro-benchmarks (LINUX_BENCH=1)"
-LINUX_BENCH=1 moon test GtkRuntime --target native
+LINUX_BENCH=1 moon test LinuxRuntime --target native
 
 echo ""
 echo "==> Generated C/MoonBit footprint"

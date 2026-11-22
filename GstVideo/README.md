@@ -1,6 +1,6 @@
 # GstVideo
 
-Generated MoonBit bindings for `GstVideo` (via `GtkTools` from `metadata/gir/GstVideo-1.0.gir`).
+Generated MoonBit bindings for `GstVideo` (via `LinuxTools` from `metadata/gir/GstVideo-1.0.gir`).
 
 Official API reference: [GstVideo documentation](https://gstreamer.freedesktop.org/documentation/video/).
 

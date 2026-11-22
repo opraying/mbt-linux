@@ -1,6 +1,6 @@
 // GIR -> MoonBit translator + CLI.
-//   moon run GtkTools --target native -- generate [Pkg ...] [--with-deps]
-//   moon run GtkTools --target native -- --readmes
+//   moon run LinuxTools --target native -- generate [Pkg ...] [--with-deps]
+//   moon run LinuxTools --target native -- --readmes
 
 import {
   "moonbitlang/core/env",

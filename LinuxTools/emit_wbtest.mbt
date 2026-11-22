@@ -231,7 +231,7 @@ fn test_param(
 }
 
 ///|
-test "emit: routes shared signal shapes to GtkRuntime and keeps custom shapes local" {
+test "emit: routes shared signal shapes to LinuxRuntime and keeps custom shapes local" {
   let cfg = empty_config("Gtk")
   cfg.gir = "metadata/gir/Gtk-4.0.gir"
   let resolved : ResolvedPackage = {
@@ -473,8 +473,8 @@ test "emit: async method with nullable cancellable auto-creates cancellable when
   let tmap = collect_trait_methods(resolved)
   tmap.set("GObject.Object", ["as_gobject_object"])
   let (_, mbt_src) = emit_package_sources(resolved, tmap)
-  assert_true(mbt_src.contains("Some(c) => @GtkRuntime.IsGObject::as_gobject(c)"))
-  assert_true(mbt_src.contains("None => @GtkRuntime.new_cancellable()"))
+  assert_true(mbt_src.contains("Some(c) => @LinuxRuntime.IsGObject::as_gobject(c)"))
+  assert_true(mbt_src.contains("None => @LinuxRuntime.new_cancellable()"))
   assert_true(mbt_src.contains("let res = box_.wait(cancellable=arg_1)"))
   assert_true(mbt_src.contains("let res = box_.wait(cancellable=arg_0)"))
   assert_true(mbt_src.contains("let res = box_.wait()"))

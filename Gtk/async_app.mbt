@@ -6,12 +6,12 @@
 ///|
 async fn Application::run_async_loop(
   self : Application,
-  on_activate : async (Application, @GtkRuntime.AsyncScope) -> Unit,
-) -> Unit raise @GtkRuntime.GError {
+  on_activate : async (Application, @LinuxRuntime.AsyncScope) -> Unit,
+) -> Unit raise @LinuxRuntime.GError {
   ignore(self.register())
   self.hold()
   defer self.release()
-  let quit_cond = @GtkRuntime.AsyncCond::new()
+  let quit_cond = @LinuxRuntime.AsyncCond::new()
   let closed : Ref[Bool] = { val: false }
   let sid_rm = self.connect_window_removed(fn(app, _win) {
     if app.get_windows().is_empty() {
@@ -24,11 +24,11 @@ async fn Application::run_async_loop(
     quit_cond.broadcast()
   })
   defer {
-    @GtkRuntime.disconnect(self, sid_rm)
-    @GtkRuntime.disconnect(self, sid_sd)
+    @LinuxRuntime.disconnect(self, sid_rm)
+    @LinuxRuntime.disconnect(self, sid_sd)
   }
   try {
-    @GtkRuntime.with_async_scope(async fn(scope) {
+    @LinuxRuntime.with_async_scope(async fn(scope) {
       on_activate(self, scope)
       while !closed.val && !self.get_windows().is_empty() {
         quit_cond.wait()
@@ -36,37 +36,37 @@ async fn Application::run_async_loop(
       scope.return_immediately()
     })
   } catch {
-    @GtkRuntime.GError::Failed(_) as e => raise e
+    @LinuxRuntime.GError::Failed(_) as e => raise e
     e => abort("Gtk.Application::run_async unexpected error: \{e}")
   }
 }
 
 ///|
-/// Run a GTK `Application` driven by `@GtkRuntime.GLibMainLoopDriver`.
+/// Run a GTK `Application` driven by `@LinuxRuntime.GLibMainLoopDriver`.
 /// Registers `self`, executes `on_activate(self, scope)` on the main thread,
 /// keeps the scope alive until all application windows close (or `shutdown`),
 /// then cancels remaining background tasks cleanly before returning.
 pub fn Application::run_async(
   self : Application,
-  on_activate : async (Application, @GtkRuntime.AsyncScope) -> Unit,
+  on_activate : async (Application, @LinuxRuntime.AsyncScope) -> Unit,
 ) -> Unit {
-  @GtkRuntime.run_async_with_glib(async fn() {
+  @LinuxRuntime.run_async_with_glib(async fn() {
     self.run_async_loop(on_activate) catch {
       e => abort("Gtk.Application::run_async failed: \{e}")
     }
   })
-  @GtkRuntime.pump_glib_events_ms(0)
+  @LinuxRuntime.pump_glib_events_ms(0)
 }
 
 ///|
-/// Fallible variant of `Application::run_async` that propagates `@GtkRuntime.GError`
+/// Fallible variant of `Application::run_async` that propagates `@LinuxRuntime.GError`
 /// raised during registration or `on_activate` back to the caller.
 pub fn Application::try_run_async(
   self : Application,
-  on_activate : async (Application, @GtkRuntime.AsyncScope) -> Unit raise @GtkRuntime.GError,
-) -> Unit raise @GtkRuntime.GError {
-  defer @GtkRuntime.pump_glib_events_ms(0)
-  @GtkRuntime.try_run_async(async fn() raise @GtkRuntime.GError {
+  on_activate : async (Application, @LinuxRuntime.AsyncScope) -> Unit raise @LinuxRuntime.GError,
+) -> Unit raise @LinuxRuntime.GError {
+  defer @LinuxRuntime.pump_glib_events_ms(0)
+  @LinuxRuntime.try_run_async(async fn() raise @LinuxRuntime.GError {
     self.run_async_loop(async fn(app, scope) { on_activate(app, scope) })
   })
 }
@@ -77,9 +77,9 @@ pub fn Application::try_run_async(
 /// immediate widget mutation.
 pub fn Button::on_clicked_async(
   self : Button,
-  scope : @GtkRuntime.AsyncScope,
+  scope : @LinuxRuntime.AsyncScope,
   f : async (Button) -> Unit,
-) -> @GtkRuntime.SignalHandlerId {
+) -> @LinuxRuntime.SignalHandlerId {
   self.connect_clicked(fn(btn) {
     scope.spawn_bg(async fn() { f(btn) })
   })
@@ -93,14 +93,14 @@ pub fn Button::on_clicked_async(
 pub fn Button::clicks_stream(
   self : Button,
   capacity? : Int,
-) -> (@GtkRuntime.AsyncQueue[Button], @GtkRuntime.SignalHandlerId) {
-  let q : @GtkRuntime.AsyncQueue[Button] = match capacity {
-    Some(cap) => @GtkRuntime.AsyncQueue::discard_oldest(cap)
-    None => @GtkRuntime.AsyncQueue::unbounded()
+) -> (@LinuxRuntime.AsyncQueue[Button], @LinuxRuntime.SignalHandlerId) {
+  let q : @LinuxRuntime.AsyncQueue[Button] = match capacity {
+    Some(cap) => @LinuxRuntime.AsyncQueue::discard_oldest(cap)
+    None => @LinuxRuntime.AsyncQueue::unbounded()
   }
   let sid = self.connect_clicked(fn(btn) {
     ignore(try { q.try_put(btn) } catch { _ => false })
   })
-  @GtkRuntime.on_dispose_weak(self, fn() { q.close() })
+  @LinuxRuntime.on_dispose_weak(self, fn() { q.close() })
   (q, sid)
 }

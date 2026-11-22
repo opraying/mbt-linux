@@ -25,7 +25,7 @@ else
 fi
 export TSAN_OPTIONS="${TSAN_OPTIONS:-halt_on_error=1}"
 
-PKGS=(GtkRuntime GLib GObject Gio)
+PKGS=(LinuxRuntime GLib GObject Gio)
 echo "==> sanitizer=${SAN} MOON_CC=${MOON_CC} pkgs=${PKGS[*]}"
 for p in "${PKGS[@]}"; do
   echo "==> moon test ${p} (${SAN})"

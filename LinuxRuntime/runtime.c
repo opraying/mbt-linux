@@ -1062,7 +1062,7 @@ MOONBIT_FFI_EXPORT void linux_signal_emit_void(void *wrapped,
  * incref / decref pair, which also keeps the closure alive if the handler
  * disconnects itself while it runs (verified by the 100k-emit leak test).
  *
- * Built-in handler shapes for hand-written callers (GtkRuntime tests and the
+ * Built-in handler shapes for hand-written callers (LinuxRuntime tests and the
  * generated `GObject` helpers). Generated packages emit their own for the
  * shapes their signals need. */
 static void linux_tramp_void(void *inst, void *data) {
@@ -1165,7 +1165,7 @@ MOONBIT_FFI_EXPORT uint64_t linux_connect_bool(void *wrapped,
                               closure, after);
 }
 
-/* --- Shared signal trampolines for GtkTools (pass wrapped `a_self`) ----- */
+/* --- Shared signal trampolines for LinuxTools (pass wrapped `a_self`) ----- */
 #define LINUX_SIG_CONNECT_FN(shape, tramp)                                     \
   MOONBIT_FFI_EXPORT uint64_t linux_sig_connect_##shape(                       \
       void *wrapped, moonbit_string_t name, void *invoke, void *closure,       \

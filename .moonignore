@@ -39,5 +39,5 @@
 !**/*.generated.mbt
 
 # Generator toolchain and standalone examples do not ship in the registry archive.
-/GtkTools/
+/LinuxTools/
 /examples/

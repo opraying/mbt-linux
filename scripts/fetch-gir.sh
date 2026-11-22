@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Clone the gtk-rs reference trees and snapshot the .gir files GtkTools reads.
+# Clone the gtk-rs reference trees and snapshot the .gir files LinuxTools reads.
 #
 #   reference/gir-files      GIR snapshot (gtk-rs/gir-files)
 #   reference/gtk-rs-core    glib / gio / gobject Rust crates (port reference)
 #   reference/gtk4-rs        gdk4 / gsk4 / gtk4 Rust crates (port reference)
-#   metadata/gir/*.gir       the snapshot GtkTools generates from
+#   metadata/gir/*.gir       the snapshot LinuxTools generates from
 #
 # Rust is only a reference here; nothing in this module builds or links it.
 set -euo pipefail

@@ -1,6 +1,6 @@
 # GstAudio
 
-Generated MoonBit bindings for `GstAudio` (via `GtkTools` from `metadata/gir/GstAudio-1.0.gir`).
+Generated MoonBit bindings for `GstAudio` (via `LinuxTools` from `metadata/gir/GstAudio-1.0.gir`).
 
 Official API reference: [GstAudio documentation](https://gstreamer.freedesktop.org/documentation/audio/).
 

@@ -1,6 +1,6 @@
 # PangoCairo
 
-Generated MoonBit bindings for `PangoCairo` (via `GtkTools` from `metadata/gir/PangoCairo-1.0.gir`).
+Generated MoonBit bindings for `PangoCairo` (via `LinuxTools` from `metadata/gir/PangoCairo-1.0.gir`).
 
 Official API reference: [PangoCairo documentation](https://docs.gtk.org/PangoCairo/).
 

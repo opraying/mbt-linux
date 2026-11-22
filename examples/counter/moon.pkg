@@ -1,6 +1,6 @@
 import {
   "moonbitlang/core/env",
-  "opraying/linux/GtkRuntime",
+  "opraying/linux/LinuxRuntime",
   "opraying/linux/Gtk",
 }
 

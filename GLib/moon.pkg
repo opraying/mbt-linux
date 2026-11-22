@@ -1,9 +1,9 @@
-// Generated package manifest (`GtkTools`). Do not add link flags here;
+// Generated package manifest (`LinuxTools`). Do not add link flags here;
 // `scripts/prebuild.py` reads `generated/GLib/link.json`.
 
 import {
   "moonbitlang/core/debug",
-  "opraying/linux/GtkRuntime",
+  "opraying/linux/LinuxRuntime",
 }
 
 supported_targets = "native"

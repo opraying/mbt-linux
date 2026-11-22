@@ -10,9 +10,9 @@ module that depends on it. It prints one JSON object on stdout:
                 moon.pkg files carry no link flags.
   vars:         LINUX_HOST (usable as undefined).
 
-Inputs: `generated/<Pkg>/link.json` written by GtkTools
+Inputs: `generated/<Pkg>/link.json` written by LinuxTools
 ({"package": "<Pkg>", "pkg_config": ["gtk4"], "soname": "libgtk-4.so.1"}),
-plus the hand-written GtkRuntime (glib + gobject + gio).
+plus the hand-written LinuxRuntime (glib + gobject + gio).
 
 A package whose `.pc` file is missing on this host (gtk4 on a Mac without
 Homebrew gtk4) gets no flags and a note on stderr: `moon check` and the
@@ -112,14 +112,14 @@ def main():
         if flags:
             configs.append({"package": "%s/%s" % (mod, pkg), "link_flags": flags})
 
-    if os.path.isdir(os.path.join(root, "GtkRuntime")):
+    if os.path.isdir(os.path.join(root, "LinuxRuntime")):
         if sys.platform.startswith("linux"):
             gc_flag = "-Wl,--gc-sections"
         elif sys.platform == "darwin":
             gc_flag = "-Wl,-dead_strip"
         else:
             gc_flag = None
-        add("GtkRuntime", RUNTIME_PC, extra_flags=gc_flag)
+        add("LinuxRuntime", RUNTIME_PC, extra_flags=gc_flag)
 
     gen = os.path.join(root, "generated")
     if os.path.isdir(gen):

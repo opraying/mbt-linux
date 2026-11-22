@@ -26,7 +26,7 @@ fn main {
   println("ListStore n=\{store.get_n_items()} fired=\{fired.val}")
 
   let loop_ = @GLib.MainLoop::new(None, false)
-  let _ = @GtkRuntime.timeout_add_once(5U, fn() { loop_.quit() })
+  let _ = @LinuxRuntime.timeout_add_once(5U, fn() { loop_.quit() })
   loop_.run()
   println("hello: ok")
 }

@@ -26,7 +26,7 @@ fi
 
 PKGS=("$@")
 if [[ ${#PKGS[@]} -eq 0 ]]; then
-  PKGS=(GtkRuntime GLib GObject Gio Gst Gtk Adw)
+  PKGS=(LinuxRuntime GLib GObject Gio Gst Gtk Adw)
 fi
 
 IMAGE="${LINUX_DOCKER_IMAGE:-mbt-linux-ci}"

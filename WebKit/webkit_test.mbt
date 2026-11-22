@@ -2,7 +2,7 @@
 test "webkit: version, Settings, WebView::new & load_html, 0 closure leaks" {
   assert_true(@Gtk.init_check())
   assert_true(@WebKit.get_major_version() >= 2U)
-  let before_cls = @GtkRuntime.live_closures()
+  let before_cls = @LinuxRuntime.live_closures()
 
   fn scope() -> Unit raise {
     let settings = @WebKit.Settings::new()
@@ -19,6 +19,6 @@ test "webkit: version, Settings, WebView::new & load_html, 0 closure leaks" {
   }
 
   scope()
-  let _ = @GtkRuntime.main_iterate_pending()
-  assert_eq(@GtkRuntime.live_closures(), before_cls)
+  let _ = @LinuxRuntime.main_iterate_pending()
+  assert_eq(@LinuxRuntime.live_closures(), before_cls)
 }

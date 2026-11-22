@@ -5,7 +5,7 @@ MoonBit bindings to the Linux desktop through [GTK 4](https://docs.gtk.org/gtk4/
 ## Platform requirements
 
 - Linux desktop or server with GTK 4 development packages (`libgtk-4-dev`, `pkg-config`) and MoonBit (`moon`)
-- Optional on macOS: Homebrew `glib` (`GLib`, `GObject`, `Gio`, `GtkRuntime`, `GtkTools` run natively; full GTK 4 suite runs in Docker via `./scripts/test-linux-docker.sh`)
+- Optional on macOS: Homebrew `glib` (`GLib`, `GObject`, `Gio`, `LinuxRuntime`, `LinuxTools` run natively; full GTK 4 suite runs in Docker via `./scripts/test-linux-docker.sh`)
 - Python 3 (for `scripts/prebuild.py` pkg-config link flags)
 
 ## Quick Start
@@ -41,22 +41,22 @@ moon run examples/counter --target native
 
 - **Distribution-independent**: One `Gtk-4.0` binding (`libgtk-4.so.1`), filtered to baseline ABI versions (`4.14` for GTK/GDK/GSK, `2.80` for GLib/GObject/Gio) so binaries link cleanly across Ubuntu 24.04+, Fedora, Arch, and Debian.
 - **Trait-based GObject inheritance (`Is<Class>`)**: Every GObject class and interface defines `pub(open) trait Is<Class>` with default methods promoted via `pub extend`, so subclass values call ancestor and interface methods directly (`btn.set_visible(true)`, `win.set_title(title="Hi")`) and pass without manual upcasts (`vbox.append(btn)`, `win.set_child(child=vbox)`).
-- **Checked downcasts**: `@GtkRuntime.cast(obj) -> U?` checks `g_type_check_instance_is_a` (`let b : @Gtk.Button? = @GtkRuntime.cast(widget)`).
+- **Checked downcasts**: `@LinuxRuntime.cast(obj) -> U?` checks `g_type_check_instance_is_a` (`let b : @Gtk.Button? = @LinuxRuntime.cast(widget)`).
 - **Ownership & floating refs**: `GObjectHandle` and `BoxedHandle` are GC-tracked external objects; floating `GtkWidget` references are automatically sunk once via `g_object_ref_sink` on return from constructors.
-- **Errors**: GIR `throws="1"` methods raise `@GtkRuntime.GError` (`domain_name`, `code`, `message` with human-readable `Show`).
+- **Errors**: GIR `throws="1"` methods raise `@LinuxRuntime.GError` (`domain_name`, `code`, `message` with human-readable `Show`).
 - **Optional trailing nullables & flags**: Trailing `nullable="1"` GIR parameters and trailing bitfield flags parameters become labelled optional parameters (`win.set_title(title="...")`, `win.set_child()`, `flags?` defaulting to `::empty()`).
-- **Signals & main loop**: Generated `connect_<signal>` methods accept MoonBit closures (`btn.connect_clicked(fn() { ... })`), backed by the scoped GIL (`GtkRuntime`). Note: capturing `app` inside `app.connect_activate(...)` forms a reference cycle unless disconnected or held via `@GtkRuntime.WeakRef` / `@GtkRuntime.connect_void_weak`.
+- **Signals & main loop**: Generated `connect_<signal>` methods accept MoonBit closures (`btn.connect_clicked(fn() { ... })`), backed by the scoped GIL (`LinuxRuntime`). Note: capturing `app` inside `app.connect_activate(...)` forms a reference cycle unless disconnected or held via `@LinuxRuntime.WeakRef` / `@LinuxRuntime.connect_void_weak`.
 
 ## Typed & Async Highlights
 
 - **Heterogeneous `GVariant` builders (`GLib`)**: `@GLib.Variant::dict_of(entries)` and `@GLib.Variant::tuple_of(items)` accept `&ToVariant` values without manual wrapping.
-- **Typed list models & GObject subclassing (`Gio`, `GObject`, `Gtk`, `GtkRuntime`)**: `@Gio.ListStoreOf[T]` provides `new()`, `append`, `at` (`store[i]`), lazy `iter() -> Iter[T]`, and `as_model()`; `@GObject.Object::subclass` / `@Gtk.Widget::subclass` and `@GtkRuntime.SubclassBuilder::implement_list_model` + `list_model_items_changed` register custom `GObject` / `GtkWidget` / `Gio.ListModel` types in pure MoonBit.
+- **Typed list models & GObject subclassing (`Gio`, `GObject`, `Gtk`, `LinuxRuntime`)**: `@Gio.ListStoreOf[T]` provides `new()`, `append`, `at` (`store[i]`), lazy `iter() -> Iter[T]`, and `as_model()`; `@GObject.Object::subclass` / `@Gtk.Widget::subclass` and `@LinuxRuntime.SubclassBuilder::implement_list_model` + `list_model_items_changed` register custom `GObject` / `GtkWidget` / `Gio.ListModel` types in pure MoonBit.
 - **UI builder, actions & list factories (`Gtk`)**: `@Gtk.Builder::from_xml` / `@Gtk.Builder::get` perform checked object lookups, `TypedListItemFactory[Item, Widget]` wires type-safe `ListView` / `GridView` item setup and binding, and `Application::{add_simple_action,set_shortcut}` bind stateless actions and keyboard accelerators concisely.
 - **Async desktop, HTTP & media helpers (`Portal`, `Soup`, `Gst`)**: `@Portal.PortalClient::{open_file_async,save_file_async}` (over `@Gio.DBusConnection::signal_subscribe`), `@Soup.Session::{get_bytes_async,get_text_async,post_bytes_async}`, and `@Gst.Bus::messages_stream` / `@Gst.Element::wait_eos_async` integrate directly with `moonbitlang/core/async`.
 
 ## Key packages
 
-- [GtkRuntime](GtkRuntime) — Hand-written C/MoonBit runtime (Scoped GIL, `GObjectHandle`/`BoxedHandle`/`WeakRef`, UTF-16 ↔ UTF-8, `GError`, signals, idle/timeout sources, properties, `moonbitlang/core/async` `GLibMainLoopDriver`)
+- [LinuxRuntime](LinuxRuntime) — Hand-written C/MoonBit runtime (Scoped GIL, `GObjectHandle`/`BoxedHandle`/`WeakRef`, UTF-16 ↔ UTF-8, `GError`, signals, idle/timeout sources, properties, `moonbitlang/core/async` `GLibMainLoopDriver`)
 - [GLib](GLib/README.md) / [GLibUnix](GLibUnix/README.md) — [GLib documentation](https://docs.gtk.org/glib/)
 - [GObject](GObject/README.md) — [GObject documentation](https://docs.gtk.org/gobject/)
 - [Gio](Gio/README.md) / [GioUnix](GioUnix/README.md) — [Gio documentation](https://docs.gtk.org/gio/)
@@ -83,7 +83,7 @@ moon run examples/counter --target native
 ## Documentation
 
 - [BUILD.md](BUILD.md) — generate, check, test, Linux Docker CI, ASan/TSan, and SDK packaging guide
-- [GtkTools/TRANSLATOR.md](GtkTools/TRANSLATOR.md) — GIR translator contract, ABI rules, and skip triage
+- [LinuxTools/TRANSLATOR.md](LinuxTools/TRANSLATOR.md) — GIR translator contract, ABI rules, and skip triage
 - [AGENTS.md](AGENTS.md) — repository layout, FFI/GIL invariants, and contributor rules
 - [.github/workflows/ci.yml](.github/workflows/ci.yml) — macOS host + Ubuntu 24.04 Docker CI (`test-linux-docker.sh` + ASan/TSan via `sanitize-linux-docker.sh`)
 

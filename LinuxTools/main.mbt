@@ -167,7 +167,7 @@ fn write_if_changed(path : String, contents : String) -> Bool {
 
 ///|
 fn usage() -> Unit {
-  println("Usage: moon run GtkTools --target native -- [generate] [Pkg ...] [--with-deps] [--force] [--readmes] [--print-deps]")
+  println("Usage: moon run LinuxTools --target native -- [generate] [Pkg ...] [--with-deps] [--force] [--readmes] [--print-deps]")
 }
 
 ///|
@@ -204,7 +204,7 @@ fn main {
 
   let configs = topo_order(discover_configs())
   if configs.is_empty() {
-    println("GtkTools: no <Pkg>/translation-config.toml found")
+    println("LinuxTools: no <Pkg>/translation-config.toml found")
     return
   }
 
@@ -319,6 +319,6 @@ fn main {
     )
   }
   println(
-    "GtkTools: generated=\{generated_n} cached=\{skipped_stamp} (\{fmt_ms(now_us() - t0)})",
+    "LinuxTools: generated=\{generated_n} cached=\{skipped_stamp} (\{fmt_ms(now_us() - t0)})",
   )
 }

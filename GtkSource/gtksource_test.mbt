@@ -2,8 +2,8 @@
 test "gtksource: init, LanguageManager, StyleSchemeManager, Buffer, View, 0 leaks" {
   assert_true(@Gtk.init_check())
   @GtkSource.init_()
-  let before_obj = @GtkRuntime.live_gobjects()
-  let before_cls = @GtkRuntime.live_closures()
+  let before_obj = @LinuxRuntime.live_gobjects()
+  let before_cls = @LinuxRuntime.live_closures()
 
   fn scope() -> Unit raise {
     let lm = @GtkSource.LanguageManager::get_default()
@@ -28,6 +28,6 @@ test "gtksource: init, LanguageManager, StyleSchemeManager, Buffer, View, 0 leak
   }
 
   scope()
-  assert_eq(@GtkRuntime.live_gobjects(), before_obj)
-  assert_eq(@GtkRuntime.live_closures(), before_cls)
+  assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
+  assert_eq(@LinuxRuntime.live_closures(), before_cls)
 }

@@ -215,13 +215,13 @@ fn main {
     win.set_content(content=toast_overlay)
 
     // Wire signals using WeakRef so window destruction stays 100% cycle-free
-    let badge_weak = @GtkRuntime.WeakRef::new(badge)
-    let canvas_weak = @GtkRuntime.WeakRef::new(canvas)
-    let counter_weak = @GtkRuntime.WeakRef::new(counter_row)
-    let overlay_weak = @GtkRuntime.WeakRef::new(toast_overlay)
+    let badge_weak = @LinuxRuntime.WeakRef::new(badge)
+    let canvas_weak = @LinuxRuntime.WeakRef::new(canvas)
+    let counter_weak = @LinuxRuntime.WeakRef::new(counter_row)
+    let overlay_weak = @LinuxRuntime.WeakRef::new(toast_overlay)
 
     let _ = dark_row.connect_notify(detail="active", fn(obj, _pspec) {
-      let active = match (@GtkRuntime.cast(obj) : @Adw.SwitchRow?) {
+      let active = match (@LinuxRuntime.cast(obj) : @Adw.SwitchRow?) {
         Some(sr) => sr.get_active()
         None => dark_mode.val
       }
@@ -229,14 +229,14 @@ fn main {
       @Adw.StyleManager::get_default().set_prefer_dark(active)
       match badge_weak.get() {
         Some(h) => {
-          let b : @Gtk.Label = @GtkRuntime.GObjectClass::from_gobject(h)
+          let b : @Gtk.Label = @LinuxRuntime.GObjectClass::from_gobject(h)
           b.set_label(if active { "Adw 1.5 • Dark" } else { "Adw 1.5 • Light" })
         }
         None => ()
       }
       match canvas_weak.get() {
         Some(h) => {
-          let c : @Gtk.DrawingArea = @GtkRuntime.GObjectClass::from_gobject(h)
+          let c : @Gtk.DrawingArea = @LinuxRuntime.GObjectClass::from_gobject(h)
           c.queue_draw()
         }
         None => ()
@@ -247,14 +247,14 @@ fn main {
       count.val += 5
       match counter_weak.get() {
         Some(h) => {
-          let r : @Adw.ActionRow = @GtkRuntime.GObjectClass::from_gobject(h)
+          let r : @Adw.ActionRow = @LinuxRuntime.GObjectClass::from_gobject(h)
           r.set_subtitle("Count: \{count.val} (updates live Cairo bar series)")
         }
         None => ()
       }
       match canvas_weak.get() {
         Some(h) => {
-          let c : @Gtk.DrawingArea = @GtkRuntime.GObjectClass::from_gobject(h)
+          let c : @Gtk.DrawingArea = @LinuxRuntime.GObjectClass::from_gobject(h)
           c.queue_draw()
         }
         None => ()
@@ -265,14 +265,14 @@ fn main {
       count.val -= 5
       match counter_weak.get() {
         Some(h) => {
-          let r : @Adw.ActionRow = @GtkRuntime.GObjectClass::from_gobject(h)
+          let r : @Adw.ActionRow = @LinuxRuntime.GObjectClass::from_gobject(h)
           r.set_subtitle("Count: \{count.val} (updates live Cairo bar series)")
         }
         None => ()
       }
       match canvas_weak.get() {
         Some(h) => {
-          let c : @Gtk.DrawingArea = @GtkRuntime.GObjectClass::from_gobject(h)
+          let c : @Gtk.DrawingArea = @LinuxRuntime.GObjectClass::from_gobject(h)
           c.queue_draw()
         }
         None => ()
@@ -282,7 +282,7 @@ fn main {
     let _ = toast_btn.connect_clicked(fn(_b) {
       match overlay_weak.get() {
         Some(h) => {
-          let ov : @Adw.ToastOverlay = @GtkRuntime.GObjectClass::from_gobject(h)
+          let ov : @Adw.ToastOverlay = @LinuxRuntime.GObjectClass::from_gobject(h)
           ov.add_toast(@Adw.Toast::new("Hello from MoonBit × Adw!"))
         }
         None => ()
@@ -293,18 +293,18 @@ fn main {
 
     if smoke {
       scope.spawn_bg(async fn() {
-        @GtkRuntime.yield_now()
+        @LinuxRuntime.yield_now()
         dark_row.set_active(true)
-        @GtkRuntime.emit_void(inc_btn, "clicked")
-        @GtkRuntime.emit_void(toast_btn, "clicked")
-        @GtkRuntime.yield_now()
+        @LinuxRuntime.emit_void(inc_btn, "clicked")
+        @LinuxRuntime.emit_void(toast_btn, "clicked")
+        @LinuxRuntime.yield_now()
         smoke_ok.val = dark_mode.val && count.val == 47
         @Adw.StyleManager::get_default().set_prefer_dark(false)
         win.close()
       })
     } else if !screenshot_path.is_empty() {
       scope.spawn_bg(async fn() {
-        @GtkRuntime.sleep_ms(300)
+        @LinuxRuntime.sleep_ms(300)
         let mut w = win.get_width().to_double()
         let mut h = win.get_height().to_double()
         if w <= 1.0 {

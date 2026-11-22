@@ -1,5 +1,5 @@
 import {
-  "opraying/linux/GtkRuntime",
+  "opraying/linux/LinuxRuntime",
   "opraying/linux/GLib",
   "opraying/linux/GObject",
   "opraying/linux/Gio",

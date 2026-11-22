@@ -298,15 +298,15 @@ fn main {
     win.present()
 
     if smoke {
-      @GtkRuntime.emit_void(inc_btn, "clicked")
-      @GtkRuntime.emit_void(inc_btn, "clicked")
-      @GtkRuntime.emit_void(dec_btn, "clicked")
-      @GtkRuntime.yield_now()
+      @LinuxRuntime.emit_void(inc_btn, "clicked")
+      @LinuxRuntime.emit_void(inc_btn, "clicked")
+      @LinuxRuntime.emit_void(dec_btn, "clicked")
+      @LinuxRuntime.yield_now()
       smoke_label.val = count_lbl.get_label()
       win.close()
     } else if !screenshot_path.is_empty() {
       scope.spawn_bg(async fn() {
-        @GtkRuntime.sleep_ms(250)
+        @LinuxRuntime.sleep_ms(250)
         let mut w = win.get_width().to_double()
         let mut h = win.get_height().to_double()
         if w <= 1.0 {

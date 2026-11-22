@@ -1,7 +1,7 @@
 ///|
 test "gio async: File::load_contents_async, read_async, read_bytes_async, GError, Cancellable" {
-  let before_obj = @GtkRuntime.live_gobjects()
-  let before_cls = @GtkRuntime.live_closures()
+  let before_obj = @LinuxRuntime.live_gobjects()
+  let before_cls = @LinuxRuntime.live_closures()
   let tmp_path = "/tmp/mbt-linux-gio-async-test.txt"
   let payload = "Hello MoonBit Async GTK/Gio! 你好 🚀"
   let ok_content : Ref[String] = { val: "" }
@@ -9,11 +9,11 @@ test "gio async: File::load_contents_async, read_async, read_bytes_async, GError
   let missing_err : Ref[Bool] = { val: false }
   let cancelled_err : Ref[Bool] = { val: false }
 
-  @GtkRuntime.run_async(async fn() {
+  @LinuxRuntime.run_async(async fn() {
     // Prepare temp file synchronously via File::replace + OutputStream::write(Bytes)
     let f = @Gio.File::new_for_path(tmp_path)
     let out = f.replace(None, false, flags=@Gio.FileCreateFlags::replace_destination())
-    let raw_bytes = @GtkRuntime.utf8_bytes(payload)
+    let raw_bytes = @LinuxRuntime.utf8_bytes(payload)
     let written = out.as_gio_output_stream().write(raw_bytes)
     assert_eq(written, raw_bytes.length().to_int64())
     ignore(out.close())
@@ -29,18 +29,18 @@ test "gio async: File::load_contents_async, read_async, read_bytes_async, GError
 
     // 1. Load contents asynchronously
     let loaded = f.load_contents_async()
-    ok_content.val = @GtkRuntime.string_from_utf8(loaded)
+    ok_content.val = @LinuxRuntime.string_from_utf8(loaded)
 
     // 2. Open + read_bytes_async
     let fin = f.read_async(0)
     let gbytes = fin.as_gio_input_stream().read_bytes_async(1024UL, 0)
-    stream_content.val = @GtkRuntime.string_from_utf8(gbytes.to_bytes())
+    stream_content.val = @LinuxRuntime.string_from_utf8(gbytes.to_bytes())
     ignore(fin.close())
     ignore(f.delete())
 
     // 3. Error propagation from background Gio thread
     let missing = @Gio.File::new_for_path("/tmp/mbt-linux-definitely-missing-async-999")
-    let err : @GtkRuntime.GError? = try {
+    let err : @LinuxRuntime.GError? = try {
       let _ = missing.load_contents_async()
       None
     } catch {
@@ -52,7 +52,7 @@ test "gio async: File::load_contents_async, read_async, read_bytes_async, GError
     let cancel = @Gio.Cancellable::new()
     cancel.cancel()
     let f2 = @Gio.File::new_for_path("/tmp/mbt-linux-cancel-check")
-    let cerr : @GtkRuntime.GError? = try {
+    let cerr : @LinuxRuntime.GError? = try {
       let _ = f2.load_contents_async(cancellable=cancel)
       None
     } catch {
@@ -65,9 +65,9 @@ test "gio async: File::load_contents_async, read_async, read_bytes_async, GError
   assert_eq(stream_content.val, payload)
   assert_true(missing_err.val)
   assert_true(cancelled_err.val)
-  @GtkRuntime.pump_glib_events_ms(0)
-  assert_eq(@GtkRuntime.live_closures(), before_cls)
-  assert_eq(@GtkRuntime.live_gobjects(), before_obj)
+  @LinuxRuntime.pump_glib_events_ms(0)
+  assert_eq(@LinuxRuntime.live_closures(), before_cls)
+  assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
 
   // GList conversion check (Array[AppInfo])
   let _apps : Array[@Gio.AppInfo] = @Gio.AppInfo::get_all()
@@ -75,7 +75,7 @@ test "gio async: File::load_contents_async, read_async, read_bytes_async, GError
 
 ///|
 /// Compile-time check for D-Bus async convenience wrappers.
-async fn _dbus_typecheck() -> Unit raise @GtkRuntime.GError {
+async fn _dbus_typecheck() -> Unit raise @LinuxRuntime.GError {
   let conn = @Gio.bus_get_async(@Gio.BusType::Session)
   let _reply = conn.call_method_async(
     Some("org.freedesktop.DBus"),
@@ -87,12 +87,12 @@ async fn _dbus_typecheck() -> Unit raise @GtkRuntime.GError {
 
 ///|
 test "gio async: 64 concurrent bounded file IO pipelines + timeout cancel storm, 0 leaks" {
-  let before_obj = @GtkRuntime.live_gobjects()
-  let before_box = @GtkRuntime.live_boxed()
-  let before_cls = @GtkRuntime.live_closures()
+  let before_obj = @LinuxRuntime.live_gobjects()
+  let before_box = @LinuxRuntime.live_boxed()
+  let before_cls = @LinuxRuntime.live_closures()
   let verified : Ref[Int] = { val: 0 }
 
-  @GtkRuntime.run_async(async fn() {
+  @LinuxRuntime.run_async(async fn() {
     let tasks : Array[async () -> Int] = Array(capacity=64)
     for i in 0..<64 {
       tasks.push(async fn() {
@@ -101,19 +101,19 @@ test "gio async: 64 concurrent bounded file IO pipelines + timeout cancel storm,
         let f = @Gio.File::new_for_path(path)
         let out = f.replace(None, false, flags=@Gio.FileCreateFlags::replace_destination())
         let written = out.as_gio_output_stream().write_bytes_async(
-          @GLib.GBytes::from_bytes(@GtkRuntime.utf8_bytes(msg)),
+          @GLib.GBytes::from_bytes(@LinuxRuntime.utf8_bytes(msg)),
           0,
         )
         assert_true(written > 0L)
         ignore(out.close())
 
         let loaded = f.load_contents_async()
-        assert_eq(@GtkRuntime.string_from_utf8(loaded), msg)
+        assert_eq(@LinuxRuntime.string_from_utf8(loaded), msg)
         ignore(f.delete())
         1
       })
     }
-    let res = @GtkRuntime.all_async(tasks, max_concurrent=16)
+    let res = @LinuxRuntime.all_async(tasks, max_concurrent=16)
     let mut sum = 0
     for x in res {
       sum += x
@@ -124,21 +124,21 @@ test "gio async: 64 concurrent bounded file IO pipelines + timeout cancel storm,
     let timeouts : Array[async () -> Int] = Array(capacity=16)
     for i in 0..<16 {
       timeouts.push(async fn() {
-        let r = @GtkRuntime.with_timeout_ms(2, async fn() {
-          @GtkRuntime.sleep_ms(50)
+        let r = @LinuxRuntime.with_timeout_ms(2, async fn() {
+          @LinuxRuntime.sleep_ms(50)
           i
         })
         assert_true(r is None)
         1
       })
     }
-    let tres = @GtkRuntime.all_async(timeouts)
+    let tres = @LinuxRuntime.all_async(timeouts)
     assert_eq(tres.length(), 16)
   })
 
   assert_eq(verified.val, 64)
-  @GtkRuntime.pump_glib_events_ms(0)
-  assert_eq(@GtkRuntime.live_closures(), before_cls)
-  assert_eq(@GtkRuntime.live_boxed(), before_box)
-  assert_eq(@GtkRuntime.live_gobjects(), before_obj)
+  @LinuxRuntime.pump_glib_events_ms(0)
+  assert_eq(@LinuxRuntime.live_closures(), before_cls)
+  assert_eq(@LinuxRuntime.live_boxed(), before_box)
+  assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
 }

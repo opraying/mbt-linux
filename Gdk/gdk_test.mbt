@@ -1,6 +1,6 @@
 ///|
 test "gdk: RGBA parse, fields, Rectangle" {
-  let before = @GtkRuntime.live_boxed()
+  let before = @LinuxRuntime.live_boxed()
   fn scope() -> Unit raise {
     let c = @Gdk.RGBA::new()
     assert_true(c.parse("#ff8000"))
@@ -27,5 +27,5 @@ test "gdk: RGBA parse, fields, Rectangle" {
     assert_true(r1.intersect(r3) is None)
   }
   scope()
-  assert_eq(@GtkRuntime.live_boxed(), before)
+  assert_eq(@LinuxRuntime.live_boxed(), before)
 }

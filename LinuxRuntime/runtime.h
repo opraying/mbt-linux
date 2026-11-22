@@ -6,7 +6,7 @@
 #include <stdint.h>
 
 /*
- * Shared ABI of GtkRuntime. Generated `*.generated.c` stubs do not include
+ * Shared ABI of LinuxRuntime. Generated `*.generated.c` stubs do not include
  * this file (the translator repeats these prototypes in each stub, the way the
  * objc2 stubs do), so nothing here may need a glib or gtk header: every glib
  * prototype used anywhere is declared by hand with its stable ABI types

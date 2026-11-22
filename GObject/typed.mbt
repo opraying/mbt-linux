@@ -1,5 +1,5 @@
 ///|
-/// Hand-written idiomatic helpers for `GObject` (never overwritten by `GtkTools`).
+/// Hand-written idiomatic helpers for `GObject` (never overwritten by `LinuxTools`).
 
 ///|
 /// Freeze `notify` emissions on `obj` for the duration of `f`, automatically
@@ -15,6 +15,6 @@ pub fn[T : IsObject, R] with_freeze_notify(
 
 ///|
 /// Start registering a custom `GObject` subclass named `name`.
-pub fn Object::subclass(name : String) -> @GtkRuntime.SubclassBuilder {
-  @GtkRuntime.SubclassBuilder::new(name, Object::static_gtype())
+pub fn Object::subclass(name : String) -> @LinuxRuntime.SubclassBuilder {
+  @LinuxRuntime.SubclassBuilder::new(name, Object::static_gtype())
 }

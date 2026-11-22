@@ -1,16 +1,16 @@
 ///|
-/// Hand-written idiomatic helpers for `GLib` (never overwritten by `GtkTools`).
+/// Hand-written idiomatic helpers for `GLib` (never overwritten by `LinuxTools`).
 
 ///|
 /// Create a `GLib.GBytes` copying `data`.
 pub fn GBytes::from_bytes(data : Bytes) -> GBytes {
-  GBytes::from_boxed(@GtkRuntime.gbytes_from_bytes(data))
+  GBytes::from_boxed(@LinuxRuntime.gbytes_from_bytes(data))
 }
 
 ///|
 /// Copy the contents of `self` into a MoonBit `Bytes`.
 pub fn GBytes::to_bytes(self : GBytes) -> Bytes {
-  @GtkRuntime.gbytes_to_bytes(self.as_boxed())
+  @LinuxRuntime.gbytes_to_bytes(self.as_boxed())
 }
 
 ///|
@@ -47,7 +47,7 @@ pub fn Variant::from_double(v : Double) -> Variant {
 /// Extract a `String` if `self` has type `"s"`, else `None`.
 pub fn Variant::as_string(self : Variant) -> String? {
   if self.get_type_string() == "s" {
-    Some(@GtkRuntime.gvariant_get_string(self.as_boxed()))
+    Some(@LinuxRuntime.gvariant_get_string(self.as_boxed()))
   } else {
     None
   }
@@ -268,7 +268,7 @@ pub impl ToBytes for Bytes with to_gbytes(self) {
 
 ///|
 pub impl ToBytes for String with to_gbytes(self) {
-  GBytes::from_bytes(@GtkRuntime.utf8_bytes(self))
+  GBytes::from_bytes(@LinuxRuntime.utf8_bytes(self))
 }
 
 ///|
@@ -286,7 +286,7 @@ pub fn KeyFile::load_from_string(
   self : KeyFile,
   data : String,
   flags? : KeyFileFlags = KeyFileFlags::none(),
-) -> Unit raise @GtkRuntime.GError {
-  let byte_len = @GtkRuntime.utf8_bytes(data).length().to_uint64()
+) -> Unit raise @LinuxRuntime.GError {
+  let byte_len = @LinuxRuntime.utf8_bytes(data).length().to_uint64()
   ignore(self.load_from_data(data, byte_len, flags~))
 }

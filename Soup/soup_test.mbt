@@ -1,7 +1,7 @@
 ///|
 test "soup: Session, Message, URI & MessageHeaders roundtrip, 0 leaks" {
-  let before_obj = @GtkRuntime.live_gobjects()
-  let before_cls = @GtkRuntime.live_closures()
+  let before_obj = @LinuxRuntime.live_gobjects()
+  let before_cls = @LinuxRuntime.live_closures()
 
   fn scope() -> Unit raise {
     let _session = @Soup.Session::new()
@@ -21,21 +21,21 @@ test "soup: Session, Message, URI & MessageHeaders roundtrip, 0 leaks" {
   }
 
   scope()
-  assert_eq(@GtkRuntime.live_gobjects(), before_obj)
-  assert_eq(@GtkRuntime.live_closures(), before_cls)
+  assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
+  assert_eq(@LinuxRuntime.live_closures(), before_cls)
 }
 
 ///|
 test "soup: Server + Session get_text_async / post_bytes_async loopback, 0 leaks" {
-  let before_obj = @GtkRuntime.live_gobjects()
-  let before_cls = @GtkRuntime.live_closures()
+  let before_obj = @LinuxRuntime.live_gobjects()
+  let before_cls = @LinuxRuntime.live_closures()
   let seen_header : Ref[String?] = { val: None }
   let get_res : Ref[(UInt, String)] = { val: (0U, "") }
   let post_res : Ref[(UInt, String)] = { val: (0U, "") }
 
-  @GtkRuntime.run_async_with_glib(async fn() {
+  @LinuxRuntime.run_async_with_glib(async fn() {
     let server = @Soup.Server::from_gobject(
-      @GtkRuntime.new_object(@Soup.Server::static_gtype()).unwrap(),
+      @LinuxRuntime.new_object(@Soup.Server::static_gtype()).unwrap(),
     )
     server.add_handler(None, fn(_srv, smsg, path, _query) {
       let method_ = smsg.get_method()
@@ -44,7 +44,7 @@ test "soup: Server + Session get_text_async / post_bytes_async loopback, 0 leaks
         smsg.get_response_headers().set_content_type("text/plain")
         smsg
         .get_response_body()
-        .append_bytes(@GLib.GBytes::from_bytes(@GtkRuntime.utf8_bytes("hello from soup")))
+        .append_bytes(@GLib.GBytes::from_bytes(@LinuxRuntime.utf8_bytes("hello from soup")))
         smsg.set_status(200U)
       } else if method_ == "POST" && path == "/echo" {
         let req_bytes = smsg.get_request_body().flatten().to_bytes()
@@ -63,7 +63,7 @@ test "soup: Server + Session get_text_async / post_bytes_async loopback, 0 leaks
     )
     let listeners = server.get_listeners()
     assert_true(listeners.length() > 0)
-    let addr : @Gio.InetSocketAddress = @GtkRuntime.cast(
+    let addr : @Gio.InetSocketAddress = @LinuxRuntime.cast(
       listeners[0].get_local_address(),
     ).unwrap()
     let port = addr.get_port().to_int()
@@ -79,13 +79,13 @@ test "soup: Server + Session get_text_async / post_bytes_async loopback, 0 leaks
       "text/plain",
       "echo-payload-123",
     )
-    post_res.val = (p_status, @GtkRuntime.string_from_utf8(p_bytes))
+    post_res.val = (p_status, @LinuxRuntime.string_from_utf8(p_bytes))
   })
 
   assert_eq(seen_header.val, Some("mbt-soup-3"))
   assert_eq(get_res.val, (200U, "hello from soup"))
   assert_eq(post_res.val, (200U, "echo-payload-123"))
-  @GtkRuntime.pump_glib_events_ms(0)
-  assert_eq(@GtkRuntime.live_gobjects(), before_obj)
-  assert_eq(@GtkRuntime.live_closures(), before_cls)
+  @LinuxRuntime.pump_glib_events_ms(0)
+  assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
+  assert_eq(@LinuxRuntime.live_closures(), before_cls)
 }

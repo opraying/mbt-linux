@@ -29,7 +29,7 @@ fn mbt_type_str(cur_pkg : String, ty : MbtTypeKind, for_param : Bool) -> String 
     TU64 => "UInt64"
     TF32 => "Float"
     TF64 => "Double"
-    TGType => "@GtkRuntime.GType"
+    TGType => "@LinuxRuntime.GType"
     TString(_) => "String"
     TStrv => "Array[String]"
     TBytes => "Bytes"
@@ -64,20 +64,20 @@ fn mbt_ffi_type_str(ty : MbtTypeKind, nullable : Bool) -> String {
     TBytes => "Bytes"
     TGList(_, inner) =>
       match inner {
-        TGObject(_, _) => "FixedArray[@GtkRuntime.NullableHandle]"
+        TGObject(_, _) => "FixedArray[@LinuxRuntime.NullableHandle]"
         _ => "FixedArray[String]"
       }
     TGObject(_, _) =>
       if nullable {
-        "@GtkRuntime.NullableHandle"
+        "@LinuxRuntime.NullableHandle"
       } else {
-        "@GtkRuntime.GObjectHandle"
+        "@LinuxRuntime.GObjectHandle"
       }
     TBoxed(_, _, _, _, _) =>
       if nullable {
-        "@GtkRuntime.NullableHandle"
+        "@LinuxRuntime.NullableHandle"
       } else {
-        "@GtkRuntime.BoxedHandle"
+        "@LinuxRuntime.BoxedHandle"
       }
     TEnum(_, _) => "Int"
     TBitfield(_, _) => "UInt"
@@ -520,7 +520,7 @@ fn out_scalar_decode_expr(cur_pkg : String, ty : MbtTypeKind, idx : Int) -> Stri
     TU64 => slot
     TF32 => "Float::reinterpret_from_uint(\{slot}.to_uint())"
     TF64 => "\{slot}.reinterpret_as_double()"
-    TGType => "@GtkRuntime.GType::from_raw(\{slot})"
+    TGType => "@LinuxRuntime.GType::from_raw(\{slot})"
     TEnum(rp, rn) => "\{qual_pkg(cur_pkg, rp)}\{rn}::from_raw(\{slot}.to_int())"
     TBitfield(rp, rn) => "\{qual_pkg(cur_pkg, rp)}\{rn}::from_raw(\{slot}.to_uint())"
     _ => slot
@@ -539,45 +539,45 @@ fn emit_mbt_return_wrap(
     TUnit => ()
     TBool | TI8 | TI16 | TI32 | TI64 | TU8 | TU16 | TU32 | TU64 | TF32 | TF64 | TBytes =>
       mbt_buf.write_string("  raw\n")
-    TGType => mbt_buf.write_string("  @GtkRuntime.GType::from_raw(raw)\n")
+    TGType => mbt_buf.write_string("  @LinuxRuntime.GType::from_raw(raw)\n")
     TString(_) =>
       if nullable {
-        mbt_buf.write_string("  @GtkRuntime.string_or_none(raw)\n")
+        mbt_buf.write_string("  @LinuxRuntime.string_or_none(raw)\n")
       } else {
         mbt_buf.write_string("  raw\n")
       }
     TStrv =>
       if nullable {
-        mbt_buf.write_string("  @GtkRuntime.strv_or_none(raw)\n")
+        mbt_buf.write_string("  @LinuxRuntime.strv_or_none(raw)\n")
       } else {
-        mbt_buf.write_string("  @GtkRuntime.strv_to_array(raw)\n")
+        mbt_buf.write_string("  @LinuxRuntime.strv_to_array(raw)\n")
       }
     TGList(_, inner) =>
       match inner {
         TGObject(rp, rn) =>
           mbt_buf.write_string(
-            "  @GtkRuntime.glist_objects_to_array(raw, \{qual_pkg(cur_pkg, rp)}\{rn}::from_gobject)\n",
+            "  @LinuxRuntime.glist_objects_to_array(raw, \{qual_pkg(cur_pkg, rp)}\{rn}::from_gobject)\n",
           )
-        TString(_) => mbt_buf.write_string("  @GtkRuntime.strv_to_array(raw)\n")
+        TString(_) => mbt_buf.write_string("  @LinuxRuntime.strv_to_array(raw)\n")
         _ => mbt_buf.write_string("  []\n")
       }
     TGObject(rp, rn) => {
       let ctor = "\{qual_pkg(cur_pkg, rp)}\{rn}::from_gobject"
       if nullable {
-        mbt_buf.write_string("  @GtkRuntime.adopt_gobject(raw).map(\{ctor})\n")
+        mbt_buf.write_string("  @LinuxRuntime.adopt_gobject(raw).map(\{ctor})\n")
       } else {
         mbt_buf.write_string(
-          "  match @GtkRuntime.adopt_gobject(raw) {\n    Some(h) => \{ctor}(h)\n    None => abort(\"unexpected NULL from \{c_id}\")\n  }\n",
+          "  match @LinuxRuntime.adopt_gobject(raw) {\n    Some(h) => \{ctor}(h)\n    None => abort(\"unexpected NULL from \{c_id}\")\n  }\n",
         )
       }
     }
     TBoxed(rp, rn, _, _, _) => {
       let ctor = "\{qual_pkg(cur_pkg, rp)}\{rn}::from_boxed"
       if nullable {
-        mbt_buf.write_string("  @GtkRuntime.adopt_boxed(raw).map(\{ctor})\n")
+        mbt_buf.write_string("  @LinuxRuntime.adopt_boxed(raw).map(\{ctor})\n")
       } else {
         mbt_buf.write_string(
-          "  match @GtkRuntime.adopt_boxed(raw) {\n    Some(h) => \{ctor}(h)\n    None => abort(\"unexpected NULL from \{c_id}\")\n  }\n",
+          "  match @LinuxRuntime.adopt_boxed(raw) {\n    Some(h) => \{ctor}(h)\n    None => abort(\"unexpected NULL from \{c_id}\")\n  }\n",
         )
       }
     }
@@ -1029,9 +1029,9 @@ fn emit_callable_full(
         cb_args_ffi.push(mbt_ffi_type_str(p.ty, true))
         match p.ty {
           TGObject(_, _) =>
-            cb_args_pub.push(if p.nullable { "@GtkRuntime.GObjectHandle?" } else { "@GtkRuntime.GObjectHandle" })
+            cb_args_pub.push(if p.nullable { "@LinuxRuntime.GObjectHandle?" } else { "@LinuxRuntime.GObjectHandle" })
           TBoxed(_, _, _, _, _) =>
-            cb_args_pub.push(if p.nullable { "@GtkRuntime.BoxedHandle?" } else { "@GtkRuntime.BoxedHandle" })
+            cb_args_pub.push(if p.nullable { "@LinuxRuntime.BoxedHandle?" } else { "@LinuxRuntime.BoxedHandle" })
           TString(_) => cb_args_pub.push(if p.nullable { "String?" } else { "String" })
           TStrv => cb_args_pub.push(if p.nullable { "Array[String]?" } else { "Array[String]" })
           TEnum(_, _) => cb_args_pub.push("Int")
@@ -1116,7 +1116,7 @@ fn emit_callable_full(
   }
 
   let ret_mbt_full = callable_ret_mbt_str(cur_pkg, c)
-  let raise_suffix = if c.throws { " raise @GtkRuntime.GError" } else { "" }
+  let raise_suffix = if c.throws { " raise @LinuxRuntime.GError" } else { "" }
 
   match trait_owner {
     Some((opkg, oname)) => {
@@ -1147,12 +1147,12 @@ fn emit_callable_full(
       }
       mbt_buf.write_string("  let self_h = \{expr}\n")
       call_args.push("self_h")
-      keep_lines.push("  @GtkRuntime.keep_alive_gobject(self_h)")
+      keep_lines.push("  @LinuxRuntime.keep_alive_gobject(self_h)")
     }
     Some(TBoxed(_, _, _, _, _)) => {
       mbt_buf.write_string("  let self_h = self.handle\n")
       call_args.push("self_h")
-      keep_lines.push("  @GtkRuntime.keep_alive_boxed(self_h)")
+      keep_lines.push("  @LinuxRuntime.keep_alive_boxed(self_h)")
     }
     _ => ()
   }
@@ -1163,52 +1163,52 @@ fn emit_callable_full(
     match p.ty {
       TString(_) => {
         if p.nullable {
-          mbt_buf.write_string("  let \{vname} = @GtkRuntime.string_or_null(\{p.name})\n")
+          mbt_buf.write_string("  let \{vname} = @LinuxRuntime.string_or_null(\{p.name})\n")
         } else {
           mbt_buf.write_string("  let \{vname} = \{p.name}\n")
         }
         call_args.push(vname)
-        keep_lines.push("  @GtkRuntime.keep_alive_string(\{vname})")
+        keep_lines.push("  @LinuxRuntime.keep_alive_string(\{vname})")
       }
       TStrv => {
         if p.nullable {
-          mbt_buf.write_string("  let \{vname} = @GtkRuntime.strv_or_null(\{p.name})\n")
+          mbt_buf.write_string("  let \{vname} = @LinuxRuntime.strv_or_null(\{p.name})\n")
         } else {
-          mbt_buf.write_string("  let \{vname} = @GtkRuntime.strv_from_array(\{p.name})\n")
+          mbt_buf.write_string("  let \{vname} = @LinuxRuntime.strv_from_array(\{p.name})\n")
         }
         call_args.push(vname)
-        keep_lines.push("  @GtkRuntime.keep_alive_strv(\{vname})")
+        keep_lines.push("  @LinuxRuntime.keep_alive_strv(\{vname})")
       }
       TBytes => {
         if p.nullable {
-          mbt_buf.write_string("  let \{vname} = @GtkRuntime.bytes_or_null(\{p.name})\n")
+          mbt_buf.write_string("  let \{vname} = @LinuxRuntime.bytes_or_null(\{p.name})\n")
         } else {
           mbt_buf.write_string("  let \{vname} = \{p.name}\n")
         }
         call_args.push(vname)
-        keep_lines.push("  @GtkRuntime.keep_alive_bytes(\{vname})")
+        keep_lines.push("  @LinuxRuntime.keep_alive_bytes(\{vname})")
       }
       TGObject(_, _) => {
         if p.nullable {
           mbt_buf.write_string(
-            "  let \{vname} = @GtkRuntime.gobject_or_none(\{p.name}.map(fn(x) { @GtkRuntime.IsGObject::as_gobject(x) }))\n",
+            "  let \{vname} = @LinuxRuntime.gobject_or_none(\{p.name}.map(fn(x) { @LinuxRuntime.IsGObject::as_gobject(x) }))\n",
           )
         } else {
-          mbt_buf.write_string("  let \{vname} = @GtkRuntime.IsGObject::as_gobject(\{p.name})\n")
+          mbt_buf.write_string("  let \{vname} = @LinuxRuntime.IsGObject::as_gobject(\{p.name})\n")
         }
         call_args.push(vname)
-        keep_lines.push("  @GtkRuntime.keep_alive_gobject(\{vname})")
+        keep_lines.push("  @LinuxRuntime.keep_alive_gobject(\{vname})")
       }
       TBoxed(_, _, _, _, _) => {
         if p.nullable {
           mbt_buf.write_string(
-            "  let \{vname} = @GtkRuntime.boxed_or_none(\{p.name}.map(fn(x) { x.as_boxed() }))\n",
+            "  let \{vname} = @LinuxRuntime.boxed_or_none(\{p.name}.map(fn(x) { x.as_boxed() }))\n",
           )
         } else {
           mbt_buf.write_string("  let \{vname} = \{p.name}.as_boxed()\n")
         }
         call_args.push(vname)
-        keep_lines.push("  @GtkRuntime.keep_alive_boxed(\{vname})")
+        keep_lines.push("  @LinuxRuntime.keep_alive_boxed(\{vname})")
       }
       TGType => call_args.push("\{p.name}.raw()")
       TEnum(_, _) => call_args.push("\{p.name}.to_raw()")
@@ -1237,28 +1237,28 @@ fn emit_callable_full(
         match p.ty {
           TGObject(rp, rn) =>
             if p.nullable {
-              cb_args_pub.push("@GtkRuntime.GObjectHandle?")
-              invoke_call_args.push("@GtkRuntime.adopt_gobject(\{an})")
+              cb_args_pub.push("@LinuxRuntime.GObjectHandle?")
+              invoke_call_args.push("@LinuxRuntime.adopt_gobject(\{an})")
               wrap_call_args.push("w_\{i}.map(\{qual_pkg(cur_pkg, rp)}\{rn}::from_gobject)")
             } else {
-              cb_args_pub.push("@GtkRuntime.GObjectHandle")
-              invoke_call_args.push("@GtkRuntime.adopt_gobject(\{an}).unwrap()")
+              cb_args_pub.push("@LinuxRuntime.GObjectHandle")
+              invoke_call_args.push("@LinuxRuntime.adopt_gobject(\{an}).unwrap()")
               wrap_call_args.push("\{qual_pkg(cur_pkg, rp)}\{rn}::from_gobject(w_\{i})")
             }
           TBoxed(rp, rn, _, _, _) =>
             if p.nullable {
-              cb_args_pub.push("@GtkRuntime.BoxedHandle?")
-              invoke_call_args.push("@GtkRuntime.adopt_boxed(\{an})")
+              cb_args_pub.push("@LinuxRuntime.BoxedHandle?")
+              invoke_call_args.push("@LinuxRuntime.adopt_boxed(\{an})")
               wrap_call_args.push("w_\{i}.map(\{qual_pkg(cur_pkg, rp)}\{rn}::from_boxed)")
             } else {
-              cb_args_pub.push("@GtkRuntime.BoxedHandle")
-              invoke_call_args.push("@GtkRuntime.adopt_boxed(\{an}).unwrap()")
+              cb_args_pub.push("@LinuxRuntime.BoxedHandle")
+              invoke_call_args.push("@LinuxRuntime.adopt_boxed(\{an}).unwrap()")
               wrap_call_args.push("\{qual_pkg(cur_pkg, rp)}\{rn}::from_boxed(w_\{i})")
             }
           TString(_) =>
             if p.nullable {
               cb_args_pub.push("String?")
-              invoke_call_args.push("@GtkRuntime.string_or_none(\{an})")
+              invoke_call_args.push("@LinuxRuntime.string_or_none(\{an})")
               wrap_call_args.push("w_\{i}")
             } else {
               cb_args_pub.push("String")
@@ -1268,11 +1268,11 @@ fn emit_callable_full(
           TStrv =>
             if p.nullable {
               cb_args_pub.push("Array[String]?")
-              invoke_call_args.push("@GtkRuntime.strv_or_none(\{an})")
+              invoke_call_args.push("@LinuxRuntime.strv_or_none(\{an})")
               wrap_call_args.push("w_\{i}")
             } else {
               cb_args_pub.push("Array[String]")
-              invoke_call_args.push("@GtkRuntime.strv_to_array(\{an})")
+              invoke_call_args.push("@LinuxRuntime.strv_to_array(\{an})")
               wrap_call_args.push("w_\{i}")
             }
           TEnum(rp, rn) => {
@@ -1354,7 +1354,7 @@ fn emit_callable_full(
     mbt_buf.write_char('\n')
   }
   if c.throws {
-    mbt_buf.write_string("  @GtkRuntime.check_gerror()\n")
+    mbt_buf.write_string("  @LinuxRuntime.check_gerror()\n")
   }
   if single_scalar_out {
     match c.out_params[0] {
@@ -1503,7 +1503,7 @@ fn emit_async_method(
 
   // MoonBit extern "C" start & finish
   let borrow_names : Array[String] = ["self_h"]
-  let ext_start_params : Array[String] = ["self_h : @GtkRuntime.GObjectHandle"]
+  let ext_start_params : Array[String] = ["self_h : @LinuxRuntime.GObjectHandle"]
   for i in 0..<am.params.length() {
     let p = am.params[i]
     let an = "p_\{i}"
@@ -1528,7 +1528,7 @@ fn emit_async_method(
     mbt_buf.write_string("///|\n")
     mbt_buf.write_string("#borrow(self_h, res_h)\n")
     mbt_buf.write_string(
-      "extern \"C\" fn \{ext_fin}(self_h : @GtkRuntime.GObjectHandle, res_h : @GtkRuntime.GObjectHandle) -> \{ext_fin_ret} = \"\{c_fin}\"\n\n",
+      "extern \"C\" fn \{ext_fin}(self_h : @LinuxRuntime.GObjectHandle, res_h : @LinuxRuntime.GObjectHandle) -> \{ext_fin_ret} = \"\{c_fin}\"\n\n",
     )
   }
 
@@ -1552,63 +1552,63 @@ fn emit_async_method(
   )
   mbt_buf.write_string("  let self_h = self.\{trait_conv_name(cur_pkg, owner_name)}().obj\n")
   let call_args : Array[String] = ["self_h"]
-  let keep_lines : Array[String] = ["  @GtkRuntime.keep_alive_gobject(self_h)"]
+  let keep_lines : Array[String] = ["  @LinuxRuntime.keep_alive_gobject(self_h)"]
   for i in 0..<am.params.length() {
     let p = am.params[i]
     let vname = "arg_\{i}"
     match p.ty {
       TString(_) => {
         if p.nullable {
-          mbt_buf.write_string("  let \{vname} = @GtkRuntime.string_or_null(\{p.name})\n")
+          mbt_buf.write_string("  let \{vname} = @LinuxRuntime.string_or_null(\{p.name})\n")
         } else {
           mbt_buf.write_string("  let \{vname} = \{p.name}\n")
         }
         call_args.push(vname)
-        keep_lines.push("  @GtkRuntime.keep_alive_string(\{vname})")
+        keep_lines.push("  @LinuxRuntime.keep_alive_string(\{vname})")
       }
       TStrv => {
         if p.nullable {
-          mbt_buf.write_string("  let \{vname} = @GtkRuntime.strv_or_null(\{p.name})\n")
+          mbt_buf.write_string("  let \{vname} = @LinuxRuntime.strv_or_null(\{p.name})\n")
         } else {
-          mbt_buf.write_string("  let \{vname} = @GtkRuntime.strv_from_array(\{p.name})\n")
+          mbt_buf.write_string("  let \{vname} = @LinuxRuntime.strv_from_array(\{p.name})\n")
         }
         call_args.push(vname)
-        keep_lines.push("  @GtkRuntime.keep_alive_strv(\{vname})")
+        keep_lines.push("  @LinuxRuntime.keep_alive_strv(\{vname})")
       }
       TBytes => {
         if p.nullable {
-          mbt_buf.write_string("  let \{vname} = @GtkRuntime.bytes_or_null(\{p.name})\n")
+          mbt_buf.write_string("  let \{vname} = @LinuxRuntime.bytes_or_null(\{p.name})\n")
         } else {
           mbt_buf.write_string("  let \{vname} = \{p.name}\n")
         }
         call_args.push(vname)
-        keep_lines.push("  @GtkRuntime.keep_alive_bytes(\{vname})")
+        keep_lines.push("  @LinuxRuntime.keep_alive_bytes(\{vname})")
       }
       TGObject(_, _) => {
         if am.cancellable_idx is Some(ci) && ci == i && p.nullable {
           mbt_buf.write_string(
-            "  let \{vname} = match \{p.name} {\n    Some(c) => @GtkRuntime.IsGObject::as_gobject(c)\n    None => @GtkRuntime.new_cancellable()\n  }\n",
+            "  let \{vname} = match \{p.name} {\n    Some(c) => @LinuxRuntime.IsGObject::as_gobject(c)\n    None => @LinuxRuntime.new_cancellable()\n  }\n",
           )
         } else if p.nullable {
           mbt_buf.write_string(
-            "  let \{vname} = @GtkRuntime.gobject_or_none(\{p.name}.map(fn(x) { @GtkRuntime.IsGObject::as_gobject(x) }))\n",
+            "  let \{vname} = @LinuxRuntime.gobject_or_none(\{p.name}.map(fn(x) { @LinuxRuntime.IsGObject::as_gobject(x) }))\n",
           )
         } else {
-          mbt_buf.write_string("  let \{vname} = @GtkRuntime.IsGObject::as_gobject(\{p.name})\n")
+          mbt_buf.write_string("  let \{vname} = @LinuxRuntime.IsGObject::as_gobject(\{p.name})\n")
         }
         call_args.push(vname)
-        keep_lines.push("  @GtkRuntime.keep_alive_gobject(\{vname})")
+        keep_lines.push("  @LinuxRuntime.keep_alive_gobject(\{vname})")
       }
       TBoxed(_, _, _, _, _) => {
         if p.nullable {
           mbt_buf.write_string(
-            "  let \{vname} = @GtkRuntime.boxed_or_none(\{p.name}.map(fn(x) { x.as_boxed() }))\n",
+            "  let \{vname} = @LinuxRuntime.boxed_or_none(\{p.name}.map(fn(x) { x.as_boxed() }))\n",
           )
         } else {
           mbt_buf.write_string("  let \{vname} = \{p.name}.as_boxed()\n")
         }
         call_args.push(vname)
-        keep_lines.push("  @GtkRuntime.keep_alive_boxed(\{vname})")
+        keep_lines.push("  @LinuxRuntime.keep_alive_boxed(\{vname})")
       }
       TGType => call_args.push("\{p.name}.raw()")
       TEnum(_, _) => call_args.push("\{p.name}.to_raw()")
@@ -1621,7 +1621,7 @@ fn emit_async_method(
       _ => call_args.push(p.name)
     }
   }
-  mbt_buf.write_string("  let box_ = @GtkRuntime.GioAsyncBox::new()\n")
+  mbt_buf.write_string("  let box_ = @LinuxRuntime.GioAsyncBox::new()\n")
   call_args.push("box_.callback_addr()")
   call_args.push("box_.retain_userdata()")
   mbt_buf.write_string("  \{ext_start}(\{comma(call_args)})\n")
@@ -1639,10 +1639,10 @@ fn emit_async_method(
   } else {
     mbt_buf.write_string("  let raw = \{ext_fin}(self_h, res)\n")
   }
-  mbt_buf.write_string("  @GtkRuntime.keep_alive_gobject(self_h)\n")
-  mbt_buf.write_string("  @GtkRuntime.keep_alive_gobject(res)\n")
+  mbt_buf.write_string("  @LinuxRuntime.keep_alive_gobject(self_h)\n")
+  mbt_buf.write_string("  @LinuxRuntime.keep_alive_gobject(res)\n")
   if am.throws {
-    mbt_buf.write_string("  @GtkRuntime.check_gerror()\n")
+    mbt_buf.write_string("  @LinuxRuntime.check_gerror()\n")
   }
   emit_mbt_return_wrap(cur_pkg, mbt_buf, am.ret_ty, am.ret_nullable, am.finish_c_id)
   mbt_buf.write_string("}\n\n")
@@ -1914,10 +1914,10 @@ fn emit_signal_mbt(
   owner_name : String,
 ) -> Unit {
   let ext_name = "c_connect_sig_\{key}"
-  let cb_args_pub : Array[String] = ["@GtkRuntime.GObjectHandle"]
-  let cb_args_ffi : Array[String] = ["@GtkRuntime.NullableHandle"]
+  let cb_args_pub : Array[String] = ["@LinuxRuntime.GObjectHandle"]
+  let cb_args_ffi : Array[String] = ["@LinuxRuntime.NullableHandle"]
   let invoke_params : Array[String] = ["g", "x_self"]
-  let invoke_call_args : Array[String] = ["@GtkRuntime.adopt_gobject(x_self).unwrap()"]
+  let invoke_call_args : Array[String] = ["@LinuxRuntime.adopt_gobject(x_self).unwrap()"]
   let wrap_params : Array[String] = ["w_self"]
   let wrap_call_args : Array[String] = ["\{owner_name}::from_gobject(w_self)"]
 
@@ -1931,30 +1931,30 @@ fn emit_signal_mbt(
     match p.ty {
       TGObject(rp, rn) => {
         if p.nullable {
-          cb_args_pub.push("@GtkRuntime.GObjectHandle?")
-          invoke_call_args.push("@GtkRuntime.adopt_gobject(\{an})")
+          cb_args_pub.push("@LinuxRuntime.GObjectHandle?")
+          invoke_call_args.push("@LinuxRuntime.adopt_gobject(\{an})")
           wrap_call_args.push("w_\{i}.map(\{qual_pkg(cur_pkg, rp)}\{rn}::from_gobject)")
         } else {
-          cb_args_pub.push("@GtkRuntime.GObjectHandle")
-          invoke_call_args.push("@GtkRuntime.adopt_gobject(\{an}).unwrap()")
+          cb_args_pub.push("@LinuxRuntime.GObjectHandle")
+          invoke_call_args.push("@LinuxRuntime.adopt_gobject(\{an}).unwrap()")
           wrap_call_args.push("\{qual_pkg(cur_pkg, rp)}\{rn}::from_gobject(w_\{i})")
         }
       }
       TBoxed(rp, rn, _, _, _) => {
         if p.nullable {
-          cb_args_pub.push("@GtkRuntime.BoxedHandle?")
-          invoke_call_args.push("@GtkRuntime.adopt_boxed(\{an})")
+          cb_args_pub.push("@LinuxRuntime.BoxedHandle?")
+          invoke_call_args.push("@LinuxRuntime.adopt_boxed(\{an})")
           wrap_call_args.push("w_\{i}.map(\{qual_pkg(cur_pkg, rp)}\{rn}::from_boxed)")
         } else {
-          cb_args_pub.push("@GtkRuntime.BoxedHandle")
-          invoke_call_args.push("@GtkRuntime.adopt_boxed(\{an}).unwrap()")
+          cb_args_pub.push("@LinuxRuntime.BoxedHandle")
+          invoke_call_args.push("@LinuxRuntime.adopt_boxed(\{an}).unwrap()")
           wrap_call_args.push("\{qual_pkg(cur_pkg, rp)}\{rn}::from_boxed(w_\{i})")
         }
       }
       TString(_) => {
         if p.nullable {
           cb_args_pub.push("String?")
-          invoke_call_args.push("@GtkRuntime.string_or_none(\{an})")
+          invoke_call_args.push("@LinuxRuntime.string_or_none(\{an})")
           wrap_call_args.push("w_\{i}")
         } else {
           cb_args_pub.push("String")
@@ -1965,11 +1965,11 @@ fn emit_signal_mbt(
       TStrv => {
         if p.nullable {
           cb_args_pub.push("Array[String]?")
-          invoke_call_args.push("@GtkRuntime.strv_or_none(\{an})")
+          invoke_call_args.push("@LinuxRuntime.strv_or_none(\{an})")
           wrap_call_args.push("w_\{i}")
         } else {
           cb_args_pub.push("Array[String]")
-          invoke_call_args.push("@GtkRuntime.strv_to_array(\{an})")
+          invoke_call_args.push("@LinuxRuntime.strv_to_array(\{an})")
           wrap_call_args.push("w_\{i}")
         }
       }
@@ -2000,7 +2000,7 @@ fn emit_signal_mbt(
     mbt_buf.write_string("///|\n")
     mbt_buf.write_string("#borrow(obj, name, closure)\n")
     mbt_buf.write_string("extern \"C\" fn \{ext_name}(\n")
-    mbt_buf.write_string("  obj : @GtkRuntime.GObjectHandle,\n")
+    mbt_buf.write_string("  obj : @LinuxRuntime.GObjectHandle,\n")
     mbt_buf.write_string("  name : String,\n")
     mbt_buf.write_string("  invoke : FuncRef[\{invoke_ty_args}],\n")
     mbt_buf.write_string("  closure : \{cb_fn_ty},\n")
@@ -2035,8 +2035,8 @@ fn emit_signal_mbt(
   mbt_buf.write_string(
     "  let raw_id = \{ext_name}(h, sig, fn(\{comma(invoke_params)}) { \{body_expr} }, \{cb_arg}, aft)\n",
   )
-  mbt_buf.write_string("  @GtkRuntime.keep_alive_gobject(h)\n")
-  mbt_buf.write_string("  @GtkRuntime.SignalHandlerId::from_raw(raw_id)\n")
+  mbt_buf.write_string("  @LinuxRuntime.keep_alive_gobject(h)\n")
+  mbt_buf.write_string("  @LinuxRuntime.SignalHandlerId::from_raw(raw_id)\n")
   mbt_buf.write_string("}\n\n")
 }
 
@@ -2056,7 +2056,7 @@ pub fn emit_package_sources(
   let emitted_sig_ext : Map[String, Bool] = Map([])
   let emitted_fin_ext : Map[String, Bool] = Map([])
 
-  c_proto.write_string("/* Generated by GtkTools. Do not edit. */\n\n")
+  c_proto.write_string("/* Generated by LinuxTools. Do not edit. */\n\n")
   c_proto.write_string("#include <moonbit.h>\n")
   c_proto.write_string("#include <stddef.h>\n")
   c_proto.write_string("#include <stdint.h>\n")
@@ -2118,7 +2118,7 @@ pub fn emit_package_sources(
   )
 
   let mbt = StringBuilder()
-  mbt.write_string("// Generated by GtkTools from \{resolved.cfg.gir}. Do not edit.\n\n")
+  mbt.write_string("// Generated by LinuxTools from \{resolved.cfg.gir}. Do not edit.\n\n")
 
   // Constants
   for cn in resolved.constants {
@@ -2261,11 +2261,11 @@ pub fn emit_package_sources(
       "\{resolved.cfg.docs_base}struct.\{rec.name}.html"
     }
     write_doc_comment(mbt, rec.doc, docs_url, "")
-    mbt.write_string("pub struct \{rec.name} {\n  priv handle : @GtkRuntime.BoxedHandle\n}\n\n")
+    mbt.write_string("pub struct \{rec.name} {\n  priv handle : @LinuxRuntime.BoxedHandle\n}\n\n")
     mbt.write_string("///|\n")
-    mbt.write_string("pub fn \{rec.name}::from_boxed(handle : @GtkRuntime.BoxedHandle) -> \{rec.name} {\n  { handle, }\n}\n\n")
+    mbt.write_string("pub fn \{rec.name}::from_boxed(handle : @LinuxRuntime.BoxedHandle) -> \{rec.name} {\n  { handle, }\n}\n\n")
     mbt.write_string("///|\n")
-    mbt.write_string("pub fn \{rec.name}::as_boxed(self : \{rec.name}) -> @GtkRuntime.BoxedHandle {\n  self.handle\n}\n\n")
+    mbt.write_string("pub fn \{rec.name}::as_boxed(self : \{rec.name}) -> @LinuxRuntime.BoxedHandle {\n  self.handle\n}\n\n")
     mbt.write_string("///|\n")
     mbt.write_string("pub impl Eq for \{rec.name} with equal(self, other) {\n  self.handle == other.handle\n}\n\n")
     mbt.write_string("///|\n")
@@ -2336,7 +2336,7 @@ pub fn emit_package_sources(
         c_body.write_string("  return linux_wrap_boxed(copy, \{rec.get_type_fn}(), NULL, NULL, 1);\n")
         c_body.write_string("}\n\n")
         mbt.write_string("///|\n")
-        mbt.write_string("extern \"C\" fn c_\{rec.name}_new_fields(\{comma(ext_params)}) -> @GtkRuntime.BoxedHandle = \"\{c_new_sym}\"\n\n")
+        mbt.write_string("extern \"C\" fn c_\{rec.name}_new_fields(\{comma(ext_params)}) -> @LinuxRuntime.BoxedHandle = \"\{c_new_sym}\"\n\n")
         mbt.write_string("///|\n")
         mbt.write_string("pub fn \{rec.name}::new(\{comma(sig_params)}) -> \{rec.name} {\n")
         mbt.write_string("  { handle: c_\{rec.name}_new_fields(\{comma(call_args)}) }\n}\n\n")
@@ -2351,10 +2351,10 @@ pub fn emit_package_sources(
         c_body.write_string("  return p != NULL ? (\{ft_c})p->\{fld.name} : 0;\n}\n\n")
         mbt.write_string("///|\n")
         mbt.write_string("#borrow(h)\n")
-        mbt.write_string("extern \"C\" fn c_\{rec.name}_get_\{fld.name}(h : @GtkRuntime.BoxedHandle) -> \{ft_m} = \"\{c_get}\"\n\n")
+        mbt.write_string("extern \"C\" fn c_\{rec.name}_get_\{fld.name}(h : @LinuxRuntime.BoxedHandle) -> \{ft_m} = \"\{c_get}\"\n\n")
         mbt.write_string("///|\n")
         mbt.write_string("pub fn \{rec.name}::\{fld.name}(self : \{rec.name}) -> \{ft_m} {\n")
-        mbt.write_string("  let v = c_\{rec.name}_get_\{fld.name}(self.handle)\n  @GtkRuntime.keep_alive_boxed(self.handle)\n  v\n}\n\n")
+        mbt.write_string("  let v = c_\{rec.name}_get_\{fld.name}(self.handle)\n  @LinuxRuntime.keep_alive_boxed(self.handle)\n  v\n}\n\n")
         if fld.writable {
           let c_set = "mbt_\{pkg.to_lower()}_\{to_snake_case(rec.name)}_set_\{fld.name}"
           c_body.write_string("MOONBIT_FFI_EXPORT void \{c_set}(void *h, \{ft_c} val) {\n")
@@ -2362,10 +2362,10 @@ pub fn emit_package_sources(
           c_body.write_string("  if (p != NULL) { p->\{fld.name} = val; }\n}\n\n")
           mbt.write_string("///|\n")
           mbt.write_string("#borrow(h)\n")
-          mbt.write_string("extern \"C\" fn c_\{rec.name}_set_\{fld.name}(h : @GtkRuntime.BoxedHandle, val : \{ft_m}) -> Unit = \"\{c_set}\"\n\n")
+          mbt.write_string("extern \"C\" fn c_\{rec.name}_set_\{fld.name}(h : @LinuxRuntime.BoxedHandle, val : \{ft_m}) -> Unit = \"\{c_set}\"\n\n")
           mbt.write_string("///|\n")
           mbt.write_string("pub fn \{rec.name}::set_\{fld.name}(self : \{rec.name}, val : \{ft_m}) -> Unit {\n")
-          mbt.write_string("  c_\{rec.name}_set_\{fld.name}(self.handle, val)\n  @GtkRuntime.keep_alive_boxed(self.handle)\n}\n\n")
+          mbt.write_string("  c_\{rec.name}_set_\{fld.name}(self.handle, val)\n  @LinuxRuntime.keep_alive_boxed(self.handle)\n}\n\n")
         }
       }
     }
@@ -2391,7 +2391,7 @@ pub fn emit_package_sources(
       "\{resolved.cfg.docs_base}\{kind_slug}.\{cl.name}.html"
     }
     write_doc_comment(mbt, cl.doc, docs_url, "")
-    mbt.write_string("pub struct \{cl.name} {\n  priv obj : @GtkRuntime.GObjectHandle\n}\n\n")
+    mbt.write_string("pub struct \{cl.name} {\n  priv obj : @LinuxRuntime.GObjectHandle\n}\n\n")
 
     let has_get_type = !cl.get_type_fn.is_empty() && cl.get_type_fn != "intern"
     if has_get_type {
@@ -2402,12 +2402,12 @@ pub fn emit_package_sources(
       mbt.write_string("extern \"C\" fn c_\{cl.name}_get_type() -> UInt64 = \"\{c_gt}\"\n\n")
     }
 
-    // Trait Is<Class> (supertrait is parent trait or @GtkRuntime.IsGObject)
+    // Trait Is<Class> (supertrait is parent trait or @LinuxRuntime.IsGObject)
     let super_trait = if !cl.is_interface && !cl.ancestors.is_empty() {
       let (ppkg, pname) = cl.ancestors[0]
       "\{qual_pkg(pkg, ppkg)}Is\{pname}"
     } else {
-      "@GtkRuntime.IsGObject"
+      "@LinuxRuntime.IsGObject"
     }
     let conv = trait_conv_name(pkg, cl.name)
     mbt.write_string("///|\n")
@@ -2435,7 +2435,7 @@ pub fn emit_package_sources(
         None => ()
       }
       let ret_f = callable_ret_mbt_str(pkg, m)
-      let raise_s = if m.throws { " raise @GtkRuntime.GError" } else { "" }
+      let raise_s = if m.throws { " raise @LinuxRuntime.GError" } else { "" }
       mbt.write_string("  \{m.mbt_name}(\{comma(tparams)}) -> \{ret_f}\{raise_s} = _\n")
     }
     for am in cl.async_methods {
@@ -2454,7 +2454,7 @@ pub fn emit_package_sources(
       }
       let ret_b = mbt_type_str(pkg, am.ret_ty, false)
       let ret_f = if am.ret_nullable { "\{ret_b}?" } else { ret_b }
-      let raise_s = if am.throws { " raise @GtkRuntime.GError" } else { "" }
+      let raise_s = if am.throws { " raise @LinuxRuntime.GError" } else { "" }
       mbt.write_string("  async \{am.mbt_name}(\{comma(tparams)}) -> \{ret_f}\{raise_s} = _\n")
     }
     for s in cl.signals {
@@ -2467,11 +2467,11 @@ pub fn emit_package_sources(
       let cb_ty = "(\{comma(cb_ps)}) -> \{cb_ret}"
       if s.detailed {
         mbt.write_string(
-          "  \{s.mbt_name}(Self, \{cb_ty}, detail? : String, after? : Bool) -> @GtkRuntime.SignalHandlerId = _\n",
+          "  \{s.mbt_name}(Self, \{cb_ty}, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _\n",
         )
       } else {
         mbt.write_string(
-          "  \{s.mbt_name}(Self, \{cb_ty}, after? : Bool) -> @GtkRuntime.SignalHandlerId = _\n",
+          "  \{s.mbt_name}(Self, \{cb_ty}, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _\n",
         )
       }
     }
@@ -2500,19 +2500,19 @@ pub fn emit_package_sources(
 
     // Core trait impls + pub extend (collision-free across ancestor/interface hierarchy)
     mbt.write_string("///|\n")
-    mbt.write_string("pub impl @GtkRuntime.IsGObject for \{cl.name} with as_gobject(self) {\n  self.obj\n}\n\n")
+    mbt.write_string("pub impl @LinuxRuntime.IsGObject for \{cl.name} with as_gobject(self) {\n  self.obj\n}\n\n")
     mbt.write_string("///|\n")
-    mbt.write_string("pub extend \{cl.name} with @GtkRuntime.IsGObject::{as_gobject, type_name, is_a, ref_count, is_floating, addr}\n\n")
+    mbt.write_string("pub extend \{cl.name} with @LinuxRuntime.IsGObject::{as_gobject, type_name, is_a, ref_count, is_floating, addr}\n\n")
     mbt.write_string("///|\n")
-    mbt.write_string("pub impl @GtkRuntime.GObjectClass for \{cl.name} with from_gobject(h) {\n  { obj: h }\n}\n\n")
+    mbt.write_string("pub impl @LinuxRuntime.GObjectClass for \{cl.name} with from_gobject(h) {\n  { obj: h }\n}\n\n")
     mbt.write_string("///|\n")
     if has_get_type {
-      mbt.write_string("pub impl @GtkRuntime.GObjectClass for \{cl.name} with static_gtype() {\n  @GtkRuntime.GType::from_raw(c_\{cl.name}_get_type())\n}\n\n")
+      mbt.write_string("pub impl @LinuxRuntime.GObjectClass for \{cl.name} with static_gtype() {\n  @LinuxRuntime.GType::from_raw(c_\{cl.name}_get_type())\n}\n\n")
     } else {
-      mbt.write_string("pub impl @GtkRuntime.GObjectClass for \{cl.name} with static_gtype() {\n  @GtkRuntime.GType::invalid()\n}\n\n")
+      mbt.write_string("pub impl @LinuxRuntime.GObjectClass for \{cl.name} with static_gtype() {\n  @LinuxRuntime.GType::invalid()\n}\n\n")
     }
     mbt.write_string("///|\n")
-    mbt.write_string("pub extend \{cl.name} with @GtkRuntime.GObjectClass::{from_gobject, static_gtype}\n\n")
+    mbt.write_string("pub extend \{cl.name} with @LinuxRuntime.GObjectClass::{from_gobject, static_gtype}\n\n")
     mbt.write_string("///|\n")
     mbt.write_string("pub impl Eq for \{cl.name} with equal(self, other) {\n  self.obj == other.obj\n}\n\n")
     mbt.write_string("///|\n")
@@ -2640,7 +2640,7 @@ pub fn emit_link_json(cfg : TranslationConfig) -> String {
 }
 
 ///|
-/// Emit `<Pkg>/moon.pkg` with sorted imports (`GtkRuntime`, `core/debug`, and
+/// Emit `<Pkg>/moon.pkg` with sorted imports (`LinuxRuntime`, `core/debug`, and
 /// every resolved cross-package dependency).
 pub fn emit_moon_pkg(
   mod_name : String,
@@ -2649,14 +2649,14 @@ pub fn emit_moon_pkg(
 ) -> String {
   let all_imps : Array[String] = [
     "moonbitlang/core/debug",
-    "\{mod_name}/GtkRuntime",
+    "\{mod_name}/LinuxRuntime",
   ]
   for imp in imports {
     all_imps.push("\{mod_name}/\{imp}")
   }
   all_imps.sort()
   let buf = StringBuilder()
-  buf.write_string("// Generated package manifest (`GtkTools`). Do not add link flags here;\n")
+  buf.write_string("// Generated package manifest (`LinuxTools`). Do not add link flags here;\n")
   buf.write_string("// `scripts/prebuild.py` reads `generated/\{cfg.pkg}/link.json`.\n\n")
   buf.write_string("import {\n")
   for p in all_imps {

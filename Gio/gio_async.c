@@ -1,6 +1,6 @@
 /*
  * C async shim bridging g_file_load_contents_async/_finish to
- * GtkRuntime.GioAsyncBox. Headerless stable ABI matching Gio.generated.c.
+ * LinuxRuntime.GioAsyncBox. Headerless stable ABI matching Gio.generated.c.
  */
 #include <moonbit.h>
 #include <stddef.h>

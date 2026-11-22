@@ -1,6 +1,6 @@
 # Pango
 
-Generated MoonBit bindings for `Pango` (via `GtkTools` from `metadata/gir/Pango-1.0.gir`).
+Generated MoonBit bindings for `Pango` (via `LinuxTools` from `metadata/gir/Pango-1.0.gir`).
 
 Official API reference: [Pango documentation](https://docs.gtk.org/Pango/).
 

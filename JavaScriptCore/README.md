@@ -1,6 +1,6 @@
 # JavaScriptCore
 
-Generated MoonBit bindings for `JavaScriptCore` (via `GtkTools` from `metadata/gir/JavaScriptCore-6.0.gir`).
+Generated MoonBit bindings for `JavaScriptCore` (via `LinuxTools` from `metadata/gir/JavaScriptCore-6.0.gir`).
 
 Official API reference: [JavaScriptCore documentation](https://webkitgtk.org/reference/jsc-glib/latest/).
 

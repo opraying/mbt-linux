@@ -1,6 +1,6 @@
 ///|
 test "gsk: Transform identity, parse out-param, transfer-full chain, enums" {
-  let before = @GtkRuntime.live_boxed()
+  let before = @LinuxRuntime.live_boxed()
   fn scope() -> Unit raise {
     let t = @Gsk.Transform::new()
     assert_eq(t.get_category(), @Gsk.TransformCategory::Identity)
@@ -15,5 +15,5 @@ test "gsk: Transform identity, parse out-param, transfer-full chain, enums" {
     assert_eq(@Gsk.Corner::TopLeft.to_raw(), 0)
   }
   scope()
-  assert_eq(@GtkRuntime.live_boxed(), before)
+  assert_eq(@LinuxRuntime.live_boxed(), before)
 }

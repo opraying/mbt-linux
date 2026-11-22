@@ -1,5 +1,5 @@
 /*
- * Tiny POSIX helpers for GtkTools: files, directories, symlinks, a clock, and
+ * Tiny POSIX helpers for LinuxTools: files, directories, symlinks, a clock, and
  * the UTF-8 <-> MoonBit String conversions the XML reader needs. Everything
  * else (XML, GIR, TOML, emit) is MoonBit.
  */

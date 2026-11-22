@@ -14,10 +14,10 @@ pub fn init_() -> Unit {
 }
 
 ///|
-/// Initializes GStreamer, raising `@GtkRuntime.GError` if initialization fails.
-pub fn init_check() -> Bool raise @GtkRuntime.GError {
+/// Initializes GStreamer, raising `@LinuxRuntime.GError` if initialization fails.
+pub fn init_check() -> Bool raise @LinuxRuntime.GError {
   let ok = c_gst_init_check()
-  @GtkRuntime.check_gerror()
+  @LinuxRuntime.check_gerror()
   ok
 }
 
@@ -29,29 +29,29 @@ pub fn Bus::messages_stream(
   self : Bus,
   detail? : String,
   capacity? : Int,
-) -> (@GtkRuntime.AsyncQueue[Message], @GtkRuntime.SignalHandlerId) {
-  let q : @GtkRuntime.AsyncQueue[Message] = match capacity {
-    Some(cap) => @GtkRuntime.AsyncQueue::discard_oldest(cap)
-    None => @GtkRuntime.AsyncQueue::unbounded()
+) -> (@LinuxRuntime.AsyncQueue[Message], @LinuxRuntime.SignalHandlerId) {
+  let q : @LinuxRuntime.AsyncQueue[Message] = match capacity {
+    Some(cap) => @LinuxRuntime.AsyncQueue::discard_oldest(cap)
+    None => @LinuxRuntime.AsyncQueue::unbounded()
   }
   self.add_signal_watch()
   let sid = self.connect_message(detail?, fn(_bus, msg) {
     ignore(try { q.try_put(msg) } catch { _ => false })
   })
-  @GtkRuntime.on_dispose_weak(self, fn() { q.close() })
+  @LinuxRuntime.on_dispose_weak(self, fn() { q.close() })
   (q, sid)
 }
 
 ///|
-/// Asynchronously wait until `self`'s bus receives EOS, or raise `@GtkRuntime.GError`
+/// Asynchronously wait until `self`'s bus receives EOS, or raise `@LinuxRuntime.GError`
 /// if an error message is posted.
 pub async fn Element::wait_eos_async(
   self : Element,
-) -> Unit raise @GtkRuntime.GError {
+) -> Unit raise @LinuxRuntime.GError {
   let bus = match self.get_bus() {
     Some(b) => b
     None =>
-      raise @GtkRuntime.GError::Failed(
+      raise @LinuxRuntime.GError::Failed(
         domain=0U,
         domain_name="gst-bus-error",
         code=0,
@@ -60,7 +60,7 @@ pub async fn Element::wait_eos_async(
   }
   bus.add_signal_watch()
   defer bus.remove_signal_watch()
-  let cond = @GtkRuntime.AsyncCond::new()
+  let cond = @LinuxRuntime.AsyncCond::new()
   let done : Ref[Bool] = { val: false }
   let err_msg : Ref[String?] = { val: None }
   let sid_eos = bus.connect_message(detail="eos", fn(_b, _msg) {
@@ -77,15 +77,15 @@ pub async fn Element::wait_eos_async(
     cond.broadcast()
   })
   defer {
-    @GtkRuntime.disconnect(bus, sid_eos)
-    @GtkRuntime.disconnect(bus, sid_err)
+    @LinuxRuntime.disconnect(bus, sid_eos)
+    @LinuxRuntime.disconnect(bus, sid_err)
   }
   while !done.val {
     cond.wait()
   }
   match err_msg.val {
     Some(msg) =>
-      raise @GtkRuntime.GError::Failed(
+      raise @LinuxRuntime.GError::Failed(
         domain=0U,
         domain_name="gst-error",
         code=1,

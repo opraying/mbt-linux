@@ -1,6 +1,6 @@
 # GtkSource
 
-Generated MoonBit bindings for `GtkSource` (via `GtkTools` from `metadata/gir/GtkSource-5.gir`).
+Generated MoonBit bindings for `GtkSource` (via `LinuxTools` from `metadata/gir/GtkSource-5.gir`).
 
 Official API reference: [GtkSource documentation](https://gnome.pages.gitlab.gnome.org/gtksourceview/gtksourceview5/).
 

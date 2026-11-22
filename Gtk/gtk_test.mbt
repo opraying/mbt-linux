@@ -4,7 +4,7 @@ test "gtk: version, StringList, StringObject, Adjustment, CssProvider" {
   assert_true(@Gtk.init_check())
   assert_true(@Gtk.is_initialized())
 
-  let before_obj = @GtkRuntime.live_gobjects()
+  let before_obj = @LinuxRuntime.live_gobjects()
   fn scope() -> Unit raise {
     let list = @Gtk.StringList::from_array(["first", "second"])
     assert_eq(list.get_n_items(), 2U)
@@ -14,7 +14,7 @@ test "gtk: version, StringList, StringObject, Adjustment, CssProvider" {
     assert_eq(list[9], None)
     assert_eq(list.iter().collect(), ["first", "second"])
     let item = list.get_object(1U).unwrap()
-    let so : @Gtk.StringObject = @GtkRuntime.cast(item).unwrap()
+    let so : @Gtk.StringObject = @LinuxRuntime.cast(item).unwrap()
     assert_eq(so.get_string(), "second")
 
     let lbl = @Gtk.Label::new(str="CSS")
@@ -31,14 +31,14 @@ test "gtk: version, StringList, StringObject, Adjustment, CssProvider" {
     assert_true(css.to_str().contains("label"))
   }
   scope()
-  assert_eq(@GtkRuntime.live_gobjects(), before_obj)
+  assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
 }
 
 ///|
 test "gtk: Application, ApplicationWindow, Box, Label, Button, signals, 0 leaks" {
   assert_true(@Gtk.init_check())
-  let before_obj = @GtkRuntime.live_gobjects()
-  let before_cls = @GtkRuntime.live_closures()
+  let before_obj = @LinuxRuntime.live_gobjects()
+  let before_cls = @LinuxRuntime.live_closures()
   let clicks : Ref[Int] = { val: 0 }
   let activated : Ref[Bool] = { val: false }
   let seen_label : Ref[String] = { val: "" }
@@ -49,7 +49,7 @@ test "gtk: Application, ApplicationWindow, Box, Label, Button, signals, 0 leaks"
   fn run_app() -> Int {
     let app = @Gtk.Application::new(application_id="org.opraying.linux.gtktest")
     let _ = app.connect_activate(fn(gio_app) {
-      let gapp : @Gtk.Application = @GtkRuntime.cast(gio_app).unwrap()
+      let gapp : @Gtk.Application = @LinuxRuntime.cast(gio_app).unwrap()
       activated.val = true
       let win = @Gtk.ApplicationWindow::new(gapp)
       win.set_title(title="GTK 4 Test")
@@ -68,14 +68,14 @@ test "gtk: Application, ApplicationWindow, Box, Label, Button, signals, 0 leaks"
       win.present()
 
       btn_floating.val = btn.is_floating()
-      cast_widget_ok.val = (@GtkRuntime.cast(btn) : @Gtk.Widget?) is Some(_)
-      cast_win_ok.val = (@GtkRuntime.cast(win) : @Gtk.Window?) is Some(_)
+      cast_widget_ok.val = (@LinuxRuntime.cast(btn) : @Gtk.Widget?) is Some(_)
+      cast_win_ok.val = (@LinuxRuntime.cast(win) : @Gtk.Window?) is Some(_)
 
-      @GtkRuntime.emit_void(btn, "clicked")
-      @GtkRuntime.emit_void(btn, "clicked")
+      @LinuxRuntime.emit_void(btn, "clicked")
+      @LinuxRuntime.emit_void(btn, "clicked")
       seen_label.val = label.get_label()
 
-      let _ = @GtkRuntime.idle_add(fn() {
+      let _ = @LinuxRuntime.idle_add(fn() {
         win.close()
         gapp.quit()
         false
@@ -93,16 +93,16 @@ test "gtk: Application, ApplicationWindow, Box, Label, Button, signals, 0 leaks"
   assert_eq(clicks.val, 2)
   assert_eq(seen_label.val, "Clicks: 2")
 
-  let _ = @GtkRuntime.main_iterate_pending()
-  assert_eq(@GtkRuntime.live_closures(), before_cls)
+  let _ = @LinuxRuntime.main_iterate_pending()
+  assert_eq(@LinuxRuntime.live_closures(), before_cls)
   let _ = before_obj
 }
 
 ///|
 test "gtk: measure (4-tuple), compute_bounds (OutStruct), CustomFilter, DrawingArea" {
   assert_true(@Gtk.init_check())
-  let before_obj = @GtkRuntime.live_gobjects()
-  let before_cls = @GtkRuntime.live_closures()
+  let before_obj = @LinuxRuntime.live_gobjects()
+  let before_cls = @LinuxRuntime.live_closures()
 
   fn run_widget_tests() -> Int {
     let app = @Gtk.Application::new(
@@ -112,7 +112,7 @@ test "gtk: measure (4-tuple), compute_bounds (OutStruct), CustomFilter, DrawingA
     let drew_count : Ref[Int] = { val: 0 }
 
     let _ = app.connect_activate(fn(gio_app) {
-      let gapp : @Gtk.Application = @GtkRuntime.cast(gio_app).unwrap()
+      let gapp : @Gtk.Application = @LinuxRuntime.cast(gio_app).unwrap()
       let win = @Gtk.ApplicationWindow::new(gapp)
       win.set_default_size(320, 220)
 
@@ -133,7 +133,7 @@ test "gtk: measure (4-tuple), compute_bounds (OutStruct), CustomFilter, DrawingA
       win.present()
 
       // Pump main context briefly so realize/snapshot/measure run cleanly
-      let _ = @GtkRuntime.main_iterate_pending()
+      let _ = @LinuxRuntime.main_iterate_pending()
 
       // 1. Multi-out 4-scalar tuple: Gtk.Widget::measure
       let (min_w, nat_w, _, _) = area.measure(@Gtk.Orientation::Horizontal, -1)
@@ -147,7 +147,7 @@ test "gtk: measure (4-tuple), compute_bounds (OutStruct), CustomFilter, DrawingA
 
       // 3. Notified callback: Gtk.CustomFilter::new + Filter::match_
       let filter = @Gtk.CustomFilter::new(match_func=fn(item) {
-        let so : @Gtk.StringObject = @GtkRuntime.cast(item).unwrap()
+        let so : @Gtk.StringObject = @LinuxRuntime.cast(item).unwrap()
         so.get_string().contains("keep")
       })
       let keep_item = @Gtk.StringObject::new("keep-me")
@@ -156,7 +156,7 @@ test "gtk: measure (4-tuple), compute_bounds (OutStruct), CustomFilter, DrawingA
 
       ok_all.val = min_w >= 240 && nat_w >= 240 && min_h >= 64 && nat_h >= 64 && bounds_ok && filter_ok
 
-      let _ = @GtkRuntime.idle_add(fn() {
+      let _ = @LinuxRuntime.idle_add(fn() {
         win.close()
         gapp.quit()
         false
@@ -167,8 +167,8 @@ test "gtk: measure (4-tuple), compute_bounds (OutStruct), CustomFilter, DrawingA
   }
 
   assert_eq(run_widget_tests(), 1)
-  let _ = @GtkRuntime.main_iterate_pending()
-  assert_eq(@GtkRuntime.live_closures(), before_cls)
+  let _ = @LinuxRuntime.main_iterate_pending()
+  assert_eq(@LinuxRuntime.live_closures(), before_cls)
   let _ = before_obj
 }
 
@@ -177,14 +177,14 @@ test "gtk: measure (4-tuple), compute_bounds (OutStruct), CustomFilter, DrawingA
 async fn _gtk_alert_typecheck(
   dlg : @Gtk.AlertDialog,
   win : @Gtk.Window,
-) -> Int raise @GtkRuntime.GError {
+) -> Int raise @LinuxRuntime.GError {
   dlg.choose_async(parent=win)
 }
 
 ///|
 test "gtk: unified Application::run_async + on_clicked_async + Gio async IO, 0 leaks" {
   assert_true(@Gtk.init_check())
-  let before_cls = @GtkRuntime.live_closures()
+  let before_cls = @LinuxRuntime.live_closures()
   let async_text : Ref[String] = { val: "" }
 
   fn run_case() -> Unit {
@@ -197,7 +197,7 @@ test "gtk: unified Application::run_async + on_clicked_async + Gio async IO, 0 l
       let f = @Gio.File::new_for_path(tmp)
       let out = f.replace(None, false, flags=@Gio.FileCreateFlags::replace_destination())
       let _ = out.as_gio_output_stream().write_bytes_async(
-        @GLib.GBytes::from_bytes(@GtkRuntime.utf8_bytes("GTK4+core/async ok")),
+        @GLib.GBytes::from_bytes(@LinuxRuntime.utf8_bytes("GTK4+core/async ok")),
         0,
       )
       ignore(out.close())
@@ -208,10 +208,10 @@ test "gtk: unified Application::run_async + on_clicked_async + Gio async IO, 0 l
       let lbl = @Gtk.Label::new(str="pending")
       let btn = @Gtk.Button::new_with_label("Load Async")
 
-      let win_weak = @GtkRuntime.WeakRef::new(win)
+      let win_weak = @LinuxRuntime.WeakRef::new(win)
       let _ = btn.on_clicked_async(scope, async fn(_b) {
         let data = f.load_contents_async()
-        let txt = @GtkRuntime.string_from_utf8(data)
+        let txt = @LinuxRuntime.string_from_utf8(data)
         lbl.set_label(txt)
         async_text.val = lbl.get_label()
         ignore(f.delete())
@@ -230,22 +230,22 @@ test "gtk: unified Application::run_async + on_clicked_async + Gio async IO, 0 l
       win.present()
 
       scope.spawn_bg(async fn() {
-        @GtkRuntime.yield_now()
-        @GtkRuntime.emit_void(btn, "clicked")
+        @LinuxRuntime.yield_now()
+        @LinuxRuntime.emit_void(btn, "clicked")
       })
     })
   }
 
   run_case()
   assert_eq(async_text.val, "GTK4+core/async ok")
-  let _ = @GtkRuntime.main_iterate_pending()
-  assert_eq(@GtkRuntime.live_closures(), before_cls)
+  let _ = @LinuxRuntime.main_iterate_pending()
+  assert_eq(@LinuxRuntime.live_closures(), before_cls)
 }
 
 ///|
 test "gtk: high-load 10,000-item ListStore + CustomFilter + SingleSelection + 50x DrawingArea redraw" {
   assert_true(@Gtk.init_check())
-  let before_cls = @GtkRuntime.live_closures()
+  let before_cls = @LinuxRuntime.live_closures()
   let filtered_count : Ref[UInt] = { val: 0U }
   let selected_str : Ref[String] = { val: "" }
   let draws : Ref[Int] = { val: 0 }
@@ -260,22 +260,22 @@ test "gtk: high-load 10,000-item ListStore + CustomFilter + SingleSelection + 50
       store.append(@Gtk.StringObject::new("row-\{i}"))
     }
     let filter = @Gtk.CustomFilter::new(match_func=fn(item) {
-      let so : @Gtk.StringObject = @GtkRuntime.cast(item).unwrap()
+      let so : @Gtk.StringObject = @LinuxRuntime.cast(item).unwrap()
       so.get_string().has_suffix("0")
     })
     let flm = @Gtk.FilterListModel::from_gobject(
-      @GtkRuntime.new_object(@Gtk.FilterListModel::static_gtype()).unwrap(),
+      @LinuxRuntime.new_object(@Gtk.FilterListModel::static_gtype()).unwrap(),
     )
     flm.set_model(model=store)
     flm.set_filter(filter~)
     let sel = @Gtk.SingleSelection::from_gobject(
-      @GtkRuntime.new_object(@Gtk.SingleSelection::static_gtype()).unwrap(),
+      @LinuxRuntime.new_object(@Gtk.SingleSelection::static_gtype()).unwrap(),
     )
     sel.set_model(model=flm)
     filtered_count.val = flm.as_gio_list_model().get_n_items()
     match sel.get_selected_item() {
       Some(obj) => {
-        let so : @Gtk.StringObject = @GtkRuntime.cast(obj).unwrap()
+        let so : @Gtk.StringObject = @LinuxRuntime.cast(obj).unwrap()
         selected_str.val = so.get_string()
       }
       None => ()
@@ -298,7 +298,7 @@ test "gtk: high-load 10,000-item ListStore + CustomFilter + SingleSelection + 50
     scope.spawn_bg(async fn() {
       for _ in 0..<50 {
         area.queue_draw()
-        @GtkRuntime.yield_now()
+        @LinuxRuntime.yield_now()
       }
       win.close()
     })
@@ -306,15 +306,15 @@ test "gtk: high-load 10,000-item ListStore + CustomFilter + SingleSelection + 50
 
   assert_eq(filtered_count.val, 1000U)
   assert_eq(selected_str.val, "row-0")
-  let _ = @GtkRuntime.main_iterate_pending()
-  assert_eq(@GtkRuntime.live_closures(), before_cls)
+  let _ = @LinuxRuntime.main_iterate_pending()
+  assert_eq(@LinuxRuntime.live_closures(), before_cls)
 }
 
 ///|
 test "gtk: StringList lazy iter & set, cascade UI construction, custom ListModel in SingleSelection" {
   assert_true(@Gtk.init_check())
   let backing : Map[UInt64, Array[String]] = Map([])
-  let gtype = @GtkRuntime.SubclassBuilder::new(
+  let gtype = @LinuxRuntime.SubclassBuilder::new(
       "MbtGtkCustomListModel",
       @GObject.Object::static_gtype(),
     )
@@ -331,7 +331,7 @@ test "gtk: StringList lazy iter & set, cascade UI construction, custom ListModel
           Some(xs) => {
             let i = pos.reinterpret_as_int()
             if i >= 0 && i < xs.length() {
-              Some(@GtkRuntime.IsGObject::as_gobject(@Gtk.StringObject::new(xs[i])))
+              Some(@LinuxRuntime.IsGObject::as_gobject(@Gtk.StringObject::new(xs[i])))
             } else {
               None
             }
@@ -343,8 +343,8 @@ test "gtk: StringList lazy iter & set, cascade UI construction, custom ListModel
     .on_finalize(fn(addr) { backing.remove(addr) })
     .register()
 
-  let before_obj = @GtkRuntime.live_gobjects()
-  let before_cls = @GtkRuntime.live_closures()
+  let before_obj = @LinuxRuntime.live_gobjects()
+  let before_cls = @LinuxRuntime.live_closures()
 
   fn scope() -> Unit raise {
     // 1. StringList lazy iter().take(1) and list[1] = "updated"
@@ -367,29 +367,29 @@ test "gtk: StringList lazy iter & set, cascade UI construction, custom ListModel
     assert_eq(vbox.get_last_child().unwrap().as_gobject(), btn.as_gobject())
 
     // 3. Custom GListModel subclass passed directly into Gtk.SingleSelection
-    let raw = @GtkRuntime.new_object(gtype).unwrap()
+    let raw = @LinuxRuntime.new_object(gtype).unwrap()
     backing.set(raw.addr(), ["first-custom", "second-custom"])
-    let custom_model : @Gio.ListModel = @GtkRuntime.cast(raw).unwrap()
+    let custom_model : @Gio.ListModel = @LinuxRuntime.cast(raw).unwrap()
     let sel = @Gtk.SingleSelection::from_gobject(
-      @GtkRuntime.new_object(@Gtk.SingleSelection::static_gtype()).unwrap(),
+      @LinuxRuntime.new_object(@Gtk.SingleSelection::static_gtype()).unwrap(),
     )
     sel.set_model(model=custom_model)
-    let selected : @Gtk.StringObject = @GtkRuntime.cast(
+    let selected : @Gtk.StringObject = @LinuxRuntime.cast(
       sel.get_selected_item().unwrap(),
     ).unwrap()
     assert_eq(selected.get_string(), "first-custom")
   }
 
   scope()
-  let _ = @GtkRuntime.main_iterate_pending()
-  assert_eq(@GtkRuntime.live_closures(), before_cls)
-  assert_eq(@GtkRuntime.live_gobjects(), before_obj)
+  let _ = @LinuxRuntime.main_iterate_pending()
+  assert_eq(@LinuxRuntime.live_closures(), before_cls)
+  assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
 }
 
 ///|
 test "gtk: Builder::from_xml/get, TypedListItemFactory + ListView, Application::add_simple_action/set_shortcut" {
   assert_true(@Gtk.init_check())
-  let before_cls = @GtkRuntime.live_closures()
+  let before_cls = @LinuxRuntime.live_closures()
 
   let xml =
     #|<interface>
@@ -452,7 +452,7 @@ test "gtk: Builder::from_xml/get, TypedListItemFactory + ListView, Application::
         let mut ticks = 0
         while bind_count.val == 0 && ticks < 40 {
           ticks += 1
-          @GtkRuntime.sleep_ms(5)
+          @LinuxRuntime.sleep_ms(5)
         }
         win.close()
       })
@@ -466,6 +466,6 @@ test "gtk: Builder::from_xml/get, TypedListItemFactory + ListView, Application::
   assert_true(bound_texts.contains("row-a"))
   let _ = unbind_count.val
   let _ = teardown_count.val
-  @GtkRuntime.pump_glib_events_ms(0)
-  assert_eq(@GtkRuntime.live_closures(), before_cls)
+  @LinuxRuntime.pump_glib_events_ms(0)
+  assert_eq(@LinuxRuntime.live_closures(), before_cls)
 }

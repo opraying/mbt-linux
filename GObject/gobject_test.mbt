@@ -1,6 +1,6 @@
 ///|
 test "gobject: GType registration, ParamFlags, BindingFlags, leak check" {
-  let before = @GtkRuntime.live_gobjects()
+  let before = @LinuxRuntime.live_gobjects()
   let ty = @GObject.Object::static_gtype()
   assert_eq(ty.name(), "GObject")
   let iu_ty = @GObject.InitiallyUnowned::static_gtype()
@@ -12,37 +12,37 @@ test "gobject: GType registration, ParamFlags, BindingFlags, leak check" {
   assert_true(f.contains(@GObject.BindingFlags::sync_create()))
   assert_true(!f.contains(@GObject.BindingFlags::invert_boolean()))
 
-  let o = @GtkRuntime.new_object(ty).unwrap()
+  let o = @LinuxRuntime.new_object(ty).unwrap()
   let obj = @GObject.Object::from_gobject(o)
   assert_eq(obj.type_name(), "GObject")
-  let downcast_ok : @GObject.Object? = @GtkRuntime.cast(obj)
+  let downcast_ok : @GObject.Object? = @LinuxRuntime.cast(obj)
   assert_true(downcast_ok is Some(_))
-  let downcast_fail : @GObject.InitiallyUnowned? = @GtkRuntime.cast(obj)
+  let downcast_fail : @GObject.InitiallyUnowned? = @LinuxRuntime.cast(obj)
   assert_true(downcast_fail is None)
-  @GtkRuntime.keep_alive_gobject(@GtkRuntime.IsGObject::as_gobject(obj))
+  @LinuxRuntime.keep_alive_gobject(@LinuxRuntime.IsGObject::as_gobject(obj))
   ignore(before)
 }
 
 ///|
 test "gobject: refcount returns to baseline" {
-  let before = @GtkRuntime.live_gobjects()
+  let before = @LinuxRuntime.live_gobjects()
   fn scope() -> Unit raise {
     let o = @GObject.Object::from_gobject(
-      @GtkRuntime.new_object(@GObject.Object::static_gtype()).unwrap(),
+      @LinuxRuntime.new_object(@GObject.Object::static_gtype()).unwrap(),
     )
     assert_eq(o.ref_count(), 1)
   }
   scope()
-  assert_eq(@GtkRuntime.live_gobjects(), before)
+  assert_eq(@LinuxRuntime.live_gobjects(), before)
 }
 
 ///|
 test "gobject: with_freeze_notify coalesces notifications with 0 leaks" {
-  let before_obj = @GtkRuntime.live_gobjects()
+  let before_obj = @LinuxRuntime.live_gobjects()
   let state_title : Ref[String?] = { val: Some("init") }
   let state_count : Ref[Int] = { val: 0 }
 
-  let gtype = @GtkRuntime.SubclassBuilder::new(
+  let gtype = @LinuxRuntime.SubclassBuilder::new(
       "MbtTestFreezeNotifyObj",
       @GObject.Object::static_gtype(),
     )
@@ -66,17 +66,17 @@ test "gobject: with_freeze_notify coalesces notifications with 0 leaks" {
     })
     .register()
 
-  let before_cls = @GtkRuntime.live_closures()
+  let before_cls = @LinuxRuntime.live_closures()
   fn scope() -> Unit raise {
-    let obj = @GObject.Object::from_gobject(@GtkRuntime.new_object(gtype).unwrap())
+    let obj = @GObject.Object::from_gobject(@LinuxRuntime.new_object(gtype).unwrap())
     let notified : Array[String] = []
     let sid = obj.connect_notify(fn(_o, pspec) {
       notified.push(pspec.get_name())
     })
     @GObject.with_freeze_notify(obj, fn() raise {
-      @GtkRuntime.set_property_string(obj, "title", Some("first"))
-      @GtkRuntime.set_property_string(obj, "title", Some("second"))
-      @GtkRuntime.set_property_int(obj, "count", 7)
+      @LinuxRuntime.set_property_string(obj, "title", Some("first"))
+      @LinuxRuntime.set_property_string(obj, "title", Some("second"))
+      @LinuxRuntime.set_property_int(obj, "count", 7)
       // Notifications are deferred until thaw_notify().
       assert_eq(notified.length(), 0)
     })
@@ -84,12 +84,12 @@ test "gobject: with_freeze_notify coalesces notifications with 0 leaks" {
     assert_eq(notified.length(), 2)
     assert_true(notified.contains("title"))
     assert_true(notified.contains("count"))
-    assert_eq(@GtkRuntime.get_property_string(obj, "title"), Some("second"))
-    assert_eq(@GtkRuntime.get_property_int(obj, "count"), 7)
-    @GtkRuntime.disconnect(obj, sid)
+    assert_eq(@LinuxRuntime.get_property_string(obj, "title"), Some("second"))
+    assert_eq(@LinuxRuntime.get_property_int(obj, "count"), 7)
+    @LinuxRuntime.disconnect(obj, sid)
   }
 
   scope()
-  assert_eq(@GtkRuntime.live_closures(), before_cls)
-  assert_eq(@GtkRuntime.live_gobjects(), before_obj)
+  assert_eq(@LinuxRuntime.live_closures(), before_cls)
+  assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
 }

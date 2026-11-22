@@ -22,7 +22,7 @@ direnv allow                  # optional: loads flake.nix toolchain
 | R7 | Consumer SDK tarball | `./scripts/linux-build.sh pack --check` | **~3.09s** |
 | R12 | Real GTK on Linux | `./scripts/ci.sh --docker` or `./scripts/test-linux-docker.sh` | — |
 | R14 | Ignore emit stamps (`_cache/emit-stamps/`) | `./scripts/linux-build.sh generate … --force` | **~0.79s** (1 pkg) / **~0.82s** (full) |
-| R15 | Refresh package READMEs only | `moon run GtkTools --target native -- --readmes` | — |
+| R15 | Refresh package READMEs only | `moon run LinuxTools --target native -- --readmes` | — |
 
 ### Caches (`_cache/`, gitignored)
 
@@ -56,11 +56,11 @@ On macOS (or any host with Docker), build and run the full Ubuntu 24.04 + GTK 4.
 ```bash
 ./scripts/test-linux-docker.sh
 # Or specific packages:
-./scripts/test-linux-docker.sh GtkRuntime Gio Gdk Gsk Gtk
+./scripts/test-linux-docker.sh LinuxRuntime Gio Gdk Gsk Gtk
 
 # Linux ASan / TSan in Docker (all default packages or explicit subset):
 ./scripts/sanitize-linux-docker.sh address
-./scripts/sanitize-linux-docker.sh address GtkRuntime GLib GObject Gio Portal Soup Gst Gtk Adw
+./scripts/sanitize-linux-docker.sh address LinuxRuntime GLib GObject Gio Portal Soup Gst Gtk Adw
 ./scripts/sanitize-linux-docker.sh thread
 ```
 
@@ -80,16 +80,16 @@ Verified Linux `--release` binary sizes (with `-ffunction-sections -fdata-sectio
 # Stage consumer tarball under _release/linux-<ver>.tar.gz (keeps symlinks into generated/)
 ./scripts/pack-sdk.sh --check
 
-# Unpack tarball into a clean temp workspace and verify a consumer app without GtkTools
+# Unpack tarball into a clean temp workspace and verify a consumer app without LinuxTools
 ./scripts/test-sdk-consumer.sh
 ```
 
-Note: `.moonignore` excludes `GtkTools/`, `examples/`, `reference/`, `metadata/`, and `**/pkg.generated.mbti` while explicitly preserving `generated/**` and `*.generated.{c,mbt}` symlinks.
+Note: `.moonignore` excludes `LinuxTools/`, `examples/`, `reference/`, `metadata/`, and `**/pkg.generated.mbti` while explicitly preserving `generated/**` and `*.generated.{c,mbt}` symlinks.
 
 ## Production Notes & Pitfalls
 
 - **`Gio.Subprocess::wait` vs `moonbitlang/core/async`**: `moonbitlang/core/async` spawns a `sigwait_thread_worker` that blocks `SIGCHLD` process-wide. Avoid synchronous `Gio.Subprocess::wait` or `SIGCHLD`-dependent child reapers when the async runtime is active; use `wait_check_async` / non-`SIGCHLD` async I/O on the GLib main loop instead.
-- **Perceus RC eager disposal on unparented GTK 4 containers**: MoonBit's Perceus RC drops a local handle immediately after its last lexical use. An unparented container (`Gtk.Box` / `Gtk.Widget` with `ref_count == 1`) is finalized right after its last lexical mention—unparenting or dropping its children—unless it is parented to a live `Window` (or ancestor widget) or kept alive explicitly (e.g., `@GtkRuntime.keep_alive_gobject`).
+- **Perceus RC eager disposal on unparented GTK 4 containers**: MoonBit's Perceus RC drops a local handle immediately after its last lexical use. An unparented container (`Gtk.Box` / `Gtk.Widget` with `ref_count == 1`) is finalized right after its last lexical mention—unparenting or dropping its children—unless it is parented to a live `Window` (or ancestor widget) or kept alive explicitly (e.g., `@LinuxRuntime.keep_alive_gobject`).
 - **`WebKit.WebView` initialization order & containers**: Do not instantiate `JavaScriptCore.Context::new()` in the UI process before `WebKit.WebView::new()`; run page JS via `evaluate_javascript_async` on the initialized `WebView`. Inside unprivileged Docker/CI containers, set `WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1` and `WEBKIT_DISABLE_DMABUF_RENDERER=1` (as in `scripts/test-linux-docker.sh` and `scripts/sanitize-linux-docker.sh`).
-- **Dead-code stripping vs `pkg-config --libs`**: Some `pkg-config --libs` outputs emit `-Wl,--export-dynamic`, `--export-dynamic`, or `-rdynamic`, which keep all dynamic symbols alive in the final binary. `scripts/prebuild.py` strips those flags so `GtkRuntime`'s `-Wl,--gc-sections` (Linux) and `-Wl,-dead_strip` (macOS) can drop unused generated C stubs.
+- **Dead-code stripping vs `pkg-config --libs`**: Some `pkg-config --libs` outputs emit `-Wl,--export-dynamic`, `--export-dynamic`, or `-rdynamic`, which keep all dynamic symbols alive in the final binary. `scripts/prebuild.py` strips those flags so `LinuxRuntime`'s `-Wl,--gc-sections` (Linux) and `-Wl,-dead_strip` (macOS) can drop unused generated C stubs.
 - **Cold-checkout CI bootstrap & production integration**: `generated/*` (except `generated/README.md`) is gitignored, so fresh CI runners (such as `.github/workflows/ci.yml`) must run `./scripts/fetch-gir.sh && ./scripts/linux-build.sh generate` before `./scripts/ci.sh` or `./scripts/test-linux-docker.sh`. Note also that `scripts/sanitize-linux-docker.sh` currently defaults `ASAN_OPTIONS` to `detect_leaks=0` and `TSAN_OPTIONS` to `detect_deadlocks=0`; production integration should additionally validate `x86_64-linux-gnu`, headless Wayland (`GDK_BACKEND=wayland`), local-registry/tarball consumers, and `detect_leaks=1` with GLib/GTK LSan suppressions.

@@ -4,7 +4,7 @@ extern "C" fn portal_getenv_ffi(name : Bytes) -> UInt64 = "g_getenv"
 
 ///|
 test "portal: ColorScheme enum, GVariant payload builders and decoders, 0 leaks" {
-  let before_box = @GtkRuntime.live_boxed()
+  let before_box = @LinuxRuntime.live_boxed()
   fn scope() -> Unit raise {
     // 1. ColorScheme encoding / decoding across (v) and v wrappers
     assert_eq(@Portal.ColorScheme::from_portal_uint(0U), NoPreference)
@@ -66,7 +66,7 @@ test "portal: ColorScheme enum, GVariant payload builders and decoders, 0 leaks"
     assert_eq(save_opts.get("current_folder").unwrap().get_type_string(), "ay")
     assert_eq(
       save_opts.get("current_folder").unwrap().get_data_as_bytes().to_bytes(),
-      @GtkRuntime.utf8_cstr("/tmp"),
+      @LinuxRuntime.utf8_cstr("/tmp"),
     )
     assert_eq(save_opts.get("accept_label").unwrap().as_string(), Some("Save Here"))
     assert_eq(save_opts.get("handle_token").unwrap().as_string(), Some("tok_save"))
@@ -96,7 +96,7 @@ test "portal: ColorScheme enum, GVariant payload builders and decoders, 0 leaks"
     )
   }
   scope()
-  assert_eq(@GtkRuntime.live_boxed(), before_box)
+  assert_eq(@LinuxRuntime.live_boxed(), before_box)
 }
 
 ///|
@@ -104,13 +104,13 @@ test "portal: live session D-Bus async ListNames when DBUS_SESSION_BUS_ADDRESS i
   if portal_getenv_ffi(b"DBUS_SESSION_BUS_ADDRESS\x00") == 0UL {
     return
   }
-  let before_obj = @GtkRuntime.live_gobjects()
-  let before_box = @GtkRuntime.live_boxed()
-  let before_cls = @GtkRuntime.live_closures()
+  let before_obj = @LinuxRuntime.live_gobjects()
+  let before_box = @LinuxRuntime.live_boxed()
+  let before_cls = @LinuxRuntime.live_closures()
   let got_dbus : Ref[Bool] = { val: false }
   let got_resp_code : Ref[UInt] = { val: 99U }
   let got_resp_uris : Ref[Array[String]] = { val: [] }
-  @GtkRuntime.try_run_async(async fn() raise @GtkRuntime.GError {
+  @LinuxRuntime.try_run_async(async fn() raise @LinuxRuntime.GError {
     let client = @Portal.PortalClient::connect_session_async()
     let reply = client.connection().call_method_async(
       Some("org.freedesktop.DBus"),
@@ -131,8 +131,8 @@ test "portal: live session D-Bus async ListNames when DBUS_SESSION_BUS_ADDRESS i
     let (code, results) = client.await_request_response_async(
       req_path,
       sender=unique,
-      async fn() raise @GtkRuntime.GError {
-        @GtkRuntime.yield_now()
+      async fn() raise @LinuxRuntime.GError {
+        @LinuxRuntime.yield_now()
         let payload = @GLib.Variant::tuple_of([
           0U,
           @GLib.Variant::dict_of([("uris", ["file:///tmp/demo.txt"])]),
@@ -157,8 +157,8 @@ test "portal: live session D-Bus async ListNames when DBUS_SESSION_BUS_ADDRESS i
   assert_true(got_dbus.val)
   assert_eq(got_resp_code.val, 0U)
   assert_eq(got_resp_uris.val, ["file:///tmp/demo.txt"])
-  @GtkRuntime.pump_glib_events_ms(0)
-  assert_eq(@GtkRuntime.live_boxed(), before_box)
-  assert_eq(@GtkRuntime.live_gobjects(), before_obj)
-  assert_eq(@GtkRuntime.live_closures(), before_cls)
+  @LinuxRuntime.pump_glib_events_ms(0)
+  assert_eq(@LinuxRuntime.live_boxed(), before_box)
+  assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
+  assert_eq(@LinuxRuntime.live_closures(), before_cls)
 }

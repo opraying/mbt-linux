@@ -4,7 +4,7 @@ import {
   "opraying/linux/Cairo",
   "opraying/linux/Gsk",
   "opraying/linux/Gtk",
-  "opraying/linux/GtkRuntime",
+  "opraying/linux/LinuxRuntime",
   "opraying/linux/GtkSource",
   "opraying/linux/Notify",
   "opraying/linux/Rsvg",

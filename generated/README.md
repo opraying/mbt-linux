@@ -1,7 +1,7 @@
 # generated
 
 Automatically generated MoonBit facades and headerless C stubs emitted from GIR
-snapshots by `GtkTools`. Keep the hand-written package directories clean of raw
+snapshots by `LinuxTools`. Keep the hand-written package directories clean of raw
 generator output; each package links its generated files via relative symlinks:
 
 ```
@@ -26,4 +26,4 @@ Hand-written ergonomics (`typed.mbt`, `async_app.mbt`, `gio_async.c`,
   and `**/pkg.generated.mbti` so source commits stay compact and reviewable.
 - `.moonignore` explicitly includes `generated/**` and `**/*.generated.{c,mbt}`
   so `moon package`, `moon publish`, and `./scripts/pack-sdk.sh` ship a
-  self-contained consumer SDK that builds without `GtkTools` or GIR metadata.
+  self-contained consumer SDK that builds without `LinuxTools` or GIR metadata.

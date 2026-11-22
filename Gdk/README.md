@@ -1,6 +1,6 @@
 # Gdk
 
-Generated MoonBit bindings for `Gdk` (via `GtkTools` from `metadata/gir/Gdk-4.0.gir`).
+Generated MoonBit bindings for `Gdk` (via `LinuxTools` from `metadata/gir/Gdk-4.0.gir`).
 
 Official API reference: [Gdk documentation](https://docs.gtk.org/gdk4/).
 

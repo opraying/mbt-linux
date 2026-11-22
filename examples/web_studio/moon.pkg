@@ -4,7 +4,7 @@ import {
   "opraying/linux/Gsk",
   "opraying/linux/Gst",
   "opraying/linux/Gtk",
-  "opraying/linux/GtkRuntime",
+  "opraying/linux/LinuxRuntime",
   "opraying/linux/WebKit",
 }
 

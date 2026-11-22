@@ -7,8 +7,8 @@
 ///|
 #borrow(file, cancel)
 extern "C" fn c_gio_file_load_contents_start(
-  file : @GtkRuntime.GObjectHandle,
-  cancel : @GtkRuntime.GObjectHandle,
+  file : @LinuxRuntime.GObjectHandle,
+  cancel : @LinuxRuntime.GObjectHandle,
   cb_addr : UInt64,
   user_data : UInt64,
 ) -> Unit = "mbt_gio_file_load_contents_start"
@@ -16,8 +16,8 @@ extern "C" fn c_gio_file_load_contents_start(
 ///|
 #borrow(file, res)
 extern "C" fn c_gio_file_load_contents_finish(
-  file : @GtkRuntime.GObjectHandle,
-  res : @GtkRuntime.GObjectHandle,
+  file : @LinuxRuntime.GObjectHandle,
+  res : @LinuxRuntime.GObjectHandle,
 ) -> Bytes = "mbt_gio_file_load_contents_finish"
 
 ///|
@@ -26,25 +26,25 @@ extern "C" fn c_gio_file_load_contents_finish(
 pub async fn File::load_contents_async(
   self : File,
   cancellable? : Cancellable,
-) -> Bytes raise @GtkRuntime.GError {
-  let file_h = @GtkRuntime.IsGObject::as_gobject(self)
+) -> Bytes raise @LinuxRuntime.GError {
+  let file_h = @LinuxRuntime.IsGObject::as_gobject(self)
   let cancel_h = match cancellable {
-    Some(c) => @GtkRuntime.IsGObject::as_gobject(c)
-    None => @GtkRuntime.new_cancellable()
+    Some(c) => @LinuxRuntime.IsGObject::as_gobject(c)
+    None => @LinuxRuntime.new_cancellable()
   }
-  let box_ = @GtkRuntime.GioAsyncBox::new()
+  let box_ = @LinuxRuntime.GioAsyncBox::new()
   c_gio_file_load_contents_start(
     file_h,
     cancel_h,
     box_.callback_addr(),
     box_.retain_userdata(),
   )
-  @GtkRuntime.keep_alive_gobject(file_h)
-  @GtkRuntime.keep_alive_gobject(cancel_h)
+  @LinuxRuntime.keep_alive_gobject(file_h)
+  @LinuxRuntime.keep_alive_gobject(cancel_h)
   let res = box_.wait(cancellable=cancel_h)
   let data = c_gio_file_load_contents_finish(file_h, res)
-  @GtkRuntime.keep_alive_gobject(file_h)
-  @GtkRuntime.keep_alive_gobject(res)
-  @GtkRuntime.check_gerror()
+  @LinuxRuntime.keep_alive_gobject(file_h)
+  @LinuxRuntime.keep_alive_gobject(res)
+  @LinuxRuntime.check_gerror()
   data
 }

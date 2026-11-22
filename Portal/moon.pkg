@@ -2,7 +2,7 @@ import {
   "moonbitlang/core/debug",
   "opraying/linux/GLib",
   "opraying/linux/Gio",
-  "opraying/linux/GtkRuntime",
+  "opraying/linux/LinuxRuntime",
 }
 
 supported_targets = "native"

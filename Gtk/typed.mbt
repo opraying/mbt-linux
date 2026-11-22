@@ -1,10 +1,10 @@
 ///|
-/// Hand-written Typed helpers for `Gtk` (never overwritten by `GtkTools`).
+/// Hand-written Typed helpers for `Gtk` (never overwritten by `LinuxTools`).
 
 ///|
 /// Run the GTK application's main loop (`g_application_run(app, 0, NULL)`).
 pub fn Application::run(self : Application) -> Int {
-  @GtkRuntime.application_run(self)
+  @LinuxRuntime.application_run(self)
 }
 
 ///|
@@ -13,9 +13,9 @@ pub fn Application::run(self : Application) -> Int {
 pub fn Application::on_activate(
   self : Application,
   f : (Application) -> Unit,
-) -> @GtkRuntime.SignalHandlerId {
+) -> @LinuxRuntime.SignalHandlerId {
   self.connect_activate(fn(gio_app) {
-    let app : Application = @GtkRuntime.cast(gio_app).unwrap()
+    let app : Application = @LinuxRuntime.cast(gio_app).unwrap()
     f(app)
   })
 }
@@ -101,25 +101,25 @@ pub fn add_css_provider_for_display(
 
 ///|
 /// Start registering a custom `GtkWidget` subclass named `name`.
-pub fn Widget::subclass(name : String) -> @GtkRuntime.SubclassBuilder {
-  @GtkRuntime.SubclassBuilder::new(name, Widget::static_gtype())
+pub fn Widget::subclass(name : String) -> @LinuxRuntime.SubclassBuilder {
+  @LinuxRuntime.SubclassBuilder::new(name, Widget::static_gtype())
 }
 
 ///|
 /// Parse a GtkBuilder UI XML definition from a MoonBit `String` using exact UTF-8 byte length.
 pub fn Builder::from_xml(xml : String) -> Builder {
-  let byte_len = @GtkRuntime.utf8_bytes(xml).length().to_int64()
+  let byte_len = @LinuxRuntime.utf8_bytes(xml).length().to_int64()
   Builder::new_from_string(xml, byte_len)
 }
 
 ///|
 /// Look up an object by `id` in `self` and downcast it to `T`.
-pub fn[T : @GtkRuntime.GObjectClass] Builder::get(
+pub fn[T : @LinuxRuntime.GObjectClass] Builder::get(
   self : Builder,
   id : String,
 ) -> T? {
   match self.get_object(id) {
-    Some(obj) => @GtkRuntime.cast(obj)
+    Some(obj) => @LinuxRuntime.cast(obj)
     None => None
   }
 }
@@ -133,17 +133,17 @@ pub struct TypedListItemFactory[Item, Widget] {
 }
 
 ///|
-fn[Item : @GtkRuntime.GObjectClass, Widget : @GtkRuntime.GObjectClass] with_list_item_pair(
+fn[Item : @LinuxRuntime.GObjectClass, Widget : @LinuxRuntime.GObjectClass] with_list_item_pair(
   obj : @GObject.Object,
   f : (Item, Widget) -> Unit,
 ) -> Unit {
-  let list_item : ListItem = @GtkRuntime.cast(obj).unwrap()
+  let list_item : ListItem = @LinuxRuntime.cast(obj).unwrap()
   match (list_item.get_item(), list_item.get_child()) {
     (Some(raw_item), Some(raw_child)) =>
       match
         (
-          (@GtkRuntime.cast(raw_item) : Item?),
-          (@GtkRuntime.cast(raw_child) : Widget?),
+          (@LinuxRuntime.cast(raw_item) : Item?),
+          (@LinuxRuntime.cast(raw_child) : Widget?),
         ) {
         (Some(item), Some(widget)) => f(item, widget)
         _ => ()
@@ -154,7 +154,7 @@ fn[Item : @GtkRuntime.GObjectClass, Widget : @GtkRuntime.GObjectClass] with_list
 
 ///|
 /// Create a `TypedListItemFactory[Item, Widget]` backed by `Gtk.SignalListItemFactory`.
-pub fn[Item : @GtkRuntime.GObjectClass, Widget : IsWidget + @GtkRuntime.GObjectClass] TypedListItemFactory::new(
+pub fn[Item : @LinuxRuntime.GObjectClass, Widget : IsWidget + @LinuxRuntime.GObjectClass] TypedListItemFactory::new(
   setup~ : () -> Widget,
   bind~ : (Item, Widget) -> Unit,
   unbind? : (Item, Widget) -> Unit,
@@ -163,7 +163,7 @@ pub fn[Item : @GtkRuntime.GObjectClass, Widget : IsWidget + @GtkRuntime.GObjectC
   let factory = SignalListItemFactory::new()
   ignore(
     factory.connect_setup(fn(_f, obj) {
-      let list_item : ListItem = @GtkRuntime.cast(obj).unwrap()
+      let list_item : ListItem = @LinuxRuntime.cast(obj).unwrap()
       list_item.set_child(child=setup())
     }),
   )
@@ -183,10 +183,10 @@ pub fn[Item : @GtkRuntime.GObjectClass, Widget : IsWidget + @GtkRuntime.GObjectC
     Some(teardown_fn) =>
       ignore(
         factory.connect_teardown(fn(_f, obj) {
-          let list_item : ListItem = @GtkRuntime.cast(obj).unwrap()
+          let list_item : ListItem = @LinuxRuntime.cast(obj).unwrap()
           match list_item.get_child() {
             Some(raw_child) =>
-              match (@GtkRuntime.cast(raw_child) : Widget?) {
+              match (@LinuxRuntime.cast(raw_child) : Widget?) {
                 Some(widget) => teardown_fn(widget)
                 None => ()
               }

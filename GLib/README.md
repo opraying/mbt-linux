@@ -1,6 +1,6 @@
 # GLib
 
-Generated MoonBit bindings for `GLib` (via `GtkTools` from `metadata/gir/GLib-2.0.gir`).
+Generated MoonBit bindings for `GLib` (via `LinuxTools` from `metadata/gir/GLib-2.0.gir`).
 
 Official API reference: [GLib documentation](https://docs.gtk.org/glib/).
 

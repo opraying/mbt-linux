@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Build a consumer-facing source SDK tarball that includes generated stubs.
 #
-# Consumers do NOT need GtkTools or GIR metadata. They only need pkg-config
+# Consumers do NOT need LinuxTools or GIR metadata. They only need pkg-config
 # and the target native libraries (glib-2.0 / gtk4).
 #
 # Usage:
 #   ./scripts/pack-sdk.sh              # pack current tree (requires generated/)
-#   ./scripts/pack-sdk.sh --generate   # run GtkTools generate first, then pack
+#   ./scripts/pack-sdk.sh --generate   # run LinuxTools generate first, then pack
 #   ./scripts/pack-sdk.sh --check      # pack then publish-check inside stage
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -61,7 +61,7 @@ mkdir -p "${STAGE}"
 
 # Keep symlinks into generated/ intact (matches .moonignore exclusions).
 rsync -a \
-  --exclude '/GtkTools/' \
+  --exclude '/LinuxTools/' \
   --exclude '/examples/' \
   --exclude '/reference/' \
   --exclude '/metadata/' \
@@ -120,7 +120,7 @@ cat > "${OUT_ROOT}/INSTALL.md" <<EOF
 # Install opraying/linux ${VERSION} (source SDK)
 
 This tarball includes pre-generated GTK 4 / GLib / GObject / Gio facades under \`generated/\`.
-You do **not** need \`GtkTools\` or \`.gir\` files to use it.
+You do **not** need \`LinuxTools\` or \`.gir\` files to use it.
 
 ## Requirements
 

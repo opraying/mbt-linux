@@ -85,7 +85,7 @@ pub fn PortalClient::connection(self : PortalClient) -> @Gio.DBusConnection {
 /// Connect asynchronously to the user session bus for XDG Desktop Portal calls.
 pub async fn PortalClient::connect_session_async(
   cancellable? : &@Gio.IsCancellable,
-) -> PortalClient raise @GtkRuntime.GError {
+) -> PortalClient raise @LinuxRuntime.GError {
   let conn = @Gio.bus_get_async(@Gio.BusType::Session, cancellable?)
   { conn, }
 }
@@ -94,7 +94,7 @@ pub async fn PortalClient::connect_session_async(
 fn extract_string_or_objpath(v : @GLib.Variant) -> String? {
   let ty = v.get_type_string()
   if ty == "s" || ty == "o" || ty == "g" {
-    Some(@GtkRuntime.gvariant_get_string(v.as_boxed()))
+    Some(@LinuxRuntime.gvariant_get_string(v.as_boxed()))
   } else {
     None
   }
@@ -201,7 +201,7 @@ pub fn build_save_file_options(
     Some(folder) => {
       let folder_bytes = @GLib.Variant::new_from_bytes(
         @GLib.VariantType::new("ay"),
-        @GLib.GBytes::from_bytes(@GtkRuntime.utf8_cstr(folder)),
+        @GLib.GBytes::from_bytes(@LinuxRuntime.utf8_cstr(folder)),
         true,
       )
       entries.push(("current_folder", folder_bytes))
@@ -283,10 +283,10 @@ fn predicted_request_path(conn : @Gio.DBusConnection, token : String) -> String 
 pub async fn PortalClient::await_request_response_async(
   self : PortalClient,
   request_path : String,
-  trigger : async () -> Unit raise @GtkRuntime.GError,
+  trigger : async () -> Unit raise @LinuxRuntime.GError,
   sender? : String = desktop_portal_bus,
-) -> (UInt, Map[String, @GLib.Variant]) raise @GtkRuntime.GError {
-  let cond = @GtkRuntime.AsyncCond::new()
+) -> (UInt, Map[String, @GLib.Variant]) raise @LinuxRuntime.GError {
+  let cond = @LinuxRuntime.AsyncCond::new()
   let result : Ref[(UInt, Map[String, @GLib.Variant])?] = { val: None }
   let sub_sender : String? = if sender.is_empty() { None } else { Some(sender) }
   let sub_id = self.conn.signal_subscribe(
@@ -331,7 +331,7 @@ pub async fn PortalClient::read_setting_async(
   namespace_ : String,
   key : String,
   cancellable? : &@Gio.IsCancellable,
-) -> @GLib.Variant raise @GtkRuntime.GError {
+) -> @GLib.Variant raise @LinuxRuntime.GError {
   let params = @GLib.Variant::tuple_of([namespace_, key])
   let reply = self.conn.call_method_async(
     Some(desktop_portal_bus),
@@ -354,7 +354,7 @@ pub async fn PortalClient::read_setting_async(
 pub async fn PortalClient::read_color_scheme_async(
   self : PortalClient,
   cancellable? : &@Gio.IsCancellable,
-) -> ColorScheme raise @GtkRuntime.GError {
+) -> ColorScheme raise @LinuxRuntime.GError {
   let v = self.read_setting_async(
     "org.freedesktop.appearance",
     "color-scheme",
@@ -372,7 +372,7 @@ pub async fn PortalClient::add_notification_async(
   body? : String,
   priority? : String,
   cancellable? : &@Gio.IsCancellable,
-) -> Unit raise @GtkRuntime.GError {
+) -> Unit raise @LinuxRuntime.GError {
   let params = build_notification_variant(id, title, body?, priority?)
   ignore(
     self.conn.call_method_async(
@@ -392,7 +392,7 @@ pub async fn PortalClient::remove_notification_async(
   self : PortalClient,
   id : String,
   cancellable? : &@Gio.IsCancellable,
-) -> Unit raise @GtkRuntime.GError {
+) -> Unit raise @LinuxRuntime.GError {
   let params = @GLib.Variant::tuple_of([id])
   ignore(
     self.conn.call_method_async(
@@ -415,7 +415,7 @@ pub async fn PortalClient::open_uri_async(
   parent_window? : String = "",
   writable? : Bool = false,
   cancellable? : &@Gio.IsCancellable,
-) -> String raise @GtkRuntime.GError {
+) -> String raise @LinuxRuntime.GError {
   let params = @GLib.Variant::tuple_of([
     parent_window,
     uri,
@@ -444,7 +444,7 @@ pub async fn PortalClient::open_file_request_async(
   directory? : Bool = false,
   accept_label? : String,
   cancellable? : &@Gio.IsCancellable,
-) -> String raise @GtkRuntime.GError {
+) -> String raise @LinuxRuntime.GError {
   let params = @GLib.Variant::tuple_of([
     parent_window,
     title,
@@ -482,12 +482,12 @@ pub async fn PortalClient::open_file_async(
   directory? : Bool = false,
   accept_label? : String,
   cancellable? : &@Gio.IsCancellable,
-) -> Array[String]? raise @GtkRuntime.GError {
+) -> Array[String]? raise @LinuxRuntime.GError {
   let token = next_portal_token()
   let request_path = predicted_request_path(self.conn, token)
   let (code, results) = self.await_request_response_async(
     request_path,
-    async fn() raise @GtkRuntime.GError {
+    async fn() raise @LinuxRuntime.GError {
       let params = @GLib.Variant::tuple_of([
         parent_window,
         title,
@@ -530,12 +530,12 @@ pub async fn PortalClient::save_file_async(
   current_folder? : String,
   accept_label? : String,
   cancellable? : &@Gio.IsCancellable,
-) -> String? raise @GtkRuntime.GError {
+) -> String? raise @LinuxRuntime.GError {
   let token = next_portal_token()
   let request_path = predicted_request_path(self.conn, token)
   let (code, results) = self.await_request_response_async(
     request_path,
-    async fn() raise @GtkRuntime.GError {
+    async fn() raise @LinuxRuntime.GError {
       let params = @GLib.Variant::tuple_of([
         parent_window,
         title,

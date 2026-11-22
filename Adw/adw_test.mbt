@@ -4,8 +4,8 @@ test "adw: version, StyleManager, ToolbarView, Clamp, PreferencesGroup, ActionRo
   assert_true(@Adw.is_initialized())
   assert_eq(@Adw.get_major_version(), 1U)
 
-  let before_obj = @GtkRuntime.live_gobjects()
-  let before_cls = @GtkRuntime.live_closures()
+  let before_obj = @LinuxRuntime.live_gobjects()
+  let before_cls = @LinuxRuntime.live_closures()
 
   fn scope() -> Unit raise {
     let style = @Adw.StyleManager::get_default()
@@ -51,14 +51,14 @@ test "adw: version, StyleManager, ToolbarView, Clamp, PreferencesGroup, ActionRo
   }
 
   scope()
-  assert_eq(@GtkRuntime.live_gobjects(), before_obj)
-  assert_eq(@GtkRuntime.live_closures(), before_cls)
+  assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
+  assert_eq(@LinuxRuntime.live_closures(), before_cls)
 }
 
 ///|
 test "adw: Application::run_async + ApplicationWindow + SwitchRow signal, 0 leaks" {
-  let before_obj = @GtkRuntime.live_gobjects()
-  let before_cls = @GtkRuntime.live_closures()
+  let before_obj = @LinuxRuntime.live_gobjects()
+  let before_cls = @LinuxRuntime.live_closures()
   let toggled : Ref[Int] = { val: 0 }
   let seen_dark : Ref[Bool] = { val: false }
   fn run_case() -> Unit {
@@ -71,9 +71,9 @@ test "adw: Application::run_async + ApplicationWindow + SwitchRow signal, 0 leak
       let switch_row = @Adw.SwitchRow::new()
       switch_row.set_title("Dark")
 
-      let overlay_weak = @GtkRuntime.WeakRef::new(overlay)
+      let overlay_weak = @LinuxRuntime.WeakRef::new(overlay)
       let _ = switch_row.connect_notify(detail="active", fn(obj, _pspec) {
-        match (@GtkRuntime.cast(obj) : @Adw.SwitchRow?) {
+        match (@LinuxRuntime.cast(obj) : @Adw.SwitchRow?) {
           Some(sr) => {
             toggled.val += 1
             let active = sr.get_active()
@@ -82,7 +82,7 @@ test "adw: Application::run_async + ApplicationWindow + SwitchRow signal, 0 leak
             seen_dark.val = style.is_dark()
             match overlay_weak.get() {
               Some(h) => {
-                let ov : @Adw.ToastOverlay = @GtkRuntime.GObjectClass::from_gobject(
+                let ov : @Adw.ToastOverlay = @LinuxRuntime.GObjectClass::from_gobject(
                   h,
                 )
                 ov.add_toast(@Adw.Toast::new("Switched"))
@@ -102,9 +102,9 @@ test "adw: Application::run_async + ApplicationWindow + SwitchRow signal, 0 leak
       win.present()
 
       scope.spawn_bg(async fn() {
-        @GtkRuntime.yield_now()
+        @LinuxRuntime.yield_now()
         switch_row.set_active(true)
-        @GtkRuntime.yield_now()
+        @LinuxRuntime.yield_now()
         @Adw.StyleManager::get_default().set_prefer_dark(false)
         win.close()
       })
@@ -112,9 +112,9 @@ test "adw: Application::run_async + ApplicationWindow + SwitchRow signal, 0 leak
   }
 
   run_case()
-  let _ = @GtkRuntime.main_iterate_pending()
+  let _ = @LinuxRuntime.main_iterate_pending()
   assert_true(toggled.val >= 1)
   assert_true(seen_dark.val)
-  assert_eq(@GtkRuntime.live_gobjects(), before_obj)
-  assert_eq(@GtkRuntime.live_closures(), before_cls)
+  assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
+  assert_eq(@LinuxRuntime.live_closures(), before_cls)
 }

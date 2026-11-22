@@ -1,6 +1,6 @@
 # Adw
 
-Generated MoonBit bindings for `Adw` (via `GtkTools` from `metadata/gir/Adw-1.gir`).
+Generated MoonBit bindings for `Adw` (via `LinuxTools` from `metadata/gir/Adw-1.gir`).
 
 Official API reference: [Adw documentation](https://gnome.pages.gitlab.gnome.org/libadwaita/doc/1-latest/).
 

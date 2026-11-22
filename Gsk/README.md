@@ -1,6 +1,6 @@
 # Gsk
 
-Generated MoonBit bindings for `Gsk` (via `GtkTools` from `metadata/gir/Gsk-4.0.gir`).
+Generated MoonBit bindings for `Gsk` (via `LinuxTools` from `metadata/gir/Gsk-4.0.gir`).
 
 Official API reference: [Gsk documentation](https://docs.gtk.org/gsk4/).
 

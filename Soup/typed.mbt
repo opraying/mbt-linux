@@ -6,11 +6,11 @@ fn make_message(
   method_ : String,
   url : String,
   headers? : Array[(String, String)],
-) -> Message raise @GtkRuntime.GError {
+) -> Message raise @LinuxRuntime.GError {
   let msg = match Message::new(method_, url) {
     Some(m) => m
     None =>
-      raise @GtkRuntime.GError::Failed(
+      raise @LinuxRuntime.GError::Failed(
         domain=0U,
         domain_name="soup-uri-error",
         code=0,
@@ -37,7 +37,7 @@ pub async fn Session::get_bytes_async(
   headers? : Array[(String, String)],
   priority? : Int = 0,
   cancellable? : &@Gio.IsCancellable,
-) -> (UInt, Bytes) raise @GtkRuntime.GError {
+) -> (UInt, Bytes) raise @LinuxRuntime.GError {
   let msg = make_message("GET", url, headers?)
   let gbytes = self.send_and_read_async(msg, priority, cancellable?)
   let status = msg.get_status().to_raw().reinterpret_as_uint()
@@ -52,14 +52,14 @@ pub async fn Session::get_text_async(
   headers? : Array[(String, String)],
   priority? : Int = 0,
   cancellable? : &@Gio.IsCancellable,
-) -> (UInt, String) raise @GtkRuntime.GError {
+) -> (UInt, String) raise @LinuxRuntime.GError {
   let (status, bytes) = self.get_bytes_async(
     url,
     headers?,
     priority~,
     cancellable?,
   )
-  (status, @GtkRuntime.string_from_utf8(bytes))
+  (status, @LinuxRuntime.string_from_utf8(bytes))
 }
 
 ///|
@@ -72,7 +72,7 @@ pub async fn Session::post_bytes_async(
   headers? : Array[(String, String)],
   priority? : Int = 0,
   cancellable? : &@Gio.IsCancellable,
-) -> (UInt, Bytes) raise @GtkRuntime.GError {
+) -> (UInt, Bytes) raise @LinuxRuntime.GError {
   let msg = make_message("POST", url, headers?)
   msg.set_request_body_from_bytes(content_type~, bytes=body.to_gbytes())
   let gbytes = self.send_and_read_async(msg, priority, cancellable?)

@@ -1,6 +1,6 @@
 # Gst
 
-Generated MoonBit bindings for `Gst` (via `GtkTools` from `metadata/gir/Gst-1.0.gir`).
+Generated MoonBit bindings for `Gst` (via `LinuxTools` from `metadata/gir/Gst-1.0.gir`).
 
 Official API reference: [Gst documentation](https://gstreamer.freedesktop.org/documentation/gstreamer/).
 

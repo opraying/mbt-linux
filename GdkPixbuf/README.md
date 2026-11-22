@@ -1,6 +1,6 @@
 # GdkPixbuf
 
-Generated MoonBit bindings for `GdkPixbuf` (via `GtkTools` from `metadata/gir/GdkPixbuf-2.0.gir`).
+Generated MoonBit bindings for `GdkPixbuf` (via `LinuxTools` from `metadata/gir/GdkPixbuf-2.0.gir`).
 
 Official API reference: [GdkPixbuf documentation](https://docs.gtk.org/gdk-pixbuf/).
 

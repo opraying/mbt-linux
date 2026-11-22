@@ -1,6 +1,6 @@
 ///|
 test "giounix: FDMessage, DesktopAppInfo from KeyFile, InputStream/OutputStream" {
-  let before_obj = @GtkRuntime.live_gobjects()
+  let before_obj = @LinuxRuntime.live_gobjects()
   fn scope() -> Unit raise {
     let msg = @GioUnix.FDMessage::new()
     assert_true(msg.get_fd_list().get_length() == 0)
@@ -19,5 +19,5 @@ test "giounix: FDMessage, DesktopAppInfo from KeyFile, InputStream/OutputStream"
     assert_true(sout.get_fd() == 1)
   }
   scope()
-  assert_eq(@GtkRuntime.live_gobjects(), before_obj)
+  assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
 }

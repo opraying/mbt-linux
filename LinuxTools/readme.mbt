@@ -14,7 +14,7 @@ pub fn package_readme(cfg : TranslationConfig, ns_name : String) -> String {
   } else {
     "\nNative shared library: `\{cfg.soname}`.\n"
   }
-  "# \{cfg.pkg}\n\nGenerated MoonBit bindings for `\{title}` (via `GtkTools` from `\{cfg.gir}`).\n\{docs}\{soname}\nPart of [opraying/linux](../README.md). Do not edit `*.generated.{c,mbt}` or this README by hand.\n"
+  "# \{cfg.pkg}\n\nGenerated MoonBit bindings for `\{title}` (via `LinuxTools` from `\{cfg.gir}`).\n\{docs}\{soname}\nPart of [opraying/linux](../README.md). Do not edit `*.generated.{c,mbt}` or this README by hand.\n"
 }
 
 ///|

@@ -1,7 +1,7 @@
 ///|
 test "notify: init, app name, Notification construction & urgency, uninit, 0 leaks" {
-  let before_obj = @GtkRuntime.live_gobjects()
-  let before_cls = @GtkRuntime.live_closures()
+  let before_obj = @LinuxRuntime.live_gobjects()
+  let before_cls = @LinuxRuntime.live_closures()
 
   fn scope() -> Unit raise {
     assert_true(@Notify.init_(app_name="mbt-linux-test"))
@@ -23,6 +23,6 @@ test "notify: init, app name, Notification construction & urgency, uninit, 0 lea
   }
 
   scope()
-  assert_eq(@GtkRuntime.live_gobjects(), before_obj)
-  assert_eq(@GtkRuntime.live_closures(), before_cls)
+  assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
+  assert_eq(@LinuxRuntime.live_closures(), before_cls)
 }
