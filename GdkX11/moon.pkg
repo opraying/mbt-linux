@@ -4,6 +4,7 @@
 import {
   "opraying/linux/Gdk",
   "opraying/linux/Gio",
+  "opraying/linux/GLib",
   "moonbitlang/core/debug",
   "opraying/linux/GObject",
   "opraying/linux/LinuxRuntime",

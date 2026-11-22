@@ -3,5 +3,6 @@ pkg_config = ["gstreamer-1.0"]
 soname = "libgstreamer-1.0.so.0"
 max_version = "1.24"
 docs_base = "https://gstreamer.freedesktop.org/documentation/gstreamer/"
+docs_style = "hotdoc"
 required-crates = ["GLib", "GObject"]
 extra_stubs = ["gst_init.c"]

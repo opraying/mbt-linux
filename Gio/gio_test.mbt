@@ -209,3 +209,16 @@ test "gio async: with_timeout_ms auto-cancels InputStream::read_bytes_async via 
   assert_eq(@LinuxRuntime.live_closures(), before_cls)
   assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
 }
+
+///|
+test "gio: T::cast checked downcasts (classes and interfaces)" {
+  let action = @Gio.SimpleAction::new("cast-me")
+  let obj = action.as_gobject_object()
+  assert_true(@Gio.SimpleAction::cast(obj) is Some(_))
+  assert_true(@Gio.Action::cast(obj) is Some(_))
+  assert_true(@Gio.Menu::cast(obj) is None)
+  match @Gio.SimpleAction::cast(obj) {
+    Some(a) => assert_eq(a.name(), "cast-me")
+    None => fail("cast failed")
+  }
+}

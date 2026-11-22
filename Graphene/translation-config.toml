@@ -3,4 +3,5 @@ pkg_config = ["graphene-gobject-1.0"]
 soname = "libgraphene-1.0.so.0"
 max_version = "1.10"
 docs_base = "https://ebassi.github.io/graphene/docs/"
+docs_style = "gtk-doc"
 required-crates = ["GLib", "GObject"]

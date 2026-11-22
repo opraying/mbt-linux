@@ -215,16 +215,6 @@ fn main {
     return
   }
 
-  if readmes_only {
-    let mut n = 0
-    for c in configs {
-      write_package_readme(c, c.pkg)
-      n += 1
-    }
-    println("readmes \{n}")
-    return
-  }
-
   let t0 = now_us()
   let selected = expand_targets(configs, targets, with_deps)
   let selected_set : Map[String, Bool] = Map([])
@@ -241,6 +231,7 @@ fn main {
   // Resolve all packages in topological order so trait_methods has full ancestor info.
   let resolved_map : Map[String, ResolvedPackage] = Map([])
   let trait_methods : Map[String, Array[String]] = Map([])
+  let trait_signals : Map[String, Array[(ResolvedSignal, String)]] = Map([])
   for c in configs {
     let res = match resolve_package(world, c) {
       Ok(r) => r
@@ -250,7 +241,20 @@ fn main {
     for k, v in tm {
       trait_methods.set(k, v)
     }
+    for k, v in collect_trait_signals(res) {
+      trait_signals.set(k, v)
+    }
     resolved_map.set(c.pkg, res)
+  }
+
+  if readmes_only {
+    let mut n = 0
+    for c in configs {
+      write_package_readme(c, c.pkg, readme_key_types(resolved_map.get(c.pkg).unwrap()))
+      n += 1
+    }
+    println("readmes \{n}")
+    return
   }
 
   let gir_paths : Array[String] = []
@@ -287,13 +291,19 @@ fn main {
         file_exists(link_path) {
       ignore(symlink(c_link, "../\{c_path}"))
       ignore(symlink(mbt_link, "../\{mbt_path}"))
-      write_package_readme(c, c.pkg)
+      write_package_readme(c, c.pkg, readme_key_types(res))
       skipped_stamp += 1
       continue
     }
 
     mkdir_p(gen_dir)
-    let (c_src, mbt_src) = emit_package_sources(res, trait_methods)
+    let extra_imports : Map[String, Bool] = Map([])
+    let (c_src, mbt_src) = emit_package_sources(
+      res,
+      trait_methods,
+      trait_signals~,
+      extra_imports~,
+    )
     ignore(write_if_changed(c_path, c_src))
     ignore(write_if_changed(mbt_path, mbt_src))
     ignore(write_if_changed(link_path, emit_link_json(c)))
@@ -309,9 +319,15 @@ fn main {
       Ok(old) => preserve_test_blocks(old)
       Err(_) => ""
     }
-    let moon_pkg_txt = emit_moon_pkg(mod_name, c, res.imports) + extra_tests
+    let imports = res.imports.copy()
+    for k, _ in extra_imports {
+      if k != c.pkg && !imports.contains(k) {
+        imports.push(k)
+      }
+    }
+    let moon_pkg_txt = emit_moon_pkg(mod_name, c, imports) + extra_tests
     ignore(write_if_changed(pkg_file, moon_pkg_txt))
-    write_package_readme(c, c.pkg)
+    write_package_readme(c, c.pkg, readme_key_types(res))
     write_stamp(c.pkg, stamp)
     generated_n += 1
     println(

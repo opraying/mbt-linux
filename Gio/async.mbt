@@ -25,7 +25,7 @@ extern "C" fn c_gio_file_load_contents_finish(
 /// worker pool; cancels `cancellable` automatically if the coroutine is cancelled.
 pub async fn File::load_contents_async(
   self : File,
-  cancellable? : Cancellable,
+  cancellable? : &IsCancellable,
 ) -> Bytes raise @LinuxRuntime.GError {
   let file_h = @LinuxRuntime.IsGObject::as_gobject(self)
   let cancel_h = match cancellable {

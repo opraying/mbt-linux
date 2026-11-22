@@ -134,6 +134,18 @@ fn write_doc_comment(
   indent : String,
 ) -> Unit {
   buf.write_string("\{indent}///|\n")
+  write_doc_lines(buf, doc, docs_url, indent)
+}
+
+///|
+/// Write the 1–3 line GIR summary plus `/// Docs: <url>` (always the last
+/// line) without the `///|` block marker (used inside trait bodies).
+fn write_doc_lines(
+  buf : StringBuilder,
+  doc : String,
+  docs_url : String,
+  indent : String,
+) -> Unit {
   let cleaned = doc.replace(old="\r\n", new="\n").replace(old="\r", new="\n").trim()
   let mut wrote_doc = false
   if !cleaned.is_empty() {
@@ -171,6 +183,73 @@ fn write_doc_comment(
       buf.write_string("\{indent}///\n")
     }
     buf.write_string("\{indent}/// Docs: <\{docs_url}>\n")
+  }
+}
+
+///|
+/// GIR type name for a sanitized MoonBit type name (`GBytes` -> `Bytes`).
+fn gir_type_name(name : String) -> String {
+  if name.length() > 1 && name.has_prefix("G") {
+    let rest = name[1:].to_owned()
+    match rest {
+      "String" | "Bytes" | "Array" | "Error" | "Option" | "Result" | "Int" |
+      "Int16" | "Int64" | "UInt" | "UInt16" | "UInt64" | "Byte" | "Bool" |
+      "Float" | "Double" | "Char" | "Unit" | "Map" | "Ref" | "Self" | "Iter" |
+      "StringBuilder" | "FixedArray" => return rest
+      _ => ()
+    }
+  }
+  name
+}
+
+///|
+/// Member-level documentation URL (API_CONSISTENCY.md D11/L11).
+/// `kind`: class | iface | struct | enum | flags | ctor | method | type_func |
+/// func | signal. `docs_style` (per package): `gi-docgen` (default),
+/// `hotdoc` (GStreamer), `gtk-doc` (Graphene), `none`.
+fn docs_url_for(
+  cfg : TranslationConfig,
+  kind : String,
+  owner : String,
+  owner_ctype : String,
+  mem : String,
+  c_id : String,
+) -> String {
+  let b = cfg.docs_base
+  if b.is_empty() {
+    return ""
+  }
+  let o = gir_type_name(owner)
+  match cfg.docs_style {
+    "none" => ""
+    "hotdoc" => {
+      let page = owner_ctype.to_lower()
+      match kind {
+        "class" | "iface" | "struct" =>
+          if page.is_empty() { "" } else { "\{b}\{page}.html" }
+        "signal" =>
+          if page.is_empty() { "" } else { "\{b}\{page}.html#\{owner_ctype}::\{mem}" }
+        "ctor" | "method" | "type_func" =>
+          if page.is_empty() || c_id.is_empty() { "" } else { "\{b}\{page}.html#\{c_id}" }
+        _ => ""
+      }
+    }
+    "gtk-doc" => {
+      let page = "\{cfg.pkg.to_lower()}-\{o}.html"
+      match kind {
+        "class" | "iface" | "struct" => "\{b}\{page}"
+        "ctor" | "method" | "type_func" =>
+          if c_id.is_empty() { "" } else { "\{b}\{page}#\{c_id.replace_all(old="_", new="-")}" }
+        _ => ""
+      }
+    }
+    _ =>
+      match kind {
+        "class" | "iface" | "struct" | "enum" | "flags" => "\{b}\{kind}.\{o}.html"
+        "func" => "\{b}func.\{mem}.html"
+        "enum_func" => "\{b}type_func.\{o}.\{mem}.html"
+        _ => "\{b}\{kind}.\{o}.\{mem}.html"
+      }
   }
 }
 
@@ -252,6 +331,91 @@ pub fn collect_trait_methods(resolved : ResolvedPackage) -> Map[String, Array[St
     map.set("\{cl.pkg}.\{cl.name}", names)
   }
   map
+}
+
+///|
+/// Signals declared by each trait (`pkg.Name` -> `(signal, docs url)`), used to
+/// emit receiver-typed connectors on subclasses (L7).
+pub fn collect_trait_signals(
+  resolved : ResolvedPackage,
+) -> Map[String, Array[(ResolvedSignal, String)]] {
+  let map : Map[String, Array[(ResolvedSignal, String)]] = Map([])
+  for cl in resolved.classes {
+    let sigs : Array[(ResolvedSignal, String)] = []
+    for s in cl.signals {
+      sigs.push((s, docs_url_for(resolved.cfg, "signal", cl.name, cl.c_type, s.gir_name, "")))
+    }
+    map.set("\{cl.pkg}.\{cl.name}", sigs)
+  }
+  map
+}
+
+///|
+/// Emit `Cls::connect_<signal>` for a signal inherited from `(tpkg, tname)` so
+/// the handler receives the receiver's concrete type (L7). Returns false (and
+/// emits nothing) when a parameter type lives in a package `cur_pkg` cannot
+/// import.
+fn emit_typed_sender_connector(
+  cfg : TranslationConfig,
+  mbt_buf : StringBuilder,
+  cls : String,
+  tpkg : String,
+  tname : String,
+  sig : ResolvedSignal,
+  url : String,
+  extra_imports : Map[String, Bool],
+) -> Bool {
+  let cur_pkg = cfg.pkg
+  let needed : Map[String, Bool] = Map([])
+  for p in sig.params {
+    record_type_pkgs(needed, p.ty)
+  }
+  for k, _ in needed {
+    if k != cur_pkg && !cfg.required_crates.contains(k) {
+      return false
+    }
+  }
+  for k, _ in needed {
+    if k != cur_pkg {
+      extra_imports.set(k, true)
+    }
+  }
+  let cb_ps : Array[String] = [cls]
+  let lam_ps : Array[String] = ["s"]
+  let lam_args : Array[String] = ["\{cls}::from_gobject(@LinuxRuntime.IsGObject::as_gobject(s))"]
+  for i in 0..<sig.params.length() {
+    let p = sig.params[i]
+    let pt = mbt_type_str(cur_pkg, p.ty, false)
+    cb_ps.push(if p.nullable { "\{pt}?" } else { pt })
+    lam_ps.push("a_\{i}")
+    lam_args.push("a_\{i}")
+  }
+  let cb_ret = if sig.ret_ty is TBool { "Bool" } else { "Unit" }
+  write_doc_comment(mbt_buf, sig.doc, url, "")
+  let tr = "\{qual_pkg(cur_pkg, tpkg)}Is\{tname}"
+  let lam = "fn(\{comma(lam_ps)}) { f(\{comma(lam_args)}) }"
+  if sig.detailed {
+    mbt_buf.write_string(
+      "pub fn \{cls}::\{sig.mbt_name}(self : \{cls}, f : (\{comma(cb_ps)}) -> \{cb_ret}, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId {\n",
+    )
+    mbt_buf.write_string("  \{tr}::\{sig.mbt_name}(self, \{lam}, detail?, after?)\n}\n\n")
+  } else {
+    mbt_buf.write_string(
+      "pub fn \{cls}::\{sig.mbt_name}(self : \{cls}, f : (\{comma(cb_ps)}) -> \{cb_ret}, after? : Bool) -> @LinuxRuntime.SignalHandlerId {\n",
+    )
+    mbt_buf.write_string("  \{tr}::\{sig.mbt_name}(self, \{lam}, after?)\n}\n\n")
+  }
+  true
+}
+
+///|
+fn record_type_pkgs(seen : Map[String, Bool], ty : MbtTypeKind) -> Unit {
+  match ty {
+    TGObject(p, _) | TBoxed(p, _, _, _, _) | TEnum(p, _) | TBitfield(p, _) =>
+      seen.set(p, true)
+    TGList(_, inner) => record_type_pkgs(seen, inner)
+    _ => ()
+  }
 }
 
 ///|
@@ -2109,6 +2273,8 @@ fn emit_signal_mbt(
 pub fn emit_package_sources(
   resolved : ResolvedPackage,
   trait_methods : Map[String, Array[String]],
+  trait_signals? : Map[String, Array[(ResolvedSignal, String)]] = Map([]),
+  extra_imports? : Map[String, Bool] = Map([]),
 ) -> (String, String) {
   let pkg = resolved.cfg.pkg
   let c_proto = StringBuilder()
@@ -2205,17 +2371,9 @@ pub fn emit_package_sources(
 
   // Enums and Bitfields
   for en in resolved.enums {
-    let docs_url = if resolved.cfg.docs_base.is_empty() {
-      ""
-    } else {
-      "\{resolved.cfg.docs_base}enum.\{en.name}.html"
-    }
+    let docs_url = docs_url_for(resolved.cfg, "enum", en.name, en.c_type, "", "")
     if en.is_bitfield {
-      let bf_url = if resolved.cfg.docs_base.is_empty() {
-        ""
-      } else {
-        "\{resolved.cfg.docs_base}flags.\{en.name}.html"
-      }
+      let bf_url = docs_url_for(resolved.cfg, "flags", en.name, en.c_type, "", "")
       write_doc_comment(mbt, en.doc, bf_url, "")
       mbt.write_string("pub(all) struct \{en.name} {\n  raw : UInt\n}\n\n")
       mbt.write_string("///|\n")
@@ -2311,18 +2469,23 @@ pub fn emit_package_sources(
       mbt.write_string("pub extend \{en.name} with @debug.Debug::{to_repr}\n\n")
     }
     for f in en.functions {
-      emit_callable_full(pkg, c_proto, c_body, protos, emitted_c_syms, emitted_cbs, mbt, f, None, Some(en.name), None, "")
+      let f_url = docs_url_for(resolved.cfg, "enum_func", en.name, en.c_type, f.gir_name, f.c_identifier)
+      emit_callable_full(pkg, c_proto, c_body, protos, emitted_c_syms, emitted_cbs, mbt, f, None, Some(en.name), None, f_url)
     }
   }
 
   // Boxed & fundamental records
   for rec in resolved.records {
-    let docs_url = if resolved.cfg.docs_base.is_empty() {
-      ""
-    } else if rec.is_fundamental {
-      "\{resolved.cfg.docs_base}class.\{rec.name}.html"
-    } else {
-      "\{resolved.cfg.docs_base}struct.\{rec.name}.html"
+    let docs_url = docs_url_for(
+      resolved.cfg,
+      if rec.is_fundamental { "class" } else { "struct" },
+      rec.name,
+      rec.c_type,
+      "",
+      "",
+    )
+    let member_url = fn(kind : String, c : ResolvedCallable) {
+      docs_url_for(resolved.cfg, kind, rec.name, rec.c_type, c.gir_name, c.c_identifier)
     }
     write_doc_comment(mbt, rec.doc, docs_url, "")
     mbt.write_string("pub struct \{rec.name} {\n  priv handle : @LinuxRuntime.BoxedHandle\n}\n\n")
@@ -2436,23 +2599,22 @@ pub fn emit_package_sources(
 
     let boxed_self = TBoxed(pkg, rec.name, rec.get_type_fn, rec.copy_fn, rec.free_fn)
     for c in rec.constructors {
-      emit_callable_full(pkg, c_proto, c_body, protos, emitted_c_syms, emitted_cbs, mbt, c, None, Some(rec.name), None, docs_url)
+      emit_callable_full(pkg, c_proto, c_body, protos, emitted_c_syms, emitted_cbs, mbt, c, None, Some(rec.name), None, member_url("ctor", c))
     }
     for m in rec.methods {
-      emit_callable_full(pkg, c_proto, c_body, protos, emitted_c_syms, emitted_cbs, mbt, m, Some(boxed_self), Some(rec.name), None, docs_url)
+      emit_callable_full(pkg, c_proto, c_body, protos, emitted_c_syms, emitted_cbs, mbt, m, Some(boxed_self), Some(rec.name), None, member_url("method", m))
     }
     for f in rec.functions {
-      emit_callable_full(pkg, c_proto, c_body, protos, emitted_c_syms, emitted_cbs, mbt, f, None, Some(rec.name), None, docs_url)
+      emit_callable_full(pkg, c_proto, c_body, protos, emitted_c_syms, emitted_cbs, mbt, f, None, Some(rec.name), None, member_url("type_func", f))
     }
   }
 
   // GObject Classes & Interfaces
   for cl in resolved.classes {
     let kind_slug = if cl.is_interface { "iface" } else { "class" }
-    let docs_url = if resolved.cfg.docs_base.is_empty() {
-      ""
-    } else {
-      "\{resolved.cfg.docs_base}\{kind_slug}.\{cl.name}.html"
+    let docs_url = docs_url_for(resolved.cfg, kind_slug, cl.name, cl.c_type, "", "")
+    let member_url = fn(kind : String, mem : String, c_id : String) {
+      docs_url_for(resolved.cfg, kind, cl.name, cl.c_type, mem, c_id)
     }
     write_doc_comment(mbt, cl.doc, docs_url, "")
     mbt.write_string("pub struct \{cl.name} {\n  priv obj : @LinuxRuntime.GObjectHandle\n}\n\n")
@@ -2508,6 +2670,7 @@ pub fn emit_package_sources(
       }
       let ret_f = callable_ret_mbt_str(pkg, m)
       let raise_s = if m.throws { " raise @LinuxRuntime.GError" } else { "" }
+      write_doc_lines(mbt, m.doc, member_url("method", m.gir_name, m.c_identifier), "  ")
       mbt.write_string("  \{m.mbt_name}(\{comma(tparams)}) -> \{ret_f}\{raise_s} = _\n")
     }
     for am in cl.async_methods {
@@ -2527,6 +2690,12 @@ pub fn emit_package_sources(
       let ret_b = mbt_type_str(pkg, am.ret_ty, false)
       let ret_f = if am.ret_nullable { "\{ret_b}?" } else { ret_b }
       let raise_s = if am.throws { " raise @LinuxRuntime.GError" } else { "" }
+      let am_gir = if am.mbt_name.has_suffix("_") {
+        am.mbt_name[:am.mbt_name.length() - 1].to_owned()
+      } else {
+        am.mbt_name
+      }
+      write_doc_lines(mbt, am.doc, member_url("method", am_gir, am.start_c_id), "  ")
       mbt.write_string("  async \{am.mbt_name}(\{comma(tparams)}) -> \{ret_f}\{raise_s} = _\n")
     }
     for s in cl.signals {
@@ -2537,6 +2706,7 @@ pub fn emit_package_sources(
       }
       let cb_ret = if s.ret_ty is TBool { "Bool" } else { "Unit" }
       let cb_ty = "(\{comma(cb_ps)}) -> \{cb_ret}"
+      write_doc_lines(mbt, s.doc, member_url("signal", s.gir_name, ""), "  ")
       if s.detailed {
         mbt.write_string(
           "  \{s.mbt_name}(Self, \{cb_ty}, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _\n",
@@ -2564,10 +2734,10 @@ pub fn emit_package_sources(
 
     // Inherent constructors & static functions
     for c in cl.constructors {
-      emit_callable_full(pkg, c_proto, c_body, protos, emitted_c_syms, emitted_cbs, mbt, c, None, Some(cl.name), None, docs_url)
+      emit_callable_full(pkg, c_proto, c_body, protos, emitted_c_syms, emitted_cbs, mbt, c, None, Some(cl.name), None, member_url("ctor", c.gir_name, c.c_identifier))
     }
     for f in cl.functions {
-      emit_callable_full(pkg, c_proto, c_body, protos, emitted_c_syms, emitted_cbs, mbt, f, None, Some(cl.name), None, docs_url)
+      emit_callable_full(pkg, c_proto, c_body, protos, emitted_c_syms, emitted_cbs, mbt, f, None, Some(cl.name), None, member_url("type_func", f.gir_name, f.c_identifier))
     }
 
     // Core trait impls + pub extend (collision-free across ancestor/interface hierarchy)
@@ -2585,6 +2755,11 @@ pub fn emit_package_sources(
     }
     mbt.write_string("///|\n")
     mbt.write_string("pub extend \{cl.name} with @LinuxRuntime.GObjectClass::{from_gobject, static_gtype}\n\n")
+    mbt.write_string("///|\n")
+    mbt.write_string("/// Checked downcast: `Some` when the runtime type of `obj` is `\{cl.name}` or a subtype (implements it, for interfaces).\n")
+    mbt.write_string(
+      "pub fn[S : @LinuxRuntime.IsGObject] \{cl.name}::cast(obj : S) -> \{cl.name}? {\n  @LinuxRuntime.cast(obj)\n}\n\n",
+    )
     mbt.write_string("///|\n")
     mbt.write_string("pub impl Eq for \{cl.name} with equal(self, other) {\n  self.obj == other.obj\n}\n\n")
     mbt.write_string("///|\n")
@@ -2604,7 +2779,7 @@ pub fn emit_package_sources(
 
     // Own Is<Class> impl & extend + ancestors + interfaces
     let promoted : Map[String, Bool] = Map([])
-    for r in ["as_gobject", "from_gobject", "static_gtype", "type_name", "is_a", "ref_count", "is_floating", "addr", "equal", "not_equal", "hash_combine", "hash", "output", "to_string", "to_repr"] {
+    for r in ["as_gobject", "from_gobject", "static_gtype", "cast", "type_name", "is_a", "ref_count", "is_floating", "addr", "equal", "not_equal", "hash_combine", "hash", "output", "to_string", "to_repr"] {
       promoted.set(r, true)
     }
     for c in cl.constructors {
@@ -2642,12 +2817,23 @@ pub fn emit_package_sources(
       mbt.write_string("///|\n")
       mbt.write_string("pub impl \{tr} for \{cl.name} with \{aconv}(self) {\n  \{afrom}\n}\n\n")
       let exts : Array[String] = []
+      let anc_sigs : Map[String, (ResolvedSignal, String)] = Map([])
+      match trait_signals.get("\{apkg}.\{aname}") {
+        Some(ss) => for s in ss { anc_sigs.set(s.0.mbt_name, s) }
+        None => ()
+      }
       match trait_methods.get("\{apkg}.\{aname}") {
         Some(names) =>
           for mn in names {
             if !promoted.contains(mn) {
               promoted.set(mn, true)
-              exts.push(mn)
+              match anc_sigs.get(mn) {
+                Some((s, url)) =>
+                  if !emit_typed_sender_connector(resolved.cfg, mbt, cl.name, apkg, aname, s, url, extra_imports) {
+                    exts.push(mn)
+                  }
+                None => exts.push(mn)
+              }
             }
           }
         None => ()
@@ -2667,12 +2853,23 @@ pub fn emit_package_sources(
       mbt.write_string("///|\n")
       mbt.write_string("pub impl \{tr} for \{cl.name} with \{iconv}(self) {\n  \{ifrom}\n}\n\n")
       let exts : Array[String] = []
+      let if_sigs : Map[String, (ResolvedSignal, String)] = Map([])
+      match trait_signals.get("\{ipkg}.\{iname}") {
+        Some(ss) => for s in ss { if_sigs.set(s.0.mbt_name, s) }
+        None => ()
+      }
       match trait_methods.get("\{ipkg}.\{iname}") {
         Some(names) =>
           for mn in names {
             if !promoted.contains(mn) {
               promoted.set(mn, true)
-              exts.push(mn)
+              match if_sigs.get(mn) {
+                Some((s, url)) =>
+                  if !emit_typed_sender_connector(resolved.cfg, mbt, cl.name, ipkg, iname, s, url, extra_imports) {
+                    exts.push(mn)
+                  }
+                None => exts.push(mn)
+              }
             }
           }
         None => ()
@@ -2686,11 +2883,7 @@ pub fn emit_package_sources(
 
   // Top-level package functions
   for f in resolved.functions {
-    let docs_url = if resolved.cfg.docs_base.is_empty() {
-      ""
-    } else {
-      "\{resolved.cfg.docs_base}func.\{f.gir_name}.html"
-    }
+    let docs_url = docs_url_for(resolved.cfg, "func", "", "", f.gir_name, f.c_identifier)
     emit_callable_full(pkg, c_proto, c_body, protos, emitted_c_syms, emitted_cbs, mbt, f, None, None, None, docs_url)
   }
 

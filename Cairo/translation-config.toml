@@ -3,5 +3,6 @@ pkg_config = ["cairo", "cairo-gobject"]
 soname = "libcairo.so.2"
 max_version = "1.18"
 docs_base = "https://www.cairographics.org/manual/"
+docs_style = "none"
 required-crates = ["GLib", "GObject"]
 extra_stubs = ["cairo_draw.c"]

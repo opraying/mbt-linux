@@ -14,6 +14,7 @@ pub struct TranslationConfig {
   mut stem : String
   mut soname : String
   mut docs_base : String
+  mut docs_style : String
   mut max_version : String
   mut skip_deprecated : Bool
   pkg_config : Array[String]
@@ -37,6 +38,7 @@ pub fn empty_config(pkg : String) -> TranslationConfig {
     stem: "",
     soname: "",
     docs_base: "",
+    docs_style: "",
     max_version: "",
     skip_deprecated: false,
     pkg_config: [],
@@ -161,6 +163,8 @@ pub fn parse_config(pkg : String, text : String) -> Result[TranslationConfig, St
             cfg.soname = unquote(val)
           } else if key == "docs_base" {
             cfg.docs_base = unquote(val)
+          } else if key == "docs_style" {
+            cfg.docs_style = unquote(val)
           } else if key == "max_version" {
             cfg.max_version = unquote(val)
           } else if key == "skip_deprecated" {
