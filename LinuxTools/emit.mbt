@@ -127,6 +127,12 @@ fn c_ffi_type_str(ty : MbtTypeKind) -> String {
 }
 
 ///|
+/// A `///|` block marker plus one fixed doc line (generated glue).
+fn write_doc1(buf : StringBuilder, line : String) -> Unit {
+  buf.write_string("///|\n/// \{line}\n")
+}
+
+///|
 fn write_doc_comment(
   buf : StringBuilder,
   doc : String,
@@ -2397,7 +2403,16 @@ pub fn emit_package_sources(
 
   // Constants
   for cn in resolved.constants {
-    write_doc_comment(mbt, cn.doc, "", "")
+    write_doc_comment(
+      mbt,
+      if cn.doc.trim().is_empty() {
+        "`\{cn.mbt_name}` (GIR constant)."
+      } else {
+        cn.doc
+      },
+      "",
+      "",
+    )
     match cn.ty {
       TString(_) => {
         let esc = cn.raw_value
@@ -2421,15 +2436,15 @@ pub fn emit_package_sources(
       let bf_url = docs_url_for(resolved.cfg, "flags", en.name, en.c_type, "", "")
       write_doc_comment(mbt, en.doc, bf_url, "")
       mbt.write_string("pub(all) struct \{en.name} {\n  raw : UInt\n}\n\n")
-      mbt.write_string("///|\n")
+      write_doc1(mbt, "Wrap raw `\{en.c_type}` bits.")
       mbt.write_string("pub fn \{en.name}::from_raw(raw : UInt) -> \{en.name} {\n  { raw, }\n}\n\n")
-      mbt.write_string("///|\n")
+      write_doc1(mbt, "No flags set.")
       mbt.write_string("pub fn \{en.name}::empty() -> \{en.name} {\n  { raw: 0U }\n}\n\n")
-      mbt.write_string("///|\n")
+      write_doc1(mbt, "`true` when every bit of `flag` is set.")
       mbt.write_string("pub fn \{en.name}::contains(self : \{en.name}, flag : \{en.name}) -> Bool {\n  (self.raw & flag.raw) == flag.raw\n}\n\n")
-      mbt.write_string("///|\n")
+      write_doc1(mbt, "`true` when any bit of `flag` is set.")
       mbt.write_string("pub fn \{en.name}::intersects(self : \{en.name}, flag : \{en.name}) -> Bool {\n  (self.raw & flag.raw) != 0U\n}\n\n")
-      mbt.write_string("///|\n")
+      write_doc1(mbt, "`true` when no flag is set.")
       mbt.write_string("pub fn \{en.name}::is_empty(self : \{en.name}) -> Bool {\n  self.raw == 0U\n}\n\n")
       mbt.write_string("///|\n")
       mbt.write_string("pub impl BitOr for \{en.name} with lor(self, other) {\n  { raw: self.raw | other.raw }\n}\n\n")
@@ -2447,10 +2462,28 @@ pub fn emit_package_sources(
         let fn_n = to_snake_case(m.mbt_name)
         if !seen_bf_fn.contains(fn_n) {
           seen_bf_fn.set(fn_n, true)
-          write_doc_comment(mbt, m.doc, "", "")
+          write_doc_comment(
+            mbt,
+            if m.doc.trim().is_empty() {
+              "The `\{m.mbt_name}` flag of `\{en.name}`."
+            } else {
+              m.doc
+            },
+            "",
+            "",
+          )
           mbt.write_string("pub fn \{en.name}::\{fn_n}() -> \{en.name} {\n  { raw: \{m.value}U }\n}\n\n")
         }
-        mbt.write_string("///|\n")
+        write_doc_comment(
+          mbt,
+          if m.doc.trim().is_empty() {
+            "Raw bits of `\{en.name}` member `\{m.mbt_name}`."
+          } else {
+            m.doc
+          },
+          "",
+          "",
+        )
         mbt.write_string("pub const \{m.const_name} : UInt = \{m.value}U\n\n")
       }
       mbt.write_string("///|\n")
@@ -2476,13 +2509,13 @@ pub fn emit_package_sources(
         mbt.write_string("  \{m.mbt_name}\n")
       }
       mbt.write_string("  Unknown(Int)\n}\n\n")
-      mbt.write_string("///|\n")
+      write_doc1(mbt, "The C `\{en.c_type}` value.")
       mbt.write_string("pub fn \{en.name}::to_raw(self : \{en.name}) -> Int {\n  match self {\n")
       for m in en.members {
         mbt.write_string("    \{m.mbt_name} => \{m.value}\n")
       }
       mbt.write_string("    Unknown(v) => v\n  }\n}\n\n")
-      mbt.write_string("///|\n")
+      write_doc1(mbt, "Map a C `\{en.c_type}` value; unknown values become `Unknown(raw)`.")
       mbt.write_string("pub fn \{en.name}::from_raw(raw : Int) -> \{en.name} {\n  match raw {\n")
       let seen_vals : Map[Int64, Bool] = Map([])
       for m in en.members {
@@ -2534,9 +2567,9 @@ pub fn emit_package_sources(
     }
     write_doc_comment(mbt, rec.doc, docs_url, "")
     mbt.write_string("pub struct \{rec.name} {\n  priv handle : @LinuxRuntime.BoxedHandle\n}\n\n")
-    mbt.write_string("///|\n")
+    write_doc1(mbt, "Wrap an owned `\{rec.c_type}` handle.")
     mbt.write_string("pub fn \{rec.name}::from_boxed(handle : @LinuxRuntime.BoxedHandle) -> \{rec.name} {\n  { handle, }\n}\n\n")
-    mbt.write_string("///|\n")
+    write_doc1(mbt, "The underlying `\{rec.c_type}` handle.")
     mbt.write_string("pub fn \{rec.name}::as_boxed(self : \{rec.name}) -> @LinuxRuntime.BoxedHandle {\n  self.handle\n}\n\n")
     mbt.write_string("///|\n")
     mbt.write_string("pub impl Eq for \{rec.name} with equal(self, other) {\n  self.handle == other.handle\n}\n\n")
@@ -2609,7 +2642,7 @@ pub fn emit_package_sources(
         c_body.write_string("}\n\n")
         mbt.write_string("///|\n")
         mbt.write_string("extern \"C\" fn c_\{rec.name}_new_fields(\{comma(ext_params)}) -> @LinuxRuntime.BoxedHandle = \"\{c_new_sym}\"\n\n")
-        mbt.write_string("///|\n")
+        write_doc1(mbt, "A new `\{c_rec_ty}` from its fields (copied into a boxed value).")
         mbt.write_string("pub fn \{rec.name}::new(\{comma(sig_params)}) -> \{rec.name} {\n")
         mbt.write_string("  { handle: c_\{rec.name}_new_fields(\{comma(call_args)}) }\n}\n\n")
       }
@@ -2624,7 +2657,7 @@ pub fn emit_package_sources(
         mbt.write_string("///|\n")
         mbt.write_string("#borrow(h)\n")
         mbt.write_string("extern \"C\" fn c_\{rec.name}_get_\{fld.name}(h : @LinuxRuntime.BoxedHandle) -> \{ft_m} = \"\{c_get}\"\n\n")
-        mbt.write_string("///|\n")
+        write_doc1(mbt, "The `\{fld.name}` field of `\{c_rec_ty}`.")
         mbt.write_string("pub fn \{rec.name}::\{fld.name}(self : \{rec.name}) -> \{ft_m} {\n")
         mbt.write_string("  let v = c_\{rec.name}_get_\{fld.name}(self.handle)\n  @LinuxRuntime.keep_alive_boxed(self.handle)\n  v\n}\n\n")
         if fld.writable {
@@ -2635,7 +2668,7 @@ pub fn emit_package_sources(
           mbt.write_string("///|\n")
           mbt.write_string("#borrow(h)\n")
           mbt.write_string("extern \"C\" fn c_\{rec.name}_set_\{fld.name}(h : @LinuxRuntime.BoxedHandle, val : \{ft_m}) -> Unit = \"\{c_set}\"\n\n")
-          mbt.write_string("///|\n")
+          write_doc1(mbt, "Set the `\{fld.name}` field of `\{c_rec_ty}`.")
           mbt.write_string("pub fn \{rec.name}::set_\{fld.name}(self : \{rec.name}, val : \{ft_m}) -> Unit {\n")
           mbt.write_string("  c_\{rec.name}_set_\{fld.name}(self.handle, val)\n  @LinuxRuntime.keep_alive_boxed(self.handle)\n}\n\n")
         }
@@ -2681,7 +2714,10 @@ pub fn emit_package_sources(
       "@LinuxRuntime.IsGObject"
     }
     let conv = trait_conv_name(pkg, cl.name)
-    mbt.write_string("///|\n")
+    write_doc1(
+      mbt,
+      "Methods of `\{cl.name}`, available on it and every subtype; `\{conv}` upcasts.",
+    )
     mbt.write_string("pub(open) trait Is\{cl.name}: \{super_trait} {\n")
     mbt.write_string("  \{conv}(Self) -> \{cl.name}\n")
     for m in cl.methods {

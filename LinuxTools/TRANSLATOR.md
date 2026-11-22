@@ -11,7 +11,7 @@ Source modules in `LinuxTools/`:
 | `config.mbt` | Parses `<Pkg>/translation-config.toml` (`max_version`, `pkg_config`, `soname`, `docs_base`, `docs_style`, `[allowlist]`, `[skiplist]`, `[rename]`, `[nogil]`, `[boxed]`, `[nonnull]`) |
 | `resolve.mbt` | Multi-namespace `GirWorld`, version filtering, type mapping, class/interface closures, boxed & fundamental classification |
 | `emit.mbt` | Emits headerless `.generated.c` stubs, `Is<Class>` traits + collision-free `pub extend`, shared signal trampolines (`LinuxRuntime`), `*_async`/`*_finish`, callbacks, `out` params, optional trailing bitfields, `link.json` (`stub-cc-flags: "-ffunction-sections -fdata-sections"`), `moon.pkg` |
-| `cache.mbt` | Emit-stamp cache (`_cache/emit-stamps/<Pkg>.stamp`, `EMIT_SCHEMA = "20"`) |
+| `cache.mbt` | Emit-stamp cache (`_cache/emit-stamps/<Pkg>.stamp`, `EMIT_SCHEMA = "21"`) |
 | `readme.mbt` | Generates `<Pkg>/README.md` |
 | `main.mbt` | CLI (`generate`, `--with-deps`, `--force`, `--readmes`, `--print-deps`) |
 
@@ -44,7 +44,7 @@ Source modules in `LinuxTools/`:
 | Rule | What the emitter does | Exceptions (kept as GIR names) |
 | --- | --- | --- |
 | **L2 getters** | Zero-argument instance `get_x` becomes `x()` (`label.label()`, `win.title()`) in `finalize_methods` (classes, interfaces, fundamentals, records) | Names that would collide with another member of the owner or its promoted ancestors, keywords, `v_*`/`as_*`/`set_*`/`connect_*` results, explicit `[rename]`, `method_mbt_name` remaps, and the reserved `cast` (52 `get_` remain) |
-| **L3 nullable params** | `param_styles`: a nullable parameter is positional `T?`; only a trailing run of 2+ optional params is labelled `name? : T`; a sole nullable callback is positional `(cb)?` | `[nonnull]` pins (`"Owner::method"` = all params, `"Owner::method:param"` = one) make everyday text args non-optional (`Label::new("Hi")`, `set_title("Hi")`) |
+| **L3 nullable params** | `param_styles`: a sole or leading nullable parameter is positional `T?` (`set_child(Some(w))`, `Frame::new(None)`); nullable / flags parameters trailing a positional one are labelled `name? : T`; a sole nullable callback is positional `(cb)?` | `[nonnull]` pins (`"Owner::method"` = all params, `"Owner::method:param"` = one) make everyday text args non-optional (`Label::new("Hi")`, `set_title("Hi")`) |
 | **L4 async extras** | `cancellable? : &Cancellable` and `io_priority? : Int = 0` are always labelled; `*_finish` is dropped when its `*_async` twin is emitted | `set_*` methods keep them positional; 48 `_finish` without an async twin remain. Trait default methods cannot carry defaults, so traits show `io_priority? : Int` (forwarded as `unwrap_or(0)`) |
 | **L6 GBytes** | `GBytes` params/returns of methods and functions are plain `Bytes` (`@LinuxRuntime.gbytes_from_bytes` / `gbytes_to_bytes`) | `GLib.GBytes`'s own methods, signal and callback params keep `GBytes` |
 | **L7 casts** | `pub fn[S : IsGObject] T::cast(obj : S) -> T?` per class/interface | — |
