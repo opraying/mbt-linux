@@ -370,8 +370,23 @@ extern "C" fn c_cairo_image_surface_create(
 ) -> @LinuxRuntime.BoxedHandle = "mbt_cairo_image_surface_create"
 
 ///|
+#borrow(data)
+extern "C" fn c_cairo_image_surface_create_for_data(
+  data : Bytes,
+  fmt : Int,
+  w : Int,
+  h : Int,
+  has_stride : Int,
+  stride : Int,
+) -> @LinuxRuntime.BoxedHandle = "mbt_cairo_image_surface_create_for_data"
+
+///|
 #borrow(s)
 extern "C" fn c_cairo_surface_flush(s : @LinuxRuntime.BoxedHandle) -> Unit = "mbt_cairo_surface_flush"
+
+///|
+#borrow(s)
+extern "C" fn c_cairo_surface_mark_dirty(s : @LinuxRuntime.BoxedHandle) -> Unit = "mbt_cairo_surface_mark_dirty"
 
 ///|
 #borrow(s)
@@ -396,6 +411,13 @@ extern "C" fn c_cairo_image_surface_copy_pixels_to(
   dst : FixedArray[Byte],
   dst_len : Int,
 ) -> Int = "mbt_cairo_image_surface_copy_pixels_to"
+
+///|
+#borrow(s, pixels)
+extern "C" fn c_cairo_image_surface_write_pixels(
+  s : @LinuxRuntime.BoxedHandle,
+  pixels : Bytes,
+) -> Int = "mbt_cairo_image_surface_write_pixels"
 
 ///|
 #borrow(s, path)
@@ -654,10 +676,41 @@ pub fn create_image_surface(
 }
 
 ///|
+/// Create an image `Surface` initialized with a copy of `data` (`Bytes`),
+/// owning the copied buffer for the lifetime of the underlying `cairo_surface_t`.
+/// `format` is a raw Cairo format (`Format::to_raw()`), and `stride` defaults to
+/// `cairo_format_stride_for_width(format, width)` when omitted.
+pub fn Surface::create_for_data(
+  data : Bytes,
+  format : Int,
+  width : Int,
+  height : Int,
+  stride? : Int,
+) -> Surface {
+  let (has_stride, stride_val) = match stride {
+    Some(s) => (1, s)
+    None => (0, 0)
+  }
+  let h = c_cairo_image_surface_create_for_data(
+    data, format, width, height, has_stride, stride_val,
+  )
+  @LinuxRuntime.keep_alive_bytes(data)
+  Surface::from_boxed(h)
+}
+
+///|
 /// Flush pending drawing operations onto `self`.
 pub fn Surface::flush(self : Surface) -> Unit {
   let h = self.as_boxed()
   c_cairo_surface_flush(h)
+  @LinuxRuntime.keep_alive_boxed(h)
+}
+
+///|
+/// Notify Cairo that `self`'s backing pixel buffer was modified externally.
+pub fn Surface::mark_dirty(self : Surface) -> Unit {
+  let h = self.as_boxed()
+  c_cairo_surface_mark_dirty(h)
   @LinuxRuntime.keep_alive_boxed(h)
 }
 
@@ -706,6 +759,17 @@ pub fn Surface::copy_pixels_to(
   let h = self.as_boxed()
   let n = c_cairo_image_surface_copy_pixels_to(h, dst, dst.length())
   @LinuxRuntime.keep_alive_boxed(h)
+  n
+}
+
+///|
+/// Flush `self`, copy up to `min(pixels.length(), stride * height)` bytes into
+/// `self`'s pixel buffer, and mark the surface dirty; returns bytes written.
+pub fn Surface::write_pixels(self : Surface, pixels : Bytes) -> Int {
+  let h = self.as_boxed()
+  let n = c_cairo_image_surface_write_pixels(h, pixels)
+  @LinuxRuntime.keep_alive_boxed(h)
+  @LinuxRuntime.keep_alive_bytes(pixels)
   n
 }
 

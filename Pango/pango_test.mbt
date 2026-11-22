@@ -76,7 +76,9 @@ test "pango: LNX-06 HarfBuzz metrics, FontConfig app font loading, GlyphString &
     assert_eq(item.offset(), 0)
     assert_eq(item.length(), 5)
     assert_eq(item.num_chars(), 5)
-    assert_true(item.font() is Some(_))
+    let item_font = item.font().unwrap()
+    let (fxs, fys) = item_font.hb_scale()
+    assert_true(fxs > 0 && fys > 0)
   }
 
   scope()

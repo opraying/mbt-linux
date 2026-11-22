@@ -9,19 +9,36 @@
 #include <stdlib.h>
 #include <string.h>
 
+int32_t linux_gil_release(void);
+void linux_gil_restore_ptr(int32_t *token);
+#define LINUX_GIL_RELEASE_SCOPE                                                \
+  int32_t linux_gil_tok_ __attribute__((cleanup(linux_gil_restore_ptr),        \
+                                        unused)) = linux_gil_release()
+
 void *linux_unwrap_boxed(void *wrapped);
 void *linux_wrap_boxed(void *ptr, size_t gtype, void *copy_fn, void *free_fn,
                        int32_t transfer_full);
 void *linux_null_boxed(void);
 char *linux_string_to_utf8(moonbit_string_t s);
 moonbit_bytes_t linux_null_bytes(void);
+const void *linux_bytes_ptr(moonbit_bytes_t b);
+size_t linux_bytes_len(moonbit_bytes_t b);
 
 size_t cairo_gobject_context_get_type(void);
 size_t cairo_gobject_surface_get_type(void);
 size_t cairo_gobject_pattern_get_type(void);
 
 void *cairo_image_surface_create(int32_t format, int32_t width, int32_t height);
+void *cairo_image_surface_create_for_data(unsigned char *data, int32_t format,
+                                          int32_t width, int32_t height,
+                                          int32_t stride);
+int32_t cairo_format_stride_for_width(int32_t format, int32_t width);
+int32_t cairo_surface_set_user_data(void *surface, const void *key,
+                                    void *user_data, void (*destroy)(void *));
+void cairo_surface_destroy(void *surface);
+int32_t cairo_surface_status(void *surface);
 void cairo_surface_flush(void *surface);
+void cairo_surface_mark_dirty(void *surface);
 int32_t cairo_image_surface_get_width(void *surface);
 int32_t cairo_image_surface_get_height(void *surface);
 int32_t cairo_image_surface_get_stride(void *surface);
@@ -195,9 +212,55 @@ MOONBIT_FFI_EXPORT void *mbt_cairo_image_surface_create(int32_t fmt, int32_t w,
   return linux_wrap_boxed(s, cairo_gobject_surface_get_type(), NULL, NULL, 1);
 }
 
+static const int mbt_cairo_data_key = 0;
+
+MOONBIT_FFI_EXPORT void *mbt_cairo_image_surface_create_for_data(
+    moonbit_bytes_t data, int32_t fmt, int32_t w, int32_t h, int32_t has_stride,
+    int32_t stride) {
+  if (data == NULL || w <= 0 || h <= 0) {
+    return linux_null_boxed();
+  }
+  int32_t min_stride = cairo_format_stride_for_width(fmt, w);
+  if (min_stride <= 0) {
+    return linux_null_boxed();
+  }
+  int32_t eff_stride = has_stride ? stride : min_stride;
+  if (eff_stride < min_stride || (size_t)eff_stride > SIZE_MAX / (size_t)h) {
+    return linux_null_boxed();
+  }
+  size_t required = (size_t)eff_stride * (size_t)h;
+  const void *src = linux_bytes_ptr(data);
+  size_t src_len = linux_bytes_len(data);
+  if (src == NULL || src_len < required) {
+    return linux_null_boxed();
+  }
+  unsigned char *buf = (unsigned char *)malloc(required);
+  if (buf == NULL) {
+    return linux_null_boxed();
+  }
+  memcpy(buf, src, required);
+  void *s = cairo_image_surface_create_for_data(buf, fmt, w, h, eff_stride);
+  if (s == NULL) {
+    free(buf);
+    return linux_null_boxed();
+  }
+  if (cairo_surface_status(s) != 0 ||
+      cairo_surface_set_user_data(s, &mbt_cairo_data_key, buf, free) != 0) {
+    cairo_surface_destroy(s);
+    free(buf);
+    return linux_null_boxed();
+  }
+  return linux_wrap_boxed(s, cairo_gobject_surface_get_type(), NULL, NULL, 1);
+}
+
 MOONBIT_FFI_EXPORT void mbt_cairo_surface_flush(void *s_h) {
   void *s = linux_unwrap_boxed(s_h);
   if (s != NULL) { cairo_surface_flush(s); }
+}
+
+MOONBIT_FFI_EXPORT void mbt_cairo_surface_mark_dirty(void *s_h) {
+  void *s = linux_unwrap_boxed(s_h);
+  if (s != NULL) { cairo_surface_mark_dirty(s); }
 }
 
 MOONBIT_FFI_EXPORT int32_t mbt_cairo_image_surface_get_width(void *s_h) {
@@ -222,10 +285,14 @@ MOONBIT_FFI_EXPORT moonbit_bytes_t mbt_cairo_image_surface_data_bytes(void *s_h)
   int32_t h = cairo_image_surface_get_height(s);
   int32_t stride = cairo_image_surface_get_stride(s);
   unsigned char *data = cairo_image_surface_get_data(s);
-  if (data == NULL || h <= 0 || stride <= 0) {
+  if (data == NULL || stride <= 0 || h <= 0 ||
+      (size_t)stride > SIZE_MAX / (size_t)h) {
     return moonbit_make_bytes(0, 0);
   }
   size_t total = (size_t)h * (size_t)stride;
+  if (total > (size_t)INT32_MAX) {
+    return moonbit_make_bytes(0, 0);
+  }
   moonbit_bytes_t out = moonbit_make_bytes((int32_t)total, 0);
   memcpy(out, data, total);
   return out;
@@ -239,11 +306,42 @@ MOONBIT_FFI_EXPORT int32_t mbt_cairo_image_surface_copy_pixels_to(
   int32_t h = cairo_image_surface_get_height(s);
   int32_t stride = cairo_image_surface_get_stride(s);
   unsigned char *data = cairo_image_surface_get_data(s);
-  if (data == NULL || h <= 0 || stride <= 0) { return 0; }
-  int32_t total = h * stride;
-  int32_t n = total < dst_len ? total : dst_len;
-  memcpy(dst_ptr, data, (size_t)n);
-  return n;
+  if (data == NULL || stride <= 0 || h <= 0 ||
+      (size_t)stride > SIZE_MAX / (size_t)h) {
+    return 0;
+  }
+  size_t total = (size_t)h * (size_t)stride;
+  size_t n = total < (size_t)dst_len ? total : (size_t)dst_len;
+  if (n > (size_t)INT32_MAX) {
+    n = (size_t)INT32_MAX;
+  }
+  memcpy(dst_ptr, data, n);
+  return (int32_t)n;
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_cairo_image_surface_write_pixels(
+    void *s_h, moonbit_bytes_t pixels) {
+  void *s = linux_unwrap_boxed(s_h);
+  if (s == NULL || pixels == NULL) { return 0; }
+  const void *src = linux_bytes_ptr(pixels);
+  size_t src_len = linux_bytes_len(pixels);
+  if (src == NULL || src_len == 0) { return 0; }
+  cairo_surface_flush(s);
+  int32_t h = cairo_image_surface_get_height(s);
+  int32_t stride = cairo_image_surface_get_stride(s);
+  unsigned char *data = cairo_image_surface_get_data(s);
+  if (data == NULL || stride <= 0 || h <= 0 ||
+      (size_t)stride > SIZE_MAX / (size_t)h) {
+    return 0;
+  }
+  size_t total = (size_t)h * (size_t)stride;
+  size_t n = src_len < total ? src_len : total;
+  if (n > (size_t)INT32_MAX) {
+    n = (size_t)INT32_MAX;
+  }
+  memcpy(data, src, n);
+  cairo_surface_mark_dirty(s);
+  return (int32_t)n;
 }
 
 MOONBIT_FFI_EXPORT int32_t mbt_cairo_surface_write_to_png(void *s_h,
@@ -252,6 +350,7 @@ MOONBIT_FFI_EXPORT int32_t mbt_cairo_surface_write_to_png(void *s_h,
   char *u = linux_string_to_utf8(path);
   int32_t st = 3;
   if (s != NULL && u != NULL) {
+    LINUX_GIL_RELEASE_SCOPE;
     st = cairo_surface_write_to_png(s, u);
   }
   free(u);

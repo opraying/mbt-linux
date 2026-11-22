@@ -71,7 +71,8 @@ MOONBIT_FFI_EXPORT moonbit_bytes_t mbt_gio_file_load_contents_finish(
     ok = g_file_load_contents_finish(file, res, &contents, &length, NULL, &gerr);
   }
   linux_stash_gerror(gerr);
-  if (!ok || contents == NULL) {
+  if (!ok || contents == NULL || length > (size_t)INT32_MAX) {
+    g_free(contents);
     return moonbit_make_bytes_raw(0);
   }
   moonbit_bytes_t out = moonbit_make_bytes_raw((int32_t)length);
@@ -102,11 +103,13 @@ MOONBIT_FFI_EXPORT int64_t mbt_gio_input_stream_read_into(
   void *cancel = linux_unwrap_gobject(cancel_h);
   void *gerr = NULL;
   int64_t n;
+  moonbit_incref(buf_arr);
   {
     LINUX_GIL_RELEASE_SCOPE;
     n = g_input_stream_read(stream, (char *)ptr + offset, count, cancel,
                             &gerr);
   }
+  moonbit_decref(buf_arr);
   linux_stash_gerror(gerr);
   return n;
 }

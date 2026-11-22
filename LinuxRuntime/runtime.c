@@ -511,13 +511,15 @@ static void linux_boxed_finalize(void *p) {
   linux_boxed_t *b = (linux_boxed_t *)p;
   if (b->ptr != NULL) {
     void *x = b->ptr;
+    size_t gt = b->gtype;
+    void *free_fn = b->free_fn;
     b->ptr = NULL;
     atomic_fetch_sub(&linux_live_boxed_n, 1);
     LINUX_GIL_RELEASE_SCOPE;
-    if (b->free_fn != NULL) {
-      ((void (*)(void *))b->free_fn)(x);
-    } else if (b->gtype != 0) {
-      g_boxed_free(b->gtype, x);
+    if (free_fn != NULL) {
+      ((void (*)(void *))free_fn)(x);
+    } else if (gt != 0) {
+      g_boxed_free(gt, x);
     }
   }
 }
@@ -3033,8 +3035,9 @@ MOONBIT_FFI_EXPORT int32_t linux_async_stream_push_i64(void *wrapped,
   if (h == NULL || h->box == NULL) {
     return -1;
   }
+  linux_async_stream_box_t *box = h->box;
   LINUX_GIL_RELEASE_SCOPE;
-  return linux_async_stream_push_i64_raw(h->box, val);
+  return linux_async_stream_push_i64_raw(box, val);
 }
 
 MOONBIT_FFI_EXPORT int32_t linux_async_stream_push_gobject(void *wrapped,
@@ -3043,9 +3046,10 @@ MOONBIT_FFI_EXPORT int32_t linux_async_stream_push_gobject(void *wrapped,
   if (h == NULL || h->box == NULL) {
     return -1;
   }
+  linux_async_stream_box_t *box = h->box;
   void *obj = linux_unwrap_gobject(obj_h);
   LINUX_GIL_RELEASE_SCOPE;
-  return linux_async_stream_push_gobject_raw(h->box, obj);
+  return linux_async_stream_push_gobject_raw(box, obj);
 }
 
 MOONBIT_FFI_EXPORT void linux_async_stream_close(void *wrapped) {
@@ -3053,8 +3057,9 @@ MOONBIT_FFI_EXPORT void linux_async_stream_close(void *wrapped) {
   if (h == NULL || h->box == NULL) {
     return;
   }
+  linux_async_stream_box_t *box = h->box;
   LINUX_GIL_RELEASE_SCOPE;
-  linux_async_stream_close_raw(h->box);
+  linux_async_stream_close_raw(box);
 }
 
 MOONBIT_FFI_EXPORT int32_t linux_async_stream_has_pending(void *wrapped) {

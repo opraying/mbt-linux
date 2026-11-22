@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Zero-Docker Linux archiver wrapper backed by `zig ar`.
+set -euo pipefail
+
+find_zig() {
+  if [[ -n "${ZIG:-}" && -x "${ZIG}" ]]; then
+    echo "${ZIG}"
+    return 0
+  fi
+  if command -v zig >/dev/null 2>&1; then
+    command -v zig
+    return 0
+  fi
+  local found="" cand
+  for cand in /nix/store/*zig*/bin/zig; do
+    if [[ -x "${cand}" ]]; then
+      found="${cand}"
+    fi
+  done
+  if [[ -n "${found}" ]]; then
+    echo "${found}"
+    return 0
+  fi
+  echo "linux-ar: error: zig not found (set ZIG or add zig to PATH)" >&2
+  return 1
+}
+
+ZIG_BIN="$(find_zig)"
+exec "${ZIG_BIN}" ar "$@"

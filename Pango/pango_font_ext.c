@@ -17,6 +17,8 @@
 #include <string.h>
 #include <unistd.h>
 
+_Static_assert(sizeof(void *) == 8 && sizeof(size_t) == 8, "LP64 required");
+
 int32_t linux_gil_release(void);
 void linux_gil_restore_ptr(int32_t *token);
 #define LINUX_GIL_RELEASE_SCOPE                                                \
@@ -84,14 +86,27 @@ typedef struct {
 } mbt_pango_glyph_item_t;
 
 typedef struct {
-  int32_t offset;
-  int32_t length;
-  int32_t num_chars;
-  /* PangoAnalysis begins at offset 16 on LP64, with font as its 3rd pointer?
-   * Wait: PangoAnalysis is { shape_engine*, lang_engine*, PangoFont* font, ... }
-   * Actually probe showed off_analysis_font == 16 (first field of PangoAnalysis). */
-  void *font;
+  int32_t offset;      /* 0 */
+  int32_t length;      /* 4 */
+  int32_t num_chars;   /* 8 (+ 4 pad) */
+  void *shape_engine;  /* 16: PangoAnalysis.shape_engine */
+  void *lang_engine;   /* 24: PangoAnalysis.lang_engine */
+  void *font;          /* 32: PangoAnalysis.font */
 } mbt_pango_item_t;
+
+_Static_assert(offsetof(mbt_gslist_t, next) == 8, "GSList.next LP64");
+_Static_assert(sizeof(mbt_pango_glyph_info_t) == 20, "PangoGlyphInfo sizeof");
+_Static_assert(offsetof(mbt_pango_glyph_info_t, attr) == 16,
+               "PangoGlyphInfo.attr LP64");
+_Static_assert(offsetof(mbt_pango_glyph_string_t, glyphs) == 8 &&
+                   offsetof(mbt_pango_glyph_string_t, log_clusters) == 16,
+               "PangoGlyphString LP64");
+_Static_assert(offsetof(mbt_pango_layout_line_t, runs) == 16,
+               "PangoLayoutLine.runs LP64");
+_Static_assert(offsetof(mbt_pango_glyph_item_t, glyphs) == 8,
+               "PangoGlyphItem.glyphs LP64");
+_Static_assert(offsetof(mbt_pango_item_t, font) == 32,
+               "PangoItem.analysis.font LP64");
 
 /* Lazy symbol lookup via RTLD_DEFAULT + dlopen fallbacks. */
 static pthread_mutex_t mbt_pango_ext_mu = PTHREAD_MUTEX_INITIALIZER;
@@ -356,6 +371,7 @@ MOONBIT_FFI_EXPORT int32_t mbt_pango_register_app_font_bytes(
     return 0;
   }
   int32_t ok = 0;
+  moonbit_incref(data);
   {
     LINUX_GIL_RELEASE_SCOPE;
     int fd = mkstemp(tmpl);
@@ -384,6 +400,7 @@ MOONBIT_FFI_EXPORT int32_t mbt_pango_register_app_font_bytes(
       }
     }
   }
+  moonbit_decref(data);
   return ok;
 }
 

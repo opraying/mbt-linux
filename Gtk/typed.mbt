@@ -26,8 +26,14 @@ pub fn run_app(
   app_id : String,
   on_activate~ : (Application) -> Unit,
   flags? : @Gio.ApplicationFlags = @Gio.ApplicationFlags::empty(),
+  non_unique? : Bool = false,
 ) -> Unit {
-  let app = Application::new(app_id, flags~)
+  let eff_flags = if non_unique {
+    flags | @Gio.ApplicationFlags::non_unique()
+  } else {
+    flags
+  }
+  let app = Application::new(app_id, flags=eff_flags)
   let sub = app.on_activate(on_activate)
   let rc = app.run()
   sub.cancel()
@@ -44,8 +50,14 @@ pub fn run_app_async(
   app_id : String,
   on_activate : async (Application, @LinuxRuntime.AsyncScope) -> Unit,
   flags? : @Gio.ApplicationFlags = @Gio.ApplicationFlags::empty(),
+  non_unique? : Bool = false,
 ) -> Unit {
-  Application::new(app_id, flags~).run_async(on_activate)
+  let eff_flags = if non_unique {
+    flags | @Gio.ApplicationFlags::non_unique()
+  } else {
+    flags
+  }
+  Application::new(app_id, flags=eff_flags).run_async(on_activate)
 }
 
 ///|
@@ -148,6 +160,19 @@ pub fn PasswordEntry::on_changed(
 }
 
 ///|
+/// Set the maximum character length on `self`'s internal editable `Text` delegate.
+pub fn PasswordEntry::set_max_length(self : PasswordEntry, max : Int) -> Unit {
+  match self.delegate() {
+    Some(del) =>
+      match Text::cast(del) {
+        Some(text) => text.set_max_length(max)
+        None => ()
+      }
+    None => ()
+  }
+}
+
+///|
 /// `"state-set"` on a `Switch`: return `true` to stop the default handler.
 pub fn Switch::on_state_set(
   self : Switch,
@@ -181,6 +206,170 @@ pub fn SpinButton::on_value_changed(
   f : (SpinButton) -> Unit,
 ) -> @LinuxRuntime.Subscription {
   self.connect_value_changed(f).to_subscription(self)
+}
+
+///|
+fn[C : IsEventController] widget_controller_subscription(
+  widget : Widget,
+  ctrl : C,
+  sid : @LinuxRuntime.SignalHandlerId,
+) -> @LinuxRuntime.Subscription {
+  widget.add_controller(ctrl)
+  let weak_widget = @LinuxRuntime.WeakRef::new(widget.as_gobject())
+  let weak_ctrl = @LinuxRuntime.WeakRef::new(
+    @LinuxRuntime.IsGObject::as_gobject(ctrl),
+  )
+  @LinuxRuntime.Subscription::new(
+    fn() {
+      match weak_ctrl.get() {
+        Some(ch) => {
+          if @LinuxRuntime.is_connected(ch, sid) {
+            @LinuxRuntime.disconnect(ch, sid)
+          }
+          match weak_widget.get() {
+            Some(wh) =>
+              Widget::from_gobject(wh).remove_controller(
+                EventController::from_gobject(ch),
+              )
+            None => ()
+          }
+        }
+        None => ()
+      }
+    },
+    is_active=fn() {
+      match (weak_widget.get(), weak_ctrl.get()) {
+        (Some(_), Some(ch)) => @LinuxRuntime.is_connected(ch, sid)
+        _ => false
+      }
+    },
+  )
+}
+
+///|
+/// Attach an `EventControllerKey` listening to `"key-pressed"` on `self`.
+/// `cancel()` disconnects the handler and removes the controller from `self`.
+pub fn Widget::on_key_pressed(
+  self : Widget,
+  handler : (UInt, UInt, @Gdk.ModifierType) -> Bool,
+) -> @LinuxRuntime.Subscription {
+  let ctrl = EventControllerKey::new()
+  let sid = ctrl.connect_key_pressed(fn(_c, keyval, keycode, state) {
+    handler(keyval, keycode, state)
+  })
+  widget_controller_subscription(self, ctrl, sid)
+}
+
+///|
+/// Attach an `EventControllerKey` listening to `"key-released"` on `self`.
+/// `cancel()` disconnects the handler and removes the controller from `self`.
+pub fn Widget::on_key_released(
+  self : Widget,
+  handler : (UInt, UInt, @Gdk.ModifierType) -> Unit,
+) -> @LinuxRuntime.Subscription {
+  let ctrl = EventControllerKey::new()
+  let sid = ctrl.connect_key_released(fn(_c, keyval, keycode, state) {
+    handler(keyval, keycode, state)
+  })
+  widget_controller_subscription(self, ctrl, sid)
+}
+
+///|
+/// Attach an `EventControllerMotion` listening to `"motion"` on `self`.
+/// `cancel()` disconnects the handler and removes the controller from `self`.
+pub fn Widget::on_pointer_motion(
+  self : Widget,
+  handler : (Double, Double) -> Unit,
+) -> @LinuxRuntime.Subscription {
+  let ctrl = EventControllerMotion::new()
+  let sid = ctrl.connect_motion(fn(_c, x, y) { handler(x, y) })
+  widget_controller_subscription(self, ctrl, sid)
+}
+
+///|
+/// Attach an `EventControllerMotion` listening to `"enter"` on `self`.
+/// `cancel()` disconnects the handler and removes the controller from `self`.
+pub fn Widget::on_pointer_enter(
+  self : Widget,
+  handler : (Double, Double) -> Unit,
+) -> @LinuxRuntime.Subscription {
+  let ctrl = EventControllerMotion::new()
+  let sid = ctrl.connect_enter(fn(_c, x, y) { handler(x, y) })
+  widget_controller_subscription(self, ctrl, sid)
+}
+
+///|
+/// Attach an `EventControllerMotion` listening to `"leave"` on `self`.
+/// `cancel()` disconnects the handler and removes the controller from `self`.
+pub fn Widget::on_pointer_leave(
+  self : Widget,
+  handler : () -> Unit,
+) -> @LinuxRuntime.Subscription {
+  let ctrl = EventControllerMotion::new()
+  let sid = ctrl.connect_leave(fn(_c) { handler() })
+  widget_controller_subscription(self, ctrl, sid)
+}
+
+///|
+/// Attach an `EventControllerScroll` listening to `"scroll"` on `self`.
+/// `cancel()` disconnects the handler and removes the controller from `self`.
+pub fn Widget::on_scroll(
+  self : Widget,
+  flags? : EventControllerScrollFlags = EventControllerScrollFlags::both_axes(),
+  handler : (Double, Double) -> Bool,
+) -> @LinuxRuntime.Subscription {
+  let ctrl = EventControllerScroll::new(flags)
+  let sid = ctrl.connect_scroll(fn(_c, dx, dy) { handler(dx, dy) })
+  widget_controller_subscription(self, ctrl, sid)
+}
+
+///|
+/// Attach a `GestureClick` listening to `"pressed"` on `self`.
+/// `cancel()` disconnects the handler and removes the controller from `self`.
+pub fn Widget::on_click_gesture(
+  self : Widget,
+  button? : UInt = 1U,
+  handler : (Int, Double, Double) -> Unit,
+) -> @LinuxRuntime.Subscription {
+  let ctrl = GestureClick::new()
+  ctrl.set_button(button)
+  let sid = ctrl.connect_pressed(fn(_g, n_press, x, y) {
+    handler(n_press, x, y)
+  })
+  widget_controller_subscription(self, ctrl, sid)
+}
+
+///|
+/// Register a frame tick callback (`Widget::add_tick_callback`) on `self`.
+/// `cancel()` removes the tick callback (idempotently).
+pub fn Widget::on_tick(
+  self : Widget,
+  handler : (Widget, @Gdk.FrameClock) -> Bool,
+) -> @LinuxRuntime.Subscription {
+  let alive : Ref[Bool] = { val: true }
+  let id = self.add_tick_callback(fn(w, fc) {
+    if !alive.val {
+      return false
+    }
+    let cont = handler(w, fc)
+    if !cont {
+      alive.val = false
+    }
+    cont
+  })
+  let weak_widget = @LinuxRuntime.WeakRef::new(self.as_gobject())
+  @LinuxRuntime.Subscription::new(
+    fn() {
+      if alive.val {
+        alive.val = false
+        match weak_widget.get() {
+          Some(wh) => Widget::from_gobject(wh).remove_tick_callback(id)
+          None => ()
+        }
+      }
+    },
+    is_active=fn() { alive.val && weak_widget.get() is Some(_) },
+  )
 }
 
 ///|
@@ -1034,4 +1223,17 @@ pub fn Accessible::update_relation(
   for pair in updates {
     @LinuxRuntime.keep_alive_boxed(pair.1.as_boxed())
   }
+}
+
+///|
+/// Set `GTK_ACCESSIBLE_PROPERTY_LABEL` on any `IsAccessible` widget or object.
+pub fn[T : IsAccessible] Accessible::set_accessibility_label(
+  self : T,
+  label : String,
+) -> Unit {
+  self
+  .as_gtk_accessible()
+  .update_property([
+    (AccessibleProperty::Label, @GObject.Value::from_string(Some(label))),
+  ])
 }

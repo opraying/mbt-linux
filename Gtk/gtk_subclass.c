@@ -19,6 +19,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+_Static_assert(sizeof(void *) == 8 && sizeof(size_t) == 8, "LP64 required");
+
 int32_t linux_gil_enter(void);
 void linux_gil_exit_ptr(int32_t *acquired);
 #define LINUX_GIL_HOLD_SCOPE                                                   \
@@ -51,6 +53,8 @@ void gtk_accessible_update_relation_value(void *self, int32_t n_relations,
 void *linux_unwrap_boxed(void *wrapped);
 
 typedef struct {
+  uint32_t installed_mask;
+
   void (*orig_map)(void *w);
   void (*orig_unmap)(void *w);
   void (*orig_realize)(void *w);
@@ -151,11 +155,97 @@ typedef int (*mbt_vf_contains_fn)(void *w, double x, double y);
 
 #define VF_SLOT(klass, off, fn_ty) (*(fn_ty *)((char *)(klass) + (off)))
 
+enum {
+  MBT_VF_MAP = 0,
+  MBT_VF_UNMAP = 1,
+  MBT_VF_REALIZE = 2,
+  MBT_VF_UNREALIZE = 3,
+  MBT_VF_SIZE_ALLOCATE = 4,
+  MBT_VF_MEASURE = 5,
+  MBT_VF_FOCUS = 6,
+  MBT_VF_SNAPSHOT = 7,
+  MBT_VF_CONTAINS = 8
+};
+
+#define MBT_GTK_VF_STACK_MAX 64
+
+typedef struct {
+  void *inst;
+  size_t active_gtype;
+  int32_t kind;
+} mbt_gtk_vf_frame_t;
+
+static _Thread_local mbt_gtk_vf_frame_t mbt_gtk_vf_stack[MBT_GTK_VF_STACK_MAX];
+static _Thread_local int32_t mbt_gtk_vf_depth = 0;
+
+size_t gtk_widget_get_type(void);
+
+static size_t mbt_gtk_vf_start_gtype(void *inst, int32_t kind) {
+  if (mbt_gtk_vf_depth > 0) {
+    const mbt_gtk_vf_frame_t *top = &mbt_gtk_vf_stack[mbt_gtk_vf_depth - 1];
+    if (top->inst == inst && top->kind == kind) {
+      return g_type_parent(top->active_gtype);
+    }
+  }
+  void *klass = *(void **)inst;
+  return klass != NULL ? *(size_t *)klass : 0;
+}
+
+static mbt_gtk_widget_vfuncs_t *find_widget_vfunc(void *inst, int32_t kind,
+                                                  size_t *out_gt) {
+  if (inst == NULL) {
+    return NULL;
+  }
+  uint32_t q = mbt_gtk_vf_quark();
+  if (q == 0) {
+    return NULL;
+  }
+  size_t widget_gt = gtk_widget_get_type();
+  size_t gt = mbt_gtk_vf_start_gtype(inst, kind);
+  uint32_t bit = 1u << (unsigned)kind;
+  while (gt != 0) {
+    mbt_gtk_widget_vfuncs_t *vf =
+        (mbt_gtk_widget_vfuncs_t *)g_type_get_qdata(gt, q);
+    if (vf != NULL && (vf->installed_mask & bit) != 0) {
+      if (out_gt != NULL) {
+        *out_gt = gt;
+      }
+      return vf;
+    }
+    if (gt == widget_gt) {
+      break;
+    }
+    gt = g_type_parent(gt);
+  }
+  return NULL;
+}
+
+static inline int mbt_gtk_vf_push(void *inst, size_t gt, int32_t kind) {
+  if (gt == 0 || mbt_gtk_vf_depth >= MBT_GTK_VF_STACK_MAX) {
+    return 0;
+  }
+  mbt_gtk_vf_stack[mbt_gtk_vf_depth].inst = inst;
+  mbt_gtk_vf_stack[mbt_gtk_vf_depth].active_gtype = gt;
+  mbt_gtk_vf_stack[mbt_gtk_vf_depth].kind = kind;
+  mbt_gtk_vf_depth++;
+  return 1;
+}
+
+static inline void mbt_gtk_vf_pop(int pushed) {
+  if (pushed && mbt_gtk_vf_depth > 0) {
+    mbt_gtk_vf_depth--;
+  }
+}
+
 static void mbt_gtk_vf_map(void *w) {
-  mbt_gtk_widget_vfuncs_t *vf =
-      (mbt_gtk_widget_vfuncs_t *)find_type_qdata(w, mbt_gtk_vf_quark());
+  size_t active_gt = 0;
+  mbt_gtk_widget_vfuncs_t *vf = find_widget_vfunc(w, MBT_VF_MAP, &active_gt);
   if (vf != NULL && vf->orig_map != NULL) {
-    vf->orig_map(w);
+    int pushed = mbt_gtk_vf_push(w, active_gt, MBT_VF_MAP);
+    if (pushed || vf->orig_map != mbt_gtk_vf_map) {
+      vf->orig_map(w);
+    }
+    mbt_gtk_vf_pop(pushed);
   }
   if (vf != NULL && vf->cb_map != NULL && vf->cb_map->closure != NULL) {
     LINUX_GIL_HOLD_SCOPE;
@@ -167,8 +257,8 @@ static void mbt_gtk_vf_map(void *w) {
 }
 
 static void mbt_gtk_vf_unmap(void *w) {
-  mbt_gtk_widget_vfuncs_t *vf =
-      (mbt_gtk_widget_vfuncs_t *)find_type_qdata(w, mbt_gtk_vf_quark());
+  size_t active_gt = 0;
+  mbt_gtk_widget_vfuncs_t *vf = find_widget_vfunc(w, MBT_VF_UNMAP, &active_gt);
   if (vf != NULL && vf->cb_unmap != NULL && vf->cb_unmap->closure != NULL) {
     LINUX_GIL_HOLD_SCOPE;
     void *obj = linux_wrap_gobject_none(w);
@@ -178,15 +268,24 @@ static void mbt_gtk_vf_unmap(void *w) {
     moonbit_decref(vf->cb_unmap->closure);
   }
   if (vf != NULL && vf->orig_unmap != NULL) {
-    vf->orig_unmap(w);
+    int pushed = mbt_gtk_vf_push(w, active_gt, MBT_VF_UNMAP);
+    if (pushed || vf->orig_unmap != mbt_gtk_vf_unmap) {
+      vf->orig_unmap(w);
+    }
+    mbt_gtk_vf_pop(pushed);
   }
 }
 
 static void mbt_gtk_vf_realize(void *w) {
+  size_t active_gt = 0;
   mbt_gtk_widget_vfuncs_t *vf =
-      (mbt_gtk_widget_vfuncs_t *)find_type_qdata(w, mbt_gtk_vf_quark());
+      find_widget_vfunc(w, MBT_VF_REALIZE, &active_gt);
   if (vf != NULL && vf->orig_realize != NULL) {
-    vf->orig_realize(w);
+    int pushed = mbt_gtk_vf_push(w, active_gt, MBT_VF_REALIZE);
+    if (pushed || vf->orig_realize != mbt_gtk_vf_realize) {
+      vf->orig_realize(w);
+    }
+    mbt_gtk_vf_pop(pushed);
   }
   if (vf != NULL && vf->cb_realize != NULL &&
       vf->cb_realize->closure != NULL) {
@@ -200,8 +299,9 @@ static void mbt_gtk_vf_realize(void *w) {
 }
 
 static void mbt_gtk_vf_unrealize(void *w) {
+  size_t active_gt = 0;
   mbt_gtk_widget_vfuncs_t *vf =
-      (mbt_gtk_widget_vfuncs_t *)find_type_qdata(w, mbt_gtk_vf_quark());
+      find_widget_vfunc(w, MBT_VF_UNREALIZE, &active_gt);
   if (vf != NULL && vf->cb_unrealize != NULL &&
       vf->cb_unrealize->closure != NULL) {
     LINUX_GIL_HOLD_SCOPE;
@@ -212,14 +312,19 @@ static void mbt_gtk_vf_unrealize(void *w) {
     moonbit_decref(vf->cb_unrealize->closure);
   }
   if (vf != NULL && vf->orig_unrealize != NULL) {
-    vf->orig_unrealize(w);
+    int pushed = mbt_gtk_vf_push(w, active_gt, MBT_VF_UNREALIZE);
+    if (pushed || vf->orig_unrealize != mbt_gtk_vf_unrealize) {
+      vf->orig_unrealize(w);
+    }
+    mbt_gtk_vf_pop(pushed);
   }
 }
 
 static void mbt_gtk_vf_size_allocate(void *w, int width, int height,
                                      int baseline) {
+  size_t active_gt = 0;
   mbt_gtk_widget_vfuncs_t *vf =
-      (mbt_gtk_widget_vfuncs_t *)find_type_qdata(w, mbt_gtk_vf_quark());
+      find_widget_vfunc(w, MBT_VF_SIZE_ALLOCATE, &active_gt);
   if (vf != NULL && vf->cb_size_allocate != NULL &&
       vf->cb_size_allocate->closure != NULL) {
     LINUX_GIL_HOLD_SCOPE;
@@ -231,7 +336,11 @@ static void mbt_gtk_vf_size_allocate(void *w, int width, int height,
                                        (int32_t)baseline);
     moonbit_decref(vf->cb_size_allocate->closure);
   } else if (vf != NULL && vf->orig_size_allocate != NULL) {
-    vf->orig_size_allocate(w, width, height, baseline);
+    int pushed = mbt_gtk_vf_push(w, active_gt, MBT_VF_SIZE_ALLOCATE);
+    if (pushed || vf->orig_size_allocate != mbt_gtk_vf_size_allocate) {
+      vf->orig_size_allocate(w, width, height, baseline);
+    }
+    mbt_gtk_vf_pop(pushed);
   }
 }
 
@@ -249,8 +358,9 @@ MOONBIT_FFI_EXPORT void mbt_gtk_measure_write(uint64_t out4_addr,
 
 static void mbt_gtk_vf_measure(void *w, int orient, int for_size, int *min_out,
                                int *nat_out, int *min_b_out, int *nat_b_out) {
+  size_t active_gt = 0;
   mbt_gtk_widget_vfuncs_t *vf =
-      (mbt_gtk_widget_vfuncs_t *)find_type_qdata(w, mbt_gtk_vf_quark());
+      find_widget_vfunc(w, MBT_VF_MEASURE, &active_gt);
   if (vf != NULL && vf->cb_measure != NULL &&
       vf->cb_measure->closure != NULL) {
     LINUX_GIL_HOLD_SCOPE;
@@ -267,14 +377,18 @@ static void mbt_gtk_vf_measure(void *w, int orient, int for_size, int *min_out,
     if (min_b_out != NULL) *min_b_out = (int)out4[2];
     if (nat_b_out != NULL) *nat_b_out = (int)out4[3];
   } else if (vf != NULL && vf->orig_measure != NULL) {
-    vf->orig_measure(w, orient, for_size, min_out, nat_out, min_b_out,
-                     nat_b_out);
+    int pushed = mbt_gtk_vf_push(w, active_gt, MBT_VF_MEASURE);
+    if (pushed || vf->orig_measure != mbt_gtk_vf_measure) {
+      vf->orig_measure(w, orient, for_size, min_out, nat_out, min_b_out,
+                       nat_b_out);
+    }
+    mbt_gtk_vf_pop(pushed);
   }
 }
 
 static int mbt_gtk_vf_focus(void *w, int dir) {
-  mbt_gtk_widget_vfuncs_t *vf =
-      (mbt_gtk_widget_vfuncs_t *)find_type_qdata(w, mbt_gtk_vf_quark());
+  size_t active_gt = 0;
+  mbt_gtk_widget_vfuncs_t *vf = find_widget_vfunc(w, MBT_VF_FOCUS, &active_gt);
   if (vf != NULL && vf->cb_focus != NULL && vf->cb_focus->closure != NULL) {
     LINUX_GIL_HOLD_SCOPE;
     void *obj = linux_wrap_gobject_none(w);
@@ -284,12 +398,21 @@ static int mbt_gtk_vf_focus(void *w, int dir) {
     moonbit_decref(vf->cb_focus->closure);
     return r ? 1 : 0;
   }
-  return (vf != NULL && vf->orig_focus != NULL) ? vf->orig_focus(w, dir) : 0;
+  if (vf != NULL && vf->orig_focus != NULL) {
+    int pushed = mbt_gtk_vf_push(w, active_gt, MBT_VF_FOCUS);
+    int r = (pushed || vf->orig_focus != mbt_gtk_vf_focus)
+                ? vf->orig_focus(w, dir)
+                : 0;
+    mbt_gtk_vf_pop(pushed);
+    return r;
+  }
+  return 0;
 }
 
 static void mbt_gtk_vf_snapshot(void *w, void *snap) {
+  size_t active_gt = 0;
   mbt_gtk_widget_vfuncs_t *vf =
-      (mbt_gtk_widget_vfuncs_t *)find_type_qdata(w, mbt_gtk_vf_quark());
+      find_widget_vfunc(w, MBT_VF_SNAPSHOT, &active_gt);
   if (vf != NULL && vf->cb_snapshot != NULL &&
       vf->cb_snapshot->closure != NULL) {
     LINUX_GIL_HOLD_SCOPE;
@@ -300,13 +423,18 @@ static void mbt_gtk_vf_snapshot(void *w, void *snap) {
         vf->cb_snapshot->closure, obj, wsnap);
     moonbit_decref(vf->cb_snapshot->closure);
   } else if (vf != NULL && vf->orig_snapshot != NULL) {
-    vf->orig_snapshot(w, snap);
+    int pushed = mbt_gtk_vf_push(w, active_gt, MBT_VF_SNAPSHOT);
+    if (pushed || vf->orig_snapshot != mbt_gtk_vf_snapshot) {
+      vf->orig_snapshot(w, snap);
+    }
+    mbt_gtk_vf_pop(pushed);
   }
 }
 
 static int mbt_gtk_vf_contains(void *w, double x, double y) {
+  size_t active_gt = 0;
   mbt_gtk_widget_vfuncs_t *vf =
-      (mbt_gtk_widget_vfuncs_t *)find_type_qdata(w, mbt_gtk_vf_quark());
+      find_widget_vfunc(w, MBT_VF_CONTAINS, &active_gt);
   if (vf != NULL && vf->cb_contains != NULL &&
       vf->cb_contains->closure != NULL) {
     LINUX_GIL_HOLD_SCOPE;
@@ -318,69 +446,86 @@ static int mbt_gtk_vf_contains(void *w, double x, double y) {
     moonbit_decref(vf->cb_contains->closure);
     return r ? 1 : 0;
   }
-  return (vf != NULL && vf->orig_contains != NULL) ? vf->orig_contains(w, x, y)
-                                                   : 0;
+  if (vf != NULL && vf->orig_contains != NULL) {
+    int pushed = mbt_gtk_vf_push(w, active_gt, MBT_VF_CONTAINS);
+    int r = (pushed || vf->orig_contains != mbt_gtk_vf_contains)
+                ? vf->orig_contains(w, x, y)
+                : 0;
+    mbt_gtk_vf_pop(pushed);
+    return r;
+  }
+  return 0;
 }
+
+#define INSTALL_VF_SLOT(slot_off, fn_ty, orig_field, cb_field, tramp, bit_idx) \
+  do {                                                                         \
+    if (vf->cb_field != NULL) {                                                \
+      linux_cb_destroy_notify(vf->cb_field);                                   \
+    }                                                                          \
+    fn_ty cur_ = VF_SLOT(klass, (slot_off), fn_ty);                            \
+    if (cur_ != (tramp)) {                                                     \
+      vf->orig_field = cur_;                                                   \
+    } else if (!(vf->installed_mask & (1u << (bit_idx)))) {                    \
+      vf->orig_field = cur_;                                                   \
+    }                                                                          \
+    vf->cb_field = cb;                                                         \
+    vf->installed_mask |= (1u << (bit_idx));                                   \
+    VF_SLOT(klass, (slot_off), fn_ty) = (tramp);                               \
+  } while (0)
 
 MOONBIT_FFI_EXPORT void mbt_gtk_widget_class_install_vfunc(
     uint64_t klass_addr, int32_t kind, void *invoke, void *closure) {
   void *klass = (void *)(uintptr_t)klass_addr;
-  if (klass == NULL) {
+  if (klass == NULL || invoke == NULL || closure == NULL) {
     return;
   }
   mbt_gtk_widget_vfuncs_t *vf = get_or_alloc_vfuncs(klass);
   linux_cb *cb = linux_cb_new(invoke, closure);
   switch (kind) {
-    case 0: /* map @ 152 */
-      vf->orig_map = VF_SLOT(klass, 152, mbt_vf_void_fn);
-      vf->cb_map = cb;
-      VF_SLOT(klass, 152, mbt_vf_void_fn) = mbt_gtk_vf_map;
+    case MBT_VF_MAP: /* map @ 152 */
+      INSTALL_VF_SLOT(152, mbt_vf_void_fn, orig_map, cb_map, mbt_gtk_vf_map,
+                      MBT_VF_MAP);
       break;
-    case 1: /* unmap @ 160 */
-      vf->orig_unmap = VF_SLOT(klass, 160, mbt_vf_void_fn);
-      vf->cb_unmap = cb;
-      VF_SLOT(klass, 160, mbt_vf_void_fn) = mbt_gtk_vf_unmap;
+    case MBT_VF_UNMAP: /* unmap @ 160 */
+      INSTALL_VF_SLOT(160, mbt_vf_void_fn, orig_unmap, cb_unmap,
+                      mbt_gtk_vf_unmap, MBT_VF_UNMAP);
       break;
-    case 2: /* realize @ 168 */
-      vf->orig_realize = VF_SLOT(klass, 168, mbt_vf_void_fn);
-      vf->cb_realize = cb;
-      VF_SLOT(klass, 168, mbt_vf_void_fn) = mbt_gtk_vf_realize;
+    case MBT_VF_REALIZE: /* realize @ 168 */
+      INSTALL_VF_SLOT(168, mbt_vf_void_fn, orig_realize, cb_realize,
+                      mbt_gtk_vf_realize, MBT_VF_REALIZE);
       break;
-    case 3: /* unrealize @ 176 */
-      vf->orig_unrealize = VF_SLOT(klass, 176, mbt_vf_void_fn);
-      vf->cb_unrealize = cb;
-      VF_SLOT(klass, 176, mbt_vf_void_fn) = mbt_gtk_vf_unrealize;
+    case MBT_VF_UNREALIZE: /* unrealize @ 176 */
+      INSTALL_VF_SLOT(176, mbt_vf_void_fn, orig_unrealize, cb_unrealize,
+                      mbt_gtk_vf_unrealize, MBT_VF_UNREALIZE);
       break;
-    case 4: /* size_allocate @ 200 */
-      vf->orig_size_allocate = VF_SLOT(klass, 200, mbt_vf_alloc_fn);
-      vf->cb_size_allocate = cb;
-      VF_SLOT(klass, 200, mbt_vf_alloc_fn) = mbt_gtk_vf_size_allocate;
+    case MBT_VF_SIZE_ALLOCATE: /* size_allocate @ 200 */
+      INSTALL_VF_SLOT(200, mbt_vf_alloc_fn, orig_size_allocate,
+                      cb_size_allocate, mbt_gtk_vf_size_allocate,
+                      MBT_VF_SIZE_ALLOCATE);
       break;
-    case 5: /* measure @ 232 */
-      vf->orig_measure = VF_SLOT(klass, 232, mbt_vf_measure_fn);
-      vf->cb_measure = cb;
-      VF_SLOT(klass, 232, mbt_vf_measure_fn) = mbt_gtk_vf_measure;
+    case MBT_VF_MEASURE: /* measure @ 232 */
+      INSTALL_VF_SLOT(232, mbt_vf_measure_fn, orig_measure, cb_measure,
+                      mbt_gtk_vf_measure, MBT_VF_MEASURE);
       break;
-    case 6: /* focus @ 256 */
-      vf->orig_focus = VF_SLOT(klass, 256, mbt_vf_focus_fn);
-      vf->cb_focus = cb;
-      VF_SLOT(klass, 256, mbt_vf_focus_fn) = mbt_gtk_vf_focus;
+    case MBT_VF_FOCUS: /* focus @ 256 */
+      INSTALL_VF_SLOT(256, mbt_vf_focus_fn, orig_focus, cb_focus,
+                      mbt_gtk_vf_focus, MBT_VF_FOCUS);
       break;
-    case 7: /* snapshot @ 320 */
-      vf->orig_snapshot = VF_SLOT(klass, 320, mbt_vf_snap_fn);
-      vf->cb_snapshot = cb;
-      VF_SLOT(klass, 320, mbt_vf_snap_fn) = mbt_gtk_vf_snapshot;
+    case MBT_VF_SNAPSHOT: /* snapshot @ 320 */
+      INSTALL_VF_SLOT(320, mbt_vf_snap_fn, orig_snapshot, cb_snapshot,
+                      mbt_gtk_vf_snapshot, MBT_VF_SNAPSHOT);
       break;
-    case 8: /* contains @ 328 */
-      vf->orig_contains = VF_SLOT(klass, 328, mbt_vf_contains_fn);
-      vf->cb_contains = cb;
-      VF_SLOT(klass, 328, mbt_vf_contains_fn) = mbt_gtk_vf_contains;
+    case MBT_VF_CONTAINS: /* contains @ 328 */
+      INSTALL_VF_SLOT(328, mbt_vf_contains_fn, orig_contains, cb_contains,
+                      mbt_gtk_vf_contains, MBT_VF_CONTAINS);
       break;
     default:
       linux_cb_destroy_notify(cb);
       break;
   }
 }
+
+#undef INSTALL_VF_SLOT
 
 MOONBIT_FFI_EXPORT void mbt_gtk_widget_class_install_void(uint64_t klass_addr,
                                                           int32_t kind,
@@ -436,14 +581,22 @@ static int mbt_gtk_acc_range_set_value(void *self, double val) {
 MOONBIT_FFI_EXPORT void mbt_gtk_accessible_range_iface_install(
     uint64_t iface_addr, void *invoke, void *closure) {
   void *iface = (void *)(uintptr_t)iface_addr;
-  if (iface == NULL) {
+  if (iface == NULL || invoke == NULL || closure == NULL) {
     return;
   }
   size_t inst_gt = ((const size_t *)iface)[1];
-  mbt_gtk_acc_range_vfuncs_t *vf = (mbt_gtk_acc_range_vfuncs_t *)calloc(
-      1, sizeof(mbt_gtk_acc_range_vfuncs_t));
+  uint32_t q = mbt_gtk_acc_quark();
+  mbt_gtk_acc_range_vfuncs_t *vf =
+      (mbt_gtk_acc_range_vfuncs_t *)g_type_get_qdata(inst_gt, q);
+  if (vf == NULL) {
+    vf = (mbt_gtk_acc_range_vfuncs_t *)calloc(
+        1, sizeof(mbt_gtk_acc_range_vfuncs_t));
+    g_type_set_qdata(inst_gt, q, vf);
+  }
+  if (vf->cb_set_current_value != NULL) {
+    linux_cb_destroy_notify(vf->cb_set_current_value);
+  }
   vf->cb_set_current_value = linux_cb_new(invoke, closure);
-  g_type_set_qdata(inst_gt, mbt_gtk_acc_quark(), vf);
   *(int (**)(void *, double))((char *)iface + 16) = mbt_gtk_acc_range_set_value;
 }
 
@@ -555,7 +708,7 @@ MOONBIT_FFI_EXPORT void mbt_gdk_paintable_iface_install(uint64_t iface_addr,
                                                         void *invoke,
                                                         void *closure) {
   void *iface = (void *)(uintptr_t)iface_addr;
-  if (iface == NULL) {
+  if (iface == NULL || invoke == NULL || closure == NULL) {
     return;
   }
   size_t inst_gt = ((const size_t *)iface)[1];
@@ -570,30 +723,48 @@ MOONBIT_FFI_EXPORT void mbt_gdk_paintable_iface_install(uint64_t iface_addr,
   linux_cb *cb = linux_cb_new(invoke, closure);
   switch (slot) {
     case 0:
+      if (vf->cb_snapshot != NULL) {
+        linux_cb_destroy_notify(vf->cb_snapshot);
+      }
       vf->cb_snapshot = cb;
       *(void (**)(void *, void *, double, double))((char *)iface + 16) =
           mbt_gdk_paint_snapshot;
       break;
     case 1:
+      if (vf->cb_get_current_image != NULL) {
+        linux_cb_destroy_notify(vf->cb_get_current_image);
+      }
       vf->cb_get_current_image = cb;
       *(void *(**)(void *))((char *)iface + 24) =
           mbt_gdk_paint_get_current_image;
       break;
     case 2:
+      if (vf->cb_get_flags != NULL) {
+        linux_cb_destroy_notify(vf->cb_get_flags);
+      }
       vf->cb_get_flags = cb;
       *(unsigned (**)(void *))((char *)iface + 32) = mbt_gdk_paint_get_flags;
       break;
     case 3:
+      if (vf->cb_get_intrinsic_width != NULL) {
+        linux_cb_destroy_notify(vf->cb_get_intrinsic_width);
+      }
       vf->cb_get_intrinsic_width = cb;
       *(int (**)(void *))((char *)iface + 40) =
           mbt_gdk_paint_get_intrinsic_width;
       break;
     case 4:
+      if (vf->cb_get_intrinsic_height != NULL) {
+        linux_cb_destroy_notify(vf->cb_get_intrinsic_height);
+      }
       vf->cb_get_intrinsic_height = cb;
       *(int (**)(void *))((char *)iface + 48) =
           mbt_gdk_paint_get_intrinsic_height;
       break;
     case 5:
+      if (vf->cb_get_intrinsic_aspect_ratio != NULL) {
+        linux_cb_destroy_notify(vf->cb_get_intrinsic_aspect_ratio);
+      }
       vf->cb_get_intrinsic_aspect_ratio = cb;
       *(double (**)(void *))((char *)iface + 56) =
           mbt_gdk_paint_get_intrinsic_aspect_ratio;

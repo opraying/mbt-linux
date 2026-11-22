@@ -625,3 +625,167 @@ test "gtk: LNX-01/02/03/05/11 custom WidgetSubclassBuilder vfuncs, Snapshot, Tex
   @LinuxRuntime.pump_glib_events_ms(0)
   assert_eq(@LinuxRuntime.live_closures(), before_cls)
 }
+
+///|
+test "gtk: 2-level Widget::custom_subclass (Parent -> Child) chaining and habit Subscriptions" {
+  assert_true(@Gtk.init_check())
+
+  // 1. 2-level Widget::custom_subclass (Parent <- Child)
+  let p_realize : Ref[Int] = { val: 0 }
+  let p_map : Ref[Int] = { val: 0 }
+  let p_unmap : Ref[Int] = { val: 0 }
+  let p_unrealize : Ref[Int] = { val: 0 }
+  let p_measure : Ref[Int] = { val: 0 }
+  let p_snapshot : Ref[Int] = { val: 0 }
+
+  let c_realize : Ref[Int] = { val: 0 }
+  let c_map : Ref[Int] = { val: 0 }
+  let c_unmap : Ref[Int] = { val: 0 }
+  let c_unrealize : Ref[Int] = { val: 0 }
+  let c_measure : Ref[Int] = { val: 0 }
+  let c_snapshot : Ref[Int] = { val: 0 }
+
+  let parent_gt = @Gtk.Widget::custom_subclass("MbtParentWidgetV2")
+    .realize(fn(_w) { p_realize.val += 1 })
+    .map(fn(_w) { p_map.val += 1 })
+    .unmap(fn(_w) { p_unmap.val += 1 })
+    .unrealize(fn(_w) { p_unrealize.val += 1 })
+    .measure(fn(_w, _o, _f) {
+      p_measure.val += 1
+      (20, 40, -1, -1)
+    })
+    .snapshot(fn(_w, _s) { p_snapshot.val += 1 })
+    .contains(fn(_w, x, y) { x >= 0.0 && y >= 0.0 })
+    .register()
+
+  let child_gt = @Gtk.Widget::custom_subclass("MbtChildWidgetV2", parent_type=parent_gt)
+    .realize(fn(_w) { c_realize.val += 1 })
+    .map(fn(_w) { c_map.val += 1 })
+    .unmap(fn(_w) { c_unmap.val += 1 })
+    .unrealize(fn(_w) { c_unrealize.val += 1 })
+    .measure(fn(_w, _o, _f) {
+      c_measure.val += 1
+      (30, 60, -1, -1)
+    })
+    .snapshot(fn(_w, s) {
+      c_snapshot.val += 1
+      let rc = @Graphene.Rect::new(x=0.0F, y=0.0F, width=10.0F, height=10.0F)
+      let col = @Gdk.RGBA::new(red=0.1F, green=0.8F, blue=0.3F, alpha=1.0F)
+      s.append_color(col, rc)
+    })
+    .register()
+
+  // Prime class_init for both types once before taking closure baseline.
+  ignore(@LinuxRuntime.new_object(parent_gt))
+  ignore(@LinuxRuntime.new_object(child_gt))
+  let before_cls = @LinuxRuntime.live_closures()
+
+  let child_contains_inherited : Ref[Bool] = { val: false }
+  let tick_count : Ref[Int] = { val: 0 }
+  let all_active_before_cancel : Ref[Bool] = { val: false }
+  let key_sub_active_after_cancel : Ref[Bool] = { val: true }
+  let ctrl_count_before_cancel : Ref[UInt] = { val: 0U }
+  let ctrl_count_after_cancel : Ref[UInt] = { val: 0U }
+
+  fn run_2level() -> Unit {
+    let app = @Gtk.Application::new("org.opraying.linux.subclass2")
+    app.run_async(fn(gapp, scope) {
+      let win = @Gtk.ApplicationWindow::new(gapp)
+      win.set_default_size(140, 100)
+      let cw = @Gtk.Widget::from_gobject(
+        @LinuxRuntime.new_object(child_gt).unwrap(),
+      )
+
+      // Attach all Widget habit Subscriptions and test idempotent cancel()
+      let key_p = cw.on_key_pressed(fn(_kv, _kc, _st) { false })
+      let key_r = cw.on_key_released(fn(_kv, _kc, _st) { () })
+      let mot = cw.on_pointer_motion(fn(_x, _y) { () })
+      let ent = cw.on_pointer_enter(fn(_x, _y) { () })
+      let lve = cw.on_pointer_leave(fn() { () })
+      let scr = cw.on_scroll(fn(_dx, _dy) { false })
+      let clk = cw.on_click_gesture(button=1U, fn(_n, _x, _y) { () })
+      let tick_sub = cw.on_tick(fn(_w, _fc) {
+        tick_count.val += 1
+        false
+      })
+
+      all_active_before_cancel.val = key_p.is_active() &&
+        key_r.is_active() &&
+        mot.is_active() &&
+        ent.is_active() &&
+        lve.is_active() &&
+        scr.is_active() &&
+        clk.is_active() &&
+        tick_sub.is_active()
+
+      ctrl_count_before_cancel.val = cw.observe_controllers().n_items()
+
+      win.set_child(Some(cw))
+      win.present()
+
+      scope.spawn_bg(async fn() {
+        let mut ticks = 0
+        while (c_snapshot.val == 0 || c_map.val == 0 || tick_count.val == 0) && ticks < 80 {
+          ticks += 1
+          @LinuxRuntime.sleep_ms(10)
+        }
+        // `Child` did not override `contains`: inherits `Parent`'s `contains`.
+        child_contains_inherited.val = cw.contains(2.0, 2.0)
+
+        // Cancel all subscriptions (twice to verify idempotency)
+        key_p.cancel()
+        key_p.cancel()
+        key_r.cancel()
+        mot.cancel()
+        ent.cancel()
+        lve.cancel()
+        scr.cancel()
+        clk.cancel()
+        tick_sub.cancel()
+        tick_sub.cancel()
+        key_sub_active_after_cancel.val = key_p.is_active()
+        ctrl_count_after_cancel.val = cw.observe_controllers().n_items()
+
+        win.close()
+      })
+    })
+  }
+  run_2level()
+
+  assert_true(all_active_before_cancel.val)
+  assert_true(ctrl_count_before_cancel.val >= 7U)
+
+  assert_eq(p_realize.val, 1)
+  assert_eq(c_realize.val, 1)
+  assert_eq(p_map.val, 1)
+  assert_eq(c_map.val, 1)
+  assert_eq(p_unmap.val, 1)
+  assert_eq(c_unmap.val, 1)
+  assert_eq(p_unrealize.val, 1)
+  assert_eq(c_unrealize.val, 1)
+  assert_true(c_measure.val >= 1)
+  assert_true(c_snapshot.val >= 1)
+  assert_true(child_contains_inherited.val)
+  assert_eq(tick_count.val, 1)
+  assert_true(!key_sub_active_after_cancel.val)
+  assert_eq(ctrl_count_after_cancel.val + 7U, ctrl_count_before_cancel.val)
+
+  @LinuxRuntime.pump_glib_events_ms(0)
+  assert_eq(@LinuxRuntime.live_closures(), before_cls)
+}
+
+///|
+test "gtk: PasswordEntry::set_max_length and Accessible::set_accessibility_label" {
+  assert_true(@Gtk.init_check())
+  let pe = @Gtk.PasswordEntry::new()
+  pe.set_max_length(5)
+  pe.set_text("123456789")
+  assert_eq(pe.text(), "12345")
+  let del = pe.delegate().unwrap()
+  let text_del = @Gtk.Text::cast(del).unwrap()
+  assert_eq(text_del.max_length(), 5)
+
+  let btn = @Gtk.Button::new_with_label("OK")
+  @Gtk.Accessible::set_accessibility_label(btn, "Confirm Action")
+  assert_true(@Gtk.test_accessible_has_property(btn, @Gtk.AccessibleProperty::Label))
+}
