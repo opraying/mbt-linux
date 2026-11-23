@@ -330,6 +330,18 @@ def run_cross_mode(root, mod, eff_target, link_docs):
     ensure_symlink(stub_dir, "libstdc++.so", "libstdc++.so.6")
     ensure_symlink(stub_dir, "libgcc_s.so", "libgcc_s.so.1")
 
+    # Under --as-needed (default), ld.lld only emits DT_NEEDED for stub .so
+    # libraries whose symbols are actually referenced by surviving sections
+    # after --gc-sections, preventing headless binaries with dead-stripped UI
+    # imports from requiring libgtk-4.so.1 / libcairo.so.2 at runtime.
+    # Set LINUX_FORCE_NEEDED=1 to restore --no-as-needed for all stubs.
+    force_needed = os.environ.get("LINUX_FORCE_NEEDED", "").strip() == "1"
+
+    def wrap_needed(lib_args):
+        if force_needed:
+            return "-Wl,--no-as-needed %s -Wl,--as-needed" % lib_args
+        return "-Wl,--as-needed %s" % lib_args
+
     configs = []
     if os.path.isdir(os.path.join(root, "LinuxRuntime")):
         rt_libs = " ".join("-l:%s" % s for s in RUNTIME_SONAMES)
@@ -337,8 +349,8 @@ def run_cross_mode(root, mod, eff_target, link_docs):
             "package": "%s/LinuxRuntime" % mod,
             "link_flags": (
                 "-Wl,--gc-sections -Wl,--allow-shlib-undefined -L%s "
-                "-Wl,--no-as-needed %s -Wl,--as-needed -ldl -lpthread -lm"
-                % (stub_dir, rt_libs)
+                "%s -ldl -lpthread -lm"
+                % (stub_dir, wrap_needed(rt_libs))
             ),
         })
 
@@ -352,8 +364,8 @@ def run_cross_mode(root, mod, eff_target, link_docs):
         configs.append({
             "package": "%s/%s" % (mod, pkg),
             "link_flags": (
-                "-L%s -Wl,--allow-shlib-undefined -Wl,--no-as-needed %s -Wl,--as-needed"
-                % (stub_dir, " ".join(libs))
+                "-L%s -Wl,--allow-shlib-undefined %s"
+                % (stub_dir, wrap_needed(" ".join(libs)))
             ),
         })
 
