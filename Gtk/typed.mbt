@@ -142,6 +142,17 @@ pub fn Entry::on_changed(
 }
 
 ///|
+/// Subscribe to `"activate"` on `self` (e.g. pressing Enter/Return), passing
+/// the current entry text to `callback`. Returns a disposable
+/// `@LinuxRuntime.Subscription`.
+pub fn Entry::on_submit(
+  self : Entry,
+  callback : (String) -> Unit,
+) -> @LinuxRuntime.Subscription {
+  self.connect_activate(fn(e) { callback(e.text()) }).to_subscription(self)
+}
+
+///|
 /// `"changed"` on a `SearchEntry`.
 pub fn SearchEntry::on_changed(
   self : SearchEntry,
@@ -1477,4 +1488,66 @@ pub fn TextView::select_range(
   let start_it = buf.get_iter_at_offset(clamp(start))
   let end_it = buf.get_iter_at_offset(clamp(end))
   buf.select_range(start_it, end_it)
+}
+
+///|
+fn is_file_dialog_cancel_error(err : @LinuxRuntime.GError) -> Bool {
+  if err.is_cancelled() {
+    return true
+  }
+  err.quark() == DialogError::quark() &&
+  (
+    err.code() == DialogError::Cancelled.to_raw() ||
+    err.code() == DialogError::Dismissed.to_raw()
+  )
+}
+
+///|
+async fn run_file_dialog_opt_async(
+  cancellable : &@Gio.IsCancellable?,
+  op : async () -> @Gio.File raise @LinuxRuntime.GError,
+) -> @Gio.File? raise @LinuxRuntime.GError {
+  match cancellable {
+    Some(c) => if c.is_cancelled() { return None }
+    None => ()
+  }
+  try Some(op()) catch {
+    err => if is_file_dialog_cancel_error(err) { None } else { raise err }
+  }
+}
+
+///|
+/// Open a file via `FileDialog::open_async`, returning `None` when the dialog
+/// is cancelled or dismissed (`G_IO_ERROR_CANCELLED`,
+/// `GTK_DIALOG_ERROR_CANCELLED`, or `GTK_DIALOG_ERROR_DISMISSED`) instead of
+/// raising `@LinuxRuntime.GError`. Other errors are re-raised.
+pub async fn FileDialog::open_file_opt_async(
+  self : FileDialog,
+  parent : &IsWindow?,
+  cancellable? : &@Gio.IsCancellable,
+) -> @Gio.File? raise @LinuxRuntime.GError {
+  run_file_dialog_opt_async(cancellable, async fn() -> @Gio.File raise @LinuxRuntime.GError {
+    match cancellable {
+      Some(c) => self.open_async(parent, cancellable=c)
+      None => self.open_async(parent)
+    }
+  })
+}
+
+///|
+/// Save a file via `FileDialog::save_async`, returning `None` when the dialog
+/// is cancelled or dismissed (`G_IO_ERROR_CANCELLED`,
+/// `GTK_DIALOG_ERROR_CANCELLED`, or `GTK_DIALOG_ERROR_DISMISSED`) instead of
+/// raising `@LinuxRuntime.GError`. Other errors are re-raised.
+pub async fn FileDialog::save_file_opt_async(
+  self : FileDialog,
+  parent : &IsWindow?,
+  cancellable? : &@Gio.IsCancellable,
+) -> @Gio.File? raise @LinuxRuntime.GError {
+  run_file_dialog_opt_async(cancellable, async fn() -> @Gio.File raise @LinuxRuntime.GError {
+    match cancellable {
+      Some(c) => self.save_async(parent, cancellable=c)
+      None => self.save_async(parent)
+    }
+  })
 }

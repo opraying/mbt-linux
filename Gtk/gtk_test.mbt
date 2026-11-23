@@ -1025,3 +1025,98 @@ test "gtk: TextView text, set_text, on_changed, selection_bounds, select_range, 
   assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
   assert_eq(@LinuxRuntime.live_closures(), before_cls)
 }
+
+///|
+test "gtk: Entry::on_submit reads current text on activate and cancels cleanly, 0 leaks" {
+  assert_true(@Gtk.init_check())
+  let before_obj = @LinuxRuntime.live_gobjects()
+  let before_cls = @LinuxRuntime.live_closures()
+
+  fn scope() -> Unit raise {
+    let entry = @Gtk.Entry::new()
+    let submitted : Array[String] = []
+    let sub = entry.on_submit(fn(text) { submitted.push(text) })
+    assert_true(sub.is_active())
+
+    entry.set_text("hello wave 19")
+    @LinuxRuntime.emit_void(entry, "activate")
+    entry.set_text("second submit")
+    @LinuxRuntime.emit_void(entry, "activate")
+    assert_eq(submitted, ["hello wave 19", "second submit"])
+
+    sub.cancel()
+    sub.cancel()
+    assert_true(!sub.is_active())
+    entry.set_text("ignored")
+    @LinuxRuntime.emit_void(entry, "activate")
+    assert_eq(submitted, ["hello wave 19", "second submit"])
+  }
+
+  scope()
+  @LinuxRuntime.pump_glib_events_ms(0)
+  assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
+  assert_eq(@LinuxRuntime.live_closures(), before_cls)
+}
+
+///|
+test "gtk: FileDialog::open_file_opt_async and save_file_opt_async return None on cancel" {
+  assert_true(@Gtk.init_check())
+  let open_pre_cancelled_ok : Ref[Bool] = { val: false }
+  let save_pre_cancelled_ok : Ref[Bool] = { val: false }
+  let open_live_cancelled_ok : Ref[Bool] = { val: false }
+  let save_live_cancelled_ok : Ref[Bool] = { val: false }
+
+  // 1. Pre-cancelled Cancellable short-circuits cleanly without blocking
+  @LinuxRuntime.run_async_with_glib(async fn() {
+    let dlg = @Gtk.FileDialog::new()
+    let c1 = @Gio.Cancellable::new()
+    c1.cancel()
+    let r1 = dlg.open_file_opt_async((None : &@Gtk.IsWindow?), cancellable=c1) catch {
+      _ => abort("open_file_opt_async should return None on pre-cancel")
+    }
+    open_pre_cancelled_ok.val = r1 is None
+
+    let c2 = @Gio.Cancellable::new()
+    c2.cancel()
+    let r2 = dlg.save_file_opt_async((None : &@Gtk.IsWindow?), cancellable=c2) catch {
+      _ => abort("save_file_opt_async should return None on pre-cancel")
+    }
+    save_pre_cancelled_ok.val = r2 is None
+  })
+
+  // 2. Live async cancellation with a transient parent window
+  let app = @Gtk.Application::new("org.opraying.linux.file_dialog_cancel_test")
+  app.run_async(async fn(gapp, scope) {
+    let win = @Gtk.ApplicationWindow::new(gapp)
+    win.set_default_size(200, 120)
+    win.present()
+    let dlg = @Gtk.FileDialog::new()
+
+    let c_open = @Gio.Cancellable::new()
+    let c_save = @Gio.Cancellable::new()
+    scope.spawn_bg(async fn() {
+      @LinuxRuntime.sleep_ms(50)
+      c_open.cancel()
+    })
+    let r_open = dlg.open_file_opt_async(Some(win), cancellable=c_open) catch {
+      _ => abort("open_file_opt_async should return None on live cancel")
+    }
+    open_live_cancelled_ok.val = r_open is None
+
+    scope.spawn_bg(async fn() {
+      @LinuxRuntime.sleep_ms(50)
+      c_save.cancel()
+    })
+    let r_save = dlg.save_file_opt_async(Some(win), cancellable=c_save) catch {
+      _ => abort("save_file_opt_async should return None on live cancel")
+    }
+    save_live_cancelled_ok.val = r_save is None
+
+    win.close()
+  })
+
+  assert_true(open_pre_cancelled_ok.val)
+  assert_true(save_pre_cancelled_ok.val)
+  assert_true(open_live_cancelled_ok.val)
+  assert_true(save_live_cancelled_ok.val)
+}
