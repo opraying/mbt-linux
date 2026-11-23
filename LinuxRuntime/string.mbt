@@ -68,7 +68,7 @@ extern "C" fn linux_is_null_strv_ffi(arr : FixedArray[String]) -> Bool = "linux_
 
 ///|
 #borrow(arr)
-extern "C" fn linux_keep_alive_strv_ffi(arr : FixedArray[String]) -> Unit = "linux_keep_alive"
+extern "C" fn linux_keep_alive_strv_ffi(arr : FixedArray[String]) -> Unit = "linux_keep_alive_strv"
 
 ///|
 pub fn keep_alive_strv(arr : FixedArray[String]) -> Unit {
@@ -141,11 +141,11 @@ pub fn gvariant_get_string(h : BoxedHandle) -> String {
 
 ///|
 #borrow(b)
-extern "C" fn linux_keep_alive_bytes_ffi(b : Bytes) -> Unit = "linux_keep_alive"
+extern "C" fn linux_keep_alive_bytes_ffi(b : Bytes) -> Unit = "linux_keep_alive_bytes"
 
 ///|
 #borrow(buf)
-extern "C" fn linux_keep_alive_fixed_bytes_ffi(buf : FixedArray[Byte]) -> Unit = "linux_keep_alive"
+extern "C" fn linux_keep_alive_fixed_bytes_ffi(buf : FixedArray[Byte]) -> Unit = "linux_keep_alive_bytes"
 
 ///|
 extern "C" fn linux_null_bytes_ffi() -> Bytes = "linux_null_bytes"

@@ -379,9 +379,23 @@ void linux_release_mbt_ptr(void *p) {
 /* --- Misc ABI ----------------------------------------------------------- */
 MOONBIT_FFI_EXPORT int32_t linux_is_null(void *p) { return p == NULL ? 1 : 0; }
 
-/* A call the optimizer can not remove: keeps a MoonBit value alive until the
- * foreign call that used its raw address has returned. */
+/* Calls the optimizer cannot remove: keeps MoonBit values alive until the
+ * foreign call that used their raw address has returned. Typed aliases avoid
+ * -Wincompatible-pointer-types when multiple extern "C" signatures share
+ * a generated C translation unit. */
 __attribute__((noinline)) MOONBIT_FFI_EXPORT void linux_keep_alive(void *p) {
+  __asm__ __volatile__("" : : "r"(p) : "memory");
+}
+
+__attribute__((noinline)) MOONBIT_FFI_EXPORT void linux_keep_alive_str(void *p) {
+  __asm__ __volatile__("" : : "r"(p) : "memory");
+}
+
+__attribute__((noinline)) MOONBIT_FFI_EXPORT void linux_keep_alive_strv(void *p) {
+  __asm__ __volatile__("" : : "r"(p) : "memory");
+}
+
+__attribute__((noinline)) MOONBIT_FFI_EXPORT void linux_keep_alive_bytes(void *p) {
   __asm__ __volatile__("" : : "r"(p) : "memory");
 }
 

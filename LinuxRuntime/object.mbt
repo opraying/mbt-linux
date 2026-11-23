@@ -95,7 +95,7 @@ extern "C" fn linux_keep_alive_boxed_ffi(h : BoxedHandle) -> Unit = "linux_keep_
 
 ///|
 #borrow(s)
-extern "C" fn linux_keep_alive_string_ffi(s : String) -> Unit = "linux_keep_alive"
+extern "C" fn linux_keep_alive_string_ffi(s : String) -> Unit = "linux_keep_alive_str"
 
 ///|
 #borrow(h)
