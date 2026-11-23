@@ -1120,3 +1120,73 @@ test "gtk: FileDialog::open_file_opt_async and save_file_opt_async return None o
   assert_true(open_live_cancelled_ok.val)
   assert_true(save_live_cancelled_ok.val)
 }
+
+///|
+test "gtk: Window chromeless helpers, WindowHandle::wrap, toggle_maximize, 0 leaks" {
+  assert_true(@Gtk.init_check())
+  let before_obj = @LinuxRuntime.live_gobjects()
+  let before_cls = @LinuxRuntime.live_closures()
+
+  let before_toplevel_none : Ref[Bool] = { val: false }
+  let after_toplevel_some : Ref[Bool] = { val: false }
+  let undecorated_ok : Ref[Bool] = { val: false }
+  let decorated_placeholder_ok : Ref[Bool] = { val: false }
+  let custom_titlebar_ok : Ref[Bool] = { val: false }
+  let handle_child_ok : Ref[Bool] = { val: false }
+
+  fn run_case() -> Unit {
+    let app = @Gtk.Application::new("org.opraying.linux.window_chrome_test")
+    let _ = app.connect_activate(fn(gio_app) {
+      let gapp : @Gtk.Application = @LinuxRuntime.cast(gio_app).unwrap()
+      let win = @Gtk.ApplicationWindow::new(gapp)
+      win.set_default_size(320, 200)
+
+      // 1. Default chromeless mode: undecorated, no titlebar
+      win.configure_chromeless()
+      undecorated_ok.val = !win.decorated() && win.titlebar() is None
+
+      // 2. Decorated chromeless mode with placeholder titlebar
+      win.configure_chromeless(decorated=true)
+      decorated_placeholder_ok.val = win.decorated() && win.titlebar() is Some(_)
+
+      // 3. Custom titlebar wrapped in WindowHandle::wrap
+      let drag_lbl = @Gtk.Label::new("Custom Drag Titleband")
+      let handle = @Gtk.WindowHandle::wrap(drag_lbl)
+      handle_child_ok.val = handle.child() is Some(_)
+      win.configure_chromeless(decorated=true, titlebar=handle)
+      custom_titlebar_ok.val = win.decorated() && win.titlebar() is Some(_)
+
+      // 4. attach_move_drag + unrealized toplevel check + toggle_maximize
+      let body = @Gtk.Box::new(@Gtk.Orientation::Vertical, 4)
+      let _ = win.as_gtk_window().attach_move_drag(body)
+      win.set_child(Some(body))
+
+      before_toplevel_none.val = win.toplevel() is None
+      win.present()
+      let _ = @LinuxRuntime.main_iterate_pending()
+      after_toplevel_some.val = win.toplevel() is Some(_)
+
+      win.toggle_maximize()
+      win.minimize()
+      win.unminimize()
+
+      let _ = @LinuxRuntime.idle_add(fn() {
+        win.close()
+        gapp.quit()
+        false
+      })
+    })
+    ignore(app.run())
+  }
+
+  run_case()
+  assert_true(undecorated_ok.val)
+  assert_true(decorated_placeholder_ok.val)
+  assert_true(handle_child_ok.val)
+  assert_true(custom_titlebar_ok.val)
+  assert_true(before_toplevel_none.val)
+  assert_true(after_toplevel_some.val)
+  @LinuxRuntime.pump_glib_events_ms(10)
+  assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
+  assert_eq(@LinuxRuntime.live_closures(), before_cls)
+}
