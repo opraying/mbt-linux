@@ -979,3 +979,49 @@ test "gtk: Widget::set_standard_cursor, on_file_drop, popup_context_menu, 0 leak
   assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
   assert_eq(@LinuxRuntime.live_closures(), before_cls)
 }
+
+///|
+test "gtk: TextView text, set_text, on_changed, selection_bounds, select_range, 0 leaks" {
+  assert_true(@Gtk.init_check())
+  let before_obj = @LinuxRuntime.live_gobjects()
+  let before_cls = @LinuxRuntime.live_closures()
+
+  fn scope() -> Unit raise {
+    let tv = @Gtk.TextView::new()
+    assert_eq(tv.text(), "")
+    assert_eq(tv.selection_bounds(), None)
+
+    let seen : Array[String] = []
+    let sub = tv.on_changed(fn(s) { seen.push(s) })
+    assert_true(sub.is_active())
+
+    tv.set_text("hello wave 18")
+    assert_eq(tv.text(), "hello wave 18")
+    assert_eq(seen, ["hello wave 18"])
+    assert_eq(tv.selection_bounds(), None)
+
+    tv.select_range(6, 10)
+    assert_eq(tv.selection_bounds(), Some((6, 10)))
+
+    // Out-of-bounds offsets clamp cleanly to [0, char_count]
+    tv.select_range(-5, 999)
+    assert_eq(tv.selection_bounds(), Some((0, 13)))
+
+    // Collapsing range clears active selection
+    tv.select_range(5, 5)
+    assert_eq(tv.selection_bounds(), None)
+
+    // Cancelling subscription disconnects cleanly and is idempotent
+    sub.cancel()
+    sub.cancel()
+    assert_true(!sub.is_active())
+    tv.set_text("after cancel")
+    assert_eq(tv.text(), "after cancel")
+    assert_eq(seen, ["hello wave 18"])
+  }
+
+  scope()
+  @LinuxRuntime.pump_glib_events_ms(0)
+  assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
+  assert_eq(@LinuxRuntime.live_closures(), before_cls)
+}

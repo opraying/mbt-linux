@@ -1413,3 +1413,68 @@ pub fn Settings::on_dark_mode_changed(
     fn(s) { f(s.is_dark_mode()) },
   ).to_subscription(self)
 }
+
+///|
+/// Return the full UTF-8 text of `self`'s buffer (start to end).
+pub fn TextView::text(self : TextView) -> String {
+  let buf = self.buffer()
+  let (start_it, end_it) = buf.bounds()
+  buf.get_text(start_it, end_it, true)
+}
+
+///|
+/// Replace the full content of `self`'s buffer with `text`.
+pub fn TextView::set_text(self : TextView, text : String) -> Unit {
+  self.buffer().set_text(text, -1)
+}
+
+///|
+/// Subscribe to `"changed"` on `self`'s buffer, passing the updated full text
+/// to `handler`. Returns a disposable `@LinuxRuntime.Subscription`.
+pub fn TextView::on_changed(
+  self : TextView,
+  handler : (String) -> Unit,
+) -> @LinuxRuntime.Subscription {
+  let buf = self.buffer()
+  buf
+  .connect_changed(fn(b) {
+    let (start_it, end_it) = b.bounds()
+    handler(b.get_text(start_it, end_it, true))
+  })
+  .bind_lifetime(buf, self)
+  .to_subscription(buf)
+}
+
+///|
+/// Return character offsets `(start, end)` if `self`'s buffer has an active
+/// selection, or `None` when only the cursor is positioned.
+pub fn TextView::selection_bounds(self : TextView) -> (Int, Int)? {
+  match self.buffer().selection_bounds() {
+    Some((start_it, end_it)) => Some((start_it.offset(), end_it.offset()))
+    None => None
+  }
+}
+
+///|
+/// Select the character range `[start, end)` in `self`'s buffer (or place the
+/// cursor when `start == end`), clamping offsets to `[0, char_count]`.
+pub fn TextView::select_range(
+  self : TextView,
+  start : Int,
+  end : Int,
+) -> Unit {
+  let buf = self.buffer()
+  let char_count = buf.char_count()
+  let clamp = fn(pos : Int) -> Int {
+    if pos < 0 {
+      0
+    } else if pos > char_count {
+      char_count
+    } else {
+      pos
+    }
+  }
+  let start_it = buf.get_iter_at_offset(clamp(start))
+  let end_it = buf.get_iter_at_offset(clamp(end))
+  buf.select_range(start_it, end_it)
+}

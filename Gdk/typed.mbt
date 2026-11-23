@@ -186,3 +186,22 @@ pub fn Clipboard::on_changed(
 ) -> @LinuxRuntime.Subscription {
   self.connect_changed(f).to_subscription(self)
 }
+
+///|
+/// Build a `Gdk.Texture` from raw 8-bit `R8G8B8A8` pixel bytes.
+/// Computes `stride = width * 4` when `stride <= 0`.
+pub fn Texture::from_rgba_bytes(
+  width : Int,
+  height : Int,
+  rgba : Bytes,
+  stride? : Int = 0,
+) -> Texture {
+  let eff_stride = if stride <= 0 { width * 4 } else { stride }
+  MemoryTexture::new(
+    width,
+    height,
+    MemoryFormat::R8g8b8a8,
+    rgba,
+    eff_stride.to_uint64(),
+  ).as_gdk_texture()
+}
