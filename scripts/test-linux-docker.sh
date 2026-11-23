@@ -21,10 +21,10 @@ fi
 
 PKGS=("$@")
 if [[ ${#PKGS[@]} -eq 0 ]]; then
-  PKGS=(LinuxRuntime GLib GObject Gio GLibUnix GioUnix Portal Sqlite3 Cairo Graphene Pango PangoCairo GdkPixbuf Gdk GdkWayland GdkX11 Gsk Gtk Adw Rsvg Secret Notify Soup GtkSource Gst GstBase GstAudio GstVideo GstApp JavaScriptCore WebKit)
+  PKGS=(LinuxRuntime GLib GObject Gio GLibUnix GioUnix Portal Sqlite3 Audio Cairo Graphene Pango PangoCairo GdkPixbuf Gdk GdkWayland GdkX11 Gsk Gtk Adw Rsvg Secret Notify Soup GtkSource Gst GstBase GstAudio GstVideo GstApp JavaScriptCore WebKit)
 fi
 
-docker run --rm -e "PKGS=${PKGS[*]}" -v "$PWD":/src:ro "${IMAGE}" bash -c '
+docker run --rm --init -e "PKGS=${PKGS[*]}" -v "$PWD":/src:ro "${IMAGE}" bash -c '
   set -uo pipefail
   export WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1
   export WEBKIT_DISABLE_DMABUF_RENDERER=1
@@ -37,7 +37,7 @@ docker run --rm -e "PKGS=${PKGS[*]}" -v "$PWD":/src:ro "${IMAGE}" bash -c '
   fail=0
   for p in $PKGS; do
     [[ -d "$p" ]] || { echo "skip $p (no such package)"; continue; }
-    if [[ "$p" == "Portal" ]]; then
+    if [[ "$p" == "Portal" || "$p" == "Gio" ]]; then
       out="$(dbus-run-session -- moon test "$p" --target native 2>&1)"
     else
       out="$(xvfb-run -a moon test "$p" --target native 2>&1)"

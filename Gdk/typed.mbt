@@ -205,3 +205,117 @@ pub fn Texture::from_rgba_bytes(
     eff_stride.to_uint64(),
   ).as_gdk_texture()
 }
+
+///|
+/// Snapshot of a `Gdk.Monitor`'s geometry, DPI scaling, physical dimensions,
+/// and hardware identifiers.
+pub(all) struct MonitorInfo {
+  index : Int
+  monitor : Monitor
+  x : Int
+  y : Int
+  width : Int
+  height : Int
+  scale_factor : Int
+  scale : Double
+  refresh_rate_mhz : Int
+  width_mm : Int
+  height_mm : Int
+  connector : String?
+  manufacturer : String?
+  model : String?
+  description : String?
+}
+
+///|
+/// Read a `MonitorInfo` snapshot (geometry, `scale_factor`, fractional `scale`,
+/// refresh rate, physical size, and connector metadata) from `self`.
+pub fn Monitor::info(self : Monitor, index? : Int = 0) -> MonitorInfo {
+  let geom = self.geometry()
+  {
+    index,
+    monitor: self,
+    x: geom.x(),
+    y: geom.y(),
+    width: geom.width(),
+    height: geom.height(),
+    scale_factor: self.scale_factor(),
+    scale: self.scale(),
+    refresh_rate_mhz: self.refresh_rate(),
+    width_mm: self.width_mm(),
+    height_mm: self.height_mm(),
+    connector: self.connector(),
+    manufacturer: self.manufacturer(),
+    model: self.model(),
+    description: self.description(),
+  }
+}
+
+///|
+/// Enumerate all `Gdk.Monitor` objects currently attached to `self`.
+pub fn Display::list_monitors(self : Display) -> Array[Monitor] {
+  let model = self.monitors()
+  let n = model.n_items().reinterpret_as_int()
+  let out : Array[Monitor] = Array(capacity=if n > 0 { n } else { 0 })
+  for i in 0..<n {
+    match model.get_object(i.reinterpret_as_uint()) {
+      Some(obj) =>
+        match Monitor::cast(obj) {
+          Some(m) => out.push(m)
+          None => ()
+        }
+      None => ()
+    }
+  }
+  out
+}
+
+///|
+/// Enumerate all monitors attached to `self` with their geometry and
+/// `scale_factor` / fractional `scale` metadata.
+pub fn Display::monitor_infos(self : Display) -> Array[MonitorInfo] {
+  let monitors = self.list_monitors()
+  let out : Array[MonitorInfo] = Array(capacity=monitors.length())
+  for i in 0..<monitors.length() {
+    out.push(monitors[i].info(index=i))
+  }
+  out
+}
+
+///|
+/// Return the primary (first) monitor on `self`, if any monitors are attached.
+pub fn Display::primary_monitor(self : Display) -> Monitor? {
+  let model = self.monitors()
+  if model.n_items() == 0U {
+    return None
+  }
+  match model.get_object(0U) {
+    Some(obj) => Monitor::cast(obj)
+    None => None
+  }
+}
+
+///|
+/// Return `MonitorInfo` for the primary (first) monitor on `self`, if any.
+pub fn Display::primary_monitor_info(self : Display) -> MonitorInfo? {
+  self.primary_monitor().map(fn(m) { m.info(index=0) })
+}
+
+///|
+/// Subscribe to monitor hotplug / removal events on `self` (`monitors`
+/// `GListModel::items-changed`), delivering the updated `Array[Monitor]`.
+pub fn Display::on_monitors_changed(
+  self : Display,
+  f : (Array[Monitor]) -> Unit,
+) -> @LinuxRuntime.Subscription {
+  let model = self.monitors()
+  let weak_display = @LinuxRuntime.WeakRef::new(self)
+  model
+    .connect_items_changed(fn(_m, _pos, _removed, _added) {
+      match weak_display.get() {
+        Some(d) => f(d.list_monitors())
+        None => ()
+      }
+    })
+    .to_subscription(model)
+}

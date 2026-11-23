@@ -131,6 +131,45 @@ extern "C" fn c_pango_item_font(
 ) -> @LinuxRuntime.NullableHandle = "mbt_pango_item_font"
 
 ///|
+#borrow(layout, out4, out_lines)
+extern "C" fn c_pango_layout_measure_metrics(
+  layout : @LinuxRuntime.GObjectHandle,
+  out4 : FixedArray[Double],
+  out_lines : FixedArray[Int],
+) -> Int = "mbt_pango_layout_measure_metrics"
+
+///|
+#borrow(layout)
+extern "C" fn c_pango_layout_measure_lines_bytes(
+  layout : @LinuxRuntime.GObjectHandle,
+) -> Bytes = "mbt_pango_layout_measure_lines_bytes"
+
+///|
+#borrow(ctx, text, font, out4, out_lines)
+extern "C" fn c_pango_context_measure_text(
+  ctx : @LinuxRuntime.GObjectHandle,
+  text : String,
+  font : @LinuxRuntime.BoxedHandle,
+  max_width_px : Double,
+  wrap_mode : Int,
+  out4 : FixedArray[Double],
+  out_lines : FixedArray[Int],
+) -> Int = "mbt_pango_context_measure_text"
+
+///|
+#borrow(ctx, texts, font, out4n, out_lines_n)
+extern "C" fn c_pango_context_measure_text_batch(
+  ctx : @LinuxRuntime.GObjectHandle,
+  texts : FixedArray[String],
+  font : @LinuxRuntime.BoxedHandle,
+  max_width_px : Double,
+  wrap_mode : Int,
+  out4n : FixedArray[Double],
+  out_lines_n : FixedArray[Int],
+  count : Int,
+) -> Int = "mbt_pango_context_measure_text_batch"
+
+///|
 /// Query an OpenType font metric via HarfBuzz (`pango_font_get_hb_font` +
 /// `hb_ot_metrics_get_position`). Returns `None` if the font or table lacks `tag`.
 pub fn Font::hb_metric(self : Font, tag : UInt) -> Int? {
@@ -395,4 +434,203 @@ pub fn Item::font(self : Item) -> Font? {
   )
   @LinuxRuntime.keep_alive_boxed(h)
   r
+}
+
+///|
+/// Summary text layout metrics in pixels (`Pango` units / `1024.0`).
+#derive(Eq, Debug)
+pub(all) struct TextMetrics {
+  width : Double
+  height : Double
+  ascent : Double
+  descent : Double
+  line_count : Int
+}
+
+///|
+pub extend TextMetrics with Eq::{equal, not_equal}
+
+///|
+pub extend TextMetrics with @debug.Debug::{to_repr}
+
+///|
+/// Per-line layout metrics in pixels (`Pango` units / `1024.0`) plus UTF-8 byte
+/// slice `[start_index, start_index + length)`.
+#derive(Eq, Debug)
+pub(all) struct LineMetrics {
+  width : Double
+  height : Double
+  ascent : Double
+  descent : Double
+  start_index : Int
+  length : Int
+}
+
+///|
+pub extend LineMetrics with Eq::{equal, not_equal}
+
+///|
+pub extend LineMetrics with @debug.Debug::{to_repr}
+
+///|
+fn read_u32_le(b : Bytes, off : Int) -> UInt {
+  b[off].to_uint() |
+  (b[off + 1].to_uint() << 8) |
+  (b[off + 2].to_uint() << 16) |
+  (b[off + 3].to_uint() << 24)
+}
+
+///|
+fn read_f64_le(b : Bytes, off : Int) -> Double {
+  let lo = read_u32_le(b, off).to_uint64()
+  let hi = read_u32_le(b, off + 4).to_uint64()
+  (lo | (hi << 32)).reinterpret_as_double()
+}
+
+///|
+/// Measure `(width, height, ascent, descent)` in pixels for `self` in 1 FFI hop
+/// without allocating `Pango.Rectangle` or `Pango.LayoutLine` wrappers.
+pub fn Layout::measure_metrics(
+  self : Layout,
+) -> (Double, Double, Double, Double) {
+  let h = self.as_gobject()
+  let out4 : FixedArray[Double] = [0.0, 0.0, 0.0, 0.0]
+  let out_lines : FixedArray[Int] = [0]
+  let _ = c_pango_layout_measure_metrics(h, out4, out_lines)
+  @LinuxRuntime.keep_alive_gobject(h)
+  (out4[0], out4[1], out4[2], out4[3])
+}
+
+///|
+/// Measure full `TextMetrics` (`width`, `height`, `ascent`, `descent`, `line_count`)
+/// in pixels for `self` in 1 FFI hop.
+pub fn Layout::measure_text_metrics(self : Layout) -> TextMetrics {
+  let h = self.as_gobject()
+  let out4 : FixedArray[Double] = [0.0, 0.0, 0.0, 0.0]
+  let out_lines : FixedArray[Int] = [0]
+  let _ = c_pango_layout_measure_metrics(h, out4, out_lines)
+  @LinuxRuntime.keep_alive_gobject(h)
+  {
+    width: out4[0],
+    height: out4[1],
+    ascent: out4[2],
+    descent: out4[3],
+    line_count: out_lines[0],
+  }
+}
+
+///|
+/// Measure every line in `self` in 1 FFI hop, returning `Array[LineMetrics]`
+/// without allocating per-line `LayoutLine` or `Rectangle` MoonBit wrappers.
+pub fn Layout::measure_lines(self : Layout) -> Array[LineMetrics] {
+  let h = self.as_gobject()
+  let raw = c_pango_layout_measure_lines_bytes(h)
+  @LinuxRuntime.keep_alive_gobject(h)
+  let n = raw.length() / 40
+  let out : Array[LineMetrics] = Array(capacity=n)
+  for i in 0..<n {
+    let base = i * 40
+    out.push({
+      width: read_f64_le(raw, base),
+      height: read_f64_le(raw, base + 8),
+      ascent: read_f64_le(raw, base + 16),
+      descent: read_f64_le(raw, base + 24),
+      start_index: read_u32_le(raw, base + 32).reinterpret_as_int(),
+      length: read_u32_le(raw, base + 36).reinterpret_as_int(),
+    })
+  }
+  out
+}
+
+///|
+/// Measure a single string's `(width, height, ascent, descent)` in pixels using
+/// `self` in 1 FFI hop (creates and frees a transient `PangoLayout` entirely in C).
+pub fn Context::measure_text(
+  self : Context,
+  text : String,
+  font? : FontDescription,
+  max_width? : Double = -1.0,
+  wrap? : WrapMode = WrapMode::WordChar,
+) -> (Double, Double, Double, Double) {
+  let m = self.measure_text_metrics(text, font?, max_width~, wrap~)
+  (m.width, m.height, m.ascent, m.descent)
+}
+
+///|
+/// Measure a single string's `TextMetrics` in pixels using `self` in 1 FFI hop.
+pub fn Context::measure_text_metrics(
+  self : Context,
+  text : String,
+  font? : FontDescription,
+  max_width? : Double = -1.0,
+  wrap? : WrapMode = WrapMode::WordChar,
+) -> TextMetrics {
+  let ch = self.as_gobject()
+  let fh = @LinuxRuntime.boxed_or_none(font.map(fn(f) { f.as_boxed() }))
+  let out4 : FixedArray[Double] = [0.0, 0.0, 0.0, 0.0]
+  let out_lines : FixedArray[Int] = [0]
+  let _ = c_pango_context_measure_text(
+    ch,
+    text,
+    fh,
+    max_width,
+    wrap.to_raw(),
+    out4,
+    out_lines,
+  )
+  @LinuxRuntime.keep_alive_gobject(ch)
+  @LinuxRuntime.keep_alive_boxed(fh)
+  @LinuxRuntime.keep_alive_string(text)
+  {
+    width: out4[0],
+    height: out4[1],
+    ascent: out4[2],
+    descent: out4[3],
+    line_count: out_lines[0],
+  }
+}
+
+///|
+/// Measure a batch of strings in **1 FFI hop**, reusing a single `PangoLayout`
+/// in C with zero per-string or per-line MoonBit wrapper allocations.
+pub fn Context::measure_text_batch(
+  self : Context,
+  texts : Array[String],
+  font? : FontDescription,
+  max_width? : Double = -1.0,
+  wrap? : WrapMode = WrapMode::WordChar,
+) -> Array[TextMetrics] {
+  let n = texts.length()
+  if n == 0 {
+    return []
+  }
+  let ch = self.as_gobject()
+  let fh = @LinuxRuntime.boxed_or_none(font.map(fn(f) { f.as_boxed() }))
+  let arr = FixedArray::from_array(texts)
+  let out4n = FixedArray::make(n * 4, 0.0)
+  let out_lines = FixedArray::make(n, 0)
+  let measured = c_pango_context_measure_text_batch(
+    ch,
+    arr,
+    fh,
+    max_width,
+    wrap.to_raw(),
+    out4n,
+    out_lines,
+    n,
+  )
+  @LinuxRuntime.keep_alive_gobject(ch)
+  @LinuxRuntime.keep_alive_boxed(fh)
+  let out : Array[TextMetrics] = Array(capacity=measured)
+  for i in 0..<measured {
+    let base = i * 4
+    out.push({
+      width: out4n[base],
+      height: out4n[base + 1],
+      ascent: out4n[base + 2],
+      descent: out4n[base + 3],
+      line_count: out_lines[i],
+    })
+  }
+  out
 }

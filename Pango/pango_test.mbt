@@ -85,3 +85,70 @@ test "pango: LNX-06 HarfBuzz metrics, FontConfig app font loading, GlyphString &
   assert_eq(@LinuxRuntime.live_boxed(), before_box)
   assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
 }
+
+///|
+test "pango: P4-1 1-FFI-hop Layout/Context batched text & line measurement, 0 leaks" {
+  let before_obj = @LinuxRuntime.live_gobjects()
+  let before_box = @LinuxRuntime.live_boxed()
+
+  fn scope() -> Unit raise {
+    let fm = match @Pango.FontMap::new_ft2() {
+      Some(m) => m
+      None => return
+    }
+    let ctx = fm.create_context()
+    let desc = @Pango.FontDescription::from_string("Sans 14")
+
+    // 1. Layout::measure_metrics & Layout::measure_lines on wrapped multi-line text
+    let layout = @Pango.Layout::new(ctx)
+    layout.set_font_description(Some(desc))
+    layout.set_width(80 * 1024)
+    layout.set_wrap(@Pango.WrapMode::WordChar)
+    layout.set_text("Hello world from MoonBit fast Pango measurement", -1)
+
+    let (w, h, asc, desc_px) = layout.measure_metrics()
+    assert_true(w > 0.0)
+    assert_true(h > 0.0)
+    assert_true(asc > 0.0)
+    assert_true(desc_px >= 0.0)
+
+    let tm = layout.measure_text_metrics()
+    assert_eq(tm.width, w)
+    assert_eq(tm.height, h)
+    assert_true(tm.line_count >= 2)
+
+    let line_metrics = layout.measure_lines()
+    assert_eq(line_metrics.length(), tm.line_count)
+    for lm in line_metrics {
+      assert_true(lm.width > 0.0)
+      assert_true(lm.height > 0.0)
+      assert_true(lm.ascent > 0.0)
+      assert_true(lm.length > 0)
+    }
+
+    // 2. Context::measure_text (1 FFI hop, no MoonBit Layout wrapper)
+    let (sw, sh, sasc, sdesc) = ctx.measure_text("MoonBit", font=desc)
+    assert_true(sw > 0.0)
+    assert_true(sh > 0.0)
+    assert_true(sasc > 0.0)
+    assert_true(sdesc >= 0.0)
+
+    // 3. Context::measure_text_batch (N strings in 1 FFI hop)
+    let batch = ctx.measure_text_batch(
+      ["A", "MoonBit", "Hello world from MoonBit fast Pango measurement"],
+      font=desc,
+      max_width=80.0,
+    )
+    assert_eq(batch.length(), 3)
+    assert_true(batch[0].width > 0.0)
+    assert_true(batch[1].width > batch[0].width)
+    assert_eq(batch[2].line_count, tm.line_count)
+    assert_eq(batch[2].width, tm.width)
+    assert_eq(batch[2].height, tm.height)
+    assert_eq(ctx.measure_text_batch([]).length(), 0)
+  }
+
+  scope()
+  assert_eq(@LinuxRuntime.live_boxed(), before_box)
+  assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
+}

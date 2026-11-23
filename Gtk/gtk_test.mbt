@@ -1190,3 +1190,79 @@ test "gtk: Window chromeless helpers, WindowHandle::wrap, toggle_maximize, 0 lea
   assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
   assert_eq(@LinuxRuntime.live_closures(), before_cls)
 }
+
+///|
+test "gtk: P4-2 multi-window secondary helpers and monitor queries, 0 leaks" {
+  assert_true(@Gtk.init_check())
+  let before_obj = @LinuxRuntime.live_gobjects()
+  let before_cls = @LinuxRuntime.live_closures()
+
+  let secondary_ok : Ref[Bool] = { val: false }
+  let monitor_ok : Ref[Bool] = { val: false }
+  let toplevels_ok : Ref[Bool] = { val: false }
+
+  fn run_case() -> Unit {
+    let app = @Gtk.Application::new("org.opraying.linux.multi_window_test")
+    let _ = app.connect_activate(fn(gio_app) {
+      let gapp : @Gtk.Application = @LinuxRuntime.cast(gio_app).unwrap()
+      let main_win = @Gtk.ApplicationWindow::new(gapp)
+      main_win.set_default_size(320, 200)
+      main_win.present()
+      let _ = @LinuxRuntime.main_iterate_pending()
+
+      let child_lbl = @Gtk.Label::new("Inspector")
+      let sec = main_win.open_secondary(
+        title="Inspector",
+        width=240,
+        height=160,
+        modal=true,
+        destroy_with_parent=true,
+        resizable=false,
+        child=child_lbl,
+      )
+      let _ = @LinuxRuntime.main_iterate_pending()
+
+      let has_transient = match sec.transient_for() {
+        Some(tf) => tf.as_gobject() == main_win.as_gobject()
+        None => false
+      }
+      let (dw, dh) = sec.default_size()
+      secondary_ok.val = has_transient &&
+        sec.modal() &&
+        sec.destroy_with_parent() &&
+        !sec.resizable() &&
+        sec.title() == Some("Inspector") &&
+        dw == 240 &&
+        dh == 160 &&
+        sec.child() is Some(_)
+
+      let open_wins = @Gtk.Window::list_open_windows()
+      toplevels_ok.val = open_wins.length() >= 2
+
+      // Monitor query (either realized current_monitor or display primary)
+      monitor_ok.val = match main_win.as_gtk_window().monitor_or_primary() {
+        Some(m) => {
+          let info = m.info()
+          info.width > 0 && info.height > 0 && info.scale_factor >= 1
+        }
+        None => true
+      }
+
+      let _ = @LinuxRuntime.idle_add(fn() {
+        sec.close()
+        main_win.close()
+        gapp.quit()
+        false
+      })
+    })
+    ignore(app.run())
+  }
+
+  run_case()
+  assert_true(secondary_ok.val)
+  assert_true(toplevels_ok.val)
+  assert_true(monitor_ok.val)
+  @LinuxRuntime.pump_glib_events_ms(10)
+  assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
+  assert_eq(@LinuxRuntime.live_closures(), before_cls)
+}

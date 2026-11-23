@@ -52,6 +52,8 @@ void cairo_set_source_rgb(void *cr, double red, double green, double blue);
 void cairo_set_source_rgba(void *cr, double red, double green, double blue,
                            double alpha);
 void cairo_set_source(void *cr, void *source);
+void *cairo_get_source(void *cr);
+void cairo_pattern_set_extend(void *pattern, int32_t extend);
 void cairo_set_source_surface(void *cr, void *surface, double x, double y);
 void cairo_set_operator(void *cr, int32_t op);
 void cairo_set_line_width(void *cr, double width);
@@ -113,6 +115,7 @@ void cairo_pattern_add_color_stop_rgb(void *pattern, double offset, double red,
                                       double green, double blue);
 void cairo_pattern_add_color_stop_rgba(void *pattern, double offset, double red,
                                        double green, double blue, double alpha);
+void cairo_pattern_destroy(void *pattern);
 
 MOONBIT_FFI_EXPORT void mbt_cairo_draw_save(void *cr_h) {
   void *cr = linux_unwrap_boxed(cr_h);
@@ -563,4 +566,573 @@ MOONBIT_FFI_EXPORT void mbt_cairo_draw_push_group(void *cr_h) {
 MOONBIT_FFI_EXPORT void mbt_cairo_draw_pop_group_to_source(void *cr_h) {
   void *cr = linux_unwrap_boxed(cr_h);
   if (cr != NULL) { cairo_pop_group_to_source(cr); }
+}
+
+/* --- Direct RGBA8 / BGRA8 -> Cairo ARGB32 surface upload & batch replay --- */
+
+static inline uint32_t mbt_pack_argb32_from_rgba(uint8_t r, uint8_t g,
+                                                 uint8_t b, uint8_t a,
+                                                 int32_t premultiplied) {
+  if (!premultiplied) {
+    if (a == 0) {
+      return 0u;
+    }
+    if (a != 255) {
+      uint32_t ra = (uint32_t)r * (uint32_t)a + 128u;
+      uint32_t ga = (uint32_t)g * (uint32_t)a + 128u;
+      uint32_t ba = (uint32_t)b * (uint32_t)a + 128u;
+      r = (uint8_t)((ra + (ra >> 8)) >> 8);
+      g = (uint8_t)((ga + (ga >> 8)) >> 8);
+      b = (uint8_t)((ba + (ba >> 8)) >> 8);
+    }
+  }
+  return ((uint32_t)a << 24) | ((uint32_t)r << 16) | ((uint32_t)g << 8) |
+         (uint32_t)b;
+}
+
+static int32_t mbt_cairo_upload_pixels_impl(void *s, const uint8_t *src,
+                                            size_t src_len, int32_t w,
+                                            int32_t h, int32_t src_stride,
+                                            int32_t is_bgra,
+                                            int32_t premultiplied) {
+  if (s == NULL || src == NULL || w <= 0 || h <= 0) {
+    return 0;
+  }
+  cairo_surface_flush(s);
+  int32_t dst_w = cairo_image_surface_get_width(s);
+  int32_t dst_h = cairo_image_surface_get_height(s);
+  int32_t dst_stride = cairo_image_surface_get_stride(s);
+  unsigned char *dst = cairo_image_surface_get_data(s);
+  if (dst == NULL || dst_w <= 0 || dst_h <= 0 || dst_stride <= 0) {
+    return 0;
+  }
+  int32_t min_src_stride = w * 4;
+  int32_t eff_src_stride = src_stride > 0 ? src_stride : min_src_stride;
+  if (eff_src_stride < min_src_stride) {
+    return 0;
+  }
+  int32_t copy_w = w < dst_w ? w : dst_w;
+  int32_t copy_h = h < dst_h ? h : dst_h;
+  size_t needed_src = (size_t)(copy_h - 1) * (size_t)eff_src_stride +
+                      (size_t)copy_w * 4u;
+  if (src_len < needed_src) {
+    return 0;
+  }
+  size_t row_bytes = (size_t)copy_w * 4u;
+  if (is_bgra && premultiplied) {
+    if (eff_src_stride == dst_stride && copy_w == dst_w) {
+      size_t total = (size_t)copy_h * (size_t)dst_stride;
+      memcpy(dst, src, total);
+    } else {
+      for (int32_t y = 0; y < copy_h; y++) {
+        memcpy(dst + (size_t)y * (size_t)dst_stride,
+               src + (size_t)y * (size_t)eff_src_stride, row_bytes);
+      }
+    }
+  } else {
+    for (int32_t y = 0; y < copy_h; y++) {
+      const uint8_t *srow = src + (size_t)y * (size_t)eff_src_stride;
+      uint32_t *drow =
+          (uint32_t *)(void *)(dst + (size_t)y * (size_t)dst_stride);
+      if (is_bgra) {
+        for (int32_t x = 0; x < copy_w; x++) {
+          uint8_t b = srow[x * 4 + 0];
+          uint8_t g = srow[x * 4 + 1];
+          uint8_t r = srow[x * 4 + 2];
+          uint8_t a = srow[x * 4 + 3];
+          drow[x] = mbt_pack_argb32_from_rgba(r, g, b, a, premultiplied);
+        }
+      } else {
+        for (int32_t x = 0; x < copy_w; x++) {
+          uint8_t r = srow[x * 4 + 0];
+          uint8_t g = srow[x * 4 + 1];
+          uint8_t b = srow[x * 4 + 2];
+          uint8_t a = srow[x * 4 + 3];
+          drow[x] = mbt_pack_argb32_from_rgba(r, g, b, a, premultiplied);
+        }
+      }
+    }
+  }
+  cairo_surface_mark_dirty(s);
+  size_t written = (size_t)copy_h * row_bytes;
+  return written > (size_t)INT32_MAX ? INT32_MAX : (int32_t)written;
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_cairo_surface_upload_rgba8(
+    void *s_h, moonbit_bytes_t pixels, int32_t w, int32_t h, int32_t src_stride,
+    int32_t premultiplied) {
+  void *s = linux_unwrap_boxed(s_h);
+  if (s == NULL || pixels == NULL) {
+    return 0;
+  }
+  const uint8_t *src = (const uint8_t *)linux_bytes_ptr(pixels);
+  size_t src_len = linux_bytes_len(pixels);
+  int32_t written = 0;
+  {
+    LINUX_GIL_RELEASE_SCOPE;
+    written = mbt_cairo_upload_pixels_impl(s, src, src_len, w, h, src_stride, 0,
+                                           premultiplied);
+  }
+  return written;
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_cairo_surface_upload_bgra8(
+    void *s_h, moonbit_bytes_t pixels, int32_t w, int32_t h, int32_t src_stride,
+    int32_t premultiplied) {
+  void *s = linux_unwrap_boxed(s_h);
+  if (s == NULL || pixels == NULL) {
+    return 0;
+  }
+  const uint8_t *src = (const uint8_t *)linux_bytes_ptr(pixels);
+  size_t src_len = linux_bytes_len(pixels);
+  int32_t written = 0;
+  {
+    LINUX_GIL_RELEASE_SCOPE;
+    written = mbt_cairo_upload_pixels_impl(s, src, src_len, w, h, src_stride, 1,
+                                           premultiplied);
+  }
+  return written;
+}
+
+MOONBIT_FFI_EXPORT void *mbt_cairo_surface_from_pixels(
+    moonbit_bytes_t pixels, int32_t w, int32_t h, int32_t src_stride,
+    int32_t is_bgra, int32_t premultiplied) {
+  if (pixels == NULL || w <= 0 || h <= 0) {
+    return linux_null_boxed();
+  }
+  const uint8_t *src = (const uint8_t *)linux_bytes_ptr(pixels);
+  size_t src_len = linux_bytes_len(pixels);
+  void *s = NULL;
+  {
+    LINUX_GIL_RELEASE_SCOPE;
+    s = cairo_image_surface_create(0 /* CAIRO_FORMAT_ARGB32 */, w, h);
+    if (s != NULL && cairo_surface_status(s) == 0) {
+      int32_t written = mbt_cairo_upload_pixels_impl(
+          s, src, src_len, w, h, src_stride, is_bgra, premultiplied);
+      if (written <= 0) {
+        cairo_surface_destroy(s);
+        s = NULL;
+      }
+    } else if (s != NULL) {
+      cairo_surface_destroy(s);
+      s = NULL;
+    }
+  }
+  if (s == NULL) {
+    return linux_null_boxed();
+  }
+  return linux_wrap_boxed(s, cairo_gobject_surface_get_type(), NULL, NULL, 1);
+}
+
+static inline int mbt_read_f64(const uint8_t *buf, size_t len, size_t *pos,
+                               double *out) {
+  if (*pos + 8u > len) {
+    return 0;
+  }
+  memcpy(out, buf + *pos, 8u);
+  *pos += 8u;
+  return 1;
+}
+
+static inline int mbt_read_i32(const uint8_t *buf, size_t len, size_t *pos,
+                               int32_t *out) {
+  if (*pos + 4u > len) {
+    return 0;
+  }
+  memcpy(out, buf + *pos, 4u);
+  *pos += 4u;
+  return 1;
+}
+
+static inline int mbt_read_u32(const uint8_t *buf, size_t len, size_t *pos,
+                               uint32_t *out) {
+  if (*pos + 4u > len) {
+    return 0;
+  }
+  memcpy(out, buf + *pos, 4u);
+  *pos += 4u;
+  return 1;
+}
+
+static void mbt_cairo_rounded_rect_path(void *cr, double x, double y, double w,
+                                        double h, double radius) {
+  double r = radius;
+  if (r < 0.0) {
+    r = 0.0;
+  }
+  double max_r = (w < h ? w : h) * 0.5;
+  if (r > max_r) {
+    r = max_r;
+  }
+  if (r <= 0.0) {
+    cairo_rectangle(cr, x, y, w, h);
+    return;
+  }
+  const double pi = 3.14159265358979323846;
+  const double half_pi = pi * 0.5;
+  cairo_new_sub_path(cr);
+  cairo_arc(cr, x + w - r, y + r, r, -half_pi, 0.0);
+  cairo_arc(cr, x + w - r, y + h - r, r, 0.0, half_pi);
+  cairo_arc(cr, x + r, y + h - r, r, half_pi, pi);
+  cairo_arc(cr, x + r, y + r, r, pi, pi + half_pi);
+  cairo_close_path(cr);
+}
+
+/* Command-list opcodes matching Cairo/draw_batch.mbt. */
+#define MBT_CAIRO_OP_SAVE 0x01
+#define MBT_CAIRO_OP_RESTORE 0x02
+#define MBT_CAIRO_OP_CLIP_RECT 0x03
+#define MBT_CAIRO_OP_RESET_CLIP 0x04
+#define MBT_CAIRO_OP_TRANSLATE 0x05
+#define MBT_CAIRO_OP_SCALE 0x06
+#define MBT_CAIRO_OP_ROTATE 0x07
+#define MBT_CAIRO_OP_FILL_RECT 0x10
+#define MBT_CAIRO_OP_STROKE_RECT 0x11
+#define MBT_CAIRO_OP_FILL_ROUNDED_RECT 0x12
+#define MBT_CAIRO_OP_STROKE_ROUNDED_RECT 0x13
+#define MBT_CAIRO_OP_LINE 0x14
+#define MBT_CAIRO_OP_FILL_ARC 0x15
+#define MBT_CAIRO_OP_STROKE_ARC 0x16
+#define MBT_CAIRO_OP_PUSH_GROUP 0x17
+#define MBT_CAIRO_OP_POP_GROUP_ALPHA 0x18
+#define MBT_CAIRO_OP_SET_OPERATOR 0x19
+#define MBT_CAIRO_OP_FILL_LINEAR_GRADIENT_RECT 0x1A
+#define MBT_CAIRO_OP_BLIT_PIXELS 0x1B
+#define MBT_CAIRO_OP_SET_LINE_CAP_JOIN 0x1C
+
+MOONBIT_FFI_EXPORT int32_t mbt_cairo_replay_draw_commands(
+    void *cr_h, moonbit_bytes_t cmds) {
+  void *cr = linux_unwrap_boxed(cr_h);
+  if (cr == NULL || cmds == NULL) {
+    return -1;
+  }
+  const uint8_t *buf = (const uint8_t *)linux_bytes_ptr(cmds);
+  size_t len = linux_bytes_len(cmds);
+  if (len == 0) {
+    return 0;
+  }
+  if (buf == NULL) {
+    return -1;
+  }
+  int32_t executed = 0;
+  {
+    LINUX_GIL_RELEASE_SCOPE;
+    size_t pos = 0;
+    while (pos < len) {
+      uint8_t op = buf[pos++];
+      switch (op) {
+      case MBT_CAIRO_OP_SAVE:
+        cairo_save(cr);
+        break;
+      case MBT_CAIRO_OP_RESTORE:
+        cairo_restore(cr);
+        break;
+      case MBT_CAIRO_OP_CLIP_RECT: {
+        double x, y, w, h;
+        if (!mbt_read_f64(buf, len, &pos, &x) ||
+            !mbt_read_f64(buf, len, &pos, &y) ||
+            !mbt_read_f64(buf, len, &pos, &w) ||
+            !mbt_read_f64(buf, len, &pos, &h)) {
+          return -1;
+        }
+        cairo_rectangle(cr, x, y, w, h);
+        cairo_clip(cr);
+        break;
+      }
+      case MBT_CAIRO_OP_RESET_CLIP:
+        cairo_reset_clip(cr);
+        break;
+      case MBT_CAIRO_OP_TRANSLATE: {
+        double tx, ty;
+        if (!mbt_read_f64(buf, len, &pos, &tx) ||
+            !mbt_read_f64(buf, len, &pos, &ty)) {
+          return -1;
+        }
+        cairo_translate(cr, tx, ty);
+        break;
+      }
+      case MBT_CAIRO_OP_SCALE: {
+        double sx, sy;
+        if (!mbt_read_f64(buf, len, &pos, &sx) ||
+            !mbt_read_f64(buf, len, &pos, &sy)) {
+          return -1;
+        }
+        cairo_scale(cr, sx, sy);
+        break;
+      }
+      case MBT_CAIRO_OP_ROTATE: {
+        double ang;
+        if (!mbt_read_f64(buf, len, &pos, &ang)) {
+          return -1;
+        }
+        cairo_rotate(cr, ang);
+        break;
+      }
+      case MBT_CAIRO_OP_FILL_RECT: {
+        double x, y, w, h, r, g, b, a;
+        if (!mbt_read_f64(buf, len, &pos, &x) ||
+            !mbt_read_f64(buf, len, &pos, &y) ||
+            !mbt_read_f64(buf, len, &pos, &w) ||
+            !mbt_read_f64(buf, len, &pos, &h) ||
+            !mbt_read_f64(buf, len, &pos, &r) ||
+            !mbt_read_f64(buf, len, &pos, &g) ||
+            !mbt_read_f64(buf, len, &pos, &b) ||
+            !mbt_read_f64(buf, len, &pos, &a)) {
+          return -1;
+        }
+        cairo_set_source_rgba(cr, r, g, b, a);
+        cairo_rectangle(cr, x, y, w, h);
+        cairo_fill(cr);
+        break;
+      }
+      case MBT_CAIRO_OP_STROKE_RECT: {
+        double x, y, w, h, lw, r, g, b, a;
+        if (!mbt_read_f64(buf, len, &pos, &x) ||
+            !mbt_read_f64(buf, len, &pos, &y) ||
+            !mbt_read_f64(buf, len, &pos, &w) ||
+            !mbt_read_f64(buf, len, &pos, &h) ||
+            !mbt_read_f64(buf, len, &pos, &lw) ||
+            !mbt_read_f64(buf, len, &pos, &r) ||
+            !mbt_read_f64(buf, len, &pos, &g) ||
+            !mbt_read_f64(buf, len, &pos, &b) ||
+            !mbt_read_f64(buf, len, &pos, &a)) {
+          return -1;
+        }
+        cairo_set_source_rgba(cr, r, g, b, a);
+        cairo_set_line_width(cr, lw);
+        cairo_rectangle(cr, x, y, w, h);
+        cairo_stroke(cr);
+        break;
+      }
+      case MBT_CAIRO_OP_FILL_ROUNDED_RECT: {
+        double x, y, w, h, rad, r, g, b, a;
+        if (!mbt_read_f64(buf, len, &pos, &x) ||
+            !mbt_read_f64(buf, len, &pos, &y) ||
+            !mbt_read_f64(buf, len, &pos, &w) ||
+            !mbt_read_f64(buf, len, &pos, &h) ||
+            !mbt_read_f64(buf, len, &pos, &rad) ||
+            !mbt_read_f64(buf, len, &pos, &r) ||
+            !mbt_read_f64(buf, len, &pos, &g) ||
+            !mbt_read_f64(buf, len, &pos, &b) ||
+            !mbt_read_f64(buf, len, &pos, &a)) {
+          return -1;
+        }
+        cairo_set_source_rgba(cr, r, g, b, a);
+        mbt_cairo_rounded_rect_path(cr, x, y, w, h, rad);
+        cairo_fill(cr);
+        break;
+      }
+      case MBT_CAIRO_OP_STROKE_ROUNDED_RECT: {
+        double x, y, w, h, rad, lw, r, g, b, a;
+        if (!mbt_read_f64(buf, len, &pos, &x) ||
+            !mbt_read_f64(buf, len, &pos, &y) ||
+            !mbt_read_f64(buf, len, &pos, &w) ||
+            !mbt_read_f64(buf, len, &pos, &h) ||
+            !mbt_read_f64(buf, len, &pos, &rad) ||
+            !mbt_read_f64(buf, len, &pos, &lw) ||
+            !mbt_read_f64(buf, len, &pos, &r) ||
+            !mbt_read_f64(buf, len, &pos, &g) ||
+            !mbt_read_f64(buf, len, &pos, &b) ||
+            !mbt_read_f64(buf, len, &pos, &a)) {
+          return -1;
+        }
+        cairo_set_source_rgba(cr, r, g, b, a);
+        cairo_set_line_width(cr, lw);
+        mbt_cairo_rounded_rect_path(cr, x, y, w, h, rad);
+        cairo_stroke(cr);
+        break;
+      }
+      case MBT_CAIRO_OP_LINE: {
+        double x1, y1, x2, y2, lw, r, g, b, a;
+        if (!mbt_read_f64(buf, len, &pos, &x1) ||
+            !mbt_read_f64(buf, len, &pos, &y1) ||
+            !mbt_read_f64(buf, len, &pos, &x2) ||
+            !mbt_read_f64(buf, len, &pos, &y2) ||
+            !mbt_read_f64(buf, len, &pos, &lw) ||
+            !mbt_read_f64(buf, len, &pos, &r) ||
+            !mbt_read_f64(buf, len, &pos, &g) ||
+            !mbt_read_f64(buf, len, &pos, &b) ||
+            !mbt_read_f64(buf, len, &pos, &a)) {
+          return -1;
+        }
+        cairo_set_source_rgba(cr, r, g, b, a);
+        cairo_set_line_width(cr, lw);
+        cairo_move_to(cr, x1, y1);
+        cairo_line_to(cr, x2, y2);
+        cairo_stroke(cr);
+        break;
+      }
+      case MBT_CAIRO_OP_FILL_ARC: {
+        double cx, cy, rad, a1, a2, r, g, b, a;
+        if (!mbt_read_f64(buf, len, &pos, &cx) ||
+            !mbt_read_f64(buf, len, &pos, &cy) ||
+            !mbt_read_f64(buf, len, &pos, &rad) ||
+            !mbt_read_f64(buf, len, &pos, &a1) ||
+            !mbt_read_f64(buf, len, &pos, &a2) ||
+            !mbt_read_f64(buf, len, &pos, &r) ||
+            !mbt_read_f64(buf, len, &pos, &g) ||
+            !mbt_read_f64(buf, len, &pos, &b) ||
+            !mbt_read_f64(buf, len, &pos, &a)) {
+          return -1;
+        }
+        cairo_set_source_rgba(cr, r, g, b, a);
+        cairo_new_sub_path(cr);
+        cairo_arc(cr, cx, cy, rad, a1, a2);
+        cairo_fill(cr);
+        break;
+      }
+      case MBT_CAIRO_OP_STROKE_ARC: {
+        double cx, cy, rad, a1, a2, lw, r, g, b, a;
+        if (!mbt_read_f64(buf, len, &pos, &cx) ||
+            !mbt_read_f64(buf, len, &pos, &cy) ||
+            !mbt_read_f64(buf, len, &pos, &rad) ||
+            !mbt_read_f64(buf, len, &pos, &a1) ||
+            !mbt_read_f64(buf, len, &pos, &a2) ||
+            !mbt_read_f64(buf, len, &pos, &lw) ||
+            !mbt_read_f64(buf, len, &pos, &r) ||
+            !mbt_read_f64(buf, len, &pos, &g) ||
+            !mbt_read_f64(buf, len, &pos, &b) ||
+            !mbt_read_f64(buf, len, &pos, &a)) {
+          return -1;
+        }
+        cairo_set_source_rgba(cr, r, g, b, a);
+        cairo_set_line_width(cr, lw);
+        cairo_new_sub_path(cr);
+        cairo_arc(cr, cx, cy, rad, a1, a2);
+        cairo_stroke(cr);
+        break;
+      }
+      case MBT_CAIRO_OP_PUSH_GROUP:
+        cairo_push_group(cr);
+        break;
+      case MBT_CAIRO_OP_POP_GROUP_ALPHA: {
+        double alpha;
+        if (!mbt_read_f64(buf, len, &pos, &alpha)) {
+          return -1;
+        }
+        cairo_pop_group_to_source(cr);
+        cairo_paint_with_alpha(cr, alpha);
+        break;
+      }
+      case MBT_CAIRO_OP_SET_OPERATOR: {
+        int32_t cop;
+        if (!mbt_read_i32(buf, len, &pos, &cop)) {
+          return -1;
+        }
+        cairo_set_operator(cr, cop);
+        break;
+      }
+      case MBT_CAIRO_OP_SET_LINE_CAP_JOIN: {
+        int32_t cap, join;
+        if (!mbt_read_i32(buf, len, &pos, &cap) ||
+            !mbt_read_i32(buf, len, &pos, &join)) {
+          return -1;
+        }
+        cairo_set_line_cap(cr, cap);
+        cairo_set_line_join(cr, join);
+        break;
+      }
+      case MBT_CAIRO_OP_FILL_LINEAR_GRADIENT_RECT: {
+        double x, y, w, h, rad, gx0, gy0, gx1, gy1;
+        uint32_t n_stops;
+        if (!mbt_read_f64(buf, len, &pos, &x) ||
+            !mbt_read_f64(buf, len, &pos, &y) ||
+            !mbt_read_f64(buf, len, &pos, &w) ||
+            !mbt_read_f64(buf, len, &pos, &h) ||
+            !mbt_read_f64(buf, len, &pos, &rad) ||
+            !mbt_read_f64(buf, len, &pos, &gx0) ||
+            !mbt_read_f64(buf, len, &pos, &gy0) ||
+            !mbt_read_f64(buf, len, &pos, &gx1) ||
+            !mbt_read_f64(buf, len, &pos, &gy1) ||
+            !mbt_read_u32(buf, len, &pos, &n_stops)) {
+          return -1;
+        }
+        if ((size_t)n_stops > (len - pos) / 40u) {
+          return -1;
+        }
+        void *pat = cairo_pattern_create_linear(gx0, gy0, gx1, gy1);
+        if (pat == NULL) {
+          return -1;
+        }
+        for (uint32_t i = 0; i < n_stops; i++) {
+          double off, r, g, b, a;
+          if (!mbt_read_f64(buf, len, &pos, &off) ||
+              !mbt_read_f64(buf, len, &pos, &r) ||
+              !mbt_read_f64(buf, len, &pos, &g) ||
+              !mbt_read_f64(buf, len, &pos, &b) ||
+              !mbt_read_f64(buf, len, &pos, &a)) {
+            cairo_pattern_destroy(pat);
+            return -1;
+          }
+          cairo_pattern_add_color_stop_rgba(pat, off, r, g, b, a);
+        }
+        cairo_set_source(cr, pat);
+        mbt_cairo_rounded_rect_path(cr, x, y, w, h, rad);
+        cairo_fill(cr);
+        cairo_pattern_destroy(pat);
+        break;
+      }
+      case MBT_CAIRO_OP_BLIT_PIXELS: {
+        double dx, dy, dw, dh, alpha;
+        int32_t sw, sh, sstride;
+        uint32_t flags, byte_len;
+        if (!mbt_read_f64(buf, len, &pos, &dx) ||
+            !mbt_read_f64(buf, len, &pos, &dy) ||
+            !mbt_read_f64(buf, len, &pos, &dw) ||
+            !mbt_read_f64(buf, len, &pos, &dh) ||
+            !mbt_read_f64(buf, len, &pos, &alpha) ||
+            !mbt_read_i32(buf, len, &pos, &sw) ||
+            !mbt_read_i32(buf, len, &pos, &sh) ||
+            !mbt_read_i32(buf, len, &pos, &sstride) ||
+            !mbt_read_u32(buf, len, &pos, &flags) ||
+            !mbt_read_u32(buf, len, &pos, &byte_len)) {
+          return -1;
+        }
+        if ((size_t)byte_len > len - pos) {
+          return -1;
+        }
+        const uint8_t *px = buf + pos;
+        pos += (size_t)byte_len;
+        if (sw > 0 && sh > 0 && dw > 0.0 && dh > 0.0 && alpha > 0.0) {
+          int32_t is_bgra = (flags & 1u) != 0u ? 1 : 0;
+          int32_t premul = (flags & 2u) != 0u ? 1 : 0;
+          void *tmp = cairo_image_surface_create(0 /* ARGB32 */, sw, sh);
+          if (tmp != NULL && cairo_surface_status(tmp) == 0) {
+            if (mbt_cairo_upload_pixels_impl(tmp, px, (size_t)byte_len, sw, sh,
+                                             sstride, is_bgra, premul) > 0) {
+              cairo_save(cr);
+              cairo_rectangle(cr, dx, dy, dw, dh);
+              cairo_clip(cr);
+              cairo_translate(cr, dx, dy);
+              if (dw != (double)sw || dh != (double)sh) {
+                cairo_scale(cr, dw / (double)sw, dh / (double)sh);
+              }
+              cairo_set_source_surface(cr, tmp, 0.0, 0.0);
+              {
+                void *src_pat = cairo_get_source(cr);
+                if (src_pat != NULL) {
+                  cairo_pattern_set_extend(src_pat, 3 /* CAIRO_EXTEND_PAD */);
+                }
+              }
+              if (alpha >= 1.0) {
+                cairo_paint(cr);
+              } else {
+                cairo_paint_with_alpha(cr, alpha);
+              }
+              cairo_restore(cr);
+            }
+          }
+          if (tmp != NULL) {
+            cairo_surface_destroy(tmp);
+          }
+        }
+        break;
+      }
+      default:
+        return -1;
+      }
+      executed++;
+    }
+  }
+  return executed;
 }

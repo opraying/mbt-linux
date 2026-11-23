@@ -152,3 +152,43 @@ test "gdk: Texture::from_rgba_bytes default and explicit stride, 0 leaks" {
   assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
   assert_eq(@LinuxRuntime.live_boxed(), before_box)
 }
+
+///|
+test "gdk: P4-2 Display monitor enumeration with geometry & scale_factor, 0 leaks" {
+  let before_obj = @LinuxRuntime.live_gobjects()
+  let before_box = @LinuxRuntime.live_boxed()
+  let before_cls = @LinuxRuntime.live_closures()
+  fn scope() -> Unit raise {
+    match @Gdk.Display::get_default() {
+      Some(display) => {
+        let monitors = display.list_monitors()
+        let infos = display.monitor_infos()
+        assert_eq(monitors.length(), infos.length())
+        for i in 0..<infos.length() {
+          let info = infos[i]
+          assert_eq(info.index, i)
+          assert_true(info.width > 0)
+          assert_true(info.height > 0)
+          assert_true(info.scale_factor >= 1)
+          assert_true(info.scale > 0.0)
+        }
+        if !monitors.is_empty() {
+          let primary = display.primary_monitor_info().unwrap()
+          assert_eq(primary.index, 0)
+          assert_eq(primary.width, infos[0].width)
+          assert_eq(primary.height, infos[0].height)
+          assert_eq(primary.scale_factor, infos[0].scale_factor)
+        }
+        let sub = display.on_monitors_changed(fn(_ms) { () })
+        assert_true(sub.is_active())
+        sub.cancel()
+        assert_true(!sub.is_active())
+      }
+      None => ()
+    }
+  }
+  scope()
+  assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
+  assert_eq(@LinuxRuntime.live_boxed(), before_box)
+  assert_eq(@LinuxRuntime.live_closures(), before_cls)
+}

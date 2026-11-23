@@ -36,8 +36,11 @@ void *linux_null_boxed(void);
 char *linux_string_to_utf8(moonbit_string_t s);
 const void *linux_bytes_ptr(moonbit_bytes_t b);
 size_t linux_bytes_len(moonbit_bytes_t b);
+char **linux_strv_from_mbt(void *arr);
+void linux_strv_free_temp(char **strv);
 
-/* Core libpango-1.0 symbols (already linked by Pango). */
+/* Core libpango-1.0 / gobject symbols (already linked by Pango). */
+void g_object_unref(void *obj);
 int g_type_check_instance_is_a(void *instance, size_t iface_type);
 size_t pango_glyph_item_get_type(void);
 void *pango_glyph_item_copy(void *orig);
@@ -48,9 +51,31 @@ void pango_glyph_string_free(void *str);
 size_t pango_item_get_type(void);
 void *pango_item_copy(void *item);
 void pango_item_free(void *item);
+void *pango_layout_new(void *context);
+void pango_layout_set_text(void *layout, const char *text, int32_t length);
+void pango_layout_set_font_description(void *layout, const void *desc);
+void pango_layout_set_width(void *layout, int32_t width);
+void pango_layout_set_wrap(void *layout, int32_t wrap);
+void pango_layout_get_extents(void *layout, void *ink_rect, void *logical_rect);
+int32_t pango_layout_get_baseline(void *layout);
+int32_t pango_layout_get_line_count(void *layout);
+void *pango_layout_get_iter(void *layout);
+void pango_layout_iter_free(void *iter);
+int pango_layout_iter_next_line(void *iter);
+void pango_layout_iter_get_line_extents(void *iter, void *ink_rect,
+                                        void *logical_rect);
+int32_t pango_layout_iter_get_baseline(void *iter);
+void *pango_layout_iter_get_line_readonly(void *iter);
 void *pango_layout_iter_get_run(void *iter);
 void *pango_layout_iter_get_run_readonly(void *iter);
 void pango_font_map_changed(void *fontmap);
+
+typedef struct {
+  int32_t x;
+  int32_t y;
+  int32_t width;
+  int32_t height;
+} mbt_pango_rect_t;
 
 /* ABI-stable mirror structs verified against Pango 1.52 / GLib 2.80. */
 typedef struct mbt_gslist {
@@ -600,4 +625,215 @@ MOONBIT_FFI_EXPORT void *mbt_pango_item_font(void *item_h) {
     return linux_null_gobject();
   }
   return linux_wrap_gobject_none(item->font);
+}
+
+/* --- P4-1 Fast batched Pango layout / line measurement (1 FFI hop) -------- */
+
+static void mbt_pango_measure_layout_core(void *layout, double *out4,
+                                          int32_t *out_lines) {
+  mbt_pango_rect_t logical = {0, 0, 0, 0};
+  pango_layout_get_extents(layout, NULL, &logical);
+  int32_t line_count = pango_layout_get_line_count(layout);
+  int32_t baseline = pango_layout_get_baseline(layout);
+  double width = (double)logical.width / 1024.0;
+  double height = (double)logical.height / 1024.0;
+  double ascent = (double)(baseline - logical.y) / 1024.0;
+  double descent = (double)((logical.y + logical.height) - baseline) / 1024.0;
+
+  if (line_count > 1) {
+    void *iter = pango_layout_get_iter(layout);
+    if (iter != NULL) {
+      mbt_pango_rect_t lr = {0, 0, 0, 0};
+      pango_layout_iter_get_line_extents(iter, NULL, &lr);
+      int32_t first_base = pango_layout_iter_get_baseline(iter);
+      ascent = (double)(first_base - lr.y) / 1024.0;
+      int32_t last_base = first_base;
+      mbt_pango_rect_t last_lr = lr;
+      while (pango_layout_iter_next_line(iter)) {
+        pango_layout_iter_get_line_extents(iter, NULL, &last_lr);
+        last_base = pango_layout_iter_get_baseline(iter);
+      }
+      descent = (double)((last_lr.y + last_lr.height) - last_base) / 1024.0;
+      pango_layout_iter_free(iter);
+    }
+  }
+  if (ascent < 0.0) {
+    ascent = 0.0;
+  }
+  if (descent < 0.0) {
+    descent = 0.0;
+  }
+  out4[0] = width;
+  out4[1] = height;
+  out4[2] = ascent;
+  out4[3] = descent;
+  if (out_lines != NULL) {
+    out_lines[0] = line_count;
+  }
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_pango_layout_measure_metrics(
+    void *layout_h, double *out4, int32_t *out_lines) {
+  void *layout = linux_unwrap_gobject(layout_h);
+  if (layout == NULL || out4 == NULL) {
+    return 0;
+  }
+  {
+    LINUX_GIL_RELEASE_SCOPE;
+    mbt_pango_measure_layout_core(layout, out4, out_lines);
+  }
+  return 1;
+}
+
+/*
+ * Measure every line of `layout` in 1 FFI hop without allocating per-line
+ * MoonBit LayoutLine/Rectangle wrappers.
+ *
+ * Output layout per line (40 bytes, little-endian):
+ *   offset  0: f64 width (px)
+ *   offset  8: f64 height (px)
+ *   offset 16: f64 ascent (px)
+ *   offset 24: f64 descent (px)
+ *   offset 32: i32 start_index (UTF-8 byte offset)
+ *   offset 36: i32 length (UTF-8 byte length)
+ */
+MOONBIT_FFI_EXPORT moonbit_bytes_t mbt_pango_layout_measure_lines_bytes(
+    void *layout_h) {
+  void *layout = linux_unwrap_gobject(layout_h);
+  if (layout == NULL) {
+    return moonbit_make_bytes(0, 0);
+  }
+  int32_t n = 0;
+  uint8_t *tmp = NULL;
+  size_t total = 0;
+  {
+    LINUX_GIL_RELEASE_SCOPE;
+    n = pango_layout_get_line_count(layout);
+    if (n > 0 && (size_t)n <= (size_t)INT32_MAX / 40u) {
+      total = (size_t)n * 40u;
+      tmp = (uint8_t *)malloc(total);
+      if (tmp != NULL) {
+        void *iter = pango_layout_get_iter(layout);
+        int32_t idx = 0;
+        if (iter != NULL) {
+          do {
+            if (idx >= n) {
+              break;
+            }
+            mbt_pango_rect_t lr = {0, 0, 0, 0};
+            pango_layout_iter_get_line_extents(iter, NULL, &lr);
+            int32_t base = pango_layout_iter_get_baseline(iter);
+            mbt_pango_layout_line_t *ll =
+                (mbt_pango_layout_line_t *)pango_layout_iter_get_line_readonly(
+                    iter);
+            double vals[4];
+            vals[0] = (double)lr.width / 1024.0;
+            vals[1] = (double)lr.height / 1024.0;
+            vals[2] = (double)(base - lr.y) / 1024.0;
+            vals[3] = (double)((lr.y + lr.height) - base) / 1024.0;
+            if (vals[2] < 0.0) {
+              vals[2] = 0.0;
+            }
+            if (vals[3] < 0.0) {
+              vals[3] = 0.0;
+            }
+            int32_t start_idx = ll != NULL ? ll->start_index : 0;
+            int32_t byte_len = ll != NULL ? ll->length : 0;
+            uint8_t *slot = tmp + (size_t)idx * 40u;
+            memcpy(slot + 0, vals, 32u);
+            memcpy(slot + 32, &start_idx, 4u);
+            memcpy(slot + 36, &byte_len, 4u);
+            idx++;
+          } while (pango_layout_iter_next_line(iter));
+          pango_layout_iter_free(iter);
+        }
+        total = (size_t)idx * 40u;
+      }
+    }
+  }
+  if (tmp == NULL || total == 0) {
+    free(tmp);
+    return moonbit_make_bytes(0, 0);
+  }
+  moonbit_bytes_t out = moonbit_make_bytes((int32_t)total, 0);
+  memcpy(out, tmp, total);
+  free(tmp);
+  return out;
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_pango_context_measure_text(
+    void *ctx_h, moonbit_string_t text, void *font_h, double max_width_px,
+    int32_t wrap_mode, double *out4, int32_t *out_lines) {
+  void *ctx = linux_unwrap_gobject(ctx_h);
+  void *font = font_h != NULL ? linux_unwrap_boxed(font_h) : NULL;
+  if (ctx == NULL || out4 == NULL) {
+    return 0;
+  }
+  char *utf8 = linux_string_to_utf8(text);
+  const char *cstr = utf8 != NULL ? utf8 : "";
+  {
+    LINUX_GIL_RELEASE_SCOPE;
+    void *layout = pango_layout_new(ctx);
+    if (layout != NULL) {
+      if (font != NULL) {
+        pango_layout_set_font_description(layout, font);
+      }
+      if (max_width_px >= 0.0) {
+        pango_layout_set_width(layout, (int32_t)(max_width_px * 1024.0 + 0.5));
+        pango_layout_set_wrap(layout, wrap_mode);
+      } else {
+        pango_layout_set_width(layout, -1);
+      }
+      pango_layout_set_text(layout, cstr, -1);
+      mbt_pango_measure_layout_core(layout, out4, out_lines);
+      g_object_unref(layout);
+    } else {
+      out4[0] = out4[1] = out4[2] = out4[3] = 0.0;
+      if (out_lines != NULL) {
+        out_lines[0] = 0;
+      }
+    }
+  }
+  free(utf8);
+  return 1;
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_pango_context_measure_text_batch(
+    void *ctx_h, void *texts_arr, void *font_h, double max_width_px,
+    int32_t wrap_mode, double *out4n, int32_t *out_lines_n, int32_t count) {
+  void *ctx = linux_unwrap_gobject(ctx_h);
+  void *font = font_h != NULL ? linux_unwrap_boxed(font_h) : NULL;
+  if (ctx == NULL || texts_arr == NULL || out4n == NULL || out_lines_n == NULL ||
+      count <= 0) {
+    return 0;
+  }
+  char **strv = linux_strv_from_mbt(texts_arr);
+  if (strv == NULL) {
+    return 0;
+  }
+  int32_t measured = 0;
+  {
+    LINUX_GIL_RELEASE_SCOPE;
+    void *layout = pango_layout_new(ctx);
+    if (layout != NULL) {
+      if (font != NULL) {
+        pango_layout_set_font_description(layout, font);
+      }
+      if (max_width_px >= 0.0) {
+        pango_layout_set_width(layout, (int32_t)(max_width_px * 1024.0 + 0.5));
+        pango_layout_set_wrap(layout, wrap_mode);
+      } else {
+        pango_layout_set_width(layout, -1);
+      }
+      for (int32_t i = 0; i < count && strv[i] != NULL; i++) {
+        pango_layout_set_text(layout, strv[i], -1);
+        mbt_pango_measure_layout_core(layout, &out4n[(size_t)i * 4u],
+                                      &out_lines_n[i]);
+        measured++;
+      }
+      g_object_unref(layout);
+    }
+  }
+  linux_strv_free_temp(strv);
+  return measured;
 }

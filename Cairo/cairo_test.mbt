@@ -187,3 +187,123 @@ test "cairo: Surface::create_for_data (default stride, padded stride, bounds, GC
   scope()
   assert_eq(@LinuxRuntime.live_boxed(), before_box)
 }
+
+///|
+test "cairo: P4-1 direct RGBA8/BGRA8 upload and batched 2D draw command-list replay, 0 leaks" {
+  let before_box = @LinuxRuntime.live_boxed()
+  fn scope() -> Unit raise {
+    // 1. Direct straight RGBA8 -> Cairo ARGB32 premultiplied upload
+    // Pixel 0: opaque red [255, 0, 0, 255] -> LE ARGB32 bytes [0, 0, 255, 255]
+    // Pixel 1: 50% green [0, 200, 0, 128] -> premul g ~= 100 -> [0, 100, 0, 128]
+    let rgba = Bytes::from_array([
+      b'\xff', b'\x00', b'\x00', b'\xff',
+      b'\x00', b'\xc8', b'\x00', b'\x80',
+    ])
+    let s1 = @Cairo.Surface::from_rgba8(rgba, 2, 1)
+    assert_eq(s1.width(), 2)
+    assert_eq(s1.height(), 1)
+    let px1 = s1.data_bytes()
+    assert_eq(px1[0], b'\x00') // B
+    assert_eq(px1[1], b'\x00') // G
+    assert_eq(px1[2], b'\xff') // R
+    assert_eq(px1[3], b'\xff') // A
+    assert_eq(px1[4], b'\x00') // B
+    assert_true(px1[5].to_int() >= 99 && px1[5].to_int() <= 101) // premul G
+    assert_eq(px1[6], b'\x00') // R
+    assert_eq(px1[7], b'\x80') // A
+
+    // 2. Direct premultiplied BGRA8 upload into existing surface (memcpy fast path)
+    let bgra = Bytes::from_array([
+      b'\x11', b'\x22', b'\x33', b'\xff',
+      b'\x44', b'\x55', b'\x66', b'\xff',
+    ])
+    let s2 = @Cairo.Surface::create_image(@Cairo.Format::Argb32, 2, 1)
+    let written = s2.upload_bgra8(bgra, 2, 1)
+    assert_eq(written, 8)
+    let px2 = s2.data_bytes()
+    for i in 0..<8 {
+      assert_eq(px2[i], bgra[i])
+    }
+
+    // 3. Re-upload straight RGBA8 in-place onto s2
+    assert_eq(s2.upload_rgba8(rgba, 2, 1, premultiplied=false), 8)
+    let px2b = s2.data_bytes()
+    assert_eq(px2b[2], b'\xff')
+    assert_eq(px2b[3], b'\xff')
+
+    // 4. Batched 2D DrawCommandList replay in 1 FFI call
+    let canvas = @Cairo.Surface::create_image(@Cairo.Format::Argb32, 32, 32)
+    let cr = @Cairo.Context::from_surface(canvas)
+    let batch = @Cairo.DrawCommandList::new()
+    batch.set_operator(@Cairo.Operator::Source)
+    batch.fill_rect(0.0, 0.0, 32.0, 32.0, 0.0, 0.0, 0.0, a=1.0)
+    batch.set_operator(@Cairo.Operator::Over)
+    batch.save()
+    batch.clip_rect(0.0, 0.0, 16.0, 32.0)
+    batch.fill_rect(0.0, 0.0, 32.0, 32.0, 1.0, 0.0, 0.0, a=1.0) // clipped to x < 16
+    batch.restore()
+    batch.fill_rounded_rect(18.0, 2.0, 12.0, 12.0, 3.0, 0.0, 1.0, 0.0)
+    batch.stroke_rect(1.0, 1.0, 10.0, 10.0, 1.0, 1.0, 1.0, 1.0)
+    batch.stroke_rounded_rect(18.0, 18.0, 10.0, 10.0, 2.0, 1.0, 0.0, 0.0, 1.0)
+    batch.set_line_cap_join(@Cairo.LineCap::Round, @Cairo.LineJoin::Round)
+    batch.line(2.0, 28.0, 30.0, 28.0, 2.0, 1.0, 1.0, 0.0)
+    batch.fill_circle(8.0, 24.0, 3.0, 0.0, 1.0, 1.0)
+    batch.stroke_circle(24.0, 24.0, 3.0, 1.0, 1.0, 0.0, 1.0)
+    batch.push_alpha_group()
+    batch.fill_linear_gradient_rect(
+      0.0,
+      16.0,
+      16.0,
+      16.0,
+      0.0,
+      16.0,
+      16.0,
+      16.0,
+      [
+        @Cairo.GradientStop::new(0.0, 0.0, 0.0, 1.0),
+        @Cairo.GradientStop::new(1.0, 1.0, 1.0, 1.0),
+      ],
+      radius=2.0,
+    )
+    batch.pop_alpha_group(0.5)
+    // Inline 1x1 blue RGBA8 pixel blit at (28, 2, 2, 2)
+    let blue_px = Bytes::from_array([b'\x00', b'\x00', b'\xff', b'\xff'])
+    batch.blit_rgba8(28.0, 2.0, 2.0, 2.0, 1, 1, blue_px)
+    // Inline 1x1 green BGRA8 pixel blit at (28, 6, 2, 2)
+    let green_bgra = Bytes::from_array([b'\x00', b'\xff', b'\x00', b'\xff'])
+    batch.blit_bgra8(28.0, 6.0, 2.0, 2.0, 1, 1, green_bgra)
+
+    let expected_cmds = batch.command_count()
+    let executed = cr.replay_batch(batch)
+    assert_eq(executed, expected_cmds)
+
+    let out = canvas.data_bytes()
+    let stride = canvas.stride()
+    // Pixel (6, 6) inside clip_rect: red -> LE ARGB32 [B=0, G=0, R=255, A=255]
+    let off_red = 6 * stride + 6 * 4
+    assert_eq(out[off_red + 0], b'\x00')
+    assert_eq(out[off_red + 2], b'\xff')
+    assert_eq(out[off_red + 3], b'\xff')
+    // Pixel (29, 3) blitted from blue_px: [B=255, G=0, R=0, A=255]
+    let off_blue = 3 * stride + 29 * 4
+    assert_eq(out[off_blue + 0], b'\xff')
+    assert_eq(out[off_blue + 2], b'\x00')
+    assert_eq(out[off_blue + 3], b'\xff')
+    // Pixel (29, 7) blitted from green_bgra: [B=0, G=255, R=0, A=255]
+    let off_green = 7 * stride + 29 * 4
+    assert_eq(out[off_green + 0], b'\x00')
+    assert_eq(out[off_green + 1], b'\xff')
+    assert_eq(out[off_green + 2], b'\x00')
+
+    // Truncated / unknown opcode command list must fail safely (-1)
+    assert_eq(cr.replay_draw_commands(b"\x10\x01\x02"), -1)
+    assert_eq(cr.replay_draw_commands(b"\xff"), -1)
+    assert_eq(cr.replay_draw_commands(b""), 0)
+
+    batch.clear()
+    assert_eq(batch.command_count(), 0)
+    assert_eq(batch.byte_length(), 0)
+  }
+  scope()
+  assert_eq(@LinuxRuntime.live_boxed(), before_box)
+}

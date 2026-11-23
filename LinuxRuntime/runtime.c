@@ -131,6 +131,8 @@ void *g_object_class_find_property(void *oclass, const char *property_name);
 void *g_type_class_ref(linux_gtype_t type);
 void g_type_class_unref(void *g_class);
 void *g_closure_new_simple(unsigned sizeof_closure, void *data);
+void *g_closure_ref(void *closure);
+void g_closure_sink(void *closure);
 void g_closure_set_marshal(void *closure, void *marshal);
 void g_closure_add_finalize_notifier(void *closure, void *notify_data,
                                      void (*notify_func)(void *, void *));
@@ -2325,6 +2327,8 @@ MOONBIT_FFI_EXPORT void *linux_closure_new(void *invoke, void *closure,
                                            size_t closure_gtype) {
   linux_cb *cb = linux_cb_new(invoke, closure);
   void *gc = g_closure_new_simple(32, cb);
+  g_closure_ref(gc);
+  g_closure_sink(gc);
   g_closure_set_marshal(gc, (void *)linux_gclosure_marshal);
   g_closure_add_finalize_notifier(gc, cb, linux_gclosure_finalize);
   return linux_wrap_boxed(gc, closure_gtype, NULL, NULL, 1);

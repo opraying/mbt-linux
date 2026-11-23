@@ -317,3 +317,138 @@ test "portal: live session D-Bus async ListNames when DBUS_SESSION_BUS_ADDRESS i
   assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
   assert_eq(@LinuxRuntime.live_closures(), before_cls)
 }
+
+///|
+test "portal: P4-2 GlobalShortcutsSession ergonomic session-filtered activate/deactivate callbacks" {
+  if portal_getenv_ffi(b"DBUS_SESSION_BUS_ADDRESS\x00") == 0UL {
+    return
+  }
+  let before_obj = @LinuxRuntime.live_gobjects()
+  let before_box = @LinuxRuntime.live_boxed()
+  let before_cls = @LinuxRuntime.live_closures()
+
+  let act_events : Array[(String, UInt64)] = []
+  let deact_events : Array[(String, UInt64)] = []
+  let palette_act : Ref[UInt64] = { val: 0UL }
+  let palette_deact : Ref[UInt64] = { val: 0UL }
+  let closed_bind_err : Ref[Bool] = { val: false }
+
+  let got_handle : Ref[String] = { val: "" }
+  let closed_before : Ref[Bool] = { val: true }
+  let closed_after : Ref[Bool] = { val: false }
+
+  @LinuxRuntime.try_run_async(async fn() raise @LinuxRuntime.GError {
+    let client = @Portal.PortalClient::connect_session_async()
+    let unique = client.connection().unique_name().unwrap()
+    let handle = "/org/freedesktop/portal/desktop/session/1/hotkeys_w21"
+    let session = @Portal.GlobalShortcutsSession::from_handle(
+      client,
+      handle,
+      sender=unique,
+    )
+    got_handle.val = session.handle()
+    closed_before.val = session.is_closed()
+
+    let cond = @LinuxRuntime.AsyncCond::new()
+    let _ = session.on_activated(fn(id, ts) {
+      act_events.push((id, ts))
+      cond.broadcast()
+    })
+    let _ = session.on_deactivated(fn(id, ts) {
+      deact_events.push((id, ts))
+      cond.broadcast()
+    })
+    let _ = session.on_shortcut(
+      "toggle-palette",
+      fn(ts) {
+        palette_act.val = ts
+        cond.broadcast()
+      },
+      on_deactivate=fn(ts) {
+        palette_deact.val = ts
+        cond.broadcast()
+      },
+    )
+
+    ignore(client.connection().flush_sync())
+    @LinuxRuntime.sleep_ms(50)
+
+    // Emit signal for a DIFFERENT session (must be ignored by session filter)
+    ignore(
+      client.connection().emit_signal(
+        Some(unique),
+        @Portal.desktop_portal_path,
+        "org.freedesktop.portal.GlobalShortcuts",
+        "Activated",
+        parameters=@GLib.Variant::from_tuple([
+          @GLib.Variant::new_object_path("/org/freedesktop/portal/desktop/session/1/other"),
+          @GLib.Variant::new_string("toggle-palette"),
+          @GLib.Variant::new_uint64(999UL),
+          @GLib.Variant::dict_of([]),
+        ]),
+      ),
+    )
+    // Emit matching Activated & Deactivated signals for our session
+    ignore(
+      client.connection().emit_signal(
+        Some(unique),
+        @Portal.desktop_portal_path,
+        "org.freedesktop.portal.GlobalShortcuts",
+        "Activated",
+        parameters=@GLib.Variant::from_tuple([
+          @GLib.Variant::new_object_path(handle),
+          @GLib.Variant::new_string("toggle-palette"),
+          @GLib.Variant::new_uint64(777UL),
+          @GLib.Variant::dict_of([]),
+        ]),
+      ),
+    )
+    ignore(
+      client.connection().emit_signal(
+        Some(unique),
+        @Portal.desktop_portal_path,
+        "org.freedesktop.portal.GlobalShortcuts",
+        "Deactivated",
+        parameters=@GLib.Variant::from_tuple([
+          @GLib.Variant::new_object_path(handle),
+          @GLib.Variant::new_string("toggle-palette"),
+          @GLib.Variant::new_uint64(888UL),
+          @GLib.Variant::dict_of([]),
+        ]),
+      ),
+    )
+    ignore(client.connection().flush_sync())
+    let _ = @LinuxRuntime.with_timeout_ms(2000, async fn() {
+      while act_events.is_empty() || deact_events.is_empty() || palette_deact.val == 0UL {
+        cond.wait()
+      }
+    }) catch {
+      _ => None
+    }
+
+    session.close()
+    closed_after.val = session.is_closed()
+    // Binding after close raises GError cleanly
+    let err : @LinuxRuntime.GError? = try {
+      let _ = session.bind_one("x", "desc")
+      None
+    } catch {
+      e => Some(e)
+    }
+    closed_bind_err.val = err is Some(_)
+  })
+
+  assert_eq(got_handle.val, "/org/freedesktop/portal/desktop/session/1/hotkeys_w21")
+  assert_true(!closed_before.val)
+  assert_true(closed_after.val)
+
+  assert_eq(act_events, [("toggle-palette", 777UL)])
+  assert_eq(deact_events, [("toggle-palette", 888UL)])
+  assert_eq(palette_act.val, 777UL)
+  assert_eq(palette_deact.val, 888UL)
+  assert_true(closed_bind_err.val)
+  @LinuxRuntime.pump_glib_events_ms(0)
+  assert_eq(@LinuxRuntime.live_boxed(), before_box)
+  assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
+  assert_eq(@LinuxRuntime.live_closures(), before_cls)
+}

@@ -274,3 +274,207 @@ test "gio: LNX-11 Settings::on_changed with memory backend" {
   scope()
   assert_eq(@LinuxRuntime.live_closures(), before_cls)
 }
+
+///|
+#borrow(name)
+extern "C" fn gio_test_getenv_ffi(name : Bytes) -> UInt64 = "g_getenv"
+
+///|
+test "gio: P4-2 StatusNotifierItem XML, TrayPixmap RGBA8->ARGB32_BE, dbusmenu layout encoding, 0 leaks" {
+  let before_box = @LinuxRuntime.live_boxed()
+  fn scope() -> Unit raise {
+    // 1. Both D-Bus introspection XMLs parse cleanly via GDBusNodeInfo
+    let sni_node = @Gio.DBusNodeInfo::new_for_xml(@Gio.sni_introspection_xml)
+    let sni_iface = sni_node.lookup_interface("org.kde.StatusNotifierItem").unwrap()
+    assert_true(sni_iface.lookup_method("Activate") is Some(_))
+    assert_true(sni_iface.lookup_method("ContextMenu") is Some(_))
+    assert_true(sni_iface.lookup_property("IconName") is Some(_))
+    assert_true(sni_iface.lookup_property("Menu") is Some(_))
+
+    let menu_node = @Gio.DBusNodeInfo::new_for_xml(@Gio.dbusmenu_introspection_xml)
+    let menu_iface = menu_node.lookup_interface("com.canonical.dbusmenu").unwrap()
+    assert_true(menu_iface.lookup_method("GetLayout") is Some(_))
+    assert_true(menu_iface.lookup_method("Event") is Some(_))
+    assert_true(menu_iface.lookup_property("Version") is Some(_))
+
+    // 2. TrayPixmap::from_rgba8 converts [R,G,B,A] -> network-byte-order [A,R,G,B]
+    let rgba = Bytes::from_array([b'\x11', b'\x22', b'\x33', b'\xff'])
+    let pm = @Gio.TrayPixmap::from_rgba8(1, 1, rgba)
+    assert_eq(pm.width, 1)
+    assert_eq(pm.height, 1)
+    assert_eq(pm.argb32_be[0], b'\xff')
+    assert_eq(pm.argb32_be[1], b'\x11')
+    assert_eq(pm.argb32_be[2], b'\x22')
+    assert_eq(pm.argb32_be[3], b'\x33')
+    let pm_v = @Gio.build_sni_pixmap_variant(Some(pm))
+    assert_eq(pm_v.type_string(), "a(iiay)")
+    assert_eq(pm_v.n_children(), 1UL)
+
+    // 3. dbusmenu layout encoding with standard item, checkbox, separator, submenu
+    let items = [
+      @Gio.TrayMenuItem::new(1, "Show Window"),
+      @Gio.TrayMenuItem::checkbox(2, "Mute", true),
+      @Gio.TrayMenuItem::separator(3),
+      @Gio.TrayMenuItem::new(
+        4,
+        "More",
+        children=[@Gio.TrayMenuItem::new(5, "About")],
+      ),
+    ]
+    let layout = @Gio.build_dbusmenu_layout_variant(items)
+    assert_eq(layout.type_string(), "(ia{sv}av)")
+    assert_eq(layout.get_child_value(0UL).as_int32(), Some(0))
+    let children_v = layout.get_child_value(2UL)
+    assert_eq(children_v.n_children(), 4UL)
+  }
+  scope()
+  assert_eq(@LinuxRuntime.live_boxed(), before_box)
+}
+
+///|
+test "gio: P4-2 StatusNotifierItem live session D-Bus export & dbusmenu round-trip" {
+  if gio_test_getenv_ffi(b"DBUS_SESSION_BUS_ADDRESS\x00") == 0UL {
+    return
+  }
+  let before_obj = @LinuxRuntime.live_gobjects()
+  let before_box = @LinuxRuntime.live_boxed()
+  let before_cls = @LinuxRuntime.live_closures()
+
+  let activated_xy : Ref[(Int, Int)?] = { val: None }
+  let scrolled : Ref[(Int, String)?] = { val: None }
+  let clicked_id : Ref[Int] = { val: -1 }
+  let got_title : Ref[String] = { val: "" }
+  let got_menu_rev : Ref[UInt] = { val: 0U }
+  let got_menu_children : Ref[Int] = { val: 0 }
+  let watcher_ok : Ref[Bool] = { val: true }
+
+  let exported_before : Ref[Bool] = { val: false }
+  let exported_after : Ref[Bool] = { val: true }
+
+  @LinuxRuntime.try_run_async(async fn() raise @LinuxRuntime.GError {
+    let conn = @Gio.bus_get_async(@Gio.BusType::Session)
+    let unique = conn.unique_name().unwrap()
+    let tray = @Gio.StatusNotifierItem::export_on(
+      conn,
+      id="org.opraying.linux.test_tray",
+      title="Test Tray",
+      icon_name="application-x-executable",
+      menu_items=[
+        @Gio.TrayMenuItem::new(10, "Open"),
+        @Gio.TrayMenuItem::separator(11),
+        @Gio.TrayMenuItem::new(12, "Quit"),
+      ],
+      on_activate=fn(x, y) { activated_xy.val = Some((x, y)) },
+      on_scroll=fn(d, o) { scrolled.val = Some((d, o)) },
+      on_menu_click=fn(id) { clicked_id.val = id },
+    )
+    exported_before.val = tray.is_exported()
+
+    // Update title & menu items (bumps revision 1 -> 2)
+    tray.set_title("Updated Tray")
+    tray.set_menu_items([
+      @Gio.TrayMenuItem::new(10, "Open"),
+      @Gio.TrayMenuItem::new(42, "Ping"),
+    ])
+
+    // Query StatusNotifierItem Title property over real D-Bus
+    let prop_reply = conn.call_method_async(
+      Some(unique),
+      tray.object_path(),
+      "org.freedesktop.DBus.Properties",
+      "Get",
+      parameters=@GLib.Variant::tuple_of([
+        "org.kde.StatusNotifierItem",
+        "Title",
+      ]),
+      reply_type=@GLib.VariantType::new("(v)"),
+    )
+    got_title.val = prop_reply
+      .get_child_value(0UL)
+      .get_child_value(0UL)
+      .as_string()
+      .unwrap_or("")
+
+    // Call Activate & Scroll methods over real D-Bus
+    ignore(
+      conn.call_method_async(
+        Some(unique),
+        tray.object_path(),
+        "org.kde.StatusNotifierItem",
+        "Activate",
+        parameters=@GLib.Variant::from_tuple([
+          @GLib.Variant::new_int32(120),
+          @GLib.Variant::new_int32(340),
+        ]),
+      ),
+    )
+    ignore(
+      conn.call_method_async(
+        Some(unique),
+        tray.object_path(),
+        "org.kde.StatusNotifierItem",
+        "Scroll",
+        parameters=@GLib.Variant::from_tuple([
+          @GLib.Variant::new_int32(3),
+          @GLib.Variant::new_string("vertical"),
+        ]),
+      ),
+    )
+
+    // Call com.canonical.dbusmenu GetLayout & Event("clicked") over real D-Bus
+    let layout_reply = conn.call_method_async(
+      Some(unique),
+      tray.menu_path(),
+      "com.canonical.dbusmenu",
+      "GetLayout",
+      parameters=@GLib.Variant::from_tuple([
+        @GLib.Variant::new_int32(0),
+        @GLib.Variant::new_int32(-1),
+        @GLib.Variant::from_strv([]),
+      ]),
+      reply_type=@GLib.VariantType::new("(u(ia{sv}av))"),
+    )
+    got_menu_rev.val = layout_reply.get_child_value(0UL).as_uint32().unwrap_or(0U)
+    got_menu_children.val = layout_reply
+      .get_child_value(1UL)
+      .get_child_value(2UL)
+      .n_children()
+      .to_int()
+
+    ignore(
+      conn.call_method_async(
+        Some(unique),
+        tray.menu_path(),
+        "com.canonical.dbusmenu",
+        "Event",
+        parameters=@GLib.Variant::from_tuple([
+          @GLib.Variant::new_int32(42),
+          @GLib.Variant::new_string("clicked"),
+          @GLib.Variant::new_variant(@GLib.Variant::new_string("")),
+          @GLib.Variant::new_uint32(0U),
+        ]),
+      ),
+    )
+
+    // Graceful headless fallback when no StatusNotifierWatcher daemon is running
+    watcher_ok.val = tray.register_with_watcher_async()
+
+    tray.unregister()
+    exported_after.val = tray.is_exported()
+  })
+
+  assert_true(exported_before.val)
+  assert_true(!exported_after.val)
+
+  assert_eq(got_title.val, "Updated Tray")
+  assert_eq(activated_xy.val, Some((120, 340)))
+  assert_eq(scrolled.val, Some((3, "vertical")))
+  assert_eq(got_menu_rev.val, 2U)
+  assert_eq(got_menu_children.val, 2)
+  assert_eq(clicked_id.val, 42)
+  assert_true(!watcher_ok.val)
+  @LinuxRuntime.pump_glib_events_ms(0)
+  assert_eq(@LinuxRuntime.live_boxed(), before_box)
+  assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
+  assert_eq(@LinuxRuntime.live_closures(), before_cls)
+}
