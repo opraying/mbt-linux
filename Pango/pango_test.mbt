@@ -152,3 +152,84 @@ test "pango: P4-1 1-FFI-hop Layout/Context batched text & line measurement, 0 le
   assert_eq(@LinuxRuntime.live_boxed(), before_box)
   assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
 }
+
+///|
+test "pango: P4-3 Scoped-GIL multi-thread batch shaper parity, pool reuse, and 0 leaks" {
+  let before_obj = @LinuxRuntime.live_gobjects()
+  let before_box = @LinuxRuntime.live_boxed()
+  let before_cls = @LinuxRuntime.live_closures()
+
+  fn scope() -> Unit raise {
+    assert_true(@Pango.parallel_shaper_thread_count() >= 1)
+    assert_eq(@Pango.pango_measure_text_batch_parallel([]).length(), 0)
+
+    let fm = match @Pango.FontMap::new_ft2() {
+      Some(m) => m
+      None => return
+    }
+    let ctx = fm.create_context()
+    let desc = @Pango.FontDescription::from_string("Sans 13")
+
+    // Build a 64-string batch mixing short, wrapped multi-line, punctuation, and UTF-8
+    let texts : Array[String] = []
+    for i in 0..<64 {
+      if i % 4 == 0 {
+        texts.push("Item #\{i}")
+      } else if i % 4 == 1 {
+        texts.push(
+          "Wrapped paragraph #\{i}: MoonBit parallel Pango batch shaper under Scoped GIL",
+        )
+      } else if i % 4 == 2 {
+        texts.push("Café naïve résumé #\{i}")
+      } else {
+        texts.push("")
+      }
+    }
+
+    // 1. Parity check: Context::measure_text_batch_parallel (4 threads) == single-threaded
+    let seq = ctx.measure_text_batch(texts, font=desc, max_width=120.0)
+    let par = ctx.measure_text_batch_parallel(
+      texts,
+      font=desc,
+      max_width=120.0,
+      threads=4,
+    )
+    assert_eq(par.length(), seq.length())
+    for i in 0..<seq.length() {
+      assert_eq(par[i], seq[i])
+    }
+
+    // 2. Standalone pango_measure_text_batch_parallel (per-worker PangoCairoFontMap
+    //    reuse across repeated calls + active GIL source)
+    let sub = @LinuxRuntime.on_timeout(100, fn() { () }, once=true)
+    let p1 = @Pango.pango_measure_text_batch_parallel(
+      texts,
+      font=desc,
+      max_width=120.0,
+      threads=4,
+      dpi=96.0,
+    )
+    let p2 = @Pango.pango_measure_text_batch_parallel(
+      texts,
+      font=desc,
+      max_width=120.0,
+      threads=4,
+      dpi=96.0,
+    )
+    sub.cancel()
+    assert_eq(p1.length(), 64)
+    assert_eq(p2.length(), 64)
+    for i in 0..<64 {
+      assert_eq(p1[i], p2[i])
+      if !texts[i].is_empty() {
+        assert_true(p1[i].width > 0.0)
+        assert_true(p1[i].height > 0.0)
+      }
+    }
+  }
+
+  scope()
+  assert_eq(@LinuxRuntime.live_boxed(), before_box)
+  assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
+  assert_eq(@LinuxRuntime.live_closures(), before_cls)
+}

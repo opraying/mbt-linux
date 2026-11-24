@@ -170,6 +170,24 @@ extern "C" fn c_pango_context_measure_text_batch(
 ) -> Int = "mbt_pango_context_measure_text_batch"
 
 ///|
+extern "C" fn c_pango_parallel_thread_count() -> Int = "mbt_pango_parallel_thread_count"
+
+///|
+#borrow(ctx, texts, font, out4n, out_lines_n)
+extern "C" fn c_pango_measure_text_batch_parallel(
+  ctx : @LinuxRuntime.GObjectHandle,
+  texts : FixedArray[String],
+  font : @LinuxRuntime.BoxedHandle,
+  max_width_px : Double,
+  wrap_mode : Int,
+  num_threads : Int,
+  dpi : Double,
+  out4n : FixedArray[Double],
+  out_lines_n : FixedArray[Int],
+  count : Int,
+) -> Int = "mbt_pango_measure_text_batch_parallel"
+
+///|
 /// Query an OpenType font metric via HarfBuzz (`pango_font_get_hb_font` +
 /// `hb_ot_metrics_get_position`). Returns `None` if the font or table lacks `tag`.
 pub fn Font::hb_metric(self : Font, tag : UInt) -> Int? {
@@ -615,6 +633,114 @@ pub fn Context::measure_text_batch(
     fh,
     max_width,
     wrap.to_raw(),
+    out4n,
+    out_lines,
+    n,
+  )
+  @LinuxRuntime.keep_alive_gobject(ch)
+  @LinuxRuntime.keep_alive_boxed(fh)
+  let out : Array[TextMetrics] = Array(capacity=measured)
+  for i in 0..<measured {
+    let base = i * 4
+    out.push({
+      width: out4n[base],
+      height: out4n[base + 1],
+      ascent: out4n[base + 2],
+      descent: out4n[base + 3],
+      line_count: out_lines[i],
+    })
+  }
+  out
+}
+
+///|
+/// Default worker thread count used by the Scoped-GIL parallel Pango shaper
+/// (`min(CPU cores, 8)`, at least `1`).
+pub fn parallel_shaper_thread_count() -> Int {
+  c_pango_parallel_thread_count()
+}
+
+///|
+/// Measure a batch of strings in parallel across worker threads under MoonBit
+/// Scoped-GIL release, using per-worker-thread `PangoFontMap`/`PangoContext`/
+/// `PangoLayout` instances (never sharing Pango objects across threads).
+///
+/// Pass `threads=0` (default) to auto-select `parallel_shaper_thread_count()`.
+pub fn pango_measure_text_batch_parallel(
+  texts : Array[String],
+  font? : FontDescription,
+  max_width? : Double = -1.0,
+  wrap? : WrapMode = WrapMode::WordChar,
+  threads? : Int = 0,
+  dpi? : Double = 96.0,
+) -> Array[TextMetrics] {
+  let n = texts.length()
+  if n == 0 {
+    return []
+  }
+  let null_ctx = @LinuxRuntime.gobject_or_none(None)
+  let fh = @LinuxRuntime.boxed_or_none(font.map(fn(f) { f.as_boxed() }))
+  let arr = FixedArray::from_array(texts)
+  let out4n = FixedArray::make(n * 4, 0.0)
+  let out_lines = FixedArray::make(n, 0)
+  let measured = c_pango_measure_text_batch_parallel(
+    null_ctx,
+    arr,
+    fh,
+    max_width,
+    wrap.to_raw(),
+    threads,
+    dpi,
+    out4n,
+    out_lines,
+    n,
+  )
+  @LinuxRuntime.keep_alive_gobject(null_ctx)
+  @LinuxRuntime.keep_alive_boxed(fh)
+  let out : Array[TextMetrics] = Array(capacity=measured)
+  for i in 0..<measured {
+    let base = i * 4
+    out.push({
+      width: out4n[base],
+      height: out4n[base + 1],
+      ascent: out4n[base + 2],
+      descent: out4n[base + 3],
+      line_count: out_lines[i],
+    })
+  }
+  out
+}
+
+///|
+/// Measure a batch of strings in parallel across worker threads under MoonBit
+/// Scoped-GIL release, matching `self`'s font-map backend (`PangoCairoFontMap`
+/// or `PangoFT2FontMap`), DPI resolution, and default `FontDescription` while
+/// keeping a separate `PangoFontMap`/`PangoContext`/`PangoLayout` per worker.
+pub fn Context::measure_text_batch_parallel(
+  self : Context,
+  texts : Array[String],
+  font? : FontDescription,
+  max_width? : Double = -1.0,
+  wrap? : WrapMode = WrapMode::WordChar,
+  threads? : Int = 0,
+) -> Array[TextMetrics] {
+  let n = texts.length()
+  if n == 0 {
+    return []
+  }
+  let ch = self.as_gobject()
+  let fh = @LinuxRuntime.boxed_or_none(font.map(fn(f) { f.as_boxed() }))
+  let arr = FixedArray::from_array(texts)
+  let out4n = FixedArray::make(n * 4, 0.0)
+  let out_lines = FixedArray::make(n, 0)
+  let measured = c_pango_measure_text_batch_parallel(
+    ch,
+    arr,
+    fh,
+    max_width,
+    wrap.to_raw(),
+    threads,
+    96.0,
     out4n,
     out_lines,
     n,

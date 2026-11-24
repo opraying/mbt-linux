@@ -43,7 +43,7 @@ if [[ -n "${TSAN_OPTIONS+x}" ]]; then
   docker_env+=(-e "TSAN_OPTIONS=${TSAN_OPTIONS}")
 fi
 
-docker run --rm "${docker_env[@]}" -v "$PWD":/src:ro "${IMAGE}" bash -c '
+docker run --rm --init "${docker_env[@]}" -v "$PWD":/src:ro "${IMAGE}" bash -c '
   set -uo pipefail
   export LINUX_SANITIZE="${SAN}"
   export MOON_CC="/work/scripts/sanitize-cc/cc"

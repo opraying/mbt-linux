@@ -1266,3 +1266,66 @@ test "gtk: P4-2 multi-window secondary helpers and monitor queries, 0 leaks" {
   assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
   assert_eq(@LinuxRuntime.live_closures(), before_cls)
 }
+
+///|
+test "gtk: P4-1 Snapshot retained GPU render-node helpers, scoped clip/opacity/shadow, 0 leaks" {
+  assert_true(@Gtk.init_check())
+  let before_obj = @LinuxRuntime.live_gobjects()
+  let before_box = @LinuxRuntime.live_boxed()
+
+  fn scope() -> Unit raise {
+    let stops = [
+      @Gsk.ColorStop::from_rgba(0.0F, 0.1F, 0.3F, 0.9F),
+      @Gsk.ColorStop::from_rgba(1.0F, 0.4F, 0.8F, 1.0F),
+    ]
+    let sh = @Gsk.Shadow::from_rgba(0.0F, 0.0F, 0.0F, 0.3F, 0.0F, 3.0F, 8.0F)
+    let extra = @Gsk.RenderNode::color_rect(2.0F, 2.0F, 20.0F, 10.0F, 1.0F, 0.0F, 0.0F)
+
+    let node = @Gtk.Snapshot::build_node(fn(snap) {
+      snap.append_card(
+        10.0F,
+        10.0F,
+        240.0F,
+        140.0F,
+        12.0F,
+        @Gdk.RGBA::new(red=0.98F, green=0.98F, blue=0.99F, alpha=1.0F),
+        border_width=1.0F,
+        border_color=@Gdk.RGBA::new(red=0.82F, green=0.84F, blue=0.88F, alpha=1.0F),
+        shadow_color=@Gdk.RGBA::new(red=0.0F, green=0.0F, blue=0.0F, alpha=0.18F),
+      )
+      snap.with_save(fn(s) {
+        s.translate_xy(20.0F, 20.0F)
+        s.with_clip_rect(0.0F, 0.0F, 200.0F, 100.0F, fn(s2) {
+          s2.append_linear_gradient_rect(
+            0.0F, 0.0F, 200.0F, 40.0F, 0.0F, 0.0F, 200.0F, 0.0F, stops, radius=8.0F,
+          )
+          s2.with_opacity(0.85, fn(s3) {
+            s3.with_shadow([sh], fn(s4) {
+              s4.append_rounded_color_rect(
+                8.0F, 48.0F, 80.0F, 32.0F, 6.0F, 0.2F, 0.5F, 0.9F,
+              )
+              s4.append_rounded_border(
+                8.0F, 48.0F, 80.0F, 32.0F, 6.0F, 1.5F, 1.0F, 1.0F, 1.0F,
+              )
+            })
+          })
+          s2.with_blur(1.0, fn(s3) {
+            s3.append_inset_shadow_rect(
+              100.0F, 48.0F, 80.0F, 32.0F, 6.0F, 0.0F, 0.0F, 0.0F, 0.25F, 0.0F,
+              1.0F, blur_radius=3.0F,
+            )
+          })
+          s2.append_nodes([extra])
+        })
+      })
+    }).unwrap()
+
+    let bounds = node.bounds()
+    assert_true(bounds.width() >= 240.0F)
+    assert_true(bounds.height() >= 140.0F)
+  }
+
+  scope()
+  assert_eq(@LinuxRuntime.live_boxed(), before_box)
+  assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
+}

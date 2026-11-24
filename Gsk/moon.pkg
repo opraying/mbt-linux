@@ -15,6 +15,6 @@ import {
 supported_targets = "native"
 
 options(
-  "native-stub": [ "gsk.generated.c" ],
+  "native-stub": [ "gsk.generated.c", "gsk_extras.c" ],
   "link": { "native": { "stub-cc-flags": "-O2 -DNDEBUG -ffunction-sections -fdata-sections" } },
 )

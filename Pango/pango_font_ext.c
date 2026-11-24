@@ -51,6 +51,11 @@ void pango_glyph_string_free(void *str);
 size_t pango_item_get_type(void);
 void *pango_item_copy(void *item);
 void pango_item_free(void *item);
+void *pango_font_description_copy(const void *desc);
+void pango_font_description_free(void *desc);
+void *pango_font_map_create_context(void *fontmap);
+void *pango_context_get_font_map(void *context);
+void *pango_context_get_font_description(void *context);
 void *pango_layout_new(void *context);
 void pango_layout_set_text(void *layout, const char *text, int32_t length);
 void pango_layout_set_font_description(void *layout, const void *desc);
@@ -836,4 +841,409 @@ MOONBIT_FFI_EXPORT int32_t mbt_pango_context_measure_text_batch(
   }
   linux_strv_free_temp(strv);
   return measured;
+}
+
+/* --- P4-3 Scoped-GIL multi-thread Pango batch shaper ----------------------
+ *
+ * PangoFontMap, PangoContext, and PangoLayout are not cross-thread shared.
+ * Each worker thread in the lazy persistent pool owns its own PangoFontMap
+ * (pango_cairo_font_map_new() with pango_ft2_font_map_new() fallback),
+ * PangoContext, and PangoLayout, and shapes disjoint batches under MoonBit
+ * Scoped-GIL release (LINUX_GIL_RELEASE_SCOPE) with zero MoonBit RC traffic
+ * on worker threads.
+ */
+
+typedef void *(*fn_pango_cairo_font_map_new_t)(void);
+typedef size_t (*fn_pango_cairo_font_map_get_type_t)(void);
+typedef double (*fn_pango_cairo_font_map_get_res_t)(void *);
+typedef void (*fn_pango_cairo_font_map_set_res_t)(void *, double);
+typedef double (*fn_pango_cairo_ctx_get_res_t)(void *);
+typedef void (*fn_pango_cairo_ctx_set_res_t)(void *, double);
+typedef size_t (*fn_pango_ft2_font_map_get_type_t)(void);
+
+#define MBT_PANGO_MAX_WORKERS 8
+
+typedef struct {
+  int32_t active;
+  uint64_t gen;
+  char **strv;
+  int32_t count;
+  const void *font_template;
+  double max_width_px;
+  int32_t wrap_mode;
+  double dpi;
+  int32_t prefer_ft2;
+  double *out4n;
+  int32_t *out_lines_n;
+  int32_t next_idx;
+  int32_t chunk_size;
+  int32_t target_workers;
+  int32_t finished_workers;
+} mbt_pango_job_t;
+
+static pthread_mutex_t s_pango_dispatch_mu = PTHREAD_MUTEX_INITIALIZER;
+static pthread_mutex_t s_pango_pool_mu = PTHREAD_MUTEX_INITIALIZER;
+static pthread_mutex_t s_pango_fm_init_mu = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t s_pango_job_cv = PTHREAD_COND_INITIALIZER;
+static pthread_cond_t s_pango_done_cv = PTHREAD_COND_INITIALIZER;
+
+static pthread_t s_pango_workers[MBT_PANGO_MAX_WORKERS];
+static int32_t s_pango_worker_count = 0;
+static mbt_pango_job_t s_pango_job;
+
+static int32_t mbt_pango_default_threads(void) {
+  long n = sysconf(_SC_NPROCESSORS_ONLN);
+  if (n < 1) {
+    return 1;
+  }
+  if (n > MBT_PANGO_MAX_WORKERS) {
+    return MBT_PANGO_MAX_WORKERS;
+  }
+  return (int32_t)n;
+}
+
+typedef struct {
+  void *fm;
+  void *ctx;
+  void *layout;
+  int32_t is_cairo;
+  double dpi;
+} mbt_pango_worker_state_t;
+
+static int mbt_pango_worker_ensure_state(mbt_pango_worker_state_t *ws,
+                                         int32_t prefer_ft2, double dpi) {
+  int want_cairo = !prefer_ft2;
+  if (ws->layout != NULL && ws->is_cairo == want_cairo) {
+    if (ws->is_cairo && dpi > 0.0 && ws->dpi != dpi) {
+      fn_pango_cairo_ctx_set_res_t fn_set_ctx_res =
+          (fn_pango_cairo_ctx_set_res_t)mbt_resolve_sym(
+              "pango_cairo_context_set_resolution", &mbt_dl_pangocairo,
+              "libpangocairo-1.0.so.0", "libpangocairo-1.0.0.dylib");
+      if (fn_set_ctx_res != NULL) {
+        fn_set_ctx_res(ws->ctx, dpi);
+        ws->dpi = dpi;
+      }
+    }
+    return 1;
+  }
+
+  /* Serialize FontMap/FontConfig init across workers to avoid FcInit races. */
+  pthread_mutex_lock(&s_pango_fm_init_mu);
+  if (ws->layout != NULL) {
+    g_object_unref(ws->layout);
+    ws->layout = NULL;
+  }
+  if (ws->ctx != NULL) {
+    g_object_unref(ws->ctx);
+    ws->ctx = NULL;
+  }
+  if (ws->fm != NULL) {
+    g_object_unref(ws->fm);
+    ws->fm = NULL;
+  }
+
+  void *fm = NULL;
+  int32_t is_cairo = 0;
+  if (!prefer_ft2) {
+    fn_pango_cairo_font_map_new_t fn_cairo_new =
+        (fn_pango_cairo_font_map_new_t)mbt_resolve_sym(
+            "pango_cairo_font_map_new", &mbt_dl_pangocairo,
+            "libpangocairo-1.0.so.0", "libpangocairo-1.0.0.dylib");
+    if (fn_cairo_new != NULL) {
+      fm = fn_cairo_new();
+      if (fm != NULL) {
+        is_cairo = 1;
+        if (dpi > 0.0) {
+          fn_pango_cairo_font_map_set_res_t fn_set_res =
+              (fn_pango_cairo_font_map_set_res_t)mbt_resolve_sym(
+                  "pango_cairo_font_map_set_resolution", &mbt_dl_pangocairo,
+                  "libpangocairo-1.0.so.0", "libpangocairo-1.0.0.dylib");
+          if (fn_set_res != NULL) {
+            fn_set_res(fm, dpi);
+          }
+        }
+      }
+    }
+  }
+  if (fm == NULL) {
+    fn_pango_ft2_font_map_new_t fn_ft2_new =
+        (fn_pango_ft2_font_map_new_t)mbt_resolve_sym(
+            "pango_ft2_font_map_new", &mbt_dl_pangoft2, "libpangoft2-1.0.so.0",
+            "libpangoft2-1.0.0.dylib");
+    if (fn_ft2_new != NULL) {
+      fm = fn_ft2_new();
+      is_cairo = 0;
+    }
+  }
+  if (fm != NULL) {
+    ws->fm = fm;
+    ws->ctx = pango_font_map_create_context(fm);
+    if (ws->ctx != NULL) {
+      if (is_cairo && dpi > 0.0) {
+        fn_pango_cairo_ctx_set_res_t fn_set_ctx_res =
+            (fn_pango_cairo_ctx_set_res_t)mbt_resolve_sym(
+                "pango_cairo_context_set_resolution", &mbt_dl_pangocairo,
+                "libpangocairo-1.0.so.0", "libpangocairo-1.0.0.dylib");
+        if (fn_set_ctx_res != NULL) {
+          fn_set_ctx_res(ws->ctx, dpi);
+        }
+      }
+      ws->layout = pango_layout_new(ws->ctx);
+    }
+    ws->is_cairo = is_cairo;
+    ws->dpi = dpi;
+  }
+  pthread_mutex_unlock(&s_pango_fm_init_mu);
+  return ws->layout != NULL ? 1 : 0;
+}
+
+static void *mbt_pango_worker_main(void *arg) {
+  int32_t worker_id = (int32_t)(intptr_t)arg;
+  mbt_pango_worker_state_t ws;
+  memset(&ws, 0, sizeof(ws));
+  uint64_t seen_gen = 0;
+
+  for (;;) {
+    pthread_mutex_lock(&s_pango_pool_mu);
+    while (!s_pango_job.active || s_pango_job.gen == seen_gen ||
+           worker_id >= s_pango_job.target_workers) {
+      pthread_cond_wait(&s_pango_job_cv, &s_pango_pool_mu);
+    }
+    seen_gen = s_pango_job.gen;
+    char **strv = s_pango_job.strv;
+    int32_t count = s_pango_job.count;
+    const void *font_tpl = s_pango_job.font_template;
+    double max_width_px = s_pango_job.max_width_px;
+    int32_t wrap_mode = s_pango_job.wrap_mode;
+    double dpi = s_pango_job.dpi;
+    int32_t prefer_ft2 = s_pango_job.prefer_ft2;
+    double *out4n = s_pango_job.out4n;
+    int32_t *out_lines_n = s_pango_job.out_lines_n;
+    int32_t chunk = s_pango_job.chunk_size;
+    pthread_mutex_unlock(&s_pango_pool_mu);
+
+    if (mbt_pango_worker_ensure_state(&ws, prefer_ft2, dpi)) {
+      void *local_font =
+          font_tpl != NULL ? pango_font_description_copy(font_tpl) : NULL;
+      pango_layout_set_font_description(ws.layout, local_font);
+      if (max_width_px >= 0.0) {
+        pango_layout_set_width(ws.layout,
+                               (int32_t)(max_width_px * 1024.0 + 0.5));
+        pango_layout_set_wrap(ws.layout, wrap_mode);
+      } else {
+        pango_layout_set_width(ws.layout, -1);
+      }
+
+      for (;;) {
+        pthread_mutex_lock(&s_pango_pool_mu);
+        int32_t start = s_pango_job.next_idx;
+        if (start >= count) {
+          pthread_mutex_unlock(&s_pango_pool_mu);
+          break;
+        }
+        int32_t end = start + chunk;
+        if (end > count) {
+          end = count;
+        }
+        s_pango_job.next_idx = end;
+        pthread_mutex_unlock(&s_pango_pool_mu);
+
+        for (int32_t i = start; i < end; i++) {
+          const char *s = strv[i] != NULL ? strv[i] : "";
+          pango_layout_set_text(ws.layout, s, -1);
+          mbt_pango_measure_layout_core(ws.layout, &out4n[(size_t)i * 4u],
+                                        &out_lines_n[i]);
+        }
+      }
+
+      pango_layout_set_font_description(ws.layout, NULL);
+      if (local_font != NULL) {
+        pango_font_description_free(local_font);
+      }
+    }
+
+    pthread_mutex_lock(&s_pango_pool_mu);
+    s_pango_job.finished_workers++;
+    if (s_pango_job.finished_workers >= s_pango_job.target_workers) {
+      s_pango_job.active = 0;
+      pthread_cond_signal(&s_pango_done_cv);
+    }
+    pthread_mutex_unlock(&s_pango_pool_mu);
+  }
+  return NULL;
+}
+
+static int32_t mbt_pango_ensure_workers(int32_t want) {
+  if (want < 1) {
+    want = 1;
+  }
+  if (want > MBT_PANGO_MAX_WORKERS) {
+    want = MBT_PANGO_MAX_WORKERS;
+  }
+  pthread_mutex_lock(&s_pango_pool_mu);
+  while (s_pango_worker_count < want) {
+    int32_t id = s_pango_worker_count;
+    if (pthread_create(&s_pango_workers[id], NULL, mbt_pango_worker_main,
+                       (void *)(intptr_t)id) != 0) {
+      break;
+    }
+    pthread_detach(s_pango_workers[id]);
+    s_pango_worker_count++;
+  }
+  int32_t avail = s_pango_worker_count;
+  pthread_mutex_unlock(&s_pango_pool_mu);
+  return avail;
+}
+
+static int32_t mbt_pango_detect_ctx_backend(void *ctx, double *out_dpi) {
+  if (ctx == NULL) {
+    return 0; /* default: PangoCairoFontMap */
+  }
+  void *fm = pango_context_get_font_map(ctx);
+  if (fm != NULL) {
+    fn_pango_ft2_font_map_get_type_t fn_ft2_gt =
+        (fn_pango_ft2_font_map_get_type_t)mbt_resolve_sym(
+            "pango_ft2_font_map_get_type", &mbt_dl_pangoft2,
+            "libpangoft2-1.0.so.0", "libpangoft2-1.0.0.dylib");
+    if (fn_ft2_gt != NULL && g_type_check_instance_is_a(fm, fn_ft2_gt())) {
+      return 1; /* caller uses PangoFT2FontMap */
+    }
+    fn_pango_cairo_font_map_get_type_t fn_cairo_gt =
+        (fn_pango_cairo_font_map_get_type_t)mbt_resolve_sym(
+            "pango_cairo_font_map_get_type", &mbt_dl_pangocairo,
+            "libpangocairo-1.0.so.0", "libpangocairo-1.0.0.dylib");
+    if (fn_cairo_gt != NULL && g_type_check_instance_is_a(fm, fn_cairo_gt())) {
+      fn_pango_cairo_ctx_get_res_t fn_ctx_res =
+          (fn_pango_cairo_ctx_get_res_t)mbt_resolve_sym(
+              "pango_cairo_context_get_resolution", &mbt_dl_pangocairo,
+              "libpangocairo-1.0.so.0", "libpangocairo-1.0.0.dylib");
+      if (fn_ctx_res != NULL) {
+        double r = fn_ctx_res(ctx);
+        if (r > 0.0) {
+          *out_dpi = r;
+          return 0;
+        }
+      }
+      fn_pango_cairo_font_map_get_res_t fn_fm_res =
+          (fn_pango_cairo_font_map_get_res_t)mbt_resolve_sym(
+              "pango_cairo_font_map_get_resolution", &mbt_dl_pangocairo,
+              "libpangocairo-1.0.so.0", "libpangocairo-1.0.0.dylib");
+      if (fn_fm_res != NULL) {
+        double r = fn_fm_res(fm);
+        if (r > 0.0) {
+          *out_dpi = r;
+        }
+      }
+      return 0;
+    }
+  }
+  return 0;
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_pango_parallel_thread_count(void) {
+  return mbt_pango_default_threads();
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_pango_measure_text_batch_parallel(
+    void *ctx_h, void *texts_arr, void *font_h, double max_width_px,
+    int32_t wrap_mode, int32_t num_threads, double dpi, double *out4n,
+    int32_t *out_lines_n, int32_t count) {
+  if (texts_arr == NULL || out4n == NULL || out_lines_n == NULL || count <= 0) {
+    return 0;
+  }
+  void *ctx = ctx_h != NULL ? linux_unwrap_gobject(ctx_h) : NULL;
+  const void *font = font_h != NULL ? linux_unwrap_boxed(font_h) : NULL;
+  char **strv = linux_strv_from_mbt(texts_arr);
+  if (strv == NULL) {
+    return 0;
+  }
+
+  int32_t actual_count = 0;
+  while (actual_count < count && strv[actual_count] != NULL) {
+    actual_count++;
+  }
+  if (actual_count <= 0) {
+    linux_strv_free_temp(strv);
+    return 0;
+  }
+
+  int32_t want = num_threads > 0 ? num_threads : mbt_pango_default_threads();
+  if (want > actual_count) {
+    want = actual_count;
+  }
+  if (want > MBT_PANGO_MAX_WORKERS) {
+    want = MBT_PANGO_MAX_WORKERS;
+  }
+
+  {
+    LINUX_GIL_RELEASE_SCOPE;
+
+    if (font == NULL && ctx != NULL) {
+      font = pango_context_get_font_description(ctx);
+    }
+    double eff_dpi = dpi > 0.0 ? dpi : 96.0;
+    int32_t prefer_ft2 = mbt_pango_detect_ctx_backend(ctx, &eff_dpi);
+
+    if (want <= 1 && ctx != NULL) {
+      void *layout = pango_layout_new(ctx);
+      if (layout != NULL) {
+        if (font != NULL) {
+          pango_layout_set_font_description(layout, font);
+        }
+        if (max_width_px >= 0.0) {
+          pango_layout_set_width(layout, (int32_t)(max_width_px * 1024.0 + 0.5));
+          pango_layout_set_wrap(layout, wrap_mode);
+        } else {
+          pango_layout_set_width(layout, -1);
+        }
+        for (int32_t i = 0; i < actual_count; i++) {
+          pango_layout_set_text(layout, strv[i], -1);
+          mbt_pango_measure_layout_core(layout, &out4n[(size_t)i * 4u],
+                                        &out_lines_n[i]);
+        }
+        g_object_unref(layout);
+      }
+    } else {
+      pthread_mutex_lock(&s_pango_dispatch_mu);
+      int32_t avail = mbt_pango_ensure_workers(want);
+      if (avail <= 0) {
+        pthread_mutex_unlock(&s_pango_dispatch_mu);
+        actual_count = 0;
+      } else {
+        int32_t use_workers = want < avail ? want : avail;
+        int32_t chunk = actual_count / (use_workers * 4);
+        if (chunk < 1) {
+          chunk = 1;
+        }
+        if (chunk > 32) {
+          chunk = 32;
+        }
+        pthread_mutex_lock(&s_pango_pool_mu);
+        s_pango_job.strv = strv;
+        s_pango_job.count = actual_count;
+        s_pango_job.font_template = font;
+        s_pango_job.max_width_px = max_width_px;
+        s_pango_job.wrap_mode = wrap_mode;
+        s_pango_job.dpi = eff_dpi;
+        s_pango_job.prefer_ft2 = prefer_ft2;
+        s_pango_job.out4n = out4n;
+        s_pango_job.out_lines_n = out_lines_n;
+        s_pango_job.next_idx = 0;
+        s_pango_job.chunk_size = chunk;
+        s_pango_job.target_workers = use_workers;
+        s_pango_job.finished_workers = 0;
+        s_pango_job.gen++;
+        s_pango_job.active = 1;
+        pthread_cond_broadcast(&s_pango_job_cv);
+        while (s_pango_job.finished_workers < use_workers) {
+          pthread_cond_wait(&s_pango_done_cv, &s_pango_pool_mu);
+        }
+        pthread_mutex_unlock(&s_pango_pool_mu);
+        pthread_mutex_unlock(&s_pango_dispatch_mu);
+      }
+    }
+  }
+
+  linux_strv_free_temp(strv);
+  return actual_count;
 }
