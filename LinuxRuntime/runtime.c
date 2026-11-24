@@ -2462,6 +2462,21 @@ MOONBIT_FFI_EXPORT void *linux_gbytes_new_from_bytes(moonbit_bytes_t b) {
                           (void *)g_bytes_unref, 1);
 }
 
+MOONBIT_FFI_EXPORT void *linux_gbytes_new_from_bytes_slice(moonbit_bytes_t b,
+                                                           int32_t off,
+                                                           int32_t len) {
+  int32_t total = b != NULL ? Moonbit_array_length(b) : 0;
+  if (off < 0) off = 0;
+  if (len < 0) len = 0;
+  if (off > total) off = total;
+  if (len > total - off) len = total - off;
+  void *gb = g_bytes_new(
+      (len > 0 && b != NULL) ? (const void *)((const uint8_t *)b + off) : (const void *)"",
+      (size_t)len);
+  return linux_wrap_boxed(gb, g_bytes_get_type(), (void *)g_bytes_ref,
+                          (void *)g_bytes_unref, 1);
+}
+
 MOONBIT_FFI_EXPORT moonbit_bytes_t linux_gbytes_to_bytes(void *wrapped) {
   void *gb = linux_unwrap_boxed(wrapped);
   if (gb == NULL) {

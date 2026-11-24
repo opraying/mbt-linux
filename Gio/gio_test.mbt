@@ -45,6 +45,12 @@ test "gio: File paths, Menu, ListStore, SimpleAction, Application" {
       names.push(a.name())
     }
     assert_eq(names, ["one", "two"])
+    let typed_names = store
+      .as_gio_list_model()
+      .iter_as()
+      .map(fn(a : @Gio.SimpleAction) { a.name() })
+      .collect()
+    assert_eq(typed_names, ["one", "two"])
     @LinuxRuntime.disconnect(store, sig_id)
 
     // SimpleAction activate signal

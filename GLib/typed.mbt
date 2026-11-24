@@ -8,6 +8,12 @@ pub fn GBytes::from_bytes(data : Bytes) -> GBytes {
 }
 
 ///|
+/// Create a `GLib.GBytes` copying a `BytesView` slice with zero intermediate allocation.
+pub fn GBytes::from_bytes_view(data : BytesView) -> GBytes {
+  GBytes::from_boxed(@LinuxRuntime.gbytes_from_bytes_view(data))
+}
+
+///|
 /// Copy the contents of `self` into a MoonBit `Bytes`.
 pub fn GBytes::to_bytes(self : GBytes) -> Bytes {
   @LinuxRuntime.gbytes_to_bytes(self.as_boxed())
@@ -217,6 +223,103 @@ pub impl ToVariant for Double with to_variant(self) {
 ///|
 pub impl ToVariant for Array[String] with to_variant(self) {
   Variant::from_strv(self)
+}
+
+///|
+pub impl ToVariant for BytesView with to_variant(self) {
+  let gbytes = GBytes::from_bytes_view(self)
+  Variant::new_from_bytes(VariantType::new("ay"), gbytes.to_bytes(), true)
+}
+
+///|
+pub impl ToVariant for Map[String, Variant] with to_variant(self) {
+  let entries : Array[(String, Variant)] = Array(capacity=self.length())
+  self.each(fn(k, v) { entries.push((k, v)) })
+  Variant::from_dict(entries)
+}
+
+///|
+/// Algebraic view over a `GLib.Variant` value for ergonomic pattern matching.
+pub(all) enum VariantView {
+  Bool(Bool)
+  Byte(Byte)
+  Int16(Int16)
+  UInt16(UInt16)
+  Int32(Int)
+  UInt32(UInt)
+  Int64(Int64)
+  UInt64(UInt64)
+  Double(Double)
+  String(String)
+  Bytes(Bytes)
+  Strv(Array[String])
+  Dict(Map[String, Variant])
+  Array(Array[Variant])
+  Tuple(Array[Variant])
+  Boxed(Variant)
+  Other(String, Variant)
+}
+
+///|
+/// Index a child element of a container `Variant` (`v[i]` -> `get_child_value`).
+#alias("_[_]")
+pub fn Variant::at(self : Variant, index : Int) -> Variant {
+  self.get_child_value(index.to_uint64())
+}
+
+///|
+/// Lazy `Iter[Variant]` over direct children of a container `Variant`.
+pub fn Variant::iter(self : Variant) -> Iter[Variant] {
+  let n = self.n_children().to_int()
+  let mut i = 0
+  Iter::new(
+    fn() {
+      if i < n {
+        let v = self.get_child_value(i.to_uint64())
+        i += 1
+        Some(v)
+      } else {
+        None
+      }
+    },
+    size_hint=n,
+  )
+}
+
+///|
+/// Decode `self` into an algebraic `VariantView` for pattern matching.
+pub fn Variant::view(self : Variant) -> VariantView {
+  let ts = self.type_string()
+  match ts {
+    "b" => Bool(self.boolean())
+    "y" => Byte(self.byte())
+    "n" => Int16(self.int16())
+    "q" => UInt16(self.uint16())
+    "i" => Int32(self.int32())
+    "u" => UInt32(self.uint32())
+    "x" => Int64(self.int64())
+    "t" => UInt64(self.uint64())
+    "d" => Double(self.double())
+    "s" => String(@LinuxRuntime.gvariant_get_string(self.as_boxed()))
+    "ay" => Bytes(self.data_as_bytes())
+    "as" =>
+      match self.as_strv() {
+        Some(arr) => Strv(arr)
+        None => Other(ts, self)
+      }
+    "a{sv}" =>
+      match self.as_dict() {
+        Some(m) => Dict(m)
+        None => Other(ts, self)
+      }
+    "v" => Boxed(self.variant())
+    _ =>
+      match self.classify() {
+        VariantClass::GArray => Array(self.iter().collect())
+        VariantClass::Tuple => Tuple(self.iter().collect())
+        _ => Other(ts, self)
+      }
+  }
 }
 
 ///|
@@ -813,6 +916,70 @@ pub fn uname_info() -> (String, String, String)? {
       }
     None => None
   }
+}
+
+///|
+#borrow(filename, data)
+extern "C" fn c_glib_file_set_contents_slice(
+  filename : String,
+  data : Bytes,
+  off : Int,
+  len : Int,
+) -> Int = "mbt_glib_file_set_contents_slice"
+
+///|
+/// Atomically write a `BytesView` slice to `filename` (`g_file_set_contents`)
+/// without allocating an intermediate `Bytes` buffer.
+pub fn file_set_contents_view(
+  filename : String,
+  data : BytesView,
+) -> Bool raise @LinuxRuntime.GError {
+  let raw = data.data()
+  defer @LinuxRuntime.keep_alive_string(filename)
+  defer @LinuxRuntime.keep_alive_bytes(raw)
+  let ok = c_glib_file_set_contents_slice(
+    filename,
+    raw,
+    data.start_offset(),
+    data.length(),
+  )
+  @LinuxRuntime.check_gerror()
+  ok != 0
+}
+
+///|
+/// Open a directory stream at `path` (`g_dir_open(path, 0, error)`).
+pub fn Dir::open_path(path : String) -> Dir raise @LinuxRuntime.GError {
+  Dir::open_(path, 0U)
+}
+
+///|
+/// Return the next entry name in `self` (`None` at end of directory).
+pub fn Dir::read_name_opt(self : Dir) -> String? {
+  self.read_name()
+}
+
+///|
+/// Open `path`, execute `f(dir)`, and close `dir` unconditionally via `defer`.
+pub fn[R] with_dir(path : String, f : (Dir) -> R raise?) -> R raise {
+  let dir = Dir::open_path(path)
+  defer dir.close()
+  f(dir)
+}
+
+///|
+/// Read all entry names from `path`, closing the directory stream automatically.
+pub fn Dir::list_names(path : String) -> Array[String] raise @LinuxRuntime.GError {
+  let dir = Dir::open_path(path)
+  defer dir.close()
+  let names : Array[String] = []
+  while true {
+    match dir.read_name_opt() {
+      Some(name) => names.push(name)
+      None => break
+    }
+  }
+  names
 }
 
 ///|

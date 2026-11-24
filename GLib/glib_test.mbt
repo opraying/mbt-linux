@@ -543,3 +543,119 @@ test "glib: file_get_contents, machine_id, uname_info, executable_path" {
   assert_true(!exe.is_empty())
   assert_true(@GLib.file_test(exe, test_=@GLib.FileTest::exists()))
 }
+
+///|
+test "glib: Stage 3 Bitfield BitXor/without, VariantView/iter, BytesView, Dir, 0 leaks" {
+  let before_box = @LinuxRuntime.live_boxed()
+  fn scope() -> Unit raise {
+    // 1. Bitfield empty/BitOr/BitXor/without/contains/is_empty
+    let a = @GLib.FileTest::exists() | @GLib.FileTest::is_regular()
+    assert_true(a.contains(@GLib.FileTest::exists()))
+    assert_true(a.contains(@GLib.FileTest::is_regular()))
+    let toggled = a ^ @GLib.FileTest::is_regular()
+    assert_eq(toggled, @GLib.FileTest::exists())
+    let cleared = a.without(@GLib.FileTest::exists())
+    assert_eq(cleared, @GLib.FileTest::is_regular())
+    assert_true(@GLib.FileTest::empty().is_empty())
+
+    // 2. VariantView + indexing + iter() + ToVariant (Bytes, BytesView, Map)
+    let raw_bytes : Bytes = b"xxHelloBytesViewyy"
+    let bv : BytesView = raw_bytes[2:raw_bytes.length() - 2]
+    assert_eq(@GLib.GBytes::from_bytes_view(bv).to_bytes(), b"HelloBytesView")
+
+    let map : Map[String, @GLib.Variant] = {
+      "flag": @GLib.ToVariant::to_variant(true),
+      "count": @GLib.ToVariant::to_variant(42),
+      "big": @GLib.ToVariant::to_variant(-9L),
+      "u": @GLib.ToVariant::to_variant(7U),
+      "u64": @GLib.ToVariant::to_variant(99UL),
+      "ratio": @GLib.ToVariant::to_variant(1.5),
+      "name": @GLib.ToVariant::to_variant("mbt"),
+      "tags": @GLib.ToVariant::to_variant(["a", "b"]),
+      "blob": @GLib.ToVariant::to_variant(bv),
+      "raw": @GLib.ToVariant::to_variant(b"xyz"),
+    }
+    let dict_v = @GLib.ToVariant::to_variant(map)
+    match dict_v.view() {
+      Dict(decoded) => {
+        match decoded.get("flag").unwrap().view() {
+          Bool(v) => assert_eq(v, true)
+          _ => abort("expected Bool")
+        }
+        match decoded.get("count").unwrap().view() {
+          Int32(v) => assert_eq(v, 42)
+          _ => abort("expected Int32")
+        }
+        match decoded.get("big").unwrap().view() {
+          Int64(v) => assert_eq(v, -9L)
+          _ => abort("expected Int64")
+        }
+        match decoded.get("u").unwrap().view() {
+          UInt32(v) => assert_eq(v, 7U)
+          _ => abort("expected UInt32")
+        }
+        match decoded.get("u64").unwrap().view() {
+          UInt64(v) => assert_eq(v, 99UL)
+          _ => abort("expected UInt64")
+        }
+        match decoded.get("ratio").unwrap().view() {
+          Double(v) => assert_eq(v, 1.5)
+          _ => abort("expected Double")
+        }
+        match decoded.get("name").unwrap().view() {
+          String(v) => assert_eq(v, "mbt")
+          _ => abort("expected String")
+        }
+        match decoded.get("tags").unwrap().view() {
+          Strv(v) => assert_eq(v, ["a", "b"])
+          _ => abort("expected Strv")
+        }
+        match decoded.get("blob").unwrap().view() {
+          Bytes(v) => assert_eq(v, b"HelloBytesView")
+          _ => abort("expected Bytes from BytesView")
+        }
+        match decoded.get("raw").unwrap().view() {
+          Bytes(v) => assert_eq(v, b"xyz")
+          _ => abort("expected Bytes")
+        }
+      }
+      _ => abort("expected Dict")
+    }
+
+    let tup = @GLib.Variant::tuple_of([10, "hi"])
+    assert_eq(tup[0].as_int32(), Some(10))
+    assert_eq(tup[1].as_string(), Some("hi"))
+    assert_eq(tup.iter().count(), 2)
+    match tup.view() {
+      Tuple(items) => assert_eq(items.length(), 2)
+      _ => abort("expected Tuple")
+    }
+
+    // 3. file_set_contents_view + Dir::{open_path, read_name_opt, list_names} + with_dir
+    let dir_path = @GLib.build_filenamev([
+      @GLib.get_tmp_dir(),
+      "mbt-linux-stage3-\{@GLib.get_monotonic_time()}",
+    ])
+    ignore(@GLib.mkdir_with_parents(dir_path, 0o755))
+    let fpath = @GLib.build_filenamev([dir_path, "slice.bin"])
+    assert_true(@GLib.file_set_contents_view(fpath, bv))
+    assert_eq(@GLib.file_get_contents(fpath), b"HelloBytesView")
+    let listed = @GLib.Dir::list_names(dir_path)
+    assert_eq(listed, ["slice.bin"])
+    let seen : Array[String] = @GLib.with_dir(dir_path, fn(d) {
+      let out : Array[String] = []
+      while true {
+        match d.read_name_opt() {
+          Some(n) => out.push(n)
+          None => break
+        }
+      }
+      out
+    })
+    assert_eq(seen, ["slice.bin"])
+    ignore(@GLib.unlink(fpath))
+    ignore(@GLib.rmdir(dir_path))
+  }
+  scope()
+  assert_eq(@LinuxRuntime.live_boxed(), before_box)
+}

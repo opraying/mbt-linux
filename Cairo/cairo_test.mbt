@@ -307,3 +307,40 @@ test "cairo: P4-1 direct RGBA8/BGRA8 upload and batched 2D draw command-list rep
   scope()
   assert_eq(@LinuxRuntime.live_boxed(), before_box)
 }
+
+///|
+test "cairo: Stage 3 Context::with_save & Context::with_group RAII, 0 leaks" {
+  let before_box = @LinuxRuntime.live_boxed()
+  fn scope() -> Unit raise {
+    let surf = @Cairo.Surface::create_image(@Cairo.Format::Argb32, 16, 16)
+    let cr = @Cairo.Context::from_surface(surf)
+    cr.set_line_width(3.0)
+    let inner : Int = cr.with_save(fn(c) {
+      c.set_line_width(9.0)
+      c.translate(2.0, 4.0)
+      99
+    })
+    assert_eq(inner, 99)
+
+    let pat = cr.with_group(fn(c) {
+      c.set_source_rgba(0.2, 0.4, 0.8, 1.0)
+      c.rectangle(0.0, 0.0, 8.0, 8.0)
+      c.fill()
+    })
+    cr.set_source_pattern(pat)
+    cr.paint()
+
+    // Error propagation still pops save & group cleanly
+    let err : String? = try {
+      let _ : @Cairo.Pattern = cr.with_group(fn(_c) raise {
+        fail("boom")
+      })
+      None
+    } catch {
+      e => Some(e.to_string())
+    }
+    assert_true(err is Some(_))
+  }
+  scope()
+  assert_eq(@LinuxRuntime.live_boxed(), before_box)
+}

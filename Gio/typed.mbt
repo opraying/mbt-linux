@@ -52,6 +52,14 @@ pub fn ListModel::iter(self : ListModel) -> Iter[@GObject.Object] {
 }
 
 ///|
+/// Lazy `Iter[T]` over items of `self`, filtering/downcasting each element to `T`.
+pub fn[T : @LinuxRuntime.GObjectClass] ListModel::iter_as(
+  self : ListModel,
+) -> Iter[T] {
+  ListModelOf::from_model(self).iter()
+}
+
+///|
 /// Typed wrapper over a `Gio.ListModel` whose items downcast to `T`.
 pub struct ListModelOf[T] {
   priv model : ListModel

@@ -28,6 +28,8 @@ void g_free(void *mem);
 char *g_key_file_to_data(void *key_file, size_t *length, void **error);
 int32_t g_file_get_contents(const char *filename, char **contents,
                             size_t *length, void **error);
+int32_t g_file_set_contents(const char *filename, const char *contents,
+                            ptrdiff_t length, void **error);
 
 void *g_checksum_new(int32_t checksum_type);
 void g_checksum_update(void *checksum, const uint8_t *data, ptrdiff_t length);
@@ -200,6 +202,31 @@ MOONBIT_FFI_EXPORT moonbit_bytes_t mbt_glib_file_get_contents(
   }
   g_free(data);
   return out;
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_glib_file_set_contents_slice(
+    moonbit_string_t filename, moonbit_bytes_t data, int32_t off, int32_t len) {
+  char *path = linux_string_to_utf8(filename);
+  if (path == NULL) {
+    return 0;
+  }
+  int32_t total = data != NULL ? Moonbit_array_length(data) : 0;
+  if (off < 0) off = 0;
+  if (len < 0) len = 0;
+  if (off > total) off = total;
+  if (len > total - off) len = total - off;
+  const char *ptr =
+      (len > 0 && data != NULL) ? (const char *)((const uint8_t *)data + off) : "";
+  void *gerr = NULL;
+  int32_t ok = 0;
+  {
+    int32_t tok = linux_gil_release();
+    ok = g_file_set_contents(path, ptr, (ptrdiff_t)len, &gerr);
+    linux_gil_restore_ptr(&tok);
+  }
+  free(path);
+  linux_stash_gerror(gerr);
+  return ok ? 1 : 0;
 }
 
 MOONBIT_FFI_EXPORT void *mbt_glib_uname_info(void) {

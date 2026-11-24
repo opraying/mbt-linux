@@ -2988,6 +2988,8 @@ pub fn emit_package_sources(
       mbt.write_string("pub fn \{en.name}::intersects(self : \{en.name}, flag : \{en.name}) -> Bool {\n  (self.raw & flag.raw) != 0U\n}\n\n")
       write_doc1(mbt, "`true` when no flag is set.")
       mbt.write_string("pub fn \{en.name}::is_empty(self : \{en.name}) -> Bool {\n  self.raw == 0U\n}\n\n")
+      write_doc1(mbt, "Return `self` with every bit in `flag` cleared.")
+      mbt.write_string("pub fn \{en.name}::without(self : \{en.name}, flag : \{en.name}) -> \{en.name} {\n  { raw: self.raw & flag.raw.lnot() }\n}\n\n")
       mbt.write_string("///|\n")
       mbt.write_string("pub impl BitOr for \{en.name} with lor(self, other) {\n  { raw: self.raw | other.raw }\n}\n\n")
       mbt.write_string("///|\n")
@@ -2996,8 +2998,12 @@ pub fn emit_package_sources(
       mbt.write_string("pub impl BitAnd for \{en.name} with land(self, other) {\n  { raw: self.raw & other.raw }\n}\n\n")
       mbt.write_string("///|\n")
       mbt.write_string("pub extend \{en.name} with BitAnd::{land}\n\n")
+      mbt.write_string("///|\n")
+      mbt.write_string("pub impl BitXOr for \{en.name} with lxor(self, other) {\n  { raw: self.raw ^ other.raw }\n}\n\n")
+      mbt.write_string("///|\n")
+      mbt.write_string("pub extend \{en.name} with BitXOr::{lxor}\n\n")
       let seen_bf_fn : Map[String, Bool] = Map([])
-      for k in ["from_raw", "empty", "lor", "land", "contains", "intersects", "is_empty", "equal", "not_equal", "hash_combine", "hash", "output", "to_string", "to_repr"] {
+      for k in ["from_raw", "empty", "lor", "land", "lxor", "without", "contains", "intersects", "is_empty", "equal", "not_equal", "hash_combine", "hash", "output", "to_string", "to_repr"] {
         seen_bf_fn.set(k, true)
       }
       for m in en.members {

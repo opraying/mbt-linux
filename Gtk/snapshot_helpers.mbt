@@ -10,22 +10,51 @@ pub fn Snapshot::translate_xy(self : Snapshot, x : Float, y : Float) -> Unit {
 
 ///|
 /// Execute `f` inside a balanced `save()` / `restore()` scope.
-pub fn Snapshot::with_save(self : Snapshot, f : (Snapshot) -> Unit) -> Unit {
+pub fn[R] Snapshot::with_save(
+  self : Snapshot,
+  f : (Snapshot) -> R raise?,
+) -> R raise? {
   self.save()
   defer self.restore()
   f(self)
 }
 
 ///|
+/// Execute `f` translated by `(x, y)` inside a balanced `save()` / `restore()` scope.
+pub fn[R] Snapshot::with_translation(
+  self : Snapshot,
+  x : Float,
+  y : Float,
+  f : (Snapshot) -> R raise?,
+) -> R raise? {
+  self.save()
+  defer self.restore()
+  self.translate_xy(x, y)
+  f(self)
+}
+
+///|
+/// Execute `f` clipped to rectangular `bounds`.
+pub fn[R] Snapshot::with_clip(
+  self : Snapshot,
+  bounds : @Graphene.Rect,
+  f : (Snapshot) -> R raise?,
+) -> R raise? {
+  self.push_clip(bounds)
+  defer self.pop()
+  f(self)
+}
+
+///|
 /// Execute `f` clipped to rectangular region `(x, y, width, height)`.
-pub fn Snapshot::with_clip_rect(
+pub fn[R] Snapshot::with_clip_rect(
   self : Snapshot,
   x : Float,
   y : Float,
   width : Float,
   height : Float,
-  f : (Snapshot) -> Unit,
-) -> Unit {
+  f : (Snapshot) -> R raise?,
+) -> R raise? {
   self.push_clip(@Graphene.Rect::new(x~, y~, width~, height~))
   defer self.pop()
   f(self)
@@ -33,15 +62,15 @@ pub fn Snapshot::with_clip_rect(
 
 ///|
 /// Execute `f` clipped to a rounded rectangle `(x, y, width, height, radius)`.
-pub fn Snapshot::with_rounded_clip(
+pub fn[R] Snapshot::with_rounded_clip(
   self : Snapshot,
   x : Float,
   y : Float,
   width : Float,
   height : Float,
   radius : Float,
-  f : (Snapshot) -> Unit,
-) -> Unit {
+  f : (Snapshot) -> R raise?,
+) -> R raise? {
   self.push_rounded_clip(@Gsk.RoundedRect::from_rect(x, y, width, height, radius~))
   defer self.pop()
   f(self)
@@ -49,11 +78,11 @@ pub fn Snapshot::with_rounded_clip(
 
 ///|
 /// Execute `f` inside a balanced `push_opacity(opacity)` / `pop()` scope.
-pub fn Snapshot::with_opacity(
+pub fn[R] Snapshot::with_opacity(
   self : Snapshot,
   opacity : Double,
-  f : (Snapshot) -> Unit,
-) -> Unit {
+  f : (Snapshot) -> R raise?,
+) -> R raise? {
   self.push_opacity(opacity)
   defer self.pop()
   f(self)
@@ -61,11 +90,11 @@ pub fn Snapshot::with_opacity(
 
 ///|
 /// Execute `f` inside a balanced `push_blur(radius)` / `pop()` scope.
-pub fn Snapshot::with_blur(
+pub fn[R] Snapshot::with_blur(
   self : Snapshot,
   radius : Double,
-  f : (Snapshot) -> Unit,
-) -> Unit {
+  f : (Snapshot) -> R raise?,
+) -> R raise? {
   self.push_blur(radius)
   defer self.pop()
   f(self)
@@ -73,11 +102,11 @@ pub fn Snapshot::with_blur(
 
 ///|
 /// Execute `f` inside a balanced `push_shadow(shadows)` / `pop()` scope.
-pub fn Snapshot::with_shadow(
+pub fn[R] Snapshot::with_shadow(
   self : Snapshot,
   shadows : ArrayView[@Gsk.Shadow],
-  f : (Snapshot) -> Unit,
-) -> Unit {
+  f : (Snapshot) -> R raise?,
+) -> R raise? {
   self.push_shadow(shadows)
   defer self.pop()
   f(self)

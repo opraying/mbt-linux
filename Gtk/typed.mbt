@@ -611,6 +611,27 @@ pub fn add_css_provider_for_display(
 }
 
 ///|
+/// Lazy `Iter[Widget]` over direct child widgets of any `IsWidget` container.
+pub fn[W : IsWidget] widget_children(widget : W) -> Iter[Widget] {
+  let mut cur : Widget? = widget.first_child()
+  Iter::new(fn() {
+    match cur {
+      Some(w) => {
+        cur = w.next_sibling()
+        Some(w)
+      }
+      None => None
+    }
+  })
+}
+
+///|
+/// Lazy `Iter[Widget]` over direct children of `self`.
+pub fn Widget::children(self : Widget) -> Iter[Widget] {
+  widget_children(self)
+}
+
+///|
 /// Start registering a custom `GtkWidget` subclass named `name`.
 pub fn Widget::subclass(name : String) -> @LinuxRuntime.SubclassBuilder {
   @LinuxRuntime.SubclassBuilder::new(name, Widget::static_gtype())

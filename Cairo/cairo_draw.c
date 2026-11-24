@@ -88,6 +88,7 @@ void cairo_paint_with_alpha(void *cr, double alpha);
 void cairo_mask_surface(void *cr, void *surface, double surface_x,
                         double surface_y);
 void cairo_push_group(void *cr);
+void *cairo_pop_group(void *cr);
 void cairo_pop_group_to_source(void *cr);
 void cairo_translate(void *cr, double tx, double ty);
 void cairo_scale(void *cr, double sx, double sy);
@@ -561,6 +562,14 @@ MOONBIT_FFI_EXPORT void mbt_cairo_draw_mask_surface(void *cr_h, void *s_h,
 MOONBIT_FFI_EXPORT void mbt_cairo_draw_push_group(void *cr_h) {
   void *cr = linux_unwrap_boxed(cr_h);
   if (cr != NULL) { cairo_push_group(cr); }
+}
+
+MOONBIT_FFI_EXPORT void *mbt_cairo_draw_pop_group(void *cr_h) {
+  void *cr = linux_unwrap_boxed(cr_h);
+  if (cr == NULL) { return linux_null_boxed(); }
+  void *p = cairo_pop_group(cr);
+  if (p == NULL) { return linux_null_boxed(); }
+  return linux_wrap_boxed(p, cairo_gobject_pattern_get_type(), NULL, NULL, 1);
 }
 
 MOONBIT_FFI_EXPORT void mbt_cairo_draw_pop_group_to_source(void *cr_h) {

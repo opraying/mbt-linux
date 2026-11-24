@@ -111,6 +111,14 @@ pub fn strv_to_array(arr : FixedArray[String]) -> Array[String] {
 extern "C" fn linux_gbytes_new_from_bytes_ffi(b : Bytes) -> BoxedHandle = "linux_gbytes_new_from_bytes"
 
 ///|
+#borrow(b)
+extern "C" fn linux_gbytes_new_from_bytes_slice_ffi(
+  b : Bytes,
+  off : Int,
+  len : Int,
+) -> BoxedHandle = "linux_gbytes_new_from_bytes_slice"
+
+///|
 #borrow(h)
 extern "C" fn linux_gbytes_to_bytes_ffi(h : BoxedHandle) -> Bytes = "linux_gbytes_to_bytes"
 
@@ -123,6 +131,14 @@ pub fn gbytes_from_bytes(b : Bytes) -> BoxedHandle {
   let h = linux_gbytes_new_from_bytes_ffi(b)
   keep_alive_bytes_internal(b)
   h
+}
+
+///|
+/// Create a `GBytes` copying directly from a `BytesView` slice (no intermediate `Bytes`).
+pub fn gbytes_from_bytes_view(view : BytesView) -> BoxedHandle {
+  let data = view.data()
+  defer keep_alive_bytes_internal(data)
+  linux_gbytes_new_from_bytes_slice_ffi(data, view.start_offset(), view.length())
 }
 
 ///|

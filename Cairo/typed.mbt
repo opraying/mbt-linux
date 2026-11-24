@@ -651,6 +651,10 @@ extern "C" fn c_cairo_push_group(cr : @LinuxRuntime.BoxedHandle) -> Unit = "mbt_
 
 ///|
 #borrow(cr)
+extern "C" fn c_cairo_pop_group(cr : @LinuxRuntime.BoxedHandle) -> @LinuxRuntime.BoxedHandle = "mbt_cairo_draw_pop_group"
+
+///|
+#borrow(cr)
 extern "C" fn c_cairo_pop_group_to_source(cr : @LinuxRuntime.BoxedHandle) -> Unit = "mbt_cairo_draw_pop_group_to_source"
 
 ///|
@@ -1066,8 +1070,42 @@ pub fn Context::push_group(self : Context) -> Unit {
 }
 
 ///|
+pub fn Context::pop_group(self : Context) -> Pattern {
+  let h = self.as_boxed()
+  let pat = Pattern::from_boxed(c_cairo_pop_group(h))
+  @LinuxRuntime.keep_alive_boxed(h)
+  pat
+}
+
+///|
 pub fn Context::pop_group_to_source(self : Context) -> Unit {
   let h = self.as_boxed()
   c_cairo_pop_group_to_source(h)
   @LinuxRuntime.keep_alive_boxed(h)
+}
+
+///|
+/// Execute `f` inside a balanced `Context::save()` / `restore()` scope.
+pub fn[R] Context::with_save(
+  self : Context,
+  f : (Context) -> R raise?,
+) -> R raise? {
+  self.save()
+  defer self.restore()
+  f(self)
+}
+
+///|
+/// Execute `f` drawing into a temporary Cairo group and return the resulting `Pattern`.
+/// Pops the group cleanly via `defer` even if `f` raises.
+pub fn Context::with_group(
+  self : Context,
+  f : (Context) -> Unit raise?,
+) -> Pattern raise? {
+  self.push_group()
+  let mut popped = false
+  defer (if !popped { ignore(self.pop_group()) })
+  f(self)
+  popped = true
+  self.pop_group()
 }
