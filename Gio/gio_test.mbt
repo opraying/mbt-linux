@@ -282,6 +282,83 @@ test "gio: LNX-11 Settings::on_changed with memory backend" {
 }
 
 ///|
+test "gio: P2-4 Settings::{subscribe_changed, get_bool, set_bool, get_view, set_variant, bind_prop}" {
+  let shown : Map[UInt64, Bool] = Map([])
+  let gtype = @LinuxRuntime.SubclassBuilder::new(
+      "MbtTestSettingsTarget",
+      @GObject.Object::static_gtype(),
+    )
+    .add_bool_property("show-hidden", default=false)
+    .on_get_property(fn(obj, name) {
+      if name == "show-hidden" {
+        Some(PBool(shown.get(obj.addr()).unwrap_or(false)))
+      } else {
+        None
+      }
+    })
+    .on_set_property(fn(obj, name, v) {
+      match (name, v) {
+        ("show-hidden", PBool(b)) => shown[obj.addr()] = b
+        _ => ()
+      }
+    })
+    .register()
+
+  @LinuxRuntime.pump_glib_events_ms(5)
+  let before_cls = @LinuxRuntime.live_closures()
+  let before_box = @LinuxRuntime.live_boxed()
+  let before_obj = @LinuxRuntime.live_gobjects()
+
+  fn scope() -> Unit raise {
+    match @Gio.SettingsSchemaSource::get_default() {
+      Some(src) =>
+        match src.lookup("org.gtk.gtk4.Settings.FileChooser", true) {
+          Some(schema) => {
+            let backend = @Gio.memory_settings_backend_new()
+            let settings = @Gio.Settings::new_full(schema, backend~)
+            let target = @GObject.Object::from_gobject(
+              @LinuxRuntime.new_object(gtype).unwrap(),
+            )
+            let hits : Array[String] = []
+            let sub = settings.subscribe_changed(key="show-hidden", fn(
+              _s,
+              key,
+            ) {
+              hits.push(key)
+            })
+            assert_true(sub.is_active())
+            settings.bind_prop("show-hidden", target, "show-hidden")
+            assert_true(settings.set_bool("show-hidden", true))
+            assert_true(settings.get_bool("show-hidden"))
+            assert_eq(@LinuxRuntime.get_property_bool(target, "show-hidden"), true)
+            assert_true(settings.get_view("show-hidden") is @GLib.VariantView::Bool(true))
+            assert_true(
+              settings.get_user_view("show-hidden")
+              is Some(@GLib.VariantView::Bool(true)),
+            )
+            assert_true(settings.set_variant("show-hidden", false))
+            assert_false(settings.get_bool("show-hidden"))
+            assert_eq(@LinuxRuntime.get_property_bool(target, "show-hidden"), false)
+            assert_true(hits.length() >= 2)
+            @Gio.Settings::unbind(target, "show-hidden")
+            sub.cancel()
+            sub.cancel()
+            assert_false(sub.is_active())
+          }
+          None => ()
+        }
+      None => ()
+    }
+  }
+
+  scope()
+  @LinuxRuntime.pump_glib_events_ms(5)
+  assert_eq(@LinuxRuntime.live_closures(), before_cls)
+  assert_eq(@LinuxRuntime.live_boxed(), before_box)
+  assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
+}
+
+///|
 test "gio: P4-2 StatusNotifierItem XML, TrayPixmap RGBA8->ARGB32_BE, dbusmenu layout encoding, 0 leaks" {
   let before_box = @LinuxRuntime.live_boxed()
   fn scope() -> Unit raise {

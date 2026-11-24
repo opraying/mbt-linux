@@ -51,12 +51,12 @@ strip_pkg_prefix() {
 host_test_packages() {
   if [[ "$(uname -s)" == "Darwin" ]]; then
     if pkg-config --exists gtk4 2>/dev/null || PKG_CONFIG_PATH="/opt/homebrew/lib/pkgconfig:/usr/local/lib/pkgconfig" pkg-config --exists gtk4 2>/dev/null; then
-      echo "LinuxRuntime LinuxTools GLib GObject Gio GLibUnix Portal Sqlite3 Audio Cairo Graphene Pango PangoCairo GdkPixbuf Gdk Gsk Gtk"
+      echo "LinuxRuntime LinuxTools Posix GLib GObject Gio GLibUnix Portal Sqlite3 Audio Cairo Graphene Pango PangoCairo GdkPixbuf Gdk Gsk Gtk"
     else
-      echo "LinuxRuntime LinuxTools GLib GObject Gio GLibUnix Portal Sqlite3 Audio Cairo"
+      echo "LinuxRuntime LinuxTools Posix GLib GObject Gio GLibUnix Portal Sqlite3 Audio Cairo"
     fi
   else
-    echo "LinuxRuntime LinuxTools GLib GObject Gio GLibUnix GioUnix Portal Sqlite3 Audio Cairo Graphene Pango PangoCairo GdkPixbuf Gdk GdkWayland GdkX11 Gsk Gtk Adw Rsvg Secret Notify Soup GtkSource Gst GstBase GstAudio GstVideo GstApp JavaScriptCore WebKit"
+    echo "LinuxRuntime LinuxTools Posix GLib GObject Gio GLibUnix GioUnix Portal Sqlite3 Audio Cairo Graphene Pango PangoCairo GdkPixbuf Gdk GdkWayland GdkX11 Gsk Gtk Adw Rsvg Secret Notify Soup GtkSource Gst GstBase GstAudio GstVideo GstApp JavaScriptCore WebKit"
   fi
 }
 

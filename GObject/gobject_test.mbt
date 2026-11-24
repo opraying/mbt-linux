@@ -136,3 +136,90 @@ test "gobject: LNX-04 Value::new/boxed/object/variant, Closure::new, static_gtyp
   assert_eq(@LinuxRuntime.live_boxed(), before_box)
   assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
 }
+
+///|
+test "gobject: P2-4 bind_property, Binding::to_subscription, on_notify, 0 leaks" {
+  let labels : Map[UInt64, String?] = Map([])
+  let enabled_map : Map[UInt64, Bool] = Map([])
+
+  let gtype = @LinuxRuntime.SubclassBuilder::new(
+      "MbtTestBindObj",
+      @GObject.Object::static_gtype(),
+    )
+    .add_string_property("label", default="")
+    .add_bool_property("enabled", default=true)
+    .on_get_property(fn(obj, name) {
+      let id = obj.addr()
+      if name == "label" {
+        Some(PString(labels.get(id).unwrap_or(Some(""))))
+      } else if name == "enabled" {
+        Some(PBool(enabled_map.get(id).unwrap_or(true)))
+      } else {
+        None
+      }
+    })
+    .on_set_property(fn(obj, name, v) {
+      let id = obj.addr()
+      match (name, v) {
+        ("label", PString(s)) => labels[id] = s
+        ("enabled", PBool(b)) => enabled_map[id] = b
+        _ => ()
+      }
+    })
+    .register()
+
+  let before_obj = @LinuxRuntime.live_gobjects()
+  let before_cls = @LinuxRuntime.live_closures()
+
+  fn scope() -> Unit raise {
+    let a = @GObject.Object::from_gobject(@LinuxRuntime.new_object(gtype).unwrap())
+    let b = @GObject.Object::from_gobject(@LinuxRuntime.new_object(gtype).unwrap())
+    @LinuxRuntime.set_property_string(a, "label", Some("initial"))
+
+    let sub = @GObject.bind_property_sub(
+      a,
+      "label",
+      b,
+      "label",
+      bidirectional=true,
+      sync_create=true,
+    )
+    assert_true(sub.is_active())
+    assert_eq(@LinuxRuntime.get_property_string(b, "label"), Some("initial"))
+
+    @LinuxRuntime.set_property_string(b, "label", Some("from-b"))
+    assert_eq(@LinuxRuntime.get_property_string(a, "label"), Some("from-b"))
+
+    let notify_hits : Ref[Int] = { val: 0 }
+    let notify_sub = @GObject.on_notify(b, property="enabled", fn(_o, pspec) {
+      if pspec.name() == "enabled" {
+        notify_hits.val += 1
+      }
+    })
+    let inv_binding = @GObject.bind_property(
+      a,
+      "enabled",
+      b,
+      "enabled",
+      invert_boolean=true,
+    )
+    assert_eq(@LinuxRuntime.get_property_bool(b, "enabled"), false)
+    assert_eq(notify_hits.val, 1)
+
+    sub.cancel()
+    sub.cancel()
+    assert_false(sub.is_active())
+    @LinuxRuntime.set_property_string(a, "label", Some("detached"))
+    assert_eq(@LinuxRuntime.get_property_string(b, "label"), Some("from-b"))
+
+    let inv_sub = inv_binding.to_subscription()
+    inv_sub.cancel()
+    notify_sub.cancel()
+    assert_false(inv_sub.is_active())
+    assert_false(notify_sub.is_active())
+  }
+
+  scope()
+  assert_eq(@LinuxRuntime.live_closures(), before_cls)
+  assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
+}

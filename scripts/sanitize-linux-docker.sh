@@ -26,7 +26,11 @@ fi
 
 PKGS=("$@")
 if [[ ${#PKGS[@]} -eq 0 ]]; then
-  PKGS=(LinuxRuntime GLib GObject Gio Gst Gtk Adw)
+  if [[ "$SAN" == "address" ]]; then
+    PKGS=(LinuxRuntime Posix GLib GObject Gio Portal Soup Gst Gtk Adw)
+  else
+    PKGS=(LinuxRuntime Posix GLib GObject Gio Gst Gtk Adw)
+  fi
 fi
 
 IMAGE="${LINUX_DOCKER_IMAGE:-mbt-linux-ci}"
@@ -39,6 +43,9 @@ docker_env=(-e "SAN=${SAN}" -e "PKGS=${PKGS[*]}")
 if [[ -n "${ASAN_OPTIONS+x}" ]]; then
   docker_env+=(-e "ASAN_OPTIONS=${ASAN_OPTIONS}")
 fi
+if [[ -n "${LSAN_OPTIONS+x}" ]]; then
+  docker_env+=(-e "LSAN_OPTIONS=${LSAN_OPTIONS}")
+fi
 if [[ -n "${TSAN_OPTIONS+x}" ]]; then
   docker_env+=(-e "TSAN_OPTIONS=${TSAN_OPTIONS}")
 fi
@@ -48,7 +55,8 @@ docker run --rm --init "${docker_env[@]}" -v "$PWD":/src:ro "${IMAGE}" bash -c '
   export LINUX_SANITIZE="${SAN}"
   export MOON_CC="/work/scripts/sanitize-cc/cc"
   export MOON_AR="/usr/bin/ar"
-  export ASAN_OPTIONS="${ASAN_OPTIONS:-detect_leaks=0:halt_on_error=1}"
+  export ASAN_OPTIONS="${ASAN_OPTIONS:-detect_leaks=1:halt_on_error=1}"
+  export LSAN_OPTIONS="${LSAN_OPTIONS:-suppressions=/work/scripts/lsan-linux.supp}"
   export TSAN_OPTIONS="${TSAN_OPTIONS:-halt_on_error=1:detect_deadlocks=0:suppressions=/work/scripts/tsan-linux.supp}"
   export WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1
   export WEBKIT_DISABLE_DMABUF_RENDERER=1

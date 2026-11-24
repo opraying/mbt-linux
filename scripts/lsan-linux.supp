@@ -1,0 +1,30 @@
+# LeakSanitizer suppressions for GLib / GObject / Gio / GTK / X11 one-time
+# process-lifetime static allocations on Ubuntu 24.04 when ASan runs with
+# detect_leaks=1. MoonBit C stub allocations (`mbt_*`, `linux_*`) stay
+# strictly un-suppressed so any real binding or runtime leak fails CI.
+
+# GLib thread-local / quark / slice / private one-time globals
+leak:libglib-2.0.so.0
+leak:libgobject-2.0.so.0
+leak:libgio-2.0.so.0
+leak:libgmodule-2.0.so.0
+
+# Desktop media / UI / DBus / TLS one-time statics
+leak:libgstreamer-1.0.so.0
+leak:libgstbase-1.0.so.0
+leak:libgtk-4.so.1
+leak:libadwaita-1.so.0
+leak:libgdk_pixbuf-2.0.so.0
+leak:libpango-1.0.so.0
+leak:libcairo.so.2
+leak:libsoup-3.0.so.0
+leak:libsqlite3.so.0
+
+# System FontConfig / D-Bus / X11 / Mesa / dynamic linker one-time init caches
+leak:libfontconfig.so.1
+leak:libdbus-1.so.3
+leak:libX11.so.6
+leak:libGL.so.1
+leak:libEGL.so.1
+leak:ld-linux-aarch64.so.1
+leak:ld-linux-x86-64.so.2

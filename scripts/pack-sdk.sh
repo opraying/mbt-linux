@@ -126,7 +126,7 @@ You do **not** need \`LinuxTools\` or \`.gir\` files to use it.
 
 - Linux (or macOS with Homebrew \`glib\`/\`gtk4\`): \`pkg-config\` + \`libglib-2.0\` / \`libgtk-4.so.1\`
 - MoonBit toolchain (\`moon\`)
-- Python 3 (for \`scripts/prebuild.py\`)
+- Node.js (for \`scripts/prebuild.mjs\`)
 
 ## Use via moon.work
 

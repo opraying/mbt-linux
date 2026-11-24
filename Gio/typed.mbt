@@ -345,3 +345,81 @@ pub fn Settings::on_changed(
 ) -> UInt64 {
   self.connect_changed(f, detail?=key, after~).raw()
 }
+
+///|
+/// Subscribe to `GSettings::changed` (or `changed::<key>` when `key` is provided),
+/// returning a cancellable `@LinuxRuntime.Subscription`.
+pub fn Settings::subscribe_changed(
+  self : Settings,
+  key? : String,
+  f : (Settings, String) -> Unit,
+  after? : Bool = false,
+) -> @LinuxRuntime.Subscription {
+  self.connect_changed(f, detail?=key, after~).to_subscription(self)
+}
+
+///|
+/// Read boolean setting `key` (alias of `get_boolean`).
+pub fn Settings::get_bool(self : Settings, key : String) -> Bool {
+  self.get_boolean(key)
+}
+
+///|
+/// Store boolean setting `key` (alias of `set_boolean`).
+pub fn Settings::set_bool(self : Settings, key : String, value : Bool) -> Bool {
+  self.set_boolean(key, value)
+}
+
+///|
+/// Read setting `key` as an algebraic `@GLib.VariantView`.
+pub fn Settings::get_view(self : Settings, key : String) -> @GLib.VariantView {
+  self.get_value(key).view()
+}
+
+///|
+/// Read user-overridden value for `key` as a `@GLib.VariantView`, or `None` when
+/// the schema default is active.
+pub fn Settings::get_user_view(
+  self : Settings,
+  key : String,
+) -> @GLib.VariantView? {
+  self.get_user_value(key).map(fn(v) { v.view() })
+}
+
+///|
+/// Store any `@GLib.ToVariant` value into setting `key`.
+pub fn[T : @GLib.ToVariant] Settings::set_variant(
+  self : Settings,
+  key : String,
+  value : T,
+) -> Bool {
+  self.set_value(key, value.to_variant())
+}
+
+///|
+/// Bind setting `key` to `property` on `target` using idiomatic boolean flags.
+pub fn Settings::bind_prop(
+  self : Settings,
+  key : String,
+  target : &@GObject.IsObject,
+  property : String,
+  get_only? : Bool = false,
+  set_only? : Bool = false,
+  no_sensitivity? : Bool = false,
+  invert_boolean? : Bool = false,
+) -> Unit {
+  let mut flags = SettingsBindFlags::default()
+  if get_only {
+    flags = flags | SettingsBindFlags::get()
+  }
+  if set_only {
+    flags = flags | SettingsBindFlags::set()
+  }
+  if no_sensitivity {
+    flags = flags | SettingsBindFlags::no_sensitivity()
+  }
+  if invert_boolean {
+    flags = flags | SettingsBindFlags::invert_boolean()
+  }
+  self.bind(key, target, property, flags~)
+}

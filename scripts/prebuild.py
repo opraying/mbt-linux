@@ -393,6 +393,10 @@ def main():
     else:
         eff_target = ""
 
+    if sys.platform == "win32" and not eff_target:
+        emit({"vars": {"LINUX_HOST": "inactive", "LINUX_TARGET": ""}, "link_configs": []})
+        return
+
     host_arch = platform.machine().lower()
     host_target = (
         "linux-aarch64" if host_arch in ("arm64", "aarch64")
@@ -424,8 +428,9 @@ def main():
     def add(pkg, modules, extra_flags=None):
         flags = pkg_config_libs(modules, env)
         if flags is None:
-            log("no pkg-config data for %s (%s); emitting no link flags for %s"
-                % (", ".join(modules), sys.platform, pkg))
+            if sys.platform.startswith("linux") or os.environ.get("LINUX_PREBUILD_VERBOSE") == "1":
+                log("no pkg-config data for %s (%s); emitting no link flags for %s"
+                    % (", ".join(modules), sys.platform, pkg))
             return
         if extra_flags:
             flags = ("%s %s" % (flags, extra_flags)).strip()

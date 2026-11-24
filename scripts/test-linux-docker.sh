@@ -21,7 +21,7 @@ fi
 
 PKGS=("$@")
 if [[ ${#PKGS[@]} -eq 0 ]]; then
-  PKGS=(LinuxRuntime GLib GObject Gio GLibUnix GioUnix Portal Sqlite3 Audio Cairo Graphene Pango PangoCairo GdkPixbuf Gdk GdkWayland GdkX11 Gsk Gtk Adw Rsvg Secret Notify Soup GtkSource Gst GstBase GstAudio GstVideo GstApp JavaScriptCore WebKit)
+  PKGS=(LinuxRuntime Posix GLib GObject Gio GLibUnix GioUnix Portal Sqlite3 Audio Cairo Graphene Pango PangoCairo GdkPixbuf Gdk GdkWayland GdkX11 Gsk Gtk Adw Rsvg Secret Notify Soup GtkSource Gst GstBase GstAudio GstVideo GstApp JavaScriptCore WebKit)
 fi
 
 docker run --rm --init -e "PKGS=${PKGS[*]}" -v "$PWD":/src:ro "${IMAGE}" bash -c '
@@ -35,12 +35,14 @@ docker run --rm --init -e "PKGS=${PKGS[*]}" -v "$PWD":/src:ro "${IMAGE}" bash -c
   cd /work
   echo "==> $(moon version | head -1); gtk4 $(pkg-config --modversion gtk4); libadwaita $(pkg-config --modversion libadwaita-1 2>/dev/null || echo none); glib $(pkg-config --modversion glib-2.0)"
   fail=0
+  echo "==> moon check --deny-warn --target native"
+  moon check --deny-warn --target native || fail=1
   for p in $PKGS; do
     [[ -d "$p" ]] || { echo "skip $p (no such package)"; continue; }
     if [[ "$p" == "Portal" || "$p" == "Gio" ]]; then
-      out="$(dbus-run-session -- moon test "$p" --target native 2>&1)"
+      out="$(dbus-run-session -- moon test --deny-warn "$p" --target native 2>&1)"
     else
-      out="$(xvfb-run -a moon test "$p" --target native 2>&1)"
+      out="$(xvfb-run -a moon test --deny-warn "$p" --target native 2>&1)"
     fi
     line="$(echo "$out" | grep -E "Total tests" | tail -1)"
     echo "linux $p: ${line:-ERROR}"

@@ -204,3 +204,86 @@ pub fn Closure::new(f : (Array[Value]) -> Value?) -> Closure {
   }
   Closure::from_boxed(@LinuxRuntime.closure_new(Closure::static_gtype(), raw_cb))
 }
+
+///|
+/// Bind `source_property` on `source` to `target_property` on `target` with
+/// idiomatic boolean options (defaults to `sync_create=true`).
+pub fn bind_property(
+  source : &IsObject,
+  source_property : String,
+  target : &IsObject,
+  target_property : String,
+  bidirectional? : Bool = false,
+  sync_create? : Bool = true,
+  invert_boolean? : Bool = false,
+) -> Binding {
+  let mut flags = BindingFlags::default()
+  if bidirectional {
+    flags = flags | BindingFlags::bidirectional()
+  }
+  if sync_create {
+    flags = flags | BindingFlags::sync_create()
+  }
+  if invert_boolean {
+    flags = flags | BindingFlags::invert_boolean()
+  }
+  source.bind_property(source_property, target, target_property, flags~)
+}
+
+///|
+/// Wrap this `GObject.Binding` as an idempotent `@LinuxRuntime.Subscription`
+/// whose `cancel()` calls `unbind()`. Holds `self` weakly so cycles never form.
+pub fn Binding::to_subscription(self : Binding) -> @LinuxRuntime.Subscription {
+  let weak = @LinuxRuntime.WeakRef::new(self)
+  let unbound : Ref[Bool] = { val: false }
+  @LinuxRuntime.Subscription::new(
+    fn() {
+      if !unbound.val {
+        unbound.val = true
+        match weak.get() {
+          Some(b) => b.unbind()
+          None => ()
+        }
+      }
+    },
+    is_active=fn() { !unbound.val && weak.get() is Some(_) },
+  )
+}
+
+///|
+/// Bind `source_property` on `source` to `target_property` on `target` and
+/// return an idempotent `@LinuxRuntime.Subscription` that calls `unbind()`.
+pub fn bind_property_sub(
+  source : &IsObject,
+  source_property : String,
+  target : &IsObject,
+  target_property : String,
+  bidirectional? : Bool = false,
+  sync_create? : Bool = true,
+  invert_boolean? : Bool = false,
+) -> @LinuxRuntime.Subscription {
+  bind_property(
+    source,
+    source_property,
+    target,
+    target_property,
+    bidirectional~,
+    sync_create~,
+    invert_boolean~,
+  ).to_subscription()
+}
+
+///|
+/// Subscribe to `notify` (or `notify::<property>`) on `obj`, returning a
+/// cancellable `@LinuxRuntime.Subscription`.
+pub fn on_notify(
+  obj : &IsObject,
+  property? : String,
+  f : (Object, ParamSpec) -> Unit,
+  after? : Bool = false,
+) -> @LinuxRuntime.Subscription {
+  obj
+  .as_gobject_object()
+  .connect_notify(f, detail?=property, after~)
+  .to_subscription(obj)
+}

@@ -3,7 +3,7 @@
 FROM ubuntu:24.04
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      build-essential pkg-config python3 curl ca-certificates git xz-utils unzip \
+      build-essential pkg-config python3 nodejs curl ca-certificates git xz-utils unzip \
       libgtk-4-dev libglib2.0-dev libadwaita-1-dev gir1.2-adw-1 \
       librsvg2-dev gir1.2-rsvg-2.0 libsecret-1-dev gir1.2-secret-1 \
       libnotify-dev gir1.2-notify-0.7 libsoup-3.0-dev gir1.2-soup-3.0 \
