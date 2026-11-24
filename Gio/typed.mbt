@@ -35,7 +35,7 @@ pub fn ListModel::at(self : ListModel, index : Int) -> @GObject.Object? {
 pub fn ListModel::iter(self : ListModel) -> Iter[@GObject.Object] {
   let n = self.n_items()
   let mut i = 0U
-  Iter::new(
+  Iter(
     fn() {
       while i < n {
         let cur = i
@@ -119,7 +119,7 @@ pub fn[T : @LinuxRuntime.GObjectClass] ListModelOf::iter(
 ) -> Iter[T] {
   let n = self.model.n_items()
   let mut i = 0U
-  Iter::new(
+  Iter(
     fn() {
       while i < n {
         let cur = i

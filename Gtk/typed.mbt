@@ -578,7 +578,7 @@ pub fn StringList::set(
 pub fn StringList::iter(self : StringList) -> Iter[String] {
   let n = self.n_items()
   let mut i = 0U
-  Iter::new(
+  Iter(
     fn() {
       while i < n {
         let cur = i
@@ -614,7 +614,7 @@ pub fn add_css_provider_for_display(
 /// Lazy `Iter[Widget]` over direct child widgets of any `IsWidget` container.
 pub fn[W : IsWidget] widget_children(widget : W) -> Iter[Widget] {
   let mut cur : Widget? = widget.first_child()
-  Iter::new(fn() {
+  Iter(fn() {
     match cur {
       Some(w) => {
         cur = w.next_sibling()

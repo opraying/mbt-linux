@@ -272,7 +272,7 @@ pub fn Variant::at(self : Variant, index : Int) -> Variant {
 pub fn Variant::iter(self : Variant) -> Iter[Variant] {
   let n = self.n_children().to_int()
   let mut i = 0
-  Iter::new(
+  Iter(
     fn() {
       if i < n {
         let v = self.get_child_value(i.to_uint64())
