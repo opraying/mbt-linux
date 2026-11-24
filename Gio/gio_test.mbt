@@ -276,10 +276,6 @@ test "gio: LNX-11 Settings::on_changed with memory backend" {
 }
 
 ///|
-#borrow(name)
-extern "C" fn gio_test_getenv_ffi(name : Bytes) -> UInt64 = "g_getenv"
-
-///|
 test "gio: P4-2 StatusNotifierItem XML, TrayPixmap RGBA8->ARGB32_BE, dbusmenu layout encoding, 0 leaks" {
   let before_box = @LinuxRuntime.live_boxed()
   fn scope() -> Unit raise {
@@ -333,7 +329,7 @@ test "gio: P4-2 StatusNotifierItem XML, TrayPixmap RGBA8->ARGB32_BE, dbusmenu la
 
 ///|
 test "gio: P4-2 StatusNotifierItem live session D-Bus export & dbusmenu round-trip" {
-  if gio_test_getenv_ffi(b"DBUS_SESSION_BUS_ADDRESS\x00") == 0UL {
+  if @GLib.getenv("DBUS_SESSION_BUS_ADDRESS") is None {
     return
   }
   let before_obj = @LinuxRuntime.live_gobjects()

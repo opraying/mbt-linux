@@ -429,9 +429,8 @@ pub fn Widget::on_file_drop(
     actions=@Gdk.DragAction::copy(),
   )
   let sid = dt.connect_drop(fn(_dt, val, x, y) {
-    match val.get_boxed() {
-      Some(bh) => {
-        let fl = @Gdk.FileList::from_boxed(bh)
+    match (val.get_boxed() : @Gdk.FileList?) {
+      Some(fl) => {
         let paths : Array[String] = []
         for f in fl.files() {
           match f.path() {
@@ -454,7 +453,7 @@ pub fn Widget::on_file_drop(
 /// disconnects handlers, removes the action group, and unparents the popover.
 pub fn Widget::popup_context_menu(
   self : Widget,
-  items : Array[(String, () -> Unit)],
+  items : ArrayView[(String, () -> Unit)],
   x : Double,
   y : Double,
 ) -> @LinuxRuntime.Subscription {
@@ -533,8 +532,8 @@ pub fn Widget::popup_context_menu(
 }
 
 ///|
-/// Create a `GtkStringList` populated with `strings` (`Array[String]` -> `GStrv`).
-pub fn StringList::from_array(strings : Array[String]) -> StringList {
+/// Create a `GtkStringList` populated with `strings` (`ArrayView[String]` -> `GStrv`).
+pub fn StringList::from_array(strings : ArrayView[String]) -> StringList {
   StringList::new(Some(strings))
 }
 
@@ -1332,7 +1331,7 @@ pub fn WidgetSubclassBuilder::register(
 /// Update accessible properties on `self` (`gtk_accessible_update_property_value`).
 pub fn Accessible::update_property(
   self : Accessible,
-  updates : Array[(AccessibleProperty, @GObject.Value)],
+  updates : ArrayView[(AccessibleProperty, @GObject.Value)],
 ) -> Unit {
   if updates.is_empty() {
     return
@@ -1351,7 +1350,7 @@ pub fn Accessible::update_property(
 /// Update accessible states on `self` (`gtk_accessible_update_state_value`).
 pub fn Accessible::update_state(
   self : Accessible,
-  updates : Array[(AccessibleState, @GObject.Value)],
+  updates : ArrayView[(AccessibleState, @GObject.Value)],
 ) -> Unit {
   if updates.is_empty() {
     return
@@ -1370,7 +1369,7 @@ pub fn Accessible::update_state(
 /// Update accessible relations on `self` (`gtk_accessible_update_relation_value`).
 pub fn Accessible::update_relation(
   self : Accessible,
-  updates : Array[(AccessibleRelation, @GObject.Value)],
+  updates : ArrayView[(AccessibleRelation, @GObject.Value)],
 ) -> Unit {
   if updates.is_empty() {
     return

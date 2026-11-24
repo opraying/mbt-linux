@@ -372,16 +372,16 @@ pub fn AudioOutputStream::push_f32_samples(
 }
 
 ///|
-/// Push interleaved float32 PCM samples from an `Array[Float]` into the ring
+/// Push interleaved float32 PCM samples from an `ArrayView[Float]` into the ring
 /// buffer. Returns the number of frames accepted, or `-1` if closed.
 pub fn AudioOutputStream::push_f32_array(
   self : AudioOutputStream,
-  samples : Array[Float],
+  samples : ArrayView[Float],
 ) -> Int {
   if samples.is_empty() {
     return 0
   }
-  let arr = FixedArray::from_array(samples)
+  let arr = FixedArray::makei(samples.length(), fn(i) { samples[i] })
   self.push_f32_samples(arr)
 }
 

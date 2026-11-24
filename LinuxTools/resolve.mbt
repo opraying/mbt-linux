@@ -18,6 +18,7 @@ pub(all) enum MbtTypeKind {
   TF32
   TF64
   TGType
+  TSignalHandlerId
   TString(Bool) // true = filename (same UTF-8 marshaling on Linux)
   TStrv // NULL-terminated UTF-8 char** <-> Array[String]
   TBytes // (ptr, len) binary buffer <-> MoonBit Bytes
@@ -1767,7 +1768,7 @@ fn resolve_callable(
     if p.direction != "in" {
       return Err("out/inout param '\{p.name}'")
     }
-    let (ty, len_pos_opt, len_ty_val) = match bytes_len_map.get(idx) {
+    let (ty0, len_pos_opt, len_ty_val) = match bytes_len_map.get(idx) {
       Some((lp, lt)) => (TBytes, Some(lp), lt)
       None =>
         match array_param_map.get(idx) {
@@ -1778,6 +1779,16 @@ fn resolve_callable(
               Err(e) => return Err("param '\{p.name}': \{e}")
             }
         }
+    }
+    let ty = if cur_ns == "GObject" &&
+        p.name == "handler_id" &&
+        (c.c_identifier == "g_signal_handler_block" ||
+         c.c_identifier == "g_signal_handler_unblock" ||
+         c.c_identifier == "g_signal_handler_disconnect" ||
+         c.c_identifier == "g_signal_handler_is_connected") {
+      TSignalHandlerId
+    } else {
+      ty0
     }
     if p.transfer == "full" {
       let allow_full = match ty {
@@ -1842,6 +1853,8 @@ fn resolve_callable(
       }
     None =>
       match resolve_return_type(world, cur_ns, c.ret.type_ref, allowed_pkgs, c_opt=Some(c)) {
+        Ok(TU64) if cur_ns == "GObject" && (c.c_identifier == "g_signal_connect_closure" || c.c_identifier == "g_signal_connect_closure_by_id") =>
+          TSignalHandlerId
         Ok(t) => t
         Err(e) => return Err("return: \{e}")
       }

@@ -76,18 +76,18 @@ pub fn keep_alive_strv(arr : FixedArray[String]) -> Unit {
 }
 
 ///|
-/// `Array[String]?` -> `FixedArray[String]` sentinel for C `char **` FFI stubs.
-pub fn strv_or_null(arr : Array[String]?) -> FixedArray[String] {
+/// `ArrayView[String]?` -> `FixedArray[String]` sentinel for C `char **` FFI stubs.
+pub fn strv_or_null(arr : ArrayView[String]?) -> FixedArray[String] {
   match arr {
-    Some(xs) => FixedArray::from_array(xs)
+    Some(xs) => FixedArray::makei(xs.length(), fn(i) { xs[i] })
     None => linux_null_strv_ffi()
   }
 }
 
 ///|
-/// Convert `Array[String]` to `FixedArray[String]` for C `char **` FFI stubs.
-pub fn strv_from_array(arr : Array[String]) -> FixedArray[String] {
-  FixedArray::from_array(arr)
+/// Convert `ArrayView[String]` to `FixedArray[String]` for C `char **` FFI stubs.
+pub fn strv_from_array(arr : ArrayView[String]) -> FixedArray[String] {
+  FixedArray::makei(arr.length(), fn(i) { arr[i] })
 }
 
 ///|

@@ -3,7 +3,7 @@
 /// Bump `EMIT_SCHEMA` whenever emitter output format changes.
 
 ///|
-pub const EMIT_SCHEMA : String = "22"
+pub const EMIT_SCHEMA : String = "23"
 
 ///|
 fn stamp_path(pkg : String) -> String {

@@ -435,6 +435,27 @@ pub(open) trait GObjectClass: IsGObject {
 }
 
 ///|
+/// Implemented by every generated `GBoxed` / fundamental record wrapper (`as_boxed`).
+pub(open) trait IsBoxed {
+  as_boxed(Self) -> BoxedHandle
+}
+
+///|
+/// A generated `GBoxed` wrapper that has a runtime `GType` (`static_gtype`).
+pub(open) trait BoxedClass: IsBoxed {
+  from_boxed(BoxedHandle) -> Self
+  static_gtype() -> GType
+}
+
+///|
+pub impl IsBoxed for BoxedHandle with as_boxed(self) {
+  self
+}
+
+///|
+pub extend BoxedHandle with IsBoxed::{as_boxed}
+
+///|
 /// Checked downcast (`g_type_check_instance_is_a`): `Some` when the runtime
 /// type of `obj` is `U` or a subtype of it. The result shares the same
 /// underlying object.
@@ -492,6 +513,19 @@ pub fn exit_process(code : Int) -> Unit {
 }
 
 ///|
+#borrow(gval)
+extern "C" fn linux_gvalue_type_ffi(gval : BoxedHandle) -> UInt64 = "linux_gvalue_type"
+
+///|
+/// Runtime `GType` stored in a `GValue` (`G_VALUE_TYPE(gval)`).
+pub fn gvalue_type(gval : BoxedHandle) -> GType {
+  let raw = linux_gvalue_type_ffi(gval)
+  keep_alive_boxed(gval)
+  GType::from_raw(raw)
+}
+
+///|
+/// Allocate a new boxed `GValue` initialized with `gtype`.
 pub fn gvalue_new(gtype : GType) -> BoxedHandle {
   adopt_boxed(linux_gvalue_new_ffi(gtype.raw())).unwrap()
 }
@@ -546,11 +580,13 @@ pub fn closure_new(
 pub fn[T : IsGObject] signal_emit_gvalues(
   obj : T,
   signal_name : String,
-  params : Array[BoxedHandle],
+  params : ArrayView[BoxedHandle],
   ret_gvalue? : BoxedHandle,
 ) -> Unit {
   let h = obj.as_gobject()
-  let arr : FixedArray[BoxedHandle] = FixedArray::from_array(params)
+  let arr : FixedArray[BoxedHandle] = FixedArray::makei(params.length(), fn(i) {
+    params[i]
+  })
   let rv = boxed_or_none(ret_gvalue)
   linux_signal_emit_gvalues_ffi(h, signal_name, arr, rv)
   keep_alive_gobject(h)

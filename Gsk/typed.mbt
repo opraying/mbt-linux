@@ -199,7 +199,7 @@ pub fn RoundedRect::from_radii(
 
 ///|
 /// Create a `Gsk.ContainerNode` containing `children` (`gsk_container_node_new`).
-pub fn ContainerNode::new(children : Array[RenderNode]) -> ContainerNode {
+pub fn ContainerNode::new(children : ArrayView[RenderNode]) -> ContainerNode {
   let handles = FixedArray::makei(children.length(), fn(i) {
     children[i].as_boxed()
   })
@@ -212,7 +212,7 @@ pub fn ContainerNode::new(children : Array[RenderNode]) -> ContainerNode {
 
 ///|
 /// Compose multiple `RenderNode`s into a `ContainerNode` (upcast to `RenderNode`).
-pub fn RenderNode::container(children : Array[RenderNode]) -> RenderNode {
+pub fn RenderNode::container(children : ArrayView[RenderNode]) -> RenderNode {
   ContainerNode::new(children).as_gsk_render_node()
 }
 
@@ -290,7 +290,7 @@ pub fn RenderNode::linear_gradient(
   start_y : Float,
   end_x : Float,
   end_y : Float,
-  stops : Array[ColorStop],
+  stops : ArrayView[ColorStop],
   radius? : Float = 0.0F,
 ) -> RenderNode {
   let bounds = @Graphene.Rect::new(x~, y~, width~, height~)
@@ -381,7 +381,7 @@ pub fn RenderNode::with_opacity(self : RenderNode, opacity : Float) -> RenderNod
 /// Wrap `self` in a `ShadowNode` with one or more `Shadow` layers.
 pub fn RenderNode::with_shadow(
   self : RenderNode,
-  shadows : Array[Shadow],
+  shadows : ArrayView[Shadow],
 ) -> RenderNode {
   ShadowNode::new(self, shadows).as_gsk_render_node()
 }
@@ -508,7 +508,7 @@ pub fn RenderNodeBuilder::push_linear_gradient(
   start_y : Float,
   end_x : Float,
   end_y : Float,
-  stops : Array[ColorStop],
+  stops : ArrayView[ColorStop],
   radius? : Float = 0.0F,
 ) -> Unit {
   self.nodes.push(

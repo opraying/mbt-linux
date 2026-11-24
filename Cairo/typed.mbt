@@ -1007,7 +1007,7 @@ pub fn Context::set_operator(self : Context, op : Operator) -> Unit {
 ///|
 pub fn Context::set_dash(
   self : Context,
-  dashes : Array[Double],
+  dashes : ArrayView[Double],
   offset? : Double = 0.0,
 ) -> Unit {
   let h = self.as_boxed()

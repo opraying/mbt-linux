@@ -613,7 +613,7 @@ pub fn Context::measure_text_metrics(
 /// in C with zero per-string or per-line MoonBit wrapper allocations.
 pub fn Context::measure_text_batch(
   self : Context,
-  texts : Array[String],
+  texts : ArrayView[String],
   font? : FontDescription,
   max_width? : Double = -1.0,
   wrap? : WrapMode = WrapMode::WordChar,
@@ -624,7 +624,7 @@ pub fn Context::measure_text_batch(
   }
   let ch = self.as_gobject()
   let fh = @LinuxRuntime.boxed_or_none(font.map(fn(f) { f.as_boxed() }))
-  let arr = FixedArray::from_array(texts)
+  let arr = FixedArray::makei(n, fn(i) { texts[i] })
   let out4n = FixedArray::make(n * 4, 0.0)
   let out_lines = FixedArray::make(n, 0)
   let measured = c_pango_context_measure_text_batch(
@@ -667,7 +667,7 @@ pub fn parallel_shaper_thread_count() -> Int {
 ///
 /// Pass `threads=0` (default) to auto-select `parallel_shaper_thread_count()`.
 pub fn pango_measure_text_batch_parallel(
-  texts : Array[String],
+  texts : ArrayView[String],
   font? : FontDescription,
   max_width? : Double = -1.0,
   wrap? : WrapMode = WrapMode::WordChar,
@@ -680,7 +680,7 @@ pub fn pango_measure_text_batch_parallel(
   }
   let null_ctx = @LinuxRuntime.gobject_or_none(None)
   let fh = @LinuxRuntime.boxed_or_none(font.map(fn(f) { f.as_boxed() }))
-  let arr = FixedArray::from_array(texts)
+  let arr = FixedArray::makei(n, fn(i) { texts[i] })
   let out4n = FixedArray::make(n * 4, 0.0)
   let out_lines = FixedArray::make(n, 0)
   let measured = c_pango_measure_text_batch_parallel(
@@ -718,7 +718,7 @@ pub fn pango_measure_text_batch_parallel(
 /// keeping a separate `PangoFontMap`/`PangoContext`/`PangoLayout` per worker.
 pub fn Context::measure_text_batch_parallel(
   self : Context,
-  texts : Array[String],
+  texts : ArrayView[String],
   font? : FontDescription,
   max_width? : Double = -1.0,
   wrap? : WrapMode = WrapMode::WordChar,
@@ -730,7 +730,7 @@ pub fn Context::measure_text_batch_parallel(
   }
   let ch = self.as_gobject()
   let fh = @LinuxRuntime.boxed_or_none(font.map(fn(f) { f.as_boxed() }))
-  let arr = FixedArray::from_array(texts)
+  let arr = FixedArray::makei(n, fn(i) { texts[i] })
   let out4n = FixedArray::make(n * 4, 0.0)
   let out_lines = FixedArray::make(n, 0)
   let measured = c_pango_measure_text_batch_parallel(

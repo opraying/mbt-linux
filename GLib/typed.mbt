@@ -95,7 +95,7 @@ pub fn Variant::as_double(self : Variant) -> Double? {
 
 ///|
 /// Build a `GVariant` string array (`as`) from `items`.
-pub fn Variant::from_strv(items : Array[String]) -> Variant {
+pub fn Variant::from_strv(items : ArrayView[String]) -> Variant {
   let b = VariantBuilder::new(VariantType::new("as"))
   for s in items {
     b.add_value(Variant::new_string(s))
@@ -122,7 +122,7 @@ pub fn Variant::as_strv(self : Variant) -> Array[String]? {
 
 ///|
 /// Build an `a{sv}` D-Bus / GSettings property dictionary `GVariant`.
-pub fn Variant::from_dict(entries : Array[(String, Variant)]) -> Variant {
+pub fn Variant::from_dict(entries : ArrayView[(String, Variant)]) -> Variant {
   let b = VariantBuilder::new(VariantType::new("a{sv}"))
   for pair in entries {
     let entry = Variant::new_dict_entry(
@@ -154,7 +154,7 @@ pub fn Variant::as_dict(self : Variant) -> Map[String, Variant]? {
 
 ///|
 /// Build a tuple `GVariant` from `items` (empty array produces unit `()`).
-pub fn Variant::from_tuple(items : Array[Variant]) -> Variant {
+pub fn Variant::from_tuple(items : ArrayView[Variant]) -> Variant {
   if items.is_empty() {
     return VariantBuilder::new(VariantType::new("()")).end()
   }
@@ -221,7 +221,7 @@ pub impl ToVariant for Array[String] with to_variant(self) {
 
 ///|
 /// Build an `a{sv}` dictionary `GVariant` from heterogeneous `&ToVariant` entries.
-pub fn Variant::dict_of(entries : Array[(String, &ToVariant)]) -> Variant {
+pub fn Variant::dict_of(entries : ArrayView[(String, &ToVariant)]) -> Variant {
   let b = VariantBuilder::new(VariantType::new("a{sv}"))
   for pair in entries {
     let entry = Variant::new_dict_entry(
@@ -236,7 +236,7 @@ pub fn Variant::dict_of(entries : Array[(String, &ToVariant)]) -> Variant {
 ///|
 /// Build a tuple `GVariant` from heterogeneous `&ToVariant` items
 /// (empty array produces unit `()`).
-pub fn Variant::tuple_of(items : Array[&ToVariant]) -> Variant {
+pub fn Variant::tuple_of(items : ArrayView[&ToVariant]) -> Variant {
   if items.is_empty() {
     return VariantBuilder::new(VariantType::new("()")).end()
   }

@@ -30,10 +30,11 @@ fn mbt_type_str(cur_pkg : String, ty : MbtTypeKind, for_param : Bool) -> String 
     TF32 => "Float"
     TF64 => "Double"
     TGType => "@LinuxRuntime.GType"
+    TSignalHandlerId => "@LinuxRuntime.SignalHandlerId"
     TString(_) => "String"
-    TStrv => "Array[String]"
+    TStrv => if for_param { "ArrayView[String]" } else { "Array[String]" }
     TBytes => "Bytes"
-    TArray(inner, _, _) => "Array[\{mbt_type_str(cur_pkg, inner, false)}]"
+    TArray(inner, _, _) => "ArrayView[\{mbt_type_str(cur_pkg, inner, false)}]"
     TMutByteBuf => "FixedArray[Byte]"
     TRetArray(inner, _, _) => "Array[\{mbt_type_str(cur_pkg, inner, false)}]"
     TGList(_, inner) => "Array[\{mbt_type_str(cur_pkg, inner, false)}]"
@@ -61,7 +62,7 @@ fn mbt_ffi_type_str(ty : MbtTypeKind, nullable : Bool) -> String {
     TU64 => "UInt64"
     TF32 => "Float"
     TF64 => "Double"
-    TGType => "UInt64"
+    TGType | TSignalHandlerId => "UInt64"
     TString(_) => "String"
     TStrv => "FixedArray[String]"
     TBytes => "Bytes"
@@ -119,6 +120,7 @@ fn c_abi_type_str(ty : MbtTypeKind, is_return : Bool) -> String {
     TF32 => "float"
     TF64 => "double"
     TGType => "size_t"
+    TSignalHandlerId => "uint64_t"
     TString(_) => if is_return { "const char *" } else { "const char *" }
     TBytes | TMutByteBuf => "const void *"
     TStrv | TArray(_, _, _) | TRetArray(_, _, _) | TGList(_, _) | TGObject(_, _) | TBoxed(_, _, _, _, _) => "void *"
@@ -136,7 +138,7 @@ fn c_ffi_type_str(ty : MbtTypeKind) -> String {
     TU8 => "uint8_t"
     TU16 => "uint16_t"
     TU32 | TBitfield(_, _) => "uint32_t"
-    TU64 | TGType => "uint64_t"
+    TU64 | TGType | TSignalHandlerId => "uint64_t"
     TF32 => "float"
     TF64 => "double"
     TString(_) => "moonbit_string_t"
@@ -326,6 +328,7 @@ fn type_tag(ty : MbtTypeKind) -> String {
     TF32 => "f32"
     TF64 => "f64"
     TGType => "gtype"
+    TSignalHandlerId => "sighand"
     TString(_) => "str"
     TStrv => "strv"
     TBytes => "bytes"
@@ -689,6 +692,7 @@ fn emit_c_param_marshal(
       }
     TBool => call_slots[p.c_pos] = "arg_\{arg_idx} ? 1 : 0"
     TGType => call_slots[p.c_pos] = "(size_t)arg_\{arg_idx}"
+    TSignalHandlerId => call_slots[p.c_pos] = "arg_\{arg_idx}"
     _ => call_slots[p.c_pos] = "arg_\{arg_idx}"
   }
 }
@@ -710,7 +714,7 @@ fn emit_c_return_wrap(
     TBool => c_body_buf.write_string("  return (\{val_expr}) ? 1 : 0;\n")
     TI8 | TI16 | TI32 | TI64 | TU8 | TU16 | TU32 | TU64 | TF32 | TF64 | TEnum(_, _) | TBitfield(_, _) =>
       c_body_buf.write_string("  return (\{ffi_ret})(\{val_expr});\n")
-    TGType => c_body_buf.write_string("  return (uint64_t)(\{val_expr});\n")
+    TGType | TSignalHandlerId => c_body_buf.write_string("  return (uint64_t)(\{val_expr});\n")
     TString(_) => {
       let free_flag = if transfer == "full" { "1" } else { "0" }
       if nullable {
@@ -948,6 +952,7 @@ fn out_scalar_decode_expr(cur_pkg : String, ty : MbtTypeKind, idx : Int) -> Stri
     TF32 => "Float::reinterpret_from_uint(\{slot}.to_uint())"
     TF64 => "\{slot}.reinterpret_as_double()"
     TGType => "@LinuxRuntime.GType::from_raw(\{slot})"
+    TSignalHandlerId => "@LinuxRuntime.SignalHandlerId::from_raw(\{slot})"
     TEnum(rp, rn) => "\{qual_pkg(cur_pkg, rp)}\{rn}::from_raw(\{slot}.to_int())"
     TBitfield(rp, rn) => "\{qual_pkg(cur_pkg, rp)}\{rn}::from_raw(\{slot}.to_uint())"
     _ => slot
@@ -984,6 +989,7 @@ fn emit_mbt_return_wrap(
         _ => mbt_buf.write_string("  Array::from_fixed_array(raw)\n")
       }
     TGType => mbt_buf.write_string("  @LinuxRuntime.GType::from_raw(raw)\n")
+    TSignalHandlerId => mbt_buf.write_string("  @LinuxRuntime.SignalHandlerId::from_raw(raw)\n")
     TString(_) =>
       if nullable {
         mbt_buf.write_string("  @LinuxRuntime.string_or_none(raw)\n")
@@ -1769,40 +1775,37 @@ fn emit_callable_full(
         keep_lines.push("  @LinuxRuntime.keep_alive_fixed_bytes(\{vname})")
       }
       TArray(inner, _, _) => {
-        let arr_src = if p.nullable {
-          "match \{p.name} { Some(xs) => xs; None => [] }"
+        let make_fixed = fn(src : String) -> String {
+          match inner {
+            TGObject(_, _) =>
+              "FixedArray::makei((\{src}).length(), fn(idx_) { @LinuxRuntime.IsGObject::as_gobject((\{src})[idx_]) })"
+            TBoxed(_, _, _, _, _) =>
+              "FixedArray::makei((\{src}).length(), fn(idx_) { (\{src})[idx_].as_boxed() })"
+            TGType =>
+              "FixedArray::makei((\{src}).length(), fn(idx_) { (\{src})[idx_].raw() })"
+            TEnum(_, _) =>
+              "FixedArray::makei((\{src}).length(), fn(idx_) { (\{src})[idx_].to_raw() })"
+            TBitfield(_, _) =>
+              "FixedArray::makei((\{src}).length(), fn(idx_) { (\{src})[idx_].raw })"
+            _ =>
+              "FixedArray::makei((\{src}).length(), fn(idx_) { (\{src})[idx_] })"
+          }
+        }
+        if p.nullable {
+          let expr = make_fixed("xs")
+          mbt_buf.write_string(
+            "  let \{vname} = match \{p.name} {\n    Some(xs) => \{expr}\n    None => []\n  }\n",
+          )
         } else {
-          p.name
+          let expr = make_fixed(p.name)
+          mbt_buf.write_string("  let \{vname} = \{expr}\n")
         }
         match inner {
-          TGObject(_, _) => {
-            mbt_buf.write_string(
-              "  let \{vname} = FixedArray::makei((\{arr_src}).length(), fn(idx_) { @LinuxRuntime.IsGObject::as_gobject((\{arr_src})[idx_]) })\n",
-            )
+          TGObject(_, _) =>
             keep_lines.push("  for x_ in \{vname} { @LinuxRuntime.keep_alive_gobject(x_) }")
-          }
-          TBoxed(_, _, _, _, _) => {
-            mbt_buf.write_string(
-              "  let \{vname} = FixedArray::makei((\{arr_src}).length(), fn(idx_) { (\{arr_src})[idx_].as_boxed() })\n",
-            )
+          TBoxed(_, _, _, _, _) =>
             keep_lines.push("  for x_ in \{vname} { @LinuxRuntime.keep_alive_boxed(x_) }")
-          }
-          TGType =>
-            mbt_buf.write_string(
-              "  let \{vname} = FixedArray::makei((\{arr_src}).length(), fn(idx_) { (\{arr_src})[idx_].raw() })\n",
-            )
-          TEnum(_, _) =>
-            mbt_buf.write_string(
-              "  let \{vname} = FixedArray::makei((\{arr_src}).length(), fn(idx_) { (\{arr_src})[idx_].to_raw() })\n",
-            )
-          TBitfield(_, _) =>
-            mbt_buf.write_string(
-              "  let \{vname} = FixedArray::makei((\{arr_src}).length(), fn(idx_) { (\{arr_src})[idx_].raw })\n",
-            )
-          _ =>
-            mbt_buf.write_string(
-              "  let \{vname} = FixedArray::from_array(\{arr_src})\n",
-            )
+          _ => ()
         }
         call_args.push(vname)
       }
@@ -1836,7 +1839,7 @@ fn emit_callable_full(
         call_args.push(vname)
         keep_lines.push("  @LinuxRuntime.keep_alive_boxed(\{vname})")
       }
-      TGType => call_args.push("\{p.name}.raw()")
+      TGType | TSignalHandlerId => call_args.push("\{p.name}.raw()")
       TEnum(_, _) => call_args.push("\{p.name}.to_raw()")
       TBitfield(_, _) =>
         if styles[i] == 2 && !p.nullable && trait_owner is Some(_) {
@@ -2067,6 +2070,7 @@ fn emit_callable_full(
             _ => "raw"
           }
         TGType => "@LinuxRuntime.GType::from_raw(raw)"
+        TSignalHandlerId => "@LinuxRuntime.SignalHandlerId::from_raw(raw)"
         _ => "raw"
       }
       vals.push(prim_expr)
@@ -2349,7 +2353,7 @@ fn emit_async_method(
         call_args.push(vname)
         keep_lines.push("  @LinuxRuntime.keep_alive_boxed(\{vname})")
       }
-      TGType => call_args.push("\{p.name}.raw()")
+      TGType | TSignalHandlerId => call_args.push("\{p.name}.raw()")
       TEnum(_, _) => call_args.push("\{p.name}.to_raw()")
       TBitfield(_, _) =>
         if styles[i] == 2 && !p.nullable {
@@ -2782,7 +2786,7 @@ fn emit_signal_mbt(
     TBool => "Bool"
     TEnum(_, _) => "Int"
     TBitfield(_, _) => "UInt"
-    TGType => "UInt64"
+    TGType | TSignalHandlerId => "UInt64"
     TGObject(_, _) => "@LinuxRuntime.GObjectHandle"
     TBoxed(_, _, _, _, _) => "@LinuxRuntime.BoxedHandle"
     _ => cb_ret_ffi
@@ -3110,6 +3114,8 @@ pub fn emit_package_sources(
     write_doc1(mbt, "The underlying `\{rec.c_type}` handle.")
     mbt.write_string("pub fn \{rec.name}::as_boxed(self : \{rec.name}) -> @LinuxRuntime.BoxedHandle {\n  self.handle\n}\n\n")
     mbt.write_string("///|\n")
+    mbt.write_string("pub impl @LinuxRuntime.IsBoxed for \{rec.name} with as_boxed(self) {\n  self.handle\n}\n\n")
+    mbt.write_string("///|\n")
     mbt.write_string("pub impl Eq for \{rec.name} with equal(self, other) {\n  self.handle == other.handle\n}\n\n")
     mbt.write_string("///|\n")
     mbt.write_string("pub extend \{rec.name} with Eq::{equal, not_equal}\n\n")
@@ -3135,6 +3141,10 @@ pub fn emit_package_sources(
       mbt.write_string("extern \"C\" fn c_\{rec.name}_get_type() -> UInt64 = \"\{c_gt}\"\n\n")
       write_doc1(mbt, "The runtime GType of `\{rec.name}`.")
       mbt.write_string("pub fn \{rec.name}::static_gtype() -> @LinuxRuntime.GType {\n  @LinuxRuntime.GType::from_raw(c_\{rec.name}_get_type())\n}\n\n")
+      mbt.write_string("///|\n")
+      mbt.write_string("pub impl @LinuxRuntime.BoxedClass for \{rec.name} with from_boxed(h) {\n  { handle: h }\n}\n\n")
+      mbt.write_string("///|\n")
+      mbt.write_string("pub impl @LinuxRuntime.BoxedClass for \{rec.name} with static_gtype() {\n  @LinuxRuntime.GType::from_raw(c_\{rec.name}_get_type())\n}\n\n")
     }
 
     if rec.is_fundamental && (rec.has_subtypes || rec.parent_fundamental is Some(_)) {

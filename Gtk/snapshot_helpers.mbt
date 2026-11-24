@@ -75,7 +75,7 @@ pub fn Snapshot::with_blur(
 /// Execute `f` inside a balanced `push_shadow(shadows)` / `pop()` scope.
 pub fn Snapshot::with_shadow(
   self : Snapshot,
-  shadows : Array[@Gsk.Shadow],
+  shadows : ArrayView[@Gsk.Shadow],
   f : (Snapshot) -> Unit,
 ) -> Unit {
   self.push_shadow(shadows)
@@ -161,7 +161,7 @@ pub fn Snapshot::append_linear_gradient_rect(
   start_y : Float,
   end_x : Float,
   end_y : Float,
-  stops : Array[@Gsk.ColorStop],
+  stops : ArrayView[@Gsk.ColorStop],
   radius? : Float = 0.0F,
 ) -> Unit {
   let bounds = @Graphene.Rect::new(x~, y~, width~, height~)
@@ -282,7 +282,7 @@ pub fn Snapshot::append_card(
 /// Append a batch of retained `@Gsk.RenderNode`s to `self`.
 pub fn Snapshot::append_nodes(
   self : Snapshot,
-  nodes : Array[@Gsk.RenderNode],
+  nodes : ArrayView[@Gsk.RenderNode],
 ) -> Unit {
   for node in nodes {
     self.append_node(node)

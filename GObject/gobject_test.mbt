@@ -115,9 +115,16 @@ test "gobject: LNX-04 Value::new/boxed/object/variant, Closure::new, static_gtyp
 
     let vboxed = @GObject.Value::new(@GLib.DateTime::static_gtype())
     let dt = @GLib.DateTime::new_now_utc().unwrap()
-    vboxed.set_boxed(Some(dt.as_boxed()))
-    assert_true(vboxed.get_boxed() is Some(_))
-    assert_true(vboxed.dup_boxed() is Some(_))
+    vboxed.set_boxed(Some(dt))
+    let got_dt : @GLib.DateTime? = vboxed.get_boxed()
+    assert_true(got_dt is Some(_))
+    let dup_dt : @GLib.DateTime? = vboxed.dup_boxed()
+    assert_true(dup_dt is Some(_))
+    let wrong_boxed : @GObject.Value? = vboxed.get_boxed()
+    assert_true(wrong_boxed is None)
+    let vboxed2 = @GObject.Value::of_boxed(dt)
+    let got2 : @GLib.DateTime? = vboxed2.get_boxed()
+    assert_true(got2 is Some(_))
 
     let cl = @GObject.Closure::new(fn(args) {
       let n = args.length()

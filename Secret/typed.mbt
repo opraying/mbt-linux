@@ -51,15 +51,12 @@ fn unavailable_service_error() -> @LinuxRuntime.GError {
 
 ///|
 fn split_attributes(
-  attributes : Array[(String, String)],
+  attributes : ArrayView[(String, String)],
 ) -> (FixedArray[String], FixedArray[String]) {
-  let keys : Array[String] = Array(capacity=attributes.length())
-  let vals : Array[String] = Array(capacity=attributes.length())
-  for pair in attributes {
-    keys.push(pair.0)
-    vals.push(pair.1)
-  }
-  (FixedArray::from_array(keys), FixedArray::from_array(vals))
+  let n = attributes.length()
+  let keys = FixedArray::makei(n, fn(i) { attributes[i].0 })
+  let vals = FixedArray::makei(n, fn(i) { attributes[i].1 })
+  (keys, vals)
 }
 
 ///|
@@ -92,10 +89,12 @@ pub fn is_service_available() -> Bool {
 /// Build a `Secret.Schema` whose attributes are all `SchemaAttributeType::GString`.
 pub fn Schema::for_attributes(
   name : String,
-  attribute_names : Array[String],
+  attribute_names : ArrayView[String],
   flags? : SchemaFlags = SchemaFlags::none(),
 ) -> Schema {
-  let attrs = FixedArray::from_array(attribute_names)
+  let attrs = FixedArray::makei(attribute_names.length(), fn(i) {
+    attribute_names[i]
+  })
   let raw = c_secret_schema_for_attributes(name, flags.raw, attrs)
   @LinuxRuntime.keep_alive_string(name)
   @LinuxRuntime.keep_alive_strv(attrs)
@@ -106,7 +105,7 @@ pub fn Schema::for_attributes(
 fn resolve_schema(
   schema : Schema?,
   schema_name : String,
-  attributes : Array[(String, String)],
+  attributes : ArrayView[(String, String)],
 ) -> Schema {
   match schema {
     Some(s) => s
@@ -124,7 +123,7 @@ fn resolve_schema(
 /// Store a password in the Secret Service, raising `GError` immediately
 /// if no D-Bus Secret Service is running (never hangs in headless/SSH/Docker).
 pub fn try_password_store(
-  attributes : Array[(String, String)],
+  attributes : ArrayView[(String, String)],
   label : String,
   password : String,
   schema? : Schema,
@@ -165,7 +164,7 @@ pub fn try_password_store(
 /// Look up a password in the Secret Service (`None` when absent), raising
 /// `GError` immediately if no D-Bus Secret Service is running.
 pub fn try_password_lookup(
-  attributes : Array[(String, String)],
+  attributes : ArrayView[(String, String)],
   schema? : Schema,
   schema_name? : String = "org.opraying.linux.secret",
   cancellable? : &@Gio.IsCancellable,
@@ -192,7 +191,7 @@ pub fn try_password_lookup(
 /// Remove matching passwords from the Secret Service, raising `GError`
 /// immediately if no D-Bus Secret Service is running.
 pub fn try_password_clear(
-  attributes : Array[(String, String)],
+  attributes : ArrayView[(String, String)],
   schema? : Schema,
   schema_name? : String = "org.opraying.linux.secret",
   cancellable? : &@Gio.IsCancellable,

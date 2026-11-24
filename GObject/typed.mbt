@@ -24,9 +24,11 @@ pub fn Object::subclass(name : String) -> @LinuxRuntime.SubclassBuilder {
 /// properties (`g_object_new_with_properties`).
 pub fn Object::new_with_props(
   gtype : @LinuxRuntime.GType,
-  props : Array[(String, Value)],
+  props : ArrayView[(String, Value)],
 ) -> Object {
-  let raw_props = props.map(fn(pair) { (pair.0, pair.1.as_boxed()) })
+  let raw_props = Array::makei(props.length(), fn(i) {
+    (props[i].0, props[i].1.as_boxed())
+  })
   Object::from_gobject(
     @LinuxRuntime.new_object_with_gvalues(gtype, raw_props).unwrap(),
   )
@@ -36,10 +38,11 @@ pub fn Object::new_with_props(
 /// Construct a `GObject` instance of `gtype` with `@LinuxRuntime.SubclassPropValue` pairs.
 pub fn Object::new_with_prop_values(
   gtype : @LinuxRuntime.GType,
-  props : Array[(String, @LinuxRuntime.SubclassPropValue)],
+  props : ArrayView[(String, @LinuxRuntime.SubclassPropValue)],
 ) -> Object {
+  let arr = Array::makei(props.length(), fn(i) { props[i] })
   Object::from_gobject(
-    @LinuxRuntime.new_object_with_properties(gtype, props).unwrap(),
+    @LinuxRuntime.new_object_with_properties(gtype, arr).unwrap(),
   )
 }
 
@@ -113,12 +116,16 @@ pub fn Value::from_object(obj : &IsObject?) -> Value {
 }
 
 ///|
-pub fn Value::from_boxed_handle(
-  gtype : @LinuxRuntime.GType,
-  h : @LinuxRuntime.BoxedHandle?,
-) -> Value {
-  let val = Value::new(gtype)
-  val.set_boxed(h)
+/// Runtime `GType` held by this `Value` (`G_VALUE_TYPE`).
+pub fn Value::value_type(self : Value) -> @LinuxRuntime.GType {
+  @LinuxRuntime.gvalue_type(self.as_boxed())
+}
+
+///|
+/// Wrap a typed `GBoxed` value into a new `GObject.Value`.
+pub fn[T : @LinuxRuntime.BoxedClass] Value::of_boxed(boxed : T) -> Value {
+  let val = Value::new(T::static_gtype())
+  val.set_boxed(Some(boxed))
   val
 }
 
@@ -144,18 +151,30 @@ pub fn Value::from_variant(v : @GLib.Variant?) -> Value {
 }
 
 ///|
-pub fn Value::get_boxed(self : Value) -> @LinuxRuntime.BoxedHandle? {
-  @LinuxRuntime.gvalue_get_boxed(self.as_boxed())
+/// Return the borrowed boxed value as `T` if this `Value` holds `T` (or a subtype).
+pub fn[T : @LinuxRuntime.BoxedClass] Value::get_boxed(self : Value) -> T? {
+  if !self.value_type().is_a(T::static_gtype()) {
+    return None
+  }
+  @LinuxRuntime.gvalue_get_boxed(self.as_boxed()).map(T::from_boxed)
 }
 
 ///|
-pub fn Value::dup_boxed(self : Value) -> @LinuxRuntime.BoxedHandle? {
-  @LinuxRuntime.gvalue_dup_boxed(self.as_boxed())
+/// Duplicate the boxed value as an owned `T` if this `Value` holds `T` (or a subtype).
+pub fn[T : @LinuxRuntime.BoxedClass] Value::dup_boxed(self : Value) -> T? {
+  if !self.value_type().is_a(T::static_gtype()) {
+    return None
+  }
+  @LinuxRuntime.gvalue_dup_boxed(self.as_boxed()).map(T::from_boxed)
 }
 
 ///|
-pub fn Value::set_boxed(self : Value, boxed : @LinuxRuntime.BoxedHandle?) -> Unit {
-  @LinuxRuntime.gvalue_set_boxed(self.as_boxed(), boxed)
+/// Store a boxed wrapper (or `None` to clear) into this `Value`.
+pub fn Value::set_boxed(self : Value, boxed : &@LinuxRuntime.IsBoxed?) -> Unit {
+  @LinuxRuntime.gvalue_set_boxed(
+    self.as_boxed(),
+    boxed.map(fn(x) { x.as_boxed() }),
+  )
 }
 
 ///|

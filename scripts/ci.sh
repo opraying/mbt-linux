@@ -9,6 +9,9 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 echo "==> 1. check-tree"
 ./scripts/check-tree.sh
 
+echo "==> 1b. extern-abi"
+node ./scripts/check-c-extern-abi.mjs
+
 echo "==> 2. host native tests"
 ./scripts/linux-build.sh test
 

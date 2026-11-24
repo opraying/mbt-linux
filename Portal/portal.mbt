@@ -1203,7 +1203,7 @@ pub(all) struct BoundShortcut {
 
 ///|
 /// Build an `a(sa{sv})` GVariant array for `org.freedesktop.portal.GlobalShortcuts.BindShortcuts`.
-pub fn build_shortcuts_variant(shortcuts : Array[ShortcutSpec]) -> @GLib.Variant {
+pub fn build_shortcuts_variant(shortcuts : ArrayView[ShortcutSpec]) -> @GLib.Variant {
   let b = @GLib.VariantBuilder::new(@GLib.VariantType::new("a(sa{sv})"))
   for s in shortcuts {
     let props : Array[(String, &@GLib.ToVariant)] = [

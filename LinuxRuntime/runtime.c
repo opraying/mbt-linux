@@ -2279,6 +2279,12 @@ MOONBIT_FFI_EXPORT void linux_gvalue_set_boxed(void *wrapped, void *box_wrapped)
   }
 }
 
+MOONBIT_FFI_EXPORT uint64_t linux_gvalue_type(void *wrapped) {
+  void *v = linux_unwrap_boxed(wrapped);
+  if (v == NULL) return 0;
+  return (uint64_t)(*(const size_t *)v);
+}
+
 static void linux_gclosure_marshal(void *closure, void *return_value,
                                    unsigned n_param_values,
                                    const void *param_values,

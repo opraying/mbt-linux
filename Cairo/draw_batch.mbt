@@ -662,7 +662,7 @@ pub fn DrawCommandList::fill_linear_gradient_rect(
   gy0 : Double,
   gx1 : Double,
   gy1 : Double,
-  stops : Array[GradientStop],
+  stops : ArrayView[GradientStop],
   radius? : Double = 0.0,
 ) -> Unit {
   self.buf.push(OP_FILL_LINEAR_GRADIENT_RECT)

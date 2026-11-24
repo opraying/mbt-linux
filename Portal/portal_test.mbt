@@ -1,8 +1,4 @@
 ///|
-#borrow(name)
-extern "C" fn portal_getenv_ffi(name : Bytes) -> UInt64 = "g_getenv"
-
-///|
 test "portal: ColorScheme enum, GVariant payload builders and decoders, 0 leaks" {
   let before_box = @LinuxRuntime.live_boxed()
   fn scope() -> Unit raise {
@@ -174,7 +170,7 @@ test "portal: ColorScheme enum, GVariant payload builders and decoders, 0 leaks"
 
 ///|
 test "portal: live session D-Bus async ListNames when DBUS_SESSION_BUS_ADDRESS is set" {
-  if portal_getenv_ffi(b"DBUS_SESSION_BUS_ADDRESS\x00") == 0UL {
+  if @GLib.getenv("DBUS_SESSION_BUS_ADDRESS") is None {
     return
   }
   let before_obj = @LinuxRuntime.live_gobjects()
@@ -320,7 +316,7 @@ test "portal: live session D-Bus async ListNames when DBUS_SESSION_BUS_ADDRESS i
 
 ///|
 test "portal: P4-2 GlobalShortcutsSession ergonomic session-filtered activate/deactivate callbacks" {
-  if portal_getenv_ffi(b"DBUS_SESSION_BUS_ADDRESS\x00") == 0UL {
+  if @GLib.getenv("DBUS_SESSION_BUS_ADDRESS") is None {
     return
   }
   let before_obj = @LinuxRuntime.live_gobjects()
