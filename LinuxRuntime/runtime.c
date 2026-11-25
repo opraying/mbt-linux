@@ -23,6 +23,11 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#if defined(__aarch64__)
+#include <arm_neon.h>
+#elif defined(__x86_64__) || defined(__SSE2__)
+#include <emmintrin.h>
+#endif
 
 /* --- headerless GLib / Gio ABI ----------------------------------------- */
 typedef size_t linux_gtype_t;
@@ -185,10 +190,15 @@ MOONBIT_FFI_EXPORT int32_t linux_live_closures(void) {
  * that decremented `linux_gil_sources` to 0 before releasing the mutex.
  */
 static pthread_mutex_t linux_gil = PTHREAD_MUTEX_INITIALIZER;
-static _Thread_local int32_t linux_gil_depth = 0;
-static _Thread_local int32_t linux_gil_base = 0;
-static _Thread_local int32_t linux_gil_foreign = 0;
+typedef struct {
+  int32_t depth;
+  int32_t base;
+  int32_t foreign;
+  int8_t is_home; /* 0 = unknown, 1 = home, -1 = foreign */
+} linux_gil_tls_t;
+static _Thread_local linux_gil_tls_t linux_gil_tls = {0, 0, 0, 0};
 static _Atomic int64_t linux_gil_sources = 0;
+static _Atomic int32_t linux_gil_waiters = 0;
 
 static pthread_t linux_home_thread;
 static int linux_home_thread_set = 0;
@@ -198,44 +208,82 @@ __attribute__((constructor)) static void linux_init_home_thread(void) {
   linux_home_thread_set = 1;
 }
 
-static inline int linux_is_home_thread(void) {
-  return linux_home_thread_set && pthread_equal(pthread_self(), linux_home_thread);
+static inline int linux_is_home_thread_tls(linux_gil_tls_t *t) {
+  if (__builtin_expect(t->is_home == 0, 0)) {
+    if (!linux_home_thread_set) {
+      return 0;
+    }
+    t->is_home = pthread_equal(pthread_self(), linux_home_thread) ? 1 : -1;
+  }
+  return t->is_home > 0;
 }
 
-#define LINUX_GIL_HELD() (linux_gil_depth > 0 || linux_gil_base != 0)
+static inline int linux_is_home_thread(void) {
+  return linux_is_home_thread_tls(&linux_gil_tls);
+}
 
-static inline void linux_gil_maybe_drop(void) {
-  if (linux_gil_base &&
+static inline void linux_gil_lock_raw(void) {
+  if (__builtin_expect(pthread_mutex_trylock(&linux_gil) != 0, 0)) {
+    atomic_fetch_add_explicit(&linux_gil_waiters, 1, memory_order_relaxed);
+    pthread_mutex_lock(&linux_gil);
+    atomic_fetch_sub_explicit(&linux_gil_waiters, 1, memory_order_relaxed);
+  }
+}
+
+#define LINUX_GIL_HELD_TLS(t) ((t)->depth > 0 || (t)->base != 0)
+#define LINUX_GIL_HELD() LINUX_GIL_HELD_TLS(&linux_gil_tls)
+
+static inline void linux_gil_maybe_drop_tls(linux_gil_tls_t *t) {
+  if (t->base &&
       atomic_load_explicit(&linux_gil_sources, memory_order_acquire) <= 0) {
-    linux_gil_base = 0;
-    if (linux_gil_depth == 0) {
+    t->base = 0;
+    if (t->depth == 0) {
       pthread_mutex_unlock(&linux_gil);
     }
   }
 }
 
 void linux_gil_source_acquire(void) {
+  linux_gil_tls_t *t = &linux_gil_tls;
   atomic_fetch_add_explicit(&linux_gil_sources, 1, memory_order_acq_rel);
-  if (!linux_gil_foreign && !linux_gil_base && linux_is_home_thread()) {
-    if (!LINUX_GIL_HELD()) {
-      pthread_mutex_lock(&linux_gil);
+  if (!t->foreign && !t->base && linux_is_home_thread_tls(t)) {
+    if (!LINUX_GIL_HELD_TLS(t)) {
+      linux_gil_lock_raw();
     }
-    linux_gil_base = 1;
+    t->base = 1;
   }
 }
 
 void linux_gil_source_release(void) {
   atomic_fetch_sub_explicit(&linux_gil_sources, 1, memory_order_acq_rel);
-  linux_gil_maybe_drop();
+  linux_gil_maybe_drop_tls(&linux_gil_tls);
 }
 
 int32_t linux_gil_release(void) {
-  if (!LINUX_GIL_HELD()) {
+  linux_gil_tls_t *t = &linux_gil_tls;
+  if (!LINUX_GIL_HELD_TLS(t)) {
     return 0;
   }
-  int32_t token = (linux_gil_depth << 1) | (linux_gil_base ? 1 : 0);
-  linux_gil_depth = 0;
-  linux_gil_base = 0;
+  int32_t token = (t->depth << 1) | (t->base ? 1 : 0);
+  t->depth = 0;
+  t->base = 0;
+  pthread_mutex_unlock(&linux_gil);
+  return token;
+}
+
+int32_t linux_gil_leaf_release(void) {
+  linux_gil_tls_t *t = &linux_gil_tls;
+  if (!LINUX_GIL_HELD_TLS(t)) {
+    return 0;
+  }
+  if (__builtin_expect(
+          atomic_load_explicit(&linux_gil_waiters, memory_order_relaxed) == 0,
+          1)) {
+    return 0;
+  }
+  int32_t token = (t->depth << 1) | (t->base ? 1 : 0);
+  t->depth = 0;
+  t->base = 0;
   pthread_mutex_unlock(&linux_gil);
   return token;
 }
@@ -244,31 +292,38 @@ void linux_gil_restore(int32_t token) {
   if (token <= 0) {
     return;
   }
-  if (!LINUX_GIL_HELD()) {
-    pthread_mutex_lock(&linux_gil);
+  linux_gil_tls_t *t = &linux_gil_tls;
+  if (!LINUX_GIL_HELD_TLS(t)) {
+    linux_gil_lock_raw();
   }
-  linux_gil_depth = token >> 1;
+  t->depth = token >> 1;
   if (token & 1) {
-    linux_gil_base = 1;
+    t->base = 1;
   }
-  linux_gil_maybe_drop();
+  linux_gil_maybe_drop_tls(t);
 }
 
-void linux_gil_restore_ptr(int32_t *token) { linux_gil_restore(*token); }
+void linux_gil_restore_ptr(int32_t *token) {
+  int32_t tok = *token;
+  if (tok > 0) {
+    linux_gil_restore(tok);
+  }
+}
 
 int32_t linux_gil_enter(void) {
-  if (LINUX_GIL_HELD()) {
-    linux_gil_depth += 1;
+  linux_gil_tls_t *t = &linux_gil_tls;
+  if (LINUX_GIL_HELD_TLS(t)) {
+    t->depth += 1;
     return 0;
   }
   if (atomic_load_explicit(&linux_gil_sources, memory_order_acquire) <= 0 &&
-      linux_is_home_thread()) {
+      linux_is_home_thread_tls(t)) {
     return 2; /* single-threaded fast path */
   }
-  pthread_mutex_lock(&linux_gil);
-  linux_gil_depth = 1;
-  if (!linux_is_home_thread()) {
-    linux_gil_foreign += 1;
+  linux_gil_lock_raw();
+  t->depth = 1;
+  if (!linux_is_home_thread_tls(t)) {
+    t->foreign += 1;
   }
   return 1;
 }
@@ -277,19 +332,25 @@ void linux_gil_exit(int32_t acquired) {
   if (acquired == 2) {
     return;
   }
-  if (acquired == 1 && !linux_is_home_thread() && linux_gil_foreign > 0) {
-    linux_gil_foreign -= 1;
+  linux_gil_tls_t *t = &linux_gil_tls;
+  if (acquired == 1 && !linux_is_home_thread_tls(t) && t->foreign > 0) {
+    t->foreign -= 1;
   }
-  if (linux_gil_depth > 0) {
-    linux_gil_depth -= 1;
-    if (!LINUX_GIL_HELD()) {
+  if (t->depth > 0) {
+    t->depth -= 1;
+    if (!LINUX_GIL_HELD_TLS(t)) {
       pthread_mutex_unlock(&linux_gil);
     }
   }
-  linux_gil_maybe_drop();
+  linux_gil_maybe_drop_tls(t);
 }
 
-void linux_gil_exit_ptr(int32_t *acquired) { linux_gil_exit(*acquired); }
+void linux_gil_exit_ptr(int32_t *acquired) {
+  int32_t acq = *acquired;
+  if (acq != 2) {
+    linux_gil_exit(acq);
+  }
+}
 
 /* --- Deferred MoonBit decref from foreign threads -----------------------
  * MoonBit's RC (and its cycle collector) is single-threaded. A GObject
@@ -469,12 +530,11 @@ MOONBIT_FFI_EXPORT uint32_t linux_quark_from_string(moonbit_string_t s) {
 
 MOONBIT_FFI_EXPORT void linux_exit_process(int32_t code) { exit(code); }
 
+#undef linux_unwrap_gobject
 MOONBIT_FFI_EXPORT void *linux_unwrap_gobject(void *wrapped) {
-  if (wrapped == NULL) {
-    return NULL;
-  }
-  return ((linux_gobject_t *)wrapped)->obj;
+  return linux_unwrap_gobject_inline(wrapped);
 }
+#define linux_unwrap_gobject(w) linux_unwrap_gobject_inline(w)
 
 static void *linux_null_gobject_handle = NULL;
 
@@ -828,7 +888,34 @@ static char *linux_string_to_utf8_impl(moonbit_string_t s, char *stack_buf,
     return NULL;
   }
   size_t o = 0;
-  for (int32_t i = 0; i < n; i++) {
+  int32_t i = 0;
+#if defined(__aarch64__)
+  while (i + 16 <= n) {
+    uint16x8_t v0 = vld1q_u16(s + i);
+    uint16x8_t v1 = vld1q_u16(s + i + 8);
+    if (vmaxvq_u16(vorrq_u16(v0, v1)) >= 0x80u) {
+      break;
+    }
+    uint8x16_t packed = vcombine_u8(vmovn_u16(v0), vmovn_u16(v1));
+    vst1q_u8((uint8_t *)(out + o), packed);
+    o += 16;
+    i += 16;
+  }
+#elif defined(__x86_64__) || defined(__SSE2__)
+  const __m128i ascii_mask16 = _mm_set1_epi16((short)0xFF80u);
+  while (i + 16 <= n) {
+    __m128i v0 = _mm_loadu_si128((const __m128i *)(s + i));
+    __m128i v1 = _mm_loadu_si128((const __m128i *)(s + i + 8));
+    __m128i hi = _mm_and_si128(_mm_or_si128(v0, v1), ascii_mask16);
+    if (_mm_movemask_epi8(_mm_cmpeq_epi16(hi, _mm_setzero_si128())) != 0xFFFF) {
+      break;
+    }
+    _mm_storeu_si128((__m128i *)(out + o), _mm_packus_epi16(v0, v1));
+    o += 16;
+    i += 16;
+  }
+#endif
+  for (; i < n; i++) {
     uint32_t c = s[i];
     if (c < 0x80) {
       out[o++] = (char)c;
@@ -931,9 +1018,27 @@ MOONBIT_FFI_EXPORT moonbit_string_t linux_utf8_to_string(const char *p,
   }
   size_t len = strlen(p);
   const unsigned char *u = (const unsigned char *)p;
-  /* Fast path: pure ASCII skips the multi-byte UTF-8 decoder. */
+  /* SIMD 16-byte ASCII check + widening fast path. */
+  size_t ascii_prefix = 0;
+#if defined(__aarch64__)
+  while (ascii_prefix + 16 <= len) {
+    uint8x16_t v = vld1q_u8(u + ascii_prefix);
+    if (vmaxvq_u8(v) >= 0x80u) {
+      break;
+    }
+    ascii_prefix += 16;
+  }
+#elif defined(__x86_64__) || defined(__SSE2__)
+  while (ascii_prefix + 16 <= len) {
+    __m128i v = _mm_loadu_si128((const __m128i *)(u + ascii_prefix));
+    if (_mm_movemask_epi8(v) != 0) {
+      break;
+    }
+    ascii_prefix += 16;
+  }
+#endif
   int pure_ascii = 1;
-  for (size_t i = 0; i < len; i++) {
+  for (size_t i = ascii_prefix; i < len; i++) {
     if (u[i] >= 0x80) {
       pure_ascii = 0;
       break;
@@ -941,7 +1046,22 @@ MOONBIT_FFI_EXPORT moonbit_string_t linux_utf8_to_string(const char *p,
   }
   if (pure_ascii) {
     moonbit_string_t out = moonbit_make_string_raw((int32_t)len);
-    for (size_t i = 0; i < len; i++) {
+    size_t i = 0;
+#if defined(__aarch64__)
+    for (; i + 16 <= len; i += 16) {
+      uint8x16_t v = vld1q_u8(u + i);
+      vst1q_u16(out + i, vmovl_u8(vget_low_u8(v)));
+      vst1q_u16(out + i + 8, vmovl_high_u8(v));
+    }
+#elif defined(__x86_64__) || defined(__SSE2__)
+    const __m128i z = _mm_setzero_si128();
+    for (; i + 16 <= len; i += 16) {
+      __m128i v = _mm_loadu_si128((const __m128i *)(u + i));
+      _mm_storeu_si128((__m128i *)(out + i), _mm_unpacklo_epi8(v, z));
+      _mm_storeu_si128((__m128i *)(out + i + 8), _mm_unpackhi_epi8(v, z));
+    }
+#endif
+    for (; i < len; i++) {
       out[i] = (uint16_t)u[i];
     }
     if (free_after) {

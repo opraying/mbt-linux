@@ -23,6 +23,7 @@
  * (LINUX_GIL_HOLD_SCOPE) take it on whichever thread they run. Until a source
  * is live the home thread never touches the mutex. */
 int32_t linux_gil_release(void);
+int32_t linux_gil_leaf_release(void);
 void linux_gil_restore(int32_t token);
 void linux_gil_restore_ptr(int32_t *token);
 int32_t linux_gil_enter(void);
@@ -34,6 +35,9 @@ void linux_gil_source_release(void);
 #define LINUX_GIL_RELEASE_SCOPE                                                \
   int32_t linux_gil_tok_ __attribute__((cleanup(linux_gil_restore_ptr),        \
                                         unused)) = linux_gil_release()
+#define LINUX_GIL_LEAF_SCOPE                                                   \
+  int32_t linux_gil_tok_ __attribute__((cleanup(linux_gil_restore_ptr),        \
+                                        unused)) = linux_gil_leaf_release()
 #define LINUX_GIL_HOLD_SCOPE                                                   \
   int32_t linux_gil_acq_ __attribute__((cleanup(linux_gil_exit_ptr),           \
                                         unused)) = linux_gil_enter()
@@ -46,6 +50,12 @@ void *linux_wrap_gobject_full(void *obj);
 void *linux_wrap_gobject_none(void *obj);
 /* MoonBit GObjectHandle payload -> inner `GObject *` (NULL stays NULL). */
 void *linux_unwrap_gobject(void *wrapped);
+static inline void *linux_unwrap_gobject_inline(void *wrapped) {
+  return wrapped == NULL ? NULL : *(void *const *)wrapped;
+}
+#ifndef LINUX_NO_INLINE_UNWRAP
+#define linux_unwrap_gobject(w) linux_unwrap_gobject_inline(w)
+#endif
 /* Immortal handle whose inner pointer is NULL (`None` across the C ABI). */
 void *linux_null_gobject(void);
 int32_t linux_is_null(void *p);
