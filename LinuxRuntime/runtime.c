@@ -473,8 +473,9 @@ static void linux_gobject_finalize(void *p) {
     void *x = o->obj;
     o->obj = NULL;
     atomic_fetch_sub(&linux_live_gobjects_n, 1);
-    /* dispose / destroy notifies may run MoonBit closures. */
-    LINUX_GIL_RELEASE_SCOPE;
+    /* dispose / destroy notifies may run MoonBit closures synchronously on
+     * this thread (`LINUX_GIL_HELD_TLS` handles same-thread re-entry). */
+    LINUX_GIL_LEAF_SCOPE;
     g_object_unref(x);
   }
 }
@@ -591,7 +592,7 @@ static void linux_boxed_finalize(void *p) {
     void *free_fn = b->free_fn;
     b->ptr = NULL;
     atomic_fetch_sub(&linux_live_boxed_n, 1);
-    LINUX_GIL_RELEASE_SCOPE;
+    LINUX_GIL_LEAF_SCOPE;
     if (free_fn != NULL) {
       ((void (*)(void *))free_fn)(x);
     } else if (gt != 0) {

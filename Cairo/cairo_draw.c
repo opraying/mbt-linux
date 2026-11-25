@@ -10,10 +10,14 @@
 #include <string.h>
 
 int32_t linux_gil_release(void);
+int32_t linux_gil_leaf_release(void);
 void linux_gil_restore_ptr(int32_t *token);
 #define LINUX_GIL_RELEASE_SCOPE                                                \
   int32_t linux_gil_tok_ __attribute__((cleanup(linux_gil_restore_ptr),        \
                                         unused)) = linux_gil_release()
+#define LINUX_GIL_LEAF_SCOPE                                                   \
+  int32_t linux_gil_tok_ __attribute__((cleanup(linux_gil_restore_ptr),        \
+                                        unused)) = linux_gil_leaf_release()
 
 void *linux_unwrap_boxed(void *wrapped);
 void *linux_wrap_boxed(void *ptr, size_t gtype, void *copy_fn, void *free_fn,
@@ -678,7 +682,7 @@ MOONBIT_FFI_EXPORT int32_t mbt_cairo_surface_upload_rgba8(
   size_t src_len = linux_bytes_len(pixels);
   int32_t written = 0;
   {
-    LINUX_GIL_RELEASE_SCOPE;
+    LINUX_GIL_LEAF_SCOPE;
     written = mbt_cairo_upload_pixels_impl(s, src, src_len, w, h, src_stride, 0,
                                            premultiplied);
   }
@@ -696,7 +700,7 @@ MOONBIT_FFI_EXPORT int32_t mbt_cairo_surface_upload_bgra8(
   size_t src_len = linux_bytes_len(pixels);
   int32_t written = 0;
   {
-    LINUX_GIL_RELEASE_SCOPE;
+    LINUX_GIL_LEAF_SCOPE;
     written = mbt_cairo_upload_pixels_impl(s, src, src_len, w, h, src_stride, 1,
                                            premultiplied);
   }
@@ -713,7 +717,7 @@ MOONBIT_FFI_EXPORT void *mbt_cairo_surface_from_pixels(
   size_t src_len = linux_bytes_len(pixels);
   void *s = NULL;
   {
-    LINUX_GIL_RELEASE_SCOPE;
+    LINUX_GIL_LEAF_SCOPE;
     s = cairo_image_surface_create(0 /* CAIRO_FORMAT_ARGB32 */, w, h);
     if (s != NULL && cairo_surface_status(s) == 0) {
       int32_t written = mbt_cairo_upload_pixels_impl(
@@ -825,7 +829,7 @@ MOONBIT_FFI_EXPORT int32_t mbt_cairo_replay_draw_commands(
   }
   int32_t executed = 0;
   {
-    LINUX_GIL_RELEASE_SCOPE;
+    LINUX_GIL_LEAF_SCOPE;
     size_t pos = 0;
     while (pos < len) {
       uint8_t op = buf[pos++];
