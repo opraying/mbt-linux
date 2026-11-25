@@ -1,4 +1,6 @@
 ///|
+/// - **Overlay**: c-procedural
+///
 /// Hand-written native X11 handle getters (`LNX-07`, never overwritten by `LinuxTools`).
 
 ///|

@@ -1,4 +1,6 @@
 ///|
+/// - **Overlay**: builder-values
+///
 /// Hand-written ergonomic helpers for `Gsk` value structs (`ColorStop`,
 /// `Shadow`, `RoundedRect`) and retained `RenderNode` / `ContainerNode`
 /// builders (never overwritten by `LinuxTools`).

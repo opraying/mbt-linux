@@ -1,4 +1,6 @@
 ///|
+/// - **Overlay**: raii-async
+///
 /// Async D-Bus helpers built over `Gio.DBusConnection` and `@LinuxRuntime.GioAsyncBox`.
 
 ///|

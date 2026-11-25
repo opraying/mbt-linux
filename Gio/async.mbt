@@ -1,4 +1,6 @@
 ///|
+/// - **Overlay**: raii-async
+///
 /// MoonBit `async fn` bridge for `g_file_load_contents_async` / `_finish`,
 /// whose `(gchar** contents, gsize* length, gchar** etag_out)` multi-out
 /// signature is bridged directly to MoonBit `Bytes`. Other `*_async` /

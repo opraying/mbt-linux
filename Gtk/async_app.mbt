@@ -1,4 +1,6 @@
 ///|
+/// - **Overlay**: raii-async
+///
 /// Unified GTK 4 + `moonbitlang/core/async` lifecycle helpers so UI apps run a
 /// single cooperative main loop (`GLibMainLoopDriver`) and handle async actions,
 /// Gio IO, and UI updates on the GTK main thread without polling or callback hell.

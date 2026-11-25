@@ -1,4 +1,6 @@
 ///|
+/// - **Overlay**: c-procedural
+///
 /// Zero-GTK / zero-GLib POSIX primitives for file I/O, directories,
 /// TCP IPv4 / Unix domain sockets, and POSIX pseudo-terminals (`libc` only).
 

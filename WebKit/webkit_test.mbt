@@ -126,3 +126,75 @@ test "webkit: LNX-11 UserContentManager::on_script_message + WebView::evaluate_j
   let _ = @LinuxRuntime.main_iterate_pending()
   assert_eq(@LinuxRuntime.live_closures(), before_cls)
 }
+
+///|
+test "webkit: Settings::new_app_defaults, new_with_settings, user script/style & typed JS eval" {
+  if !@WebKit.is_available() {
+    return
+  }
+  assert_true(@Gtk.init_check())
+  let before_cls = @LinuxRuntime.live_closures()
+
+  fn scope() -> Unit raise {
+    let settings = @WebKit.Settings::new_app_defaults(
+      javascript=true,
+      developer_extras=true,
+      smooth_scrolling=false,
+      hardware_acceleration=@WebKit.HardwareAccelerationPolicy::Never,
+    )
+    assert_true(settings.enable_javascript())
+    assert_true(settings.enable_developer_extras())
+    assert_false(settings.enable_smooth_scrolling())
+
+    let ucm = @WebKit.UserContentManager::new()
+    let script = ucm.add_user_script("window.__mbtTag = 'injected';")
+    let sheet = ucm.add_user_style_sheet("body { margin: 0; }")
+
+    let view = @WebKit.WebView::new_with_settings(
+      settings,
+      user_content_manager=ucm,
+    )
+    let loaded = @LinuxRuntime.AsyncCond::new()
+    let is_loaded : Ref[Bool] = { val: false }
+    let sid = view.on_load_finished(fn(_wv) {
+      is_loaded.val = true
+      loaded.broadcast()
+    })
+    let title_sid = view.on_title_changed(fn(_wv, _t) { () })
+
+    view.load_html_with_base(
+      "<!doctype html><html><head><title>OverlayTest</title></head><body>ok</body></html>",
+      base_uri="https://opraying.org/",
+    )
+
+    let str_res : Ref[String] = { val: "" }
+    let bool_res : Ref[Bool] = { val: false }
+    let int_res : Ref[Int] = { val: 0 }
+    @LinuxRuntime.try_run_async(async fn() raise @LinuxRuntime.GError {
+      let _ = @LinuxRuntime.with_timeout_ms(8000, async fn() {
+        while !is_loaded.val {
+          loaded.wait()
+        }
+      }) catch {
+        _ => None
+      }
+      str_res.val = view.eval_js_string_async("window.__mbtTag")
+      bool_res.val = view.eval_js_bool_async("10 > 3")
+      int_res.val = view.eval_js_int_async("21 * 2")
+    })
+
+    assert_true(is_loaded.val)
+    assert_eq(str_res.val, "injected")
+    assert_true(bool_res.val)
+    assert_eq(int_res.val, 42)
+    ucm.remove_script(script)
+    ucm.remove_style_sheet(sheet)
+    @LinuxRuntime.disconnect(view, sid)
+    @LinuxRuntime.disconnect(view, title_sid)
+    view.terminate_web_process()
+  }
+
+  scope()
+  let _ = @LinuxRuntime.main_iterate_pending()
+  assert_eq(@LinuxRuntime.live_closures(), before_cls)
+}

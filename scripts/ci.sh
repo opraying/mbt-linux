@@ -12,6 +12,9 @@ echo "==> 1. check-tree"
 echo "==> 1b. extern-abi"
 node ./scripts/check-c-extern-abi.mjs
 
+echo "==> 1c. mbt-idioms"
+node ./scripts/check-mbt-idioms.mjs
+
 echo "==> 2. host native tests"
 ./scripts/linux-build.sh test
 

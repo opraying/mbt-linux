@@ -1,4 +1,6 @@
 ///|
+/// - **Overlay**: c-procedural
+///
 /// C-accelerated batched 2D draw command-list encoder/replayer and direct
 /// zero-copy RGBA8/BGRA8 -> Cairo ARGB32 surface upload helpers.
 

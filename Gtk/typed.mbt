@@ -1,4 +1,6 @@
 ///|
+/// - **Overlay**: higher-order
+///
 /// Hand-written Typed helpers for `Gtk` (never overwritten by `LinuxTools`).
 
 ///|

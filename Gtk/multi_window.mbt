@@ -1,4 +1,6 @@
 ///|
+/// - **Overlay**: builder-values
+///
 /// Multi-window and multi-monitor ergonomic helpers for `Gtk::Window` and
 /// `Gtk::ApplicationWindow` (never overwritten by `LinuxTools`).
 

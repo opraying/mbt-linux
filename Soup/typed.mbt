@@ -1,4 +1,6 @@
 ///|
+/// - **Overlay**: raii-async
+///
 /// Hand-written async & ergonomic helpers for `Soup` (libsoup-3.0).
 
 ///|

@@ -1,4 +1,6 @@
 ///|
+/// - **Overlay**: c-procedural
+///
 /// Lazy `dlopen`/`dlsym` native float32 interleaved PCM audio output stream for
 /// Linux `AudioContext` backends (PulseAudio / PipeWire-pulse -> ALSA ->
 /// clock-paced headless NullSink), with **0 extra `DT_NEEDED`** on headless or

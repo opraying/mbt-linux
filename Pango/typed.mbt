@@ -1,4 +1,6 @@
 ///|
+/// - **Overlay**: c-procedural
+///
 /// Hand-written HarfBuzz metrics, FontConfig / PangoFc app-font registration,
 /// and low-level glyph/line readback helpers for `Pango`.
 

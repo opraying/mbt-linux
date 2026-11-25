@@ -1,4 +1,6 @@
 ///|
+/// - **Overlay**: sum-view
+///
 /// Hand-written idiomatic helpers for `GLib` (never overwritten by `LinuxTools`).
 
 ///|

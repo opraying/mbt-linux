@@ -1,4 +1,6 @@
 ///|
+/// - **Overlay**: raii-async
+///
 /// Hand-written GStreamer initialization helpers (`gst_init` / `gst_init_check`).
 
 ///|

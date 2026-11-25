@@ -1,4 +1,6 @@
 ///|
+/// - **Overlay**: raii-async
+///
 /// Hand-written idiomatic helpers for `Gdk` (never overwritten by `LinuxTools`).
 
 ///|

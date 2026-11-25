@@ -1,4 +1,6 @@
 ///|
+/// - **Overlay**: c-procedural
+///
 /// Hand-written GStreamer video frame & info helpers (`LNX-08`, never overwritten by `LinuxTools`).
 
 ///|

@@ -60,3 +60,84 @@ test "secret: Schema::for_attributes and headless-safe try_password_* helpers, 0
   scope()
   assert_eq(@LinuxRuntime.live_boxed(), before_boxed)
 }
+
+///|
+test "secret: Schema builders, SchemaAttributeType helpers, Value::from_text, account/session overloads" {
+  assert_eq(@Secret.SchemaAttributeType::GString.label(), "string")
+  assert_eq(@Secret.SchemaAttributeType::Integer.label(), "integer")
+  assert_eq(@Secret.SchemaAttributeType::Boolean.label(), "boolean")
+  assert_eq(@Secret.SchemaAttributeType::Unknown(99).label(), "unknown")
+  assert_true(@Secret.SchemaAttributeType::GString.is_string())
+  assert_false(@Secret.SchemaAttributeType::GString.is_integer())
+  assert_true(@Secret.SchemaAttributeType::Integer.is_integer())
+  assert_true(@Secret.SchemaAttributeType::Boolean.is_boolean())
+
+  let before_boxed = @LinuxRuntime.live_boxed()
+  fn scope() -> Unit raise {
+    let v = @Secret.Value::from_text("tok-123")
+    assert_eq(v.text_or_empty(), "tok-123")
+    assert_eq(v.content_type(), "text/plain")
+
+    let s1 = @Secret.Schema::for_service_account("org.opraying.linux.acct")
+    let s2 = @Secret.Schema::for_host_user("org.opraying.linux.host")
+    let s3 = @Secret.Schema::with_dont_match_name(
+      "org.opraying.linux.dmn",
+      ["token"],
+    )
+    assert_true(s1.as_boxed().addr() != 0UL)
+    assert_true(s2.as_boxed().addr() != 0UL)
+    assert_true(s3.as_boxed().addr() != 0UL)
+
+    if !@Secret.is_service_available() {
+      let a1 : Result[Bool, @LinuxRuntime.GError] = try
+        Ok(
+          @Secret.try_password_store_account(
+            "holt.test",
+            "bob",
+            "pw",
+          ),
+        )
+      catch {
+        e => Err(e)
+      }
+      assert_true(a1 is Err(_))
+
+      let a2 : Result[String?, @LinuxRuntime.GError] = try
+        Ok(@Secret.try_password_lookup_account("holt.test", "bob"))
+      catch {
+        e => Err(e)
+      }
+      assert_true(a2 is Err(_))
+
+      let a3 : Result[Bool, @LinuxRuntime.GError] = try
+        Ok(@Secret.try_password_clear_account("holt.test", "bob"))
+      catch {
+        e => Err(e)
+      }
+      assert_true(a3 is Err(_))
+
+      let s_res : Result[Bool, @LinuxRuntime.GError] = try
+        Ok(
+          @Secret.try_password_store_session(
+            [("token", "ephemeral")],
+            "session token",
+            "sec",
+            schema=s3,
+          ),
+        )
+      catch {
+        e => Err(e)
+      }
+      assert_true(s_res is Err(_))
+
+      let svc_res : Result[@Secret.Service, @LinuxRuntime.GError] = try
+        Ok(@Secret.try_service_get())
+      catch {
+        e => Err(e)
+      }
+      assert_true(svc_res is Err(_))
+    }
+  }
+  scope()
+  assert_eq(@LinuxRuntime.live_boxed(), before_boxed)
+}

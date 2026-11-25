@@ -1,4 +1,6 @@
 ///|
+/// - **Overlay**: higher-order
+///
 /// Hand-written chromeless / custom window chrome helpers for `Gtk::Window`,
 /// `Gtk::ApplicationWindow`, and `Gtk::WindowHandle` (never overwritten by
 /// `LinuxTools`).

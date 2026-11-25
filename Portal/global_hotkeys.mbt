@@ -1,4 +1,6 @@
 ///|
+/// - **Overlay**: raii-async
+///
 /// High-level ergonomic global hotkeys session wrapper over
 /// `org.freedesktop.portal.GlobalShortcuts`.
 

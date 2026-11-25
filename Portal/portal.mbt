@@ -1,4 +1,6 @@
 ///|
+/// - **Overlay**: raii-async
+///
 /// Pure MoonBit async client for XDG Desktop Portals (`org.freedesktop.portal.Desktop`)
 /// built over `@Gio.DBusConnection::call_method_async` and `@GLib.Variant` containers.
 

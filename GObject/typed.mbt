@@ -1,4 +1,6 @@
 ///|
+/// - **Overlay**: higher-order
+///
 /// Hand-written idiomatic helpers for `GObject` (never overwritten by `LinuxTools`).
 
 ///|

@@ -1,4 +1,6 @@
 ///|
+/// - **Overlay**: c-procedural
+///
 /// Lazy `dlopen`/`dlsym` bindings to system `libsqlite3` (`libsqlite3.so.0` /
 /// `libsqlite3.dylib`) with zero `-lsqlite3` link flags.
 

@@ -1,4 +1,6 @@
 ///|
+/// - **Overlay**: c-procedural
+///
 /// Hand-written headless-safe helpers for `Secret` (`libsecret-1`).
 
 ///|
@@ -212,4 +214,169 @@ pub fn try_password_clear(
   @LinuxRuntime.keep_alive_gobject(cancel_h)
   @LinuxRuntime.check_gerror()
   ok
+}
+
+///|
+/// Build a `Secret.Schema` with the standard `("service", "account")` string attributes.
+pub fn Schema::for_service_account(
+  name : String,
+  flags? : SchemaFlags = SchemaFlags::none(),
+) -> Schema {
+  Schema::for_attributes(name, ["service", "account"], flags~)
+}
+
+///|
+/// Build a `Secret.Schema` with `("protocol", "server", "user")` string attributes.
+pub fn Schema::for_host_user(
+  name : String,
+  flags? : SchemaFlags = SchemaFlags::none(),
+) -> Schema {
+  Schema::for_attributes(name, ["protocol", "server", "user"], flags~)
+}
+
+///|
+/// Build a `Secret.Schema` with `SchemaFlags::dont_match_name()` enabled.
+pub fn Schema::with_dont_match_name(
+  name : String,
+  attribute_names : ArrayView[String],
+) -> Schema {
+  Schema::for_attributes(
+    name,
+    attribute_names,
+    flags=SchemaFlags::dont_match_name(),
+  )
+}
+
+///|
+/// Return the canonical lowercase label for a `SchemaAttributeType`.
+pub fn SchemaAttributeType::label(self : SchemaAttributeType) -> String {
+  match self {
+    GString => "string"
+    Integer => "integer"
+    Boolean => "boolean"
+    Unknown(_) => "unknown"
+  }
+}
+
+///|
+/// Return `true` when `self` is `SchemaAttributeType::GString`.
+pub fn SchemaAttributeType::is_string(self : SchemaAttributeType) -> Bool {
+  self is GString
+}
+
+///|
+/// Return `true` when `self` is `SchemaAttributeType::Integer`.
+pub fn SchemaAttributeType::is_integer(self : SchemaAttributeType) -> Bool {
+  self is Integer
+}
+
+///|
+/// Return `true` when `self` is `SchemaAttributeType::Boolean`.
+pub fn SchemaAttributeType::is_boolean(self : SchemaAttributeType) -> Bool {
+  self is Boolean
+}
+
+///|
+/// Create a `Secret.Value` from a UTF-8 `secret` string (default `content_type="text/plain"`).
+pub fn Value::from_text(
+  secret : String,
+  content_type? : String = "text/plain",
+) -> Value {
+  Value::new(secret, -1L, content_type)
+}
+
+///|
+/// Return the secret text of `self`, or `""` if the value is binary/non-text.
+pub fn Value::text_or_empty(self : Value) -> String {
+  self.text().unwrap_or("")
+}
+
+///|
+/// Store a `(service, account)` password in the Secret Service, raising `GError`
+/// immediately if no D-Bus Secret Service is running.
+pub fn try_password_store_account(
+  service : String,
+  account : String,
+  password : String,
+  label? : String,
+  schema_name? : String = "org.opraying.linux.secret",
+  collection? : String = COLLECTION_DEFAULT,
+  cancellable? : &@Gio.IsCancellable,
+) -> Bool raise @LinuxRuntime.GError {
+  let eff_label = label.unwrap_or("\{service} (\{account})")
+  try_password_store(
+    [("service", service), ("account", account)],
+    eff_label,
+    password,
+    schema_name~,
+    collection~,
+    cancellable?,
+  )
+}
+
+///|
+/// Look up a `(service, account)` password in the Secret Service (`None` when absent),
+/// raising `GError` immediately if no D-Bus Secret Service is running.
+pub fn try_password_lookup_account(
+  service : String,
+  account : String,
+  schema_name? : String = "org.opraying.linux.secret",
+  cancellable? : &@Gio.IsCancellable,
+) -> String? raise @LinuxRuntime.GError {
+  try_password_lookup(
+    [("service", service), ("account", account)],
+    schema_name~,
+    cancellable?,
+  )
+}
+
+///|
+/// Clear a `(service, account)` password from the Secret Service, raising `GError`
+/// immediately if no D-Bus Secret Service is running.
+pub fn try_password_clear_account(
+  service : String,
+  account : String,
+  schema_name? : String = "org.opraying.linux.secret",
+  cancellable? : &@Gio.IsCancellable,
+) -> Bool raise @LinuxRuntime.GError {
+  try_password_clear(
+    [("service", service), ("account", account)],
+    schema_name~,
+    cancellable?,
+  )
+}
+
+///|
+/// Store a transient password in `COLLECTION_SESSION` (`"session"`), raising
+/// `GError` immediately if no D-Bus Secret Service is running.
+pub fn try_password_store_session(
+  attributes : ArrayView[(String, String)],
+  label : String,
+  password : String,
+  schema? : Schema,
+  schema_name? : String = "org.opraying.linux.secret",
+  cancellable? : &@Gio.IsCancellable,
+) -> Bool raise @LinuxRuntime.GError {
+  try_password_store(
+    attributes,
+    label,
+    password,
+    schema?,
+    schema_name~,
+    collection=COLLECTION_SESSION,
+    cancellable?,
+  )
+}
+
+///|
+/// Connect to the default `Secret.Service` synchronously, raising `GError`
+/// immediately if no D-Bus Secret Service is running.
+pub fn try_service_get(
+  flags? : ServiceFlags = ServiceFlags::none(),
+  cancellable? : &@Gio.IsCancellable,
+) -> Service raise @LinuxRuntime.GError {
+  if !is_service_available() {
+    raise unavailable_service_error()
+  }
+  Service::get_sync(flags, cancellable?)
 }

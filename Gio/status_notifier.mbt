@@ -1,4 +1,6 @@
 ///|
+/// - **Overlay**: raii-async
+///
 /// Pure D-Bus System Tray (`org.kde.StatusNotifierItem` + minimal
 /// `com.canonical.dbusmenu`) export helper built directly over
 /// `Gio::DBusConnection::export_xml_interface` with **0 extra `.so` `DT_NEEDED`**.

@@ -1,4 +1,6 @@
 ///|
+/// - **Overlay**: raii-async
+///
 /// Scoped and batched retained GPU rendering ergonomics for `Gtk::Snapshot`
 /// (never overwritten by `LinuxTools`).
 

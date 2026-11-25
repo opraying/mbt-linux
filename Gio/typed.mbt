@@ -1,4 +1,6 @@
 ///|
+/// - **Overlay**: stdlib-traits
+///
 /// Hand-written Typed helpers for `Gio` (never overwritten by `LinuxTools`).
 
 ///|

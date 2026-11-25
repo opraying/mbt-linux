@@ -1,4 +1,6 @@
 ///|
+/// - **Overlay**: c-procedural
+///
 /// Hand-written Cairo 2D drawing methods on `Cairo.Context` (never overwritten
 /// by `LinuxTools`). Since `cairo-1.0.gir` omits procedural drawing methods,
 /// these bind directly to `libcairo.so.2` via `cairo_draw.c`.

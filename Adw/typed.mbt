@@ -1,4 +1,6 @@
 ///|
+/// - **Overlay**: raii-async
+///
 /// Hand-written Libadwaita (`Adw`) helpers (never overwritten by `LinuxTools`).
 
 ///|
