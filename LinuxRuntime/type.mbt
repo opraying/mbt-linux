@@ -10,28 +10,26 @@ extern "C" fn linux_type_is_a_ffi(ty : UInt64, parent : UInt64) -> Bool = "linux
 
 ///|
 /// A `GType`. `GType::invalid()` is `G_TYPE_INVALID` (0).
-pub struct GType {
-  priv raw : UInt64
-}
+pub struct GType(UInt64)
 
 ///|
 pub fn GType::from_raw(raw : UInt64) -> GType {
-  { raw, }
+  GType(raw)
 }
 
 ///|
 pub fn GType::raw(self : GType) -> UInt64 {
-  self.raw
+  self.0
 }
 
 ///|
 pub fn GType::invalid() -> GType {
-  { raw: 0UL }
+  GType(0UL)
 }
 
 ///|
 pub fn GType::is_invalid(self : GType) -> Bool {
-  self.raw == 0UL
+  self.0 == 0UL
 }
 
 ///|
@@ -42,14 +40,14 @@ pub fn GType::from_name(name : String) -> GType? {
   if raw == 0UL {
     None
   } else {
-    Some({ raw, })
+    Some(GType(raw))
   }
 }
 
 ///|
 /// `g_type_name`: `"GtkButton"`. Empty for the invalid type.
 pub fn GType::name(self : GType) -> String {
-  match string_or_none(linux_type_name_ffi(self.raw)) {
+  match string_or_none(linux_type_name_ffi(self.0)) {
     Some(n) => n
     None => ""
   }
@@ -58,77 +56,77 @@ pub fn GType::name(self : GType) -> String {
 ///|
 /// `g_type_is_a`.
 pub fn GType::is_a(self : GType, parent : GType) -> Bool {
-  linux_type_is_a_ffi(self.raw, parent.raw)
+  linux_type_is_a_ffi(self.0, parent.0)
 }
 
 ///|
 pub fn GType::none() -> GType {
-  { raw: 4UL }
+  GType(4UL)
 }
 
 ///|
 pub fn GType::boolean() -> GType {
-  { raw: 20UL }
+  GType(20UL)
 }
 
 ///|
 pub fn GType::int() -> GType {
-  { raw: 24UL }
+  GType(24UL)
 }
 
 ///|
 pub fn GType::uint() -> GType {
-  { raw: 28UL }
+  GType(28UL)
 }
 
 ///|
 pub fn GType::int64() -> GType {
-  { raw: 40UL }
+  GType(40UL)
 }
 
 ///|
 pub fn GType::uint64() -> GType {
-  { raw: 44UL }
+  GType(44UL)
 }
 
 ///|
 pub fn GType::float() -> GType {
-  { raw: 56UL }
+  GType(56UL)
 }
 
 ///|
 pub fn GType::double() -> GType {
-  { raw: 60UL }
+  GType(60UL)
 }
 
 ///|
 pub fn GType::string() -> GType {
-  { raw: 64UL }
+  GType(64UL)
 }
 
 ///|
 pub fn GType::pointer() -> GType {
-  { raw: 68UL }
+  GType(68UL)
 }
 
 ///|
 pub fn GType::boxed() -> GType {
-  { raw: 72UL }
+  GType(72UL)
 }
 
 ///|
 pub fn GType::object() -> GType {
-  { raw: 80UL }
+  GType(80UL)
 }
 
 ///|
 pub fn GType::variant() -> GType {
-  { raw: 84UL }
+  GType(84UL)
 }
 
 ///|
 pub impl Eq for GType with equal(self, other) {
-  self.raw == other.raw
+  self.0 == other.0
 }
 
 ///|
@@ -136,7 +134,7 @@ pub extend GType with Eq::{equal, not_equal}
 
 ///|
 pub impl Hash for GType with hash_combine(self, hasher) {
-  hasher.combine(self.raw)
+  hasher.combine(self.0)
 }
 
 ///|
@@ -144,7 +142,7 @@ pub extend GType with Hash::{hash_combine, hash}
 
 ///|
 pub impl Show for GType with output(self, logger) {
-  if self.raw == 0UL {
+  if self.0 == 0UL {
     logger.write_string("GType(invalid)")
   } else {
     logger.write_string("GType(\{self.name()})")

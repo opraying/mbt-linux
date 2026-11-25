@@ -557,3 +557,45 @@ test "gio: P4-2 StatusNotifierItem live session D-Bus export & dbusmenu round-tr
   assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
   assert_eq(@LinuxRuntime.live_closures(), before_cls)
 }
+
+///|
+test "gio async: GioStreamReader & GioStreamWriter (@io.BinaryReader/@io.BinaryWriter) over MemoryInputStream/MemoryOutputStream" {
+  let before_obj = @LinuxRuntime.live_gobjects()
+  let before_cls = @LinuxRuntime.live_closures()
+
+  @LinuxRuntime.run_async(async fn() {
+    // 1. read_until (excluded and included delimiter, plus trailing EOF segment)
+    let in1 = @Gio.MemoryInputStream::new_from_bytes(b"alpha\nbeta\ngamma")
+    let reader1 = @Gio.GioStreamReader::new(in1)
+    assert_eq(reader1.read_until(b"\n"), Some(b"alpha"))
+    assert_eq(
+      reader1.read_until(b"\n", include_delimiter=true),
+      Some(b"beta\n"),
+    )
+    assert_eq(reader1.read_until(b"\n"), Some(b"gamma"))
+    assert_eq(reader1.read_until(b"\n"), None)
+    assert_true(in1.close_async())
+
+    // 2. read_all
+    let in2 = @Gio.MemoryInputStream::new_from_bytes(b"hello @io.BinaryReader")
+    let reader2 = @Gio.GioStreamReader::new(in2)
+    assert_eq(reader2.read_all(), b"hello @io.BinaryReader")
+    assert_true(in2.close_async())
+
+    // 3. write_reader -> MemoryOutputStream
+    let payload = b"piped-via-write-reader-0123456789"
+    let in3 = @Gio.MemoryInputStream::new_from_bytes(payload)
+    let reader3 = @Gio.GioStreamReader::new(in3)
+    let out = @Gio.MemoryOutputStream::new_resizable()
+    let writer = @Gio.GioStreamWriter::new(out)
+    writer.write_reader(reader3)
+    writer.flush_partial_data()
+    assert_true(out.close_async())
+    assert_eq(out.steal_as_bytes(), payload)
+    assert_true(in3.close_async())
+  })
+
+  @LinuxRuntime.pump_glib_events_ms(0)
+  assert_eq(@LinuxRuntime.live_closures(), before_cls)
+  assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
+}

@@ -18,9 +18,11 @@ pub struct TranslationConfig {
   mut docs_style : String
   mut max_version : String
   mut skip_deprecated : Bool
+  mut allow_experimental_packages : Bool
   pkg_config : Array[String]
   required_crates : Array[String]
   extra_stubs : Array[String]
+  extra_imports : Array[String]
   allowlist : Map[String, Bool]
   keep : Map[String, Bool]
   skiplist : Map[String, Bool]
@@ -43,9 +45,11 @@ pub fn empty_config(pkg : String) -> TranslationConfig {
     docs_style: "",
     max_version: "",
     skip_deprecated: false,
+    allow_experimental_packages: false,
     pkg_config: [],
     required_crates: [],
     extra_stubs: [],
+    extra_imports: [],
     allowlist: Map([]),
     keep: Map([]),
     skiplist: Map([]),
@@ -173,6 +177,9 @@ pub fn parse_config(pkg : String, text : String) -> Result[TranslationConfig, St
             cfg.max_version = unquote(val)
           } else if key == "skip_deprecated" {
             cfg.skip_deprecated = val == "true"
+          } else if key == "allow_experimental_packages" ||
+              key == "allow-experimental-packages" {
+            cfg.allow_experimental_packages = val == "true"
           } else if key == "pkg_config" {
             for item in parse_str_array(val) {
               cfg.pkg_config.push(item)
@@ -180,6 +187,10 @@ pub fn parse_config(pkg : String, text : String) -> Result[TranslationConfig, St
           } else if key == "extra_stubs" || key == "extra-stubs" {
             for item in parse_str_array(val) {
               cfg.extra_stubs.push(item)
+            }
+          } else if key == "extra_imports" || key == "extra-imports" {
+            for item in parse_str_array(val) {
+              cfg.extra_imports.push(item)
             }
           } else if key == "required-crates" || key == "required_crates" {
             for item in parse_str_array(val) {

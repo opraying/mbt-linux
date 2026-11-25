@@ -226,18 +226,16 @@ test "gobject: WeakRef reads None once the object is gone" {
 }
 
 ///|
-struct TObj {
-  obj : GObjectHandle
-}
+struct TObj(GObjectHandle)
 
 ///|
 impl IsGObject for TObj with as_gobject(self) {
-  self.obj
+  self.0
 }
 
 ///|
 impl GObjectClass for TObj with from_gobject(h) {
-  { obj: h }
+  TObj(h)
 }
 
 ///|
@@ -246,18 +244,16 @@ impl GObjectClass for TObj with static_gtype() {
 }
 
 ///|
-struct TUnowned {
-  obj : GObjectHandle
-}
+struct TUnowned(GObjectHandle)
 
 ///|
 impl IsGObject for TUnowned with as_gobject(self) {
-  self.obj
+  self.0
 }
 
 ///|
 impl GObjectClass for TUnowned with from_gobject(h) {
-  { obj: h }
+  TUnowned(h)
 }
 
 ///|
@@ -561,7 +557,7 @@ fn connect_void_weak_helper(
   fired : Ref[Int],
   seen_addr : Ref[UInt64],
 ) -> (SignalHandlerId, UInt64) raise {
-  let target : TObj = { obj: new_object(g_object_type()).unwrap() }
+  let target = TObj(new_object(g_object_type()).unwrap())
   let addr = IsGObject::addr(target)
   let id = connect_void_weak(source, "ping", target, fn(t) {
     seen_addr.val = IsGObject::addr(t)
@@ -668,7 +664,7 @@ fn connect_notify_weak_helper(
   source : GObjectHandle,
   fired : Ref[Int],
 ) -> SignalHandlerId raise {
-  let target : TObj = { obj: new_object(g_object_type()).unwrap() }
+  let target = TObj(new_object(g_object_type()).unwrap())
   let id = connect_notify_weak(source, "enabled", target, fn(_t) {
     fired.val += 1
   })
@@ -703,7 +699,7 @@ fn connect_object_weak_helper(
   fired : Ref[Int],
   seen_obj_addr : Ref[UInt64],
 ) -> SignalHandlerId raise {
-  let target : TObj = { obj: new_object(g_object_type()).unwrap() }
+  let target = TObj(new_object(g_object_type()).unwrap())
   let id = connect_object_weak(server, "object-added", target, fn(_t, arg) {
     fired.val += 1
     match arg {

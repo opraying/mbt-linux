@@ -11,7 +11,7 @@ Source modules in `LinuxTools/`:
 | `config.mbt` | Parses `<Pkg>/translation-config.toml` (`max_version`, `pkg_config`, `soname`, `docs_base`, `docs_style`, `[allowlist]`, `[skiplist]`, `[rename]`, `[nogil]`, `[boxed]`, `[nonnull]`) |
 | `resolve.mbt` | Multi-namespace `GirWorld`, version filtering, type mapping, class/interface closures, boxed & fundamental classification |
 | `emit.mbt` | Emits headerless `.generated.c` stubs, `Is<Class>` traits + collision-free `pub extend`, shared signal trampolines (`LinuxRuntime`), `*_async`/`*_finish`, callbacks, `out` params, optional trailing bitfields, `link.json` (`stub-cc-flags: "-ffunction-sections -fdata-sections"`), `moon.pkg` |
-| `cache.mbt` | Emit-stamp cache (`_cache/emit-stamps/<Pkg>.stamp`, `EMIT_SCHEMA = "21"`) |
+| `cache.mbt` | Emit-stamp cache (`_cache/emit-stamps/<Pkg>.stamp`, `EMIT_SCHEMA = "26"`) |
 | `readme.mbt` | Generates `<Pkg>/README.md` |
 | `main.mbt` | CLI (`generate`, `--with-deps`, `--force`, `--readmes`, `--print-deps`) |
 
@@ -21,8 +21,8 @@ Source modules in `LinuxTools/`:
 | --- | --- | --- |
 | **Primitives & GType** | Can | `gboolean`, `gint8/16/32/64`, `guint8/16/32/64`, `gfloat`, `gdouble`, `gsize`/`gssize`/`glong`/`gulong`, `gunichar`, `GType` |
 | **Strings, bytes & lists (`utf8`, `filename`, `Bytes`, `GStrv`, `GList`/`GSList`)** | Can | MoonBit UTF-16LE ↔ GLib UTF-8 (`nullable="1"` params become `String?`, trailing ones optional labelled); `(ptr, len)` buffers map to `Bytes`; `GStrv` maps to `Array[String]`; `GList`/`GSList` convert to `Array[T]` (`clone_gobject` ref-safe) |
-| **GObject classes & interfaces** | Can | `pub(open) trait Is<Class>` + default impls + collision-free `pub extend`; `&Is<Class>` trait-object params; `@LinuxRuntime.cast`; constructors specialize to `Self`; `transfer-ownership="full"` wraps via `linux_wrap_gobject_full` |
-| **Boxed & fundamental records** | Can | `BoxedHandle` via `glib:get-type` (`g_boxed_copy`/`g_boxed_free`), record `copy`/`free`/`ref`/`unref`, or fundamental `glib:ref-func`/`glib:unref-func`; `transfer-ownership="full"` copyable boxed; primitive-field records (`Gdk.RGBA`, `Gdk.Rectangle`, `Graphene.Point`/`Size`) emit `::new` + field getters/setters; caller-allocated `OutStruct` (`Rectangle::intersect`, `Widget::compute_bounds`) |
+| **GObject classes & interfaces** | Can | Zero-box `pub struct T(@LinuxRuntime.GObjectHandle)` wrappers + `pub(open) trait Is<Class>` + default impls + collision-free `pub extend` (plus `T::tap` with `raise?` unless `tap` collides); `&Is<Class>` trait-object params; `@LinuxRuntime.cast`; constructors specialize to `Self`; `transfer-ownership="full"` wraps via `linux_wrap_gobject_full` |
+| **Boxed & fundamental records** | Can | Zero-box `pub struct T(@LinuxRuntime.BoxedHandle)` wrappers via `glib:get-type` (`g_boxed_copy`/`g_boxed_free`), record `copy`/`free`/`ref`/`unref`, or fundamental `glib:ref-func`/`glib:unref-func`; `transfer-ownership="full"` copyable boxed; primitive-field records (`Gdk.RGBA`, `Gdk.Rectangle`, `Graphene.Point`/`Size`) emit `::new` + field getters/setters; caller-allocated `OutStruct` (`Rectangle::intersect`, `Widget::compute_bounds`) |
 | **Enums & bitfields** | Can | Enums: `pub(all) enum` with `Unknown(Int)`, `to_raw`/`from_raw`, `Eq`/`Hash`/`Show`/`Debug`; Bitfields: `pub(all) struct { raw : UInt }` with `lor`/`land`/`contains`/`is_empty`/`empty()`, constructors, `pub const`; trailing `TBitfield` params are optional labelled defaulting to `empty()` |
 | **Errors (`throws="1"`)** | Can | C passes `void **gerr`, calls `linux_stash_gerror`, MoonBit raises `@LinuxRuntime.GError` |
 | **Signals** | Can | 21 common signal shapes route to shared `@LinuxRuntime.linux_sig_connect_*` trampolines; uncommon shapes generate per-signature C trampolines for `Unit`/`Bool` returns with primitive, string (`nullable` supported), GObject, Boxed, Enum, Bitfield params |

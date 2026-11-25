@@ -5,12 +5,14 @@ import {
   "opraying/linux/GLib",
   "moonbitlang/core/debug",
   "opraying/linux/GObject",
+  "moonbitlang/core/async/io",
   "opraying/linux/LinuxRuntime",
 }
 
 supported_targets = "native"
 
 options(
+  "allow-experimental-packages": true,
   "native-stub": [ "gio.generated.c", "gio_async.c" ],
   "link": { "native": { "stub-cc-flags": "-O2 -DNDEBUG -ffunction-sections -fdata-sections" } },
 )

@@ -93,29 +93,27 @@ extern "C" fn linux_object_weak_notify_ffi(
 ///|
 /// Identifies a connected signal handler (`gulong`). `0` means the connection
 /// failed (unknown signal name).
-pub struct SignalHandlerId {
-  priv id : UInt64
-}
+pub struct SignalHandlerId(UInt64)
 
 ///|
 pub fn SignalHandlerId::from_raw(id : UInt64) -> SignalHandlerId {
-  { id, }
+  SignalHandlerId(id)
 }
 
 ///|
 pub fn SignalHandlerId::raw(self : SignalHandlerId) -> UInt64 {
-  self.id
+  self.0
 }
 
 ///|
 /// `true` when `connect_*` found the signal.
 pub fn SignalHandlerId::is_valid(self : SignalHandlerId) -> Bool {
-  self.id != 0UL
+  self.0 != 0UL
 }
 
 ///|
 pub impl Eq for SignalHandlerId with equal(self, other) {
-  self.id == other.id
+  self.0 == other.0
 }
 
 ///|
@@ -123,7 +121,7 @@ pub extend SignalHandlerId with Eq::{equal, not_equal}
 
 ///|
 pub impl Hash for SignalHandlerId with hash_combine(self, hasher) {
-  hasher.combine(self.id)
+  hasher.combine(self.0)
 }
 
 ///|
@@ -131,7 +129,7 @@ pub extend SignalHandlerId with Hash::{hash_combine, hash}
 
 ///|
 pub impl Show for SignalHandlerId with output(self, logger) {
-  logger.write_string("SignalHandlerId(\{self.id})")
+  logger.write_string("SignalHandlerId(\{self.0})")
 }
 
 ///|
@@ -159,7 +157,7 @@ pub fn[T : IsGObject] connect_void(
   let h = obj.as_gobject()
   let id = linux_connect_void_ffi(h, detailed_signal, fn(g) { g() }, f, after)
   keep_alive_gobject(h)
-  { id, }
+  SignalHandlerId(id)
 }
 
 ///|
@@ -181,7 +179,7 @@ pub fn[T : IsGObject] connect_object(
     after,
   )
   keep_alive_gobject(h)
-  { id, }
+  SignalHandlerId(id)
 }
 
 ///|
@@ -197,7 +195,7 @@ pub fn[T : IsGObject] connect_pointer(
   let h = obj.as_gobject()
   let id = linux_connect_void_ptr_ffi(h, detailed_signal, fn(g, p) { g(p) }, f, after)
   keep_alive_gobject(h)
-  { id, }
+  SignalHandlerId(id)
 }
 
 ///|
@@ -218,7 +216,7 @@ pub fn[T : IsGObject] connect_u32_u32_u32(
     after,
   )
   keep_alive_gobject(h)
-  { id, }
+  SignalHandlerId(id)
 }
 
 ///|
@@ -245,35 +243,35 @@ pub fn[T : IsGObject] connect_bool(
     after,
   )
   keep_alive_gobject(h)
-  { id, }
+  SignalHandlerId(id)
 }
 
 ///|
 /// Disconnect a handler. The closure is released.
 pub fn[T : IsGObject] disconnect(obj : T, id : SignalHandlerId) -> Unit {
   let h = obj.as_gobject()
-  linux_signal_disconnect_ffi(h, id.id)
+  linux_signal_disconnect_ffi(h, id.0)
   keep_alive_gobject(h)
 }
 
 ///|
 pub fn[T : IsGObject] block_handler(obj : T, id : SignalHandlerId) -> Unit {
   let h = obj.as_gobject()
-  linux_signal_block_ffi(h, id.id)
+  linux_signal_block_ffi(h, id.0)
   keep_alive_gobject(h)
 }
 
 ///|
 pub fn[T : IsGObject] unblock_handler(obj : T, id : SignalHandlerId) -> Unit {
   let h = obj.as_gobject()
-  linux_signal_unblock_ffi(h, id.id)
+  linux_signal_unblock_ffi(h, id.0)
   keep_alive_gobject(h)
 }
 
 ///|
 pub fn[T : IsGObject] is_connected(obj : T, id : SignalHandlerId) -> Bool {
   let h = obj.as_gobject()
-  let r = linux_signal_is_connected_ffi(h, id.id)
+  let r = linux_signal_is_connected_ffi(h, id.0)
   keep_alive_gobject(h)
   r
 }
@@ -296,10 +294,10 @@ pub fn[S : IsGObject, T : IsGObject] SignalHandlerId::bind_lifetime(
   source : S,
   target : T,
 ) -> SignalHandlerId {
-  if self.id != 0UL {
+  if self.0 != 0UL {
     let src_h = source.as_gobject()
     let tgt_h = target.as_gobject()
-    linux_signal_bind_lifetime_ffi(src_h, self.id, tgt_h)
+    linux_signal_bind_lifetime_ffi(src_h, self.0, tgt_h)
     keep_alive_gobject(src_h)
     keep_alive_gobject(tgt_h)
   }

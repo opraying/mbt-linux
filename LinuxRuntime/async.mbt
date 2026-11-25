@@ -70,6 +70,39 @@ pub async fn[T] run_on_main_async(f : () -> T) -> T noraise {
 }
 
 ///|
+/// Run a fallible `f` on the GTK/GLib main thread, propagating any raised error
+/// back to the awaiting coroutine. If already on the main thread, runs
+/// synchronously; otherwise dispatches via `dispatch_main` and waits on an
+/// `AsyncCond` woken with `linux_async_signal_notify`.
+pub async fn[T, E : Error] run_on_main_async_try(
+  f : () -> T raise E,
+) -> T raise E {
+  if is_main_thread() {
+    return f()
+  }
+  let cond = AsyncCond::new()
+  let result : Ref[Result[T, E]?] = { val: None }
+  dispatch_main(fn() {
+    result.val = Some(
+      try {
+        Ok(f())
+      } catch {
+        e => Err(e)
+      },
+    )
+    cond.signal()
+    linux_async_signal_notify_ffi()
+  })
+  while result.val is None {
+    cond.wait()
+  }
+  match result.val.unwrap() {
+    Ok(v) => v
+    Err(e) => raise e
+  }
+}
+
+///|
 /// Poll GLib's default `GMainContext` for at most `timeout_ms` milliseconds
 /// (`0` = non-blocking flush, `< 0` = wait until an event or `g_main_context_wakeup`).
 /// Also wakes any MoonBit `GioAsyncBox` / `NativeAsyncStream` waiters whose

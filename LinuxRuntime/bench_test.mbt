@@ -135,18 +135,16 @@ fn bench_void_signal_source_type() -> @LinuxRuntime.GType {
 }
 
 ///|
-priv struct BenchObj {
-  obj : @LinuxRuntime.GObjectHandle
-}
+priv struct BenchObj(@LinuxRuntime.GObjectHandle)
 
 ///|
 impl @LinuxRuntime.IsGObject for BenchObj with as_gobject(self) {
-  self.obj
+  self.0
 }
 
 ///|
 impl @LinuxRuntime.GObjectClass for BenchObj with from_gobject(h) {
-  { obj: h }
+  BenchObj(h)
 }
 
 ///|
@@ -160,13 +158,13 @@ fn bench_weak_step(
   gobj_ty : @LinuxRuntime.GType,
   fired : Ref[Int],
 ) -> Unit {
-  let target : BenchObj = { obj: @LinuxRuntime.new_object(gobj_ty).unwrap() }
+  let target = BenchObj(@LinuxRuntime.new_object(gobj_ty).unwrap())
   let id = @LinuxRuntime.connect_void_weak(src, "ping", target, fn(_t) {
     fired.val += 1
   })
   @LinuxRuntime.emit_void(src, "ping")
   @LinuxRuntime.disconnect(src, id)
-  @LinuxRuntime.keep_alive_gobject(target.obj)
+  @LinuxRuntime.keep_alive_gobject(target.0)
 }
 
 ///|

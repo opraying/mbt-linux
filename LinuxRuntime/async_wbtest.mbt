@@ -324,3 +324,64 @@ test "async: try_run_async propagates GError" {
     None => abort("expected GError from try_run_async")
   }
 }
+
+///|
+priv suberror RunOnMainTestError {
+  Boom(Int, String)
+}
+
+///|
+fn run_on_main_test_op(should_fail : Bool) -> Int raise RunOnMainTestError {
+  assert_main_thread("run_on_main_async_try")
+  if should_fail {
+    raise RunOnMainTestError::Boom(13, "boom")
+  }
+  99
+}
+
+///|
+test "async: run_on_main_async_try success and error propagation, 0 leaks" {
+  let base_objs = live_gobjects()
+  let base_closures = live_closures()
+  let got : Ref[Int] = { val: 0 }
+  let caught_custom : Ref[(Int, String)?] = { val: None }
+  let caught_gerror : Ref[GError?] = { val: None }
+
+  run_async(async fn() {
+    let ok_val = try {
+      run_on_main_async_try(() => run_on_main_test_op(false))
+    } catch {
+      _ => -1
+    }
+    got.val = ok_val
+
+    try {
+      let _ : Int = run_on_main_async_try(() => run_on_main_test_op(true))
+    } catch {
+      RunOnMainTestError::Boom(code, msg) => caught_custom.val = Some((code, msg))
+    }
+
+    let q = async_test_quark(b"mbt-main-async-err\x00")
+    try {
+      run_on_main_async_try(fn() -> Unit raise GError {
+        stash_gerror(async_test_gerror_new(q, 55, b"main err\x00"))
+        check_gerror()
+      })
+    } catch {
+      e => caught_gerror.val = Some(e)
+    }
+  })
+
+  assert_eq(got.val, 99)
+  assert_eq(caught_custom.val, Some((13, "boom")))
+  match caught_gerror.val {
+    Some(e) => {
+      assert_eq(e.code(), 55)
+      assert_eq(e.message(), "main err")
+      assert_eq(e.domain(), "mbt-main-async-err")
+    }
+    None => abort("expected GError from run_on_main_async_try")
+  }
+  assert_eq(live_closures(), base_closures)
+  assert_eq(live_gobjects(), base_objs)
+}

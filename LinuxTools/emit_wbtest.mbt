@@ -116,6 +116,12 @@ test "emit: generates valid C stubs, MoonBit traits, link.json and moon.pkg" {
   assert_true(c_src.contains("linux_wrap_gobject_none(ret)"))
   assert_true(!c_src.contains("mbt_gtk_tramp_void"))
   assert_true(mbt_src.contains("= \"linux_sig_connect_void\""))
+  assert_true(mbt_src.contains("pub struct Button(@LinuxRuntime.GObjectHandle)"))
+  assert_true(mbt_src.contains("pub impl @LinuxRuntime.IsGObject for Button with as_gobject(self) {\n  self.0\n}"))
+  assert_true(mbt_src.contains("pub impl @LinuxRuntime.GObjectClass for Button with from_gobject(h) {\n  Button(h)\n}"))
+  assert_true(mbt_src.contains("pub extend Button with @LinuxRuntime.IsGObject::{as_gobject, type_name, is_a, ref_count, is_floating, addr}"))
+  assert_true(mbt_src.contains("pub fn Button::tap(self : Button, f : (Button) -> Unit raise?) -> Button raise?"))
+  assert_true(!mbt_src.contains("priv obj"))
   assert_true(mbt_src.contains("pub(open) trait IsButton: @GObject.IsObject"))
   assert_true(mbt_src.contains("connect_clicked(Self, (Button) -> Unit"))
   assert_true(mbt_src.contains("pub fn Button::new_with_label"))
@@ -124,6 +130,11 @@ test "emit: generates valid C stubs, MoonBit traits, link.json and moon.pkg" {
   let pkg_src = emit_moon_pkg("opraying/linux", cfg, resolved.imports)
   assert_true(pkg_src.contains("\"opraying/linux/Gio\""))
   assert_true(pkg_src.contains("\"stub-cc-flags\": \"-O2 -DNDEBUG -ffunction-sections -fdata-sections\""))
+  cfg.allow_experimental_packages = true
+  cfg.extra_imports.push("moonbitlang/core/async/io")
+  let exp_pkg_src = emit_moon_pkg("opraying/linux", cfg, resolved.imports)
+  assert_true(exp_pkg_src.contains("\"moonbitlang/core/async/io\""))
+  assert_true(exp_pkg_src.contains("\"allow-experimental-packages\": true"))
 }
 
 ///|
@@ -706,4 +717,75 @@ test "emit: lazy_dlopen emits empty pkg_config link.json and thread-safe dlsym C
   assert_true(link_json.contains("\"pkg_config\": []"))
   assert_true(link_json.contains("\"lazy_soname\": \"libwebkitgtk-6.0.so.4\""))
   assert_true(!link_json.contains("\"soname\":"))
+}
+
+///|
+test "emit: tuple-struct Boxed wrapper and IsGObject::tap collision skip" {
+  let cfg = empty_config("Gtk")
+  cfg.gir = "metadata/gir/Gtk-4.0.gir"
+  let resolved : ResolvedPackage = {
+    cfg,
+    ns_name: "Gtk",
+    imports: ["GObject"],
+    classes: [
+      {
+        pkg: "Gtk",
+        name: "Pad",
+        c_type: "GtkPad",
+        get_type_fn: "gtk_pad_get_type",
+        is_interface: false,
+        is_abstract: false,
+        doc: "",
+        ancestors: [("GObject", "Object")],
+        interfaces: [],
+        constructors: [],
+        methods: [test_callable("method", "tap", "gtk_pad_tap", [])],
+        async_methods: [],
+        functions: [],
+        signals: [],
+        skips: [],
+      },
+    ],
+    records: [
+      {
+        pkg: "Gtk",
+        name: "Point",
+        c_type: "GtkPoint",
+        get_type_fn: "gtk_point_get_type",
+        copy_fn: "gtk_point_copy",
+        free_fn: "gtk_point_free",
+        is_fundamental: false,
+        has_subtypes: false,
+        parent_fundamental: None,
+        ancestors: [],
+        struct_size: 8,
+        doc: "",
+        fields: [
+          { name: "x", ty: TI32, c_type: "gint", writable: true },
+          { name: "y", ty: TI32, c_type: "gint", writable: true },
+        ],
+        constructors: [],
+        methods: [],
+        functions: [],
+        skips: [],
+      },
+    ],
+    enums: [],
+    constants: [],
+    functions: [],
+    skips: [],
+  }
+  let tmap = collect_trait_methods(resolved)
+  tmap.set("GObject.Object", ["as_gobject_object"])
+  let (_, mbt_src) = emit_package_sources(resolved, tmap)
+  assert_true(mbt_src.contains("pub struct Point(@LinuxRuntime.BoxedHandle)"))
+  assert_true(mbt_src.contains("pub fn Point::from_boxed(handle : @LinuxRuntime.BoxedHandle) -> Point {\n  Point(handle)\n}"))
+  assert_true(mbt_src.contains("pub fn Point::as_boxed(self : Point) -> @LinuxRuntime.BoxedHandle {\n  self.0\n}"))
+  assert_true(mbt_src.contains("pub impl @LinuxRuntime.BoxedClass for Point with from_boxed(h) {\n  Point(h)\n}"))
+  assert_true(mbt_src.contains("  Point(c_Point_new_fields(x, y))\n"))
+  assert_true(mbt_src.contains("  let v = c_Point_get_x(self.0)\n  @LinuxRuntime.keep_alive_boxed(self.0)"))
+  assert_true(!mbt_src.contains("priv handle"))
+  assert_true(mbt_src.contains("pub extend Pad with @LinuxRuntime.IsGObject::{as_gobject, type_name, is_a, ref_count, is_floating, addr}\n"))
+  assert_true(!mbt_src.contains("pub fn Pad::tap("))
+  assert_true(mbt_src.contains("pub extend Pad with IsPad::{as_gtk_pad, tap}\n"))
 }

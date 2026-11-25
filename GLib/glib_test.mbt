@@ -221,6 +221,11 @@ fn glib_test_gbytes_roundtrip(src : &@GLib.ToBytes) -> Bytes {
 }
 
 ///|
+fn glib_test_to_bytes(src : &@GLib.ToBytes) -> Bytes {
+  src.to_bytes()
+}
+
+///|
 test "glib: ToVariant (dict_of, tuple_of) and ToBytes, 0 leaks" {
   let before = @LinuxRuntime.live_boxed()
   fn scope() -> Unit raise {
@@ -266,6 +271,19 @@ test "glib: ToVariant (dict_of, tuple_of) and ToBytes, 0 leaks" {
     assert_eq(glib_test_gbytes_roundtrip((b"\x01\x02\xff" : Bytes)), b"\x01\x02\xff")
     let gb = @GLib.GBytes::from_bytes(b"direct")
     assert_eq(glib_test_gbytes_roundtrip(gb), b"direct")
+    let raw_slice : Bytes = b"\x00\x11\x22\x33\x44"
+    let bv_slice : BytesView = raw_slice[1:4]
+    assert_eq(glib_test_gbytes_roundtrip(bv_slice), b"\x11\x22\x33")
+
+    // ToBytes::to_bytes directly without intermediate GBytes roundtrip
+    assert_eq(glib_test_to_bytes(("MoonBit 你好" : String)), @LinuxRuntime.utf8_bytes("MoonBit 你好"))
+    assert_eq(glib_test_to_bytes((b"\x01\x02\xff" : Bytes)), b"\x01\x02\xff")
+    assert_eq(glib_test_to_bytes(gb), b"direct")
+    assert_eq(glib_test_to_bytes(bv_slice), b"\x11\x22\x33")
+
+    // ToVariant for BytesView with non-zero slice offset
+    let bv_var = @GLib.ToVariant::to_variant(bv_slice)
+    assert_eq(bv_var.as_bytes(), Some(b"\x11\x22\x33"))
 
     // LNX-10 Variant ay/o/h/u/t/tuple/a{sa{sv}} + KeyFile::groups
     let vb = @GLib.Variant::from_bytes(b"\xde\xad\xbe\xef")
@@ -658,4 +676,42 @@ test "glib: Stage 3 Bitfield BitXor/without, VariantView/iter, BytesView, Dir, 0
   }
   scope()
   assert_eq(@LinuxRuntime.live_boxed(), before_box)
+}
+
+///|
+priv suberror TapTestError {
+  Boom
+}
+
+///|
+test "glib: GBytes[start:end] clamped_view and IsGObject::tap, 0 leaks" {
+  let before_box = @LinuxRuntime.live_boxed()
+  let before_obj = @LinuxRuntime.live_gobjects()
+  fn scope() -> Unit raise {
+    let gb = @GLib.GBytes::from_bytes(b"0123456789abcdef")
+    assert_eq(gb[4:16].to_bytes(), b"456789abcdef")
+    assert_eq(gb[:4].to_bytes(), b"0123")
+    assert_eq(gb[12:].to_bytes(), b"cdef")
+    assert_eq(gb[:].to_bytes(), b"0123456789abcdef")
+    assert_eq(gb[-5:3].to_bytes(), b"012")
+    assert_eq(gb[10:100].to_bytes(), b"abcdef")
+    assert_eq(gb[8:4].to_bytes(), b"")
+    assert_eq(gb[100:200].to_bytes(), b"")
+    assert_eq(gb[-10:-2].to_bytes(), b"")
+
+    let c = @LinuxRuntime.new_cancellable()
+    let mut seen_name = ""
+    let same = c.tap(fn(x) { seen_name = x.type_name() })
+    assert_eq(seen_name, "GCancellable")
+    assert_eq(same.addr(), c.addr())
+    let failed : Result[@LinuxRuntime.GObjectHandle, Error] = Ok(
+      c.tap(fn(_x) raise { raise TapTestError::Boom }),
+    ) catch {
+      e => Err(e)
+    }
+    assert_true(failed is Err(_))
+  }
+  scope()
+  assert_eq(@LinuxRuntime.live_boxed(), before_box)
+  assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
 }

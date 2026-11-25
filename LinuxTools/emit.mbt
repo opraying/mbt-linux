@@ -1757,15 +1757,15 @@ fn emit_callable_full(
   match self_ty {
     Some(TGObject(_, _)) => {
       let expr = match trait_owner {
-        Some((opkg, oname)) => "self.\{trait_conv_name(opkg, oname)}().obj"
-        None => "self.obj"
+        Some((opkg, oname)) => "self.\{trait_conv_name(opkg, oname)}().0"
+        None => "self.0"
       }
       mbt_buf.write_string("  let self_h = \{expr}\n")
       call_args.push("self_h")
       keep_lines.push("  @LinuxRuntime.keep_alive_gobject(self_h)")
     }
     Some(TBoxed(_, _, _, _, _)) => {
-      mbt_buf.write_string("  let self_h = self.handle\n")
+      mbt_buf.write_string("  let self_h = self.0\n")
       call_args.push("self_h")
       keep_lines.push("  @LinuxRuntime.keep_alive_boxed(self_h)")
     }
@@ -2319,7 +2319,7 @@ fn emit_async_method(
   mbt_buf.write_string(
     "impl Is\{owner_name} with \{am.mbt_name}(\{comma(sig_params)}) {\n",
   )
-  mbt_buf.write_string("  let self_h = self.\{trait_conv_name(cur_pkg, owner_name)}().obj\n")
+  mbt_buf.write_string("  let self_h = self.\{trait_conv_name(cur_pkg, owner_name)}().0\n")
   let call_args : Array[String] = ["self_h"]
   let keep_lines : Array[String] = ["  @LinuxRuntime.keep_alive_gobject(self_h)"]
   for i in 0..<am.params.length() {
@@ -2855,7 +2855,7 @@ fn emit_signal_mbt(
     )
     mbt_buf.write_string("  let sig = \"\{sig.gir_name}\"\n")
   }
-  mbt_buf.write_string("  let h = self.\{trait_conv_name(cur_pkg, owner_name)}().obj\n")
+  mbt_buf.write_string("  let h = self.\{trait_conv_name(cur_pkg, owner_name)}().0\n")
   mbt_buf.write_string(
     "  let aft = match after {\n    Some(v) => v\n    None => false\n  }\n",
   )
@@ -3209,23 +3209,23 @@ pub fn emit_package_sources(
       docs_url_for(resolved.cfg, kind, rec.name, rec.c_type, c.gir_name, c.c_identifier)
     }
     write_doc_comment(mbt, rec.doc, docs_url, "")
-    mbt.write_string("pub struct \{rec.name} {\n  priv handle : @LinuxRuntime.BoxedHandle\n}\n\n")
+    mbt.write_string("pub struct \{rec.name}(@LinuxRuntime.BoxedHandle)\n\n")
     write_doc1(mbt, "Wrap an owned `\{rec.c_type}` handle.")
-    mbt.write_string("pub fn \{rec.name}::from_boxed(handle : @LinuxRuntime.BoxedHandle) -> \{rec.name} {\n  { handle, }\n}\n\n")
+    mbt.write_string("pub fn \{rec.name}::from_boxed(handle : @LinuxRuntime.BoxedHandle) -> \{rec.name} {\n  \{rec.name}(handle)\n}\n\n")
     write_doc1(mbt, "The underlying `\{rec.c_type}` handle.")
-    mbt.write_string("pub fn \{rec.name}::as_boxed(self : \{rec.name}) -> @LinuxRuntime.BoxedHandle {\n  self.handle\n}\n\n")
+    mbt.write_string("pub fn \{rec.name}::as_boxed(self : \{rec.name}) -> @LinuxRuntime.BoxedHandle {\n  self.0\n}\n\n")
     mbt.write_string("///|\n")
-    mbt.write_string("pub impl @LinuxRuntime.IsBoxed for \{rec.name} with as_boxed(self) {\n  self.handle\n}\n\n")
+    mbt.write_string("pub impl @LinuxRuntime.IsBoxed for \{rec.name} with as_boxed(self) {\n  self.0\n}\n\n")
     mbt.write_string("///|\n")
-    mbt.write_string("pub impl Eq for \{rec.name} with equal(self, other) {\n  self.handle == other.handle\n}\n\n")
+    mbt.write_string("pub impl Eq for \{rec.name} with equal(self, other) {\n  self.0 == other.0\n}\n\n")
     mbt.write_string("///|\n")
     mbt.write_string("pub extend \{rec.name} with Eq::{equal, not_equal}\n\n")
     mbt.write_string("///|\n")
-    mbt.write_string("pub impl Hash for \{rec.name} with hash_combine(self, hasher) {\n  hasher.combine(self.handle)\n}\n\n")
+    mbt.write_string("pub impl Hash for \{rec.name} with hash_combine(self, hasher) {\n  hasher.combine(self.0)\n}\n\n")
     mbt.write_string("///|\n")
     mbt.write_string("pub extend \{rec.name} with Hash::{hash_combine, hash}\n\n")
     mbt.write_string("///|\n")
-    mbt.write_string("pub impl Show for \{rec.name} with output(self, logger) {\n  logger.write_string(\"\{rec.name}@0x\\{self.handle.addr().to_string(radix=16)}\")\n}\n\n")
+    mbt.write_string("pub impl Show for \{rec.name} with output(self, logger) {\n  logger.write_string(\"\{rec.name}@0x\\{self.0.addr().to_string(radix=16)}\")\n}\n\n")
     mbt.write_string("///|\n")
     mbt.write_string("pub extend \{rec.name} with Show::{output, to_string}\n\n")
     mbt.write_string("///|\n")
@@ -3243,7 +3243,7 @@ pub fn emit_package_sources(
       write_doc1(mbt, "The runtime GType of `\{rec.name}`.")
       mbt.write_string("pub fn \{rec.name}::static_gtype() -> @LinuxRuntime.GType {\n  @LinuxRuntime.GType::from_raw(c_\{rec.name}_get_type())\n}\n\n")
       mbt.write_string("///|\n")
-      mbt.write_string("pub impl @LinuxRuntime.BoxedClass for \{rec.name} with from_boxed(h) {\n  { handle: h }\n}\n\n")
+      mbt.write_string("pub impl @LinuxRuntime.BoxedClass for \{rec.name} with from_boxed(h) {\n  \{rec.name}(h)\n}\n\n")
       mbt.write_string("///|\n")
       mbt.write_string("pub impl @LinuxRuntime.BoxedClass for \{rec.name} with static_gtype() {\n  @LinuxRuntime.GType::from_raw(c_\{rec.name}_get_type())\n}\n\n")
     }
@@ -3265,7 +3265,7 @@ pub fn emit_package_sources(
         let atr = "\{qual_pkg(pkg, apkg)}Is\{aname}"
         let aconv = trait_conv_name(apkg, aname)
         mbt.write_string("///|\n")
-        mbt.write_string("pub impl \{atr} for \{rec.name} with \{aconv}(self) {\n  \{qual_pkg(pkg, apkg)}\{aname}::from_boxed(self.handle)\n}\n\n")
+        mbt.write_string("pub impl \{atr} for \{rec.name} with \{aconv}(self) {\n  \{qual_pkg(pkg, apkg)}\{aname}::from_boxed(self.0)\n}\n\n")
         mbt.write_string("///|\n")
         mbt.write_string("pub extend \{rec.name} with \{atr}::{\{aconv}}\n\n")
       }
@@ -3367,7 +3367,7 @@ pub fn emit_package_sources(
         mbt.write_string("extern \"C\" fn c_\{rec.name}_new_fields(\{comma(ext_params)}) -> @LinuxRuntime.BoxedHandle = \"\{c_new_sym}\"\n\n")
         write_doc1(mbt, "A new `\{c_rec_ty}` from its fields (copied into a boxed value).")
         mbt.write_string("pub fn \{rec.name}::new(\{comma(sig_params)}) -> \{rec.name} {\n")
-        mbt.write_string("  { handle: c_\{rec.name}_new_fields(\{comma(call_args)}) }\n}\n\n")
+        mbt.write_string("  \{rec.name}(c_\{rec.name}_new_fields(\{comma(call_args)}))\n}\n\n")
         has_new_ctor = true
       }
 
@@ -3383,7 +3383,7 @@ pub fn emit_package_sources(
         mbt.write_string("extern \"C\" fn c_\{rec.name}_get_\{fld.name}(h : @LinuxRuntime.BoxedHandle) -> \{ft_m} = \"\{c_get}\"\n\n")
         write_doc1(mbt, "The `\{fld.name}` field of `\{c_rec_ty}`.")
         mbt.write_string("pub fn \{rec.name}::\{fld.name}(self : \{rec.name}) -> \{ft_m} {\n")
-        mbt.write_string("  let v = c_\{rec.name}_get_\{fld.name}(self.handle)\n  @LinuxRuntime.keep_alive_boxed(self.handle)\n  v\n}\n\n")
+        mbt.write_string("  let v = c_\{rec.name}_get_\{fld.name}(self.0)\n  @LinuxRuntime.keep_alive_boxed(self.0)\n  v\n}\n\n")
         if fld.writable {
           let c_set = "mbt_\{pkg.to_lower()}_\{to_snake_case(rec.name)}_set_\{fld.name}"
           c_body.write_string("MOONBIT_FFI_EXPORT void \{c_set}(void *h, \{ft_c} val) {\n")
@@ -3394,7 +3394,7 @@ pub fn emit_package_sources(
           mbt.write_string("extern \"C\" fn c_\{rec.name}_set_\{fld.name}(h : @LinuxRuntime.BoxedHandle, val : \{ft_m}) -> Unit = \"\{c_set}\"\n\n")
           write_doc1(mbt, "Set the `\{fld.name}` field of `\{c_rec_ty}`.")
           mbt.write_string("pub fn \{rec.name}::set_\{fld.name}(self : \{rec.name}, val : \{ft_m}) -> Unit {\n")
-          mbt.write_string("  c_\{rec.name}_set_\{fld.name}(self.handle, val)\n  @LinuxRuntime.keep_alive_boxed(self.handle)\n}\n\n")
+          mbt.write_string("  c_\{rec.name}_set_\{fld.name}(self.0, val)\n  @LinuxRuntime.keep_alive_boxed(self.0)\n}\n\n")
         }
       }
     }
@@ -3425,7 +3425,7 @@ pub fn emit_package_sources(
       mbt.write_string("extern \"C\" fn c_\{rec.name}_new_zero() -> @LinuxRuntime.BoxedHandle = \"\{c_zero_sym}\"\n\n")
       write_doc1(mbt, "Allocate a zero-initialized `\{rec.c_type}`.")
       mbt.write_string("pub fn \{rec.name}::new() -> \{rec.name} {\n")
-      mbt.write_string("  { handle: c_\{rec.name}_new_zero() }\n}\n\n")
+      mbt.write_string("  \{rec.name}(c_\{rec.name}_new_zero())\n}\n\n")
     }
 
     let boxed_self = TBoxed(pkg, rec.name, rec.get_type_fn, rec.copy_fn, rec.free_fn)
@@ -3448,7 +3448,7 @@ pub fn emit_package_sources(
       docs_url_for(resolved.cfg, kind, cl.name, cl.c_type, mem, c_id)
     }
     write_doc_comment(mbt, cl.doc, docs_url, "")
-    mbt.write_string("pub struct \{cl.name} {\n  priv obj : @LinuxRuntime.GObjectHandle\n}\n\n")
+    mbt.write_string("pub struct \{cl.name}(@LinuxRuntime.GObjectHandle)\n\n")
 
     let has_get_type = !cl.get_type_fn.is_empty() && cl.get_type_fn != "intern"
     if has_get_type {
@@ -3575,12 +3575,51 @@ pub fn emit_package_sources(
     }
 
     // Core trait impls + pub extend (collision-free across ancestor/interface hierarchy)
+    let mut has_tap = false
+    for m in cl.methods {
+      if m.mbt_name == "tap" { has_tap = true }
+    }
+    for am in cl.async_methods {
+      if am.mbt_name == "tap" { has_tap = true }
+    }
+    for c in cl.constructors {
+      if c.mbt_name == "tap" { has_tap = true }
+    }
+    for f in cl.functions {
+      if f.mbt_name == "tap" { has_tap = true }
+    }
+    for s in cl.signals {
+      if s.mbt_name == "tap" { has_tap = true }
+    }
+    for anc in cl.ancestors {
+      match trait_methods.get("\{anc.0}.\{anc.1}") {
+        Some(names) =>
+          for mn in names {
+            if mn == "tap" { has_tap = true }
+          }
+        None => ()
+      }
+    }
+    for ifc in cl.interfaces {
+      match trait_methods.get("\{ifc.0}.\{ifc.1}") {
+        Some(names) =>
+          for mn in names {
+            if mn == "tap" { has_tap = true }
+          }
+        None => ()
+      }
+    }
     mbt.write_string("///|\n")
-    mbt.write_string("pub impl @LinuxRuntime.IsGObject for \{cl.name} with as_gobject(self) {\n  self.obj\n}\n\n")
+    mbt.write_string("pub impl @LinuxRuntime.IsGObject for \{cl.name} with as_gobject(self) {\n  self.0\n}\n\n")
     mbt.write_string("///|\n")
     mbt.write_string("pub extend \{cl.name} with @LinuxRuntime.IsGObject::{as_gobject, type_name, is_a, ref_count, is_floating, addr}\n\n")
+    if !has_tap {
+      mbt.write_string("///|\n")
+      mbt.write_string("/// Run `f(self)` for side effects and return `self` for fluent chaining.\n")
+      mbt.write_string("pub fn \{cl.name}::tap(self : \{cl.name}, f : (\{cl.name}) -> Unit raise?) -> \{cl.name} raise? {\n  f(self)\n  self\n}\n\n")
+    }
     mbt.write_string("///|\n")
-    mbt.write_string("pub impl @LinuxRuntime.GObjectClass for \{cl.name} with from_gobject(h) {\n  { obj: h }\n}\n\n")
+    mbt.write_string("pub impl @LinuxRuntime.GObjectClass for \{cl.name} with from_gobject(h) {\n  \{cl.name}(h)\n}\n\n")
     mbt.write_string("///|\n")
     if has_get_type {
       mbt.write_string("pub impl @LinuxRuntime.GObjectClass for \{cl.name} with static_gtype() {\n  @LinuxRuntime.GType::from_raw(c_\{cl.name}_get_type())\n}\n\n")
@@ -3595,15 +3634,15 @@ pub fn emit_package_sources(
       "pub fn[S : @LinuxRuntime.IsGObject] \{cl.name}::cast(obj : S) -> \{cl.name}? {\n  @LinuxRuntime.cast(obj)\n}\n\n",
     )
     mbt.write_string("///|\n")
-    mbt.write_string("pub impl Eq for \{cl.name} with equal(self, other) {\n  self.obj == other.obj\n}\n\n")
+    mbt.write_string("pub impl Eq for \{cl.name} with equal(self, other) {\n  self.0 == other.0\n}\n\n")
     mbt.write_string("///|\n")
     mbt.write_string("pub extend \{cl.name} with Eq::{equal, not_equal}\n\n")
     mbt.write_string("///|\n")
-    mbt.write_string("pub impl Hash for \{cl.name} with hash_combine(self, hasher) {\n  hasher.combine(self.obj)\n}\n\n")
+    mbt.write_string("pub impl Hash for \{cl.name} with hash_combine(self, hasher) {\n  hasher.combine(self.0)\n}\n\n")
     mbt.write_string("///|\n")
     mbt.write_string("pub extend \{cl.name} with Hash::{hash_combine, hash}\n\n")
     mbt.write_string("///|\n")
-    mbt.write_string("pub impl Show for \{cl.name} with output(self, logger) {\n  logger.write_string(self.obj.to_string())\n}\n\n")
+    mbt.write_string("pub impl Show for \{cl.name} with output(self, logger) {\n  logger.write_string(self.0.to_string())\n}\n\n")
     mbt.write_string("///|\n")
     mbt.write_string("pub extend \{cl.name} with Show::{output, to_string}\n\n")
     mbt.write_string("///|\n")
@@ -3615,6 +3654,9 @@ pub fn emit_package_sources(
     let promoted : Map[String, Bool] = Map([])
     for r in ["as_gobject", "from_gobject", "static_gtype", "cast", "type_name", "is_a", "ref_count", "is_floating", "addr", "equal", "not_equal", "hash_combine", "hash", "output", "to_string", "to_repr"] {
       promoted.set(r, true)
+    }
+    if !has_tap {
+      promoted.set("tap", true)
     }
     for c in cl.constructors {
       promoted.set(c.mbt_name, true)
@@ -3647,7 +3689,7 @@ pub fn emit_package_sources(
       let (apkg, aname) = anc
       let tr = "\{qual_pkg(pkg, apkg)}Is\{aname}"
       let aconv = trait_conv_name(apkg, aname)
-      let afrom = "\{qual_pkg(pkg, apkg)}\{aname}::from_gobject(self.obj)"
+      let afrom = "\{qual_pkg(pkg, apkg)}\{aname}::from_gobject(self.0)"
       mbt.write_string("///|\n")
       mbt.write_string("pub impl \{tr} for \{cl.name} with \{aconv}(self) {\n  \{afrom}\n}\n\n")
       let exts : Array[String] = []
@@ -3683,7 +3725,7 @@ pub fn emit_package_sources(
       let (ipkg, iname) = ifc
       let tr = "\{qual_pkg(pkg, ipkg)}Is\{iname}"
       let iconv = trait_conv_name(ipkg, iname)
-      let ifrom = "\{qual_pkg(pkg, ipkg)}\{iname}::from_gobject(self.obj)"
+      let ifrom = "\{qual_pkg(pkg, ipkg)}\{iname}::from_gobject(self.0)"
       mbt.write_string("///|\n")
       mbt.write_string("pub impl \{tr} for \{cl.name} with \{iconv}(self) {\n  \{ifrom}\n}\n\n")
       let exts : Array[String] = []
@@ -3780,7 +3822,15 @@ pub fn emit_moon_pkg(
     "\{mod_name}/LinuxRuntime",
   ]
   for imp in imports {
-    all_imps.push("\{mod_name}/\{imp}")
+    let full = "\{mod_name}/\{imp}"
+    if !all_imps.contains(full) {
+      all_imps.push(full)
+    }
+  }
+  for imp in cfg.extra_imports {
+    if !all_imps.contains(imp) {
+      all_imps.push(imp)
+    }
   }
   all_imps.sort()
   let buf = StringBuilder()
@@ -3795,8 +3845,12 @@ pub fn emit_moon_pkg(
   for s in cfg.extra_stubs {
     stubs.push("\"\{s}\"")
   }
+  buf.write_string("options(\n")
+  if cfg.allow_experimental_packages {
+    buf.write_string("  \"allow-experimental-packages\": true,\n")
+  }
   buf.write_string(
-    "options(\n  \"native-stub\": [ \{comma(stubs)} ],\n  \"link\": { \"native\": { \"stub-cc-flags\": \"-O2 -DNDEBUG -ffunction-sections -fdata-sections\" } },\n)\n",
+    "  \"native-stub\": [ \{comma(stubs)} ],\n  \"link\": { \"native\": { \"stub-cc-flags\": \"-O2 -DNDEBUG -ffunction-sections -fdata-sections\" } },\n)\n",
   )
   buf.to_string()
 }

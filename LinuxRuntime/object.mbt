@@ -312,6 +312,16 @@ pub extend GObjectHandle with IsGObject::{
 }
 
 ///|
+/// Run `f(self)` for side effects and return `self` for fluent chaining.
+pub fn GObjectHandle::tap(
+  self : GObjectHandle,
+  f : (GObjectHandle) -> Unit raise?,
+) -> GObjectHandle raise? {
+  f(self)
+  self
+}
+
+///|
 pub impl Eq for GObjectHandle with equal(self, other) {
   linux_gobject_addr_ffi(self) == linux_gobject_addr_ffi(other)
 }

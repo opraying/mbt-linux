@@ -5,6 +5,8 @@ max_version = "2.80"
 docs_base = "https://docs.gtk.org/gio/"
 required-crates = ["GLib", "GObject"]
 extra_stubs = ["gio_async.c"]
+extra_imports = ["moonbitlang/core/async/io"]
+allow_experimental_packages = true
 
 [skiplist]
 # Exported by dynamically loaded GIO extension modules, not libgio-2.0.so.0.

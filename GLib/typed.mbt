@@ -20,6 +20,39 @@ pub fn GBytes::to_bytes(self : GBytes) -> Bytes {
 }
 
 ///|
+fn clamp_gbytes_offset(offset : Int, len : UInt64) -> UInt64 {
+  if offset <= 0 {
+    0UL
+  } else {
+    let u = offset.to_uint64()
+    if u > len {
+      len
+    } else {
+      u
+    }
+  }
+}
+
+///|
+/// Return a zero-copy sub-`GBytes` view clamped to `[start, end)`
+/// (`gbytes[start:end]`).
+#alias("_[_:_]")
+pub fn GBytes::clamped_view(
+  self : GBytes,
+  start? : Int = 0,
+  end? : Int,
+) -> GBytes {
+  let len = self.size()
+  let lo = clamp_gbytes_offset(start, len)
+  let hi = match end {
+    None => len
+    Some(e) => clamp_gbytes_offset(e, len)
+  }
+  let hi = if hi > lo { hi } else { lo }
+  self.new_from_bytes(lo, hi - lo)
+}
+
+///|
 /// Create a `GVariant` holding a string.
 pub fn Variant::from_string(s : String) -> Variant {
   Variant::new_string(s)
@@ -227,8 +260,7 @@ pub impl ToVariant for Array[String] with to_variant(self) {
 
 ///|
 pub impl ToVariant for BytesView with to_variant(self) {
-  let gbytes = GBytes::from_bytes_view(self)
-  Variant::new_from_bytes(VariantType::new("ay"), gbytes.to_bytes(), true)
+  Variant::new_from_bytes(VariantType::new("ay"), self.to_owned(), true)
 }
 
 ///|
@@ -351,14 +383,25 @@ pub fn Variant::tuple_of(items : ArrayView[&ToVariant]) -> Variant {
 }
 
 ///|
-/// Trait for MoonBit byte/string sources convertible into `GLib.GBytes`.
+/// Trait for MoonBit byte/string sources convertible into `GLib.GBytes` or `Bytes`.
 pub(open) trait ToBytes {
   to_gbytes(Self) -> GBytes
+  to_bytes(Self) -> Bytes = _
+}
+
+///|
+impl ToBytes with to_bytes(self) {
+  self.to_gbytes().to_bytes()
 }
 
 ///|
 pub impl ToBytes for GBytes with to_gbytes(self) {
   self
+}
+
+///|
+pub impl ToBytes for GBytes with to_bytes(self) {
+  GBytes::to_bytes(self)
 }
 
 ///|
@@ -370,8 +413,28 @@ pub impl ToBytes for Bytes with to_gbytes(self) {
 }
 
 ///|
+pub impl ToBytes for Bytes with to_bytes(self) {
+  self
+}
+
+///|
 pub impl ToBytes for String with to_gbytes(self) {
   GBytes::from_bytes(@LinuxRuntime.utf8_bytes(self))
+}
+
+///|
+pub impl ToBytes for String with to_bytes(self) {
+  @LinuxRuntime.utf8_bytes(self)
+}
+
+///|
+pub impl ToBytes for BytesView with to_gbytes(self) {
+  GBytes::from_bytes_view(self)
+}
+
+///|
+pub impl ToBytes for BytesView with to_bytes(self) {
+  self.to_owned()
 }
 
 ///|

@@ -423,3 +423,135 @@ pub fn Settings::bind_prop(
   }
   self.bind(key, target, property, flags~)
 }
+
+///|
+/// `@io.BinaryReader` bridge over a `Gio.InputStream`.
+pub struct GioStreamReader {
+  priv stream : InputStream
+  priv ctrl : @io.BinaryReaderController
+}
+
+///|
+/// Wrap any `Gio.IsInputStream` implementor as an `@io.BinaryReader`.
+pub fn[S : IsInputStream] GioStreamReader::new(stream : S) -> GioStreamReader {
+  { stream: stream.as_gio_input_stream(), ctrl: @io.BinaryReaderController() }
+}
+
+///|
+/// Borrow the underlying `Gio.InputStream`.
+pub fn GioStreamReader::stream(self : GioStreamReader) -> InputStream {
+  self.stream
+}
+
+///|
+pub impl @io.BinaryReader for GioStreamReader
+
+///|
+impl @io.BinaryReaderImpl for GioStreamReader with name(_self) {
+  "@Gio.GioStreamReader"
+}
+
+///|
+impl @io.BinaryReaderImpl for GioStreamReader with get_controller(self) {
+  self.ctrl
+}
+
+///|
+impl @io.BinaryReaderImpl for GioStreamReader with raw_read_impl(
+  self,
+  buf,
+  offset~,
+  max_len~,
+) {
+  if max_len <= 0 {
+    return 0
+  }
+  let chunk = self.stream.read_bytes_async(max_len.to_uint64())
+  let n = chunk.length()
+  if n > 0 {
+    buf.blit_from_bytes(offset, chunk, 0, n)
+  }
+  n
+}
+
+///|
+pub extend GioStreamReader with @io.BinaryReader::{
+  read_into,
+  read,
+  read_at_least,
+  peek,
+  peek_at_least,
+  read_exactly,
+  drop_exactly,
+  peek_exactly,
+  read_all,
+  drop_all,
+  read_until,
+  peek_until,
+}
+
+///|
+/// `@io.BinaryWriter` bridge over a `Gio.OutputStream`.
+pub struct GioStreamWriter {
+  priv stream : OutputStream
+  priv ctrl : @io.BinaryWriterController
+}
+
+///|
+/// Wrap any `Gio.IsOutputStream` implementor as an `@io.BinaryWriter`.
+pub fn[S : IsOutputStream] GioStreamWriter::new(stream : S) -> GioStreamWriter {
+  {
+    stream: stream.as_gio_output_stream(),
+    ctrl: @io.BinaryWriterController(),
+  }
+}
+
+///|
+/// Borrow the underlying `Gio.OutputStream`.
+pub fn GioStreamWriter::stream(self : GioStreamWriter) -> OutputStream {
+  self.stream
+}
+
+///|
+pub impl @io.BinaryWriter for GioStreamWriter
+
+///|
+impl @io.BinaryWriterImpl for GioStreamWriter with name(_self) {
+  "@Gio.GioStreamWriter"
+}
+
+///|
+impl @io.BinaryWriterImpl for GioStreamWriter with get_controller(self) {
+  self.ctrl
+}
+
+///|
+impl @io.BinaryWriterImpl for GioStreamWriter with raw_write_impl(
+  self,
+  buf,
+  offset~,
+  len~,
+) {
+  if len <= 0 {
+    return 0
+  }
+  let slice = if offset == 0 && len == buf.length() {
+    buf
+  } else {
+    buf[offset:offset + len].to_owned()
+  }
+  let written = self.stream.write_bytes_async(slice)
+  written.to_int()
+}
+
+///|
+impl @io.BinaryWriterImpl for GioStreamWriter with flush_partial_data(self) {
+  ignore(self.stream.flush_async())
+}
+
+///|
+pub extend GioStreamWriter with @io.BinaryWriter::{
+  write,
+  write_reader,
+  flush_partial_data,
+}
