@@ -1,6 +1,7 @@
 gir = "metadata/gir/WebKit-6.0.gir"
 pkg_config = ["webkitgtk-6.0"]
 soname = "libwebkitgtk-6.0.so.4"
+lazy_dlopen = "libwebkitgtk-6.0.so.4"
 max_version = "2.52"
 docs_base = "https://webkitgtk.org/reference/webkitgtk/latest/"
 required-crates = ["GLib", "GObject", "Gio", "Cairo", "Gdk", "Gsk", "Gtk", "Soup", "JavaScriptCore"]

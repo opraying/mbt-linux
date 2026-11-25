@@ -262,7 +262,7 @@ function collectStubSymbols(root, linkDocs) {
 
   const pkgDirs = [["LinuxRuntime", "libglib-2.0.so.0"]];
   for (const [pkg, doc] of linkDocs) {
-    if (doc.soname) {
+    if (doc.soname && !doc.lazy_soname) {
       if (!bySoname.has(doc.soname)) bySoname.set(doc.soname, new Set());
       pkgDirs.push([pkg, doc.soname]);
     }
@@ -434,7 +434,7 @@ async function runCrossMode(root, mod, effTarget, linkDocs) {
 
   for (const [pkg, doc] of linkDocs) {
     const soname = doc.soname;
-    if (!soname) continue;
+    if (!soname || doc.lazy_soname) continue;
     const libs = [`-l:${soname}`];
     if (pkg === "Cairo") libs.push("-l:libcairo-gobject.so.2");
     configs.push({
@@ -533,6 +533,8 @@ async function main() {
     const modules = doc.pkg_config || [];
     if (modules.length > 0) {
       add(pkg, modules);
+    } else if (doc.lazy_soname && process.platform.startsWith("linux")) {
+      configs.push({ package: `${mod}/${pkg}`, link_flags: "-ldl -lpthread" });
     }
   }
 

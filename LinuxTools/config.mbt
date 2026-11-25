@@ -13,6 +13,7 @@ pub struct TranslationConfig {
   mut gir : String
   mut stem : String
   mut soname : String
+  mut lazy_dlopen : String
   mut docs_base : String
   mut docs_style : String
   mut max_version : String
@@ -37,6 +38,7 @@ pub fn empty_config(pkg : String) -> TranslationConfig {
     gir: "",
     stem: "",
     soname: "",
+    lazy_dlopen: "",
     docs_base: "",
     docs_style: "",
     max_version: "",
@@ -161,6 +163,8 @@ pub fn parse_config(pkg : String, text : String) -> Result[TranslationConfig, St
             cfg.stem = unquote(val)
           } else if key == "soname" {
             cfg.soname = unquote(val)
+          } else if key == "lazy_dlopen" {
+            cfg.lazy_dlopen = unquote(val)
           } else if key == "docs_base" {
             cfg.docs_base = unquote(val)
           } else if key == "docs_style" {

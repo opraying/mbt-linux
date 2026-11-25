@@ -1,5 +1,20 @@
 ///|
+test "webkit: is_available() checks lazy dlopen without crashing" {
+  let avail = @WebKit.is_available()
+  if !avail {
+    assert_eq(@WebKit.get_major_version(), 0U)
+    assert_eq(@WebKit.WebView::static_gtype(), @LinuxRuntime.GType::invalid())
+  } else {
+    assert_true(@WebKit.get_major_version() >= 2U)
+    assert_true(@WebKit.WebView::static_gtype() != @LinuxRuntime.GType::invalid())
+  }
+}
+
+///|
 test "webkit: version, Settings, WebView::new & load_html, 0 closure leaks" {
+  if !@WebKit.is_available() {
+    return
+  }
   assert_true(@Gtk.init_check())
   assert_true(@WebKit.get_major_version() >= 2U)
   let before_cls = @LinuxRuntime.live_closures()
@@ -25,6 +40,9 @@ test "webkit: version, Settings, WebView::new & load_html, 0 closure leaks" {
 
 ///|
 test "webkit: LNX-09 WebView::new_with_properties construct-only settings" {
+  if !@WebKit.is_available() {
+    return
+  }
   assert_true(@Gtk.init_check())
   let settings = @WebKit.Settings::new()
   settings.set_enable_javascript(false)
@@ -36,6 +54,9 @@ test "webkit: LNX-09 WebView::new_with_properties construct-only settings" {
 
 ///|
 test "webkit: LNX-11 UserContentManager::on_script_message + WebView::evaluate_js_async" {
+  if !@WebKit.is_available() {
+    return
+  }
   assert_true(@Gtk.init_check())
   let before_cls = @LinuxRuntime.live_closures()
 

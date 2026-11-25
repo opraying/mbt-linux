@@ -30,6 +30,21 @@ test "config: parse translation-config.toml" {
   assert_eq(cfg.pkg_config, ["gtk4"])
   assert_eq(cfg.required_crates, ["GLib", "GObject", "Gio"])
   assert_true(cfg.skiplist.contains("Widget::dispose"))
-  assert_eq(cfg.renames.get("init"), Some("gtk_init_raw"))
+  assert_true(cfg.renames.get("init") == Some("gtk_init_raw"))
   assert_true(cfg.nogil.contains("get_major_version"))
+}
+
+///|
+test "config: parse lazy_dlopen" {
+  let src =
+    #|gir = "metadata/gir/WebKit-6.0.gir"
+    #|pkg_config = ["webkitgtk-6.0"]
+    #|soname = "libwebkitgtk-6.0.so.4"
+    #|lazy_dlopen = "libwebkitgtk-6.0.so.4"
+  let cfg = match parse_config("WebKit", src) {
+    Ok(c) => c
+    Err(e) => abort(e)
+  }
+  assert_eq(cfg.soname, "libwebkitgtk-6.0.so.4")
+  assert_eq(cfg.lazy_dlopen, "libwebkitgtk-6.0.so.4")
 }

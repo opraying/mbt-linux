@@ -2,6 +2,15 @@
 /// Hand-written idiomatic helpers for `WebKit` (never overwritten by `LinuxTools`).
 
 ///|
+extern "C" fn c_webkit_is_available() -> Bool = "mbt_webkit_is_available"
+
+///|
+/// Return `true` if `libwebkitgtk-6.0.so.4` can be loaded at runtime via `dlopen`.
+pub fn is_available() -> Bool {
+  c_webkit_is_available()
+}
+
+///|
 /// Construct a `WebKit.WebView` with construct-only properties such as
 /// `"web-context"`, `"network-session"`, `"settings"`, or `"user-content-manager"`.
 pub fn WebView::new_with_properties(

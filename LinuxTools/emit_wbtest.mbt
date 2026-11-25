@@ -638,3 +638,72 @@ test "emit: finish_extra_nulls emits NULL slots and trailing TBitfield becomes o
     mbt_src.contains("  only_bits(Self, @Gio.ApplicationFlags) -> Unit = _"),
   )
 }
+
+///|
+test "emit: lazy_dlopen emits empty pkg_config link.json and thread-safe dlsym C stubs" {
+  let cfg = empty_config("WebKit")
+  cfg.gir = "metadata/gir/WebKit-6.0.gir"
+  cfg.pkg_config.push("webkitgtk-6.0")
+  cfg.soname = "libwebkitgtk-6.0.so.4"
+  cfg.lazy_dlopen = "libwebkitgtk-6.0.so.4"
+  let resolved : ResolvedPackage = {
+    cfg,
+    ns_name: "WebKit",
+    imports: ["GObject"],
+    classes: [
+      {
+        pkg: "WebKit",
+        name: "WebView",
+        c_type: "WebKitWebView",
+        get_type_fn: "webkit_web_view_get_type",
+        is_interface: false,
+        is_abstract: false,
+        doc: "",
+        ancestors: [("GObject", "Object")],
+        interfaces: [],
+        constructors: [
+          {
+            ..test_callable("constructor", "new", "webkit_web_view_new", []),
+            raw_ret_ty: TGObject("WebKit", "WebView"),
+            ret_ty: TGObject("WebKit", "WebView"),
+            ret_c_type: "GtkWidget*",
+          },
+        ],
+        methods: [],
+        async_methods: [],
+        functions: [],
+        signals: [],
+        skips: [],
+      },
+    ],
+    records: [],
+    enums: [],
+    constants: [],
+    functions: [
+      {
+        ..test_callable("function", "get_major_version", "webkit_get_major_version", []),
+        raw_ret_ty: TU32,
+        ret_ty: TU32,
+        ret_c_type: "guint",
+      },
+    ],
+    skips: [],
+  }
+  let tmap = collect_trait_methods(resolved)
+  tmap.set("GObject.Object", ["as_gobject_object"])
+  let (c_src, _) = emit_package_sources(resolved, tmap)
+  assert_true(c_src.contains("#include <dlfcn.h>"))
+  assert_true(c_src.contains("#include <pthread.h>"))
+  assert_true(c_src.contains("dlopen(\"libwebkitgtk-6.0.so.4\", RTLD_LAZY | RTLD_LOCAL)"))
+  assert_true(c_src.contains("pthread_once(&mbt_dl_once, mbt_dl_init)"))
+  assert_true(c_src.contains("MOONBIT_FFI_EXPORT int32_t mbt_webkit_is_available(void)"))
+  assert_true(c_src.contains("dlsym(mbt_dl_handle, \"webkit_web_view_new\")"))
+  assert_true(c_src.contains("dlsym(mbt_dl_handle, \"webkit_get_major_version\")"))
+  assert_true(c_src.contains("dlsym(mbt_dl_handle, \"webkit_web_view_get_type\")"))
+  assert_true(!c_src.contains("void * webkit_web_view_new(void);"))
+  assert_true(!c_src.contains("unsigned webkit_get_major_version(void);"))
+  let link_json = emit_link_json(cfg)
+  assert_true(link_json.contains("\"pkg_config\": []"))
+  assert_true(link_json.contains("\"lazy_soname\": \"libwebkitgtk-6.0.so.4\""))
+  assert_true(!link_json.contains("\"soname\":"))
+}

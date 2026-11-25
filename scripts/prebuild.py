@@ -212,7 +212,7 @@ def collect_stub_symbols(root, link_docs):
     pkg_dirs = [("LinuxRuntime", "libglib-2.0.so.0")]
     for pkg, doc in link_docs:
         soname = doc.get("soname")
-        if soname:
+        if soname and not doc.get("lazy_soname"):
             by_soname.setdefault(soname, set())
             pkg_dirs.append((pkg, soname))
 
@@ -356,7 +356,7 @@ def run_cross_mode(root, mod, eff_target, link_docs):
 
     for pkg, doc in link_docs:
         soname = doc.get("soname")
-        if not soname:
+        if not soname or doc.get("lazy_soname"):
             continue
         libs = ["-l:%s" % soname]
         if pkg == "Cairo":
@@ -450,6 +450,8 @@ def main():
         modules = doc.get("pkg_config") or []
         if modules:
             add(pkg, modules)
+        elif doc.get("lazy_soname") and sys.platform.startswith("linux"):
+            configs.append({"package": "%s/%s" % (mod, pkg), "link_flags": "-ldl -lpthread"})
 
     emit({
         "vars": {"LINUX_HOST": sys.platform, "LINUX_TARGET": eff_target},
