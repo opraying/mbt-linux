@@ -8,11 +8,11 @@
 /// POSIX syscall failure with OS `errno` and `strerror(errno)` message.
 #derive(Eq, Debug)
 pub suberror PosixError {
-  PosixError(errno~ : Int, message~ : String)
+  PosixError(errno~ : Int32, message~ : String)
 }
 
 ///|
-pub impl Show for PosixError with output(self, logger) {
+pub impl Show for PosixError with fn output(self, logger) {
   match self {
     PosixError(errno~, message~) =>
       logger.write_string("PosixError(\{errno}): \{message}")
@@ -32,10 +32,10 @@ priv type FdBox
 priv type DirBox
 
 ///|
-extern "C" fn c_last_errno() -> Int = "mbt_posix_last_errno"
+extern "C" fn c_last_errno() -> Int32 = "mbt_posix_last_errno"
 
 ///|
-extern "C" fn c_strerror(err : Int) -> String = "mbt_posix_strerror"
+extern "C" fn c_strerror(err : Int32) -> String = "mbt_posix_strerror"
 
 ///|
 #borrow(obj)
@@ -59,7 +59,7 @@ extern "C" fn c_keep_alive_fixed_bytes(buf : FixedArray[Byte]) -> Unit = "mbt_po
 
 ///|
 #borrow(box)
-extern "C" fn c_fd_get(box : FdBox) -> Int = "mbt_posix_fd_get"
+extern "C" fn c_fd_get(box : FdBox) -> Int32 = "mbt_posix_fd_get"
 
 ///|
 #borrow(box)
@@ -74,25 +74,25 @@ extern "C" fn c_read_file_bytes(path : String) -> Bytes = "mbt_posix_read_file_b
 extern "C" fn c_write_file_bytes(
   path : String,
   data : Bytes,
-  off : Int,
-  len : Int,
-) -> Int = "mbt_posix_write_file_bytes"
+  off : Int32,
+  len : Int32,
+) -> Int32 = "mbt_posix_write_file_bytes"
 
 ///|
 #borrow(path)
-extern "C" fn c_file_exists(path : String) -> Int = "mbt_posix_file_exists"
+extern "C" fn c_file_exists(path : String) -> Int32 = "mbt_posix_file_exists"
 
 ///|
 #borrow(path)
-extern "C" fn c_is_dir(path : String) -> Int = "mbt_posix_is_dir"
+extern "C" fn c_is_dir(path : String) -> Int32 = "mbt_posix_is_dir"
 
 ///|
 #borrow(path)
-extern "C" fn c_mkdir_p(path : String) -> Int = "mbt_posix_mkdir_p"
+extern "C" fn c_mkdir_p(path : String) -> Int32 = "mbt_posix_mkdir_p"
 
 ///|
 #borrow(path)
-extern "C" fn c_remove_file(path : String) -> Int = "mbt_posix_remove_file"
+extern "C" fn c_remove_file(path : String) -> Int32 = "mbt_posix_remove_file"
 
 ///|
 #borrow(path)
@@ -100,7 +100,7 @@ extern "C" fn c_dir_open(path : String) -> DirBox = "mbt_posix_dir_open"
 
 ///|
 #borrow(box)
-extern "C" fn c_dir_is_open(box : DirBox) -> Int = "mbt_posix_dir_is_open"
+extern "C" fn c_dir_is_open(box : DirBox) -> Int32 = "mbt_posix_dir_is_open"
 
 ///|
 #borrow(box)
@@ -112,7 +112,7 @@ extern "C" fn c_dir_close(box : DirBox) -> Unit = "mbt_posix_dir_close"
 
 ///|
 #borrow(host)
-extern "C" fn c_socket_connect_ipv4(host : String, port : Int) -> FdBox = "mbt_posix_socket_connect_ipv4"
+extern "C" fn c_socket_connect_ipv4(host : String, port : Int32) -> FdBox = "mbt_posix_socket_connect_ipv4"
 
 ///|
 #borrow(path)
@@ -123,18 +123,18 @@ extern "C" fn c_socket_connect_unix(path : String) -> FdBox = "mbt_posix_socket_
 extern "C" fn c_fd_read(
   box : FdBox,
   buf : FixedArray[Byte],
-  off : Int,
-  len : Int,
-) -> Int = "mbt_posix_fd_read"
+  off : Int32,
+  len : Int32,
+) -> Int32 = "mbt_posix_fd_read"
 
 ///|
 #borrow(box, data)
 extern "C" fn c_socket_write_all(
   box : FdBox,
   data : Bytes,
-  off : Int,
-  len : Int,
-) -> Int = "mbt_posix_socket_write_all"
+  off : Int32,
+  len : Int32,
+) -> Int32 = "mbt_posix_socket_write_all"
 
 ///|
 extern "C" fn c_pty_open() -> FdBox = "mbt_posix_pty_open"
@@ -148,16 +148,20 @@ extern "C" fn c_pty_pts_name(box : FdBox) -> String = "mbt_posix_pty_pts_name"
 extern "C" fn c_pty_write(
   box : FdBox,
   data : Bytes,
-  off : Int,
-  len : Int,
-) -> Int = "mbt_posix_pty_write"
+  off : Int32,
+  len : Int32,
+) -> Int32 = "mbt_posix_pty_write"
 
 ///|
 #borrow(box)
-extern "C" fn c_pty_set_winsize(box : FdBox, cols : Int, rows : Int) -> Int = "mbt_posix_pty_set_winsize"
+extern "C" fn c_pty_set_winsize(
+  box : FdBox,
+  cols : Int32,
+  rows : Int32,
+) -> Int32 = "mbt_posix_pty_set_winsize"
 
 ///|
-fn raise_errno(err : Int) -> Unit raise PosixError {
+fn raise_errno(err : Int32) -> Unit raise PosixError {
   raise PosixError(errno=err, message=c_strerror(err))
 }
 
@@ -180,7 +184,10 @@ pub fn read_file_bytes(path : String) -> Bytes raise PosixError {
 
 ///|
 /// Write `data` (or slice) atomically/sequentially to `path`, creating or truncating it (`0644`).
-pub fn write_file_bytes(path : String, data : BytesView) -> Unit raise PosixError {
+pub fn write_file_bytes(
+  path : String,
+  data : BytesView,
+) -> Unit raise PosixError {
   let raw = data.data()
   defer c_keep_alive_string(path)
   defer c_keep_alive_bytes(raw)
@@ -258,7 +265,7 @@ pub struct SocketFd {
 /// Open a blocking TCP IPv4 connection to `host:port`.
 pub fn SocketFd::connect_ipv4(
   host : String,
-  port : Int,
+  port : Int32,
 ) -> SocketFd raise PosixError {
   defer c_keep_alive_string(host)
   let box = c_socket_connect_ipv4(host, port)
@@ -283,7 +290,7 @@ pub fn SocketFd::connect_unix(path : String) -> SocketFd raise PosixError {
 
 ///|
 /// Return the underlying OS file descriptor, or `-1` if closed.
-pub fn SocketFd::fd(self : SocketFd) -> Int {
+pub fn SocketFd::fd(self : SocketFd) -> Int32 {
   defer c_keep_alive_fd(self.box)
   c_fd_get(self.box)
 }
@@ -293,9 +300,9 @@ pub fn SocketFd::fd(self : SocketFd) -> Int {
 pub fn SocketFd::read_some(
   self : SocketFd,
   buf : FixedArray[Byte],
-  offset? : Int = 0,
-  max_len? : Int,
-) -> Int raise PosixError {
+  offset~ : Int32 = 0,
+  max_len? : Int32,
+) -> Int32 raise PosixError {
   let eff_len = match max_len {
     Some(n) => n
     None => buf.length() - offset
@@ -339,7 +346,12 @@ pub fn SocketFd::write_all(
   let raw = data.data()
   defer c_keep_alive_fd(self.box)
   defer c_keep_alive_bytes(raw)
-  let err = c_socket_write_all(self.box, raw, data.start_offset(), data.length())
+  let err = c_socket_write_all(
+    self.box,
+    raw,
+    data.start_offset(),
+    data.length(),
+  )
   if err != 0 {
     raise_errno(err)
   }
@@ -356,7 +368,7 @@ pub fn SocketFd::close(self : SocketFd) -> Unit {
 /// Connect to IPv4 `host:port`, pass the socket to `f`, and close it via `defer`.
 pub fn[R] SocketFd::with_ipv4(
   host : String,
-  port : Int,
+  port : Int32,
   f : (SocketFd) -> R raise?,
 ) -> R raise {
   let sock = SocketFd::connect_ipv4(host, port)
@@ -394,7 +406,7 @@ pub fn PtyMaster::open() -> PtyMaster raise PosixError {
 
 ///|
 /// Return the master file descriptor, or `-1` if closed.
-pub fn PtyMaster::fd(self : PtyMaster) -> Int {
+pub fn PtyMaster::fd(self : PtyMaster) -> Int32 {
   defer c_keep_alive_fd(self.box)
   c_fd_get(self.box)
 }
@@ -411,7 +423,7 @@ pub fn PtyMaster::pts_name(self : PtyMaster) -> String {
 pub fn PtyMaster::read(
   self : PtyMaster,
   buf : FixedArray[Byte],
-) -> Int raise PosixError {
+) -> Int32 raise PosixError {
   defer c_keep_alive_fd(self.box)
   defer c_keep_alive_fixed_bytes(buf)
   let n = c_fd_read(self.box, buf, 0, buf.length())
@@ -427,7 +439,7 @@ pub fn PtyMaster::read(
 pub fn PtyMaster::write(
   self : PtyMaster,
   data : BytesView,
-) -> Int raise PosixError {
+) -> Int32 raise PosixError {
   let raw = data.data()
   defer c_keep_alive_fd(self.box)
   defer c_keep_alive_bytes(raw)
@@ -443,8 +455,8 @@ pub fn PtyMaster::write(
 /// Set the terminal window size (`TIOCSWINSZ`) on the PTY.
 pub fn PtyMaster::set_winsize(
   self : PtyMaster,
-  cols~ : Int,
-  rows~ : Int,
+  cols~ : Int32,
+  rows~ : Int32,
 ) -> Unit raise PosixError {
   defer c_keep_alive_fd(self.box)
   let err = c_pty_set_winsize(self.box, cols, rows)

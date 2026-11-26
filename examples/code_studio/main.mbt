@@ -72,8 +72,8 @@ fn main {
   ignore(@Notify.init_("mbt-code-studio"))
   let notify_ok = @Notify.is_initted()
 
-  let dark_mode : Ref[Bool] = { val: initial_dark }
-  let smoke_ok : Ref[Bool] = { val: false }
+  let dark_mode : Ref[Bool] = { val: initial_dark, }
+  let smoke_ok : Ref[Bool] = { val: false, }
 
   @Adw.run_app_async("org.opraying.linux.code_studio", fn(a, scope) {
     @GtkSource.init_()
@@ -86,13 +86,16 @@ fn main {
     let toolbar_view = @Adw.ToolbarView::new()
     let header = @Adw.HeaderBar::new()
     let title = @Adw.WindowTitle::new(
-      "MoonBit Code Studio",
-      "Wave 3A • GtkSource 5 • Rsvg 2.58 • Soup • Secret • Notify",
+      "MoonBit Code Studio", "Wave 3A • GtkSource 5 • Rsvg 2.58 • Soup • Secret • Notify",
     )
     header.set_title_widget(title)
 
     let badge = @Gtk.Label::new(
-      if initial_dark { "Adwaita-dark" } else { "Adwaita" },
+      if initial_dark {
+        "Adwaita-dark"
+      } else {
+        "Adwaita"
+      },
     )
     badge.set_css_classes(["caption", "dim-label"])
     header.pack_end(badge)
@@ -115,15 +118,17 @@ fn main {
     logo_area.set_margin_top(10)
     logo_area.set_margin_bottom(10)
     logo_area.set_margin_start(14)
-    logo_area.set_draw_func(Some(fn(_da, cr : @Cairo.Context, _w, _h) {
-      try {
-        let svg = build_logo_svg(dark_mode.val)
-        let h = @Rsvg.Handle::new_from_data(@LinuxRuntime.utf8_bytes(svg))
-        ignore(h.render_cairo(cr))
-      } catch {
-        e => println("rsvg draw error: \{e}")
-      }
-    }))
+    logo_area.set_draw_func(
+      Some(fn(_da, cr : @Cairo.Context, _w, _h) {
+        try {
+          let svg = build_logo_svg(dark_mode.val)
+          let h = @Rsvg.Handle::new_from_data(@LinuxRuntime.utf8_bytes(svg))
+          ignore(h.render_cairo(cr))
+        } catch {
+          e => println("rsvg draw error: \{e}")
+        }
+      }),
+    )
     hero_card.append(logo_area)
 
     let meta_box = @Gtk.Box::new(@Gtk.Orientation::Vertical, 4)
@@ -164,7 +169,11 @@ fn main {
     buffer.as_gtk_text_buffer().set_text(sample_source(), -1)
 
     let init_scheme = sm.get_scheme(
-      if initial_dark { "Adwaita-dark" } else { "Adwaita" },
+      if initial_dark {
+        "Adwaita-dark"
+      } else {
+        "Adwaita"
+      },
     )
     match init_scheme {
       Some(s) => buffer.set_style_scheme(Some(s))
@@ -198,7 +207,8 @@ fn main {
       dark_mode.val = active
       @Adw.StyleManager::get_default().set_prefer_dark(active)
       let scheme_name = if active { "Adwaita-dark" } else { "Adwaita" }
-      match @GtkSource.StyleSchemeManager::get_default().get_scheme(scheme_name) {
+      match
+        @GtkSource.StyleSchemeManager::get_default().get_scheme(scheme_name) {
         Some(s) =>
           match buf_weak.get() {
             Some(bh) => {
@@ -272,7 +282,9 @@ fn main {
             )
           }
           None =>
-            println("code_studio screenshot error: snapshot produced no RenderNode")
+            println(
+              "code_studio screenshot error: snapshot produced no RenderNode",
+            )
         }
         win.close()
       })

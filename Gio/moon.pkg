@@ -14,5 +14,9 @@ supported_targets = "native"
 options(
   "allow-experimental-packages": true,
   "native-stub": [ "gio.generated.c", "gio_async.c" ],
-  "link": { "native": { "stub-cc-flags": "-O2 -DNDEBUG -ffunction-sections -fdata-sections" } },
+  link: {
+    "native": {
+      "stub-cc-flags": "-O2 -DNDEBUG -ffunction-sections -fdata-sections",
+    },
+  },
 )

@@ -15,7 +15,7 @@
 ///   zero-size titlebar placeholder so GTK 4 omits the default header bar.
 pub fn Window::configure_chromeless(
   self : Window,
-  decorated? : Bool = false,
+  decorated~ : Bool = false,
   titlebar? : &IsWidget,
 ) -> Unit {
   self.set_decorated(decorated)
@@ -37,11 +37,12 @@ pub fn Window::configure_chromeless(
 /// presentation. See `Window::configure_chromeless`.
 pub fn ApplicationWindow::configure_chromeless(
   self : ApplicationWindow,
-  decorated? : Bool = false,
+  decorated~ : Bool = false,
   titlebar? : &IsWidget,
 ) -> Unit {
   match titlebar {
-    Some(tb) => self.as_gtk_window().configure_chromeless(decorated~, titlebar=tb)
+    Some(tb) =>
+      self.as_gtk_window().configure_chromeless(decorated~, titlebar=tb)
     None => self.as_gtk_window().configure_chromeless(decorated~)
   }
 }
@@ -75,9 +76,7 @@ pub fn Window::toplevel(self : Window) -> @Gdk.Toplevel? {
 
 ///|
 /// Return the underlying `@Gdk.Toplevel` surface of `self` (`ApplicationWindow`).
-pub fn ApplicationWindow::toplevel(
-  self : ApplicationWindow,
-) -> @Gdk.Toplevel? {
+pub fn ApplicationWindow::toplevel(self : ApplicationWindow) -> @Gdk.Toplevel? {
   self.as_gtk_window().toplevel()
 }
 
@@ -88,10 +87,10 @@ pub fn ApplicationWindow::toplevel(
 pub fn Window::begin_move_drag(
   self : Window,
   device : &@Gdk.IsDevice,
-  button : Int,
+  button : Int32,
   x : Double,
   y : Double,
-  timestamp : UInt,
+  timestamp : UInt32,
 ) -> Bool {
   match self.toplevel() {
     Some(tl) => {

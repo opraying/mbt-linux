@@ -30,7 +30,7 @@ pub fn init_check() -> Bool raise @LinuxRuntime.GError {
 pub fn Bus::messages_stream(
   self : Bus,
   detail? : String,
-  capacity? : Int,
+  capacity? : Int32,
 ) -> (@LinuxRuntime.AsyncQueue[Message], @LinuxRuntime.SignalHandlerId) {
   let q : @LinuxRuntime.AsyncQueue[Message] = match capacity {
     Some(cap) => @LinuxRuntime.AsyncQueue::discard_oldest(cap)
@@ -38,7 +38,7 @@ pub fn Bus::messages_stream(
   }
   self.add_signal_watch()
   let sid = self.connect_message(detail?, fn(_bus, msg) {
-    ignore(try { q.try_put(msg) } catch { _ => false })
+    ignore(q.try_put(msg) catch { _ => false })
   })
   @LinuxRuntime.on_dispose_weak(self, fn() { q.close() })
   (q, sid)
@@ -54,16 +54,14 @@ pub async fn Element::wait_eos_async(
     Some(b) => b
     None =>
       raise @LinuxRuntime.GError::new(
-        "gst-bus-error",
-        0,
-        "Element has no GstBus",
+        "gst-bus-error", 0, "Element has no GstBus",
       )
   }
   bus.add_signal_watch()
   defer bus.remove_signal_watch()
   let cond = @LinuxRuntime.AsyncCond::new()
-  let done : Ref[Bool] = { val: false }
-  let err_msg : Ref[String?] = { val: None }
+  let done : Ref[Bool] = { val: false, }
+  let err_msg : Ref[String?] = { val: None, }
   let sid_eos = bus.connect_message(detail="eos", fn(_b, _msg) {
     done.val = true
     cond.broadcast()
@@ -85,12 +83,7 @@ pub async fn Element::wait_eos_async(
     cond.wait()
   }
   match err_msg.val {
-    Some(msg) =>
-      raise @LinuxRuntime.GError::new(
-        "gst-error",
-        1,
-        msg,
-      )
+    Some(msg) => raise @LinuxRuntime.GError::new("gst-error", 1, msg)
     None => ()
   }
 }
@@ -99,14 +92,14 @@ pub async fn Element::wait_eos_async(
 #borrow(buf, out_ok)
 extern "C" fn c_gst_buffer_map_read(
   buf : @LinuxRuntime.BoxedHandle,
-  out_ok : FixedArray[Int],
+  out_ok : FixedArray[Int32],
 ) -> Bytes = "mbt_gst_buffer_map_read"
 
 ///|
 /// Map `self` read-only (`GST_MAP_READ`), copy its bytes into `Bytes`, and unmap.
 pub fn Buffer::map_read(self : Buffer) -> Bytes? {
   let h = self.as_boxed()
-  let ok : FixedArray[Int] = [0]
+  let ok : FixedArray[Int32] = [0]
   let b = c_gst_buffer_map_read(h, ok)
   @LinuxRuntime.keep_alive_boxed(h)
   if ok[0] != 0 {

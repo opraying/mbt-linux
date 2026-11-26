@@ -46,9 +46,9 @@ pub async fn GlobalShortcutsSession::open_default(
 pub fn GlobalShortcutsSession::from_handle(
   client : PortalClient,
   session_handle : String,
-  sender? : String = desktop_portal_bus,
+  sender~ : String = desktop_portal_bus,
 ) -> GlobalShortcutsSession {
-  { client, session_handle, sender, subs: [], closed: false }
+  { client, session_handle, sender, subs: [], closed: false, }
 }
 
 ///|
@@ -85,7 +85,7 @@ pub fn GlobalShortcutsSession::is_closed(self : GlobalShortcutsSession) -> Bool 
 pub async fn GlobalShortcutsSession::bind(
   self : GlobalShortcutsSession,
   shortcuts : Array[ShortcutSpec],
-  parent_window? : String = "",
+  parent_window~ : String = "",
   cancellable? : &@Gio.IsCancellable,
 ) -> Array[BoundShortcut] raise @LinuxRuntime.GError {
   if self.closed {
@@ -106,7 +106,7 @@ pub async fn GlobalShortcutsSession::bind_one(
   id : String,
   description : String,
   preferred_trigger? : String,
-  parent_window? : String = "",
+  parent_window~ : String = "",
   cancellable? : &@Gio.IsCancellable,
 ) -> Array[BoundShortcut] raise @LinuxRuntime.GError {
   self.bind(
@@ -139,11 +139,7 @@ pub fn GlobalShortcutsSession::on_activated(
   let sub = connect_shortcut_activated(
     self.client.connection(),
     sender=self.sender,
-    fn(sh, id, ts, _opts) {
-      if sh == expected_handle {
-        f(id, ts)
-      }
-    },
+    fn(sh, id, ts, _opts) { if sh == expected_handle { f(id, ts) } },
   )
   self.subs.push(sub)
   sub
@@ -160,11 +156,7 @@ pub fn GlobalShortcutsSession::on_deactivated(
   let sub = connect_shortcut_deactivated(
     self.client.connection(),
     sender=self.sender,
-    fn(sh, id, ts, _opts) {
-      if sh == expected_handle {
-        f(id, ts)
-      }
-    },
+    fn(sh, id, ts, _opts) { if sh == expected_handle { f(id, ts) } },
   )
   self.subs.push(sub)
   sub
@@ -227,7 +219,9 @@ pub async fn GlobalShortcutsSession::close_async(
   }
   self.close()
   ignore(
-    self.client.connection().call_method_async(
+    self.client
+    .connection()
+    .call_method_async(
       Some(self.sender),
       self.session_handle,
       "org.freedesktop.portal.Session",

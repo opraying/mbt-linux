@@ -46,7 +46,7 @@ pub fn Context::eval(
   self : Context,
   script : String,
   source_uri? : String,
-  line_number? : UInt = 1U,
+  line_number~ : UInt32 = 1U,
 ) -> Value {
   match source_uri {
     Some(uri) => self.evaluate_with_source_uri(script, -1L, uri, line_number)
@@ -61,7 +61,7 @@ pub fn Context::try_eval(
   self : Context,
   script : String,
   source_uri? : String,
-  line_number? : UInt = 1U,
+  line_number~ : UInt32 = 1U,
 ) -> Value raise @LinuxRuntime.GError {
   self.clear_exception()
   let val = self.eval(script, source_uri?, line_number~)
@@ -96,7 +96,7 @@ pub fn Value::as_bool_opt(self : Value) -> Bool? {
 
 ///|
 /// Return `Some(n)` if `self` is a JS number, else `None`.
-pub fn Value::as_int_opt(self : Value) -> Int? {
+pub fn Value::as_int_opt(self : Value) -> Int32? {
   if self.is_number() {
     Some(self.to_int32())
   } else {

@@ -73,7 +73,9 @@ pub fn[R] Snapshot::with_rounded_clip(
   radius : Float,
   f : (Snapshot) -> R raise?,
 ) -> R raise? {
-  self.push_rounded_clip(@Gsk.RoundedRect::from_rect(x, y, width, height, radius~))
+  self.push_rounded_clip(
+    @Gsk.RoundedRect::from_rect(x, y, width, height, radius~),
+  )
   defer self.pop()
   f(self)
 }
@@ -125,7 +127,7 @@ pub fn Snapshot::append_color_rect(
   red : Float,
   green : Float,
   blue : Float,
-  alpha? : Float = 1.0F,
+  alpha~ : Float = 1.0F,
 ) -> Unit {
   self.append_color(
     @Gdk.RGBA::new(red~, green~, blue~, alpha~),
@@ -145,7 +147,7 @@ pub fn Snapshot::append_rounded_color_rect(
   red : Float,
   green : Float,
   blue : Float,
-  alpha? : Float = 1.0F,
+  alpha~ : Float = 1.0F,
 ) -> Unit {
   if radius > 0.0F {
     self.with_rounded_clip(x, y, width, height, radius, fn(s) {
@@ -169,7 +171,7 @@ pub fn Snapshot::append_rounded_border(
   red : Float,
   green : Float,
   blue : Float,
-  alpha? : Float = 1.0F,
+  alpha~ : Float = 1.0F,
 ) -> Unit {
   let outline = @Gsk.RoundedRect::from_rect(x, y, width, height, radius~)
   let c = @Gdk.RGBA::new(red~, green~, blue~, alpha~)
@@ -193,7 +195,7 @@ pub fn Snapshot::append_linear_gradient_rect(
   end_x : Float,
   end_y : Float,
   stops : ArrayView[@Gsk.ColorStop],
-  radius? : Float = 0.0F,
+  radius~ : Float = 0.0F,
 ) -> Unit {
   let bounds = @Graphene.Rect::new(x~, y~, width~, height~)
   let sp = @Graphene.Point::new(x=start_x, y=start_y)
@@ -222,8 +224,8 @@ pub fn Snapshot::append_outset_shadow_rect(
   alpha : Float,
   dx : Float,
   dy : Float,
-  spread? : Float = 0.0F,
-  blur_radius? : Float = 0.0F,
+  spread~ : Float = 0.0F,
+  blur_radius~ : Float = 0.0F,
 ) -> Unit {
   let outline = @Gsk.RoundedRect::from_rect(x, y, width, height, radius~)
   let color = @Gdk.RGBA::new(red~, green~, blue~, alpha~)
@@ -245,8 +247,8 @@ pub fn Snapshot::append_inset_shadow_rect(
   alpha : Float,
   dx : Float,
   dy : Float,
-  spread? : Float = 0.0F,
-  blur_radius? : Float = 0.0F,
+  spread~ : Float = 0.0F,
+  blur_radius~ : Float = 0.0F,
 ) -> Unit {
   let outline = @Gsk.RoundedRect::from_rect(x, y, width, height, radius~)
   let color = @Gdk.RGBA::new(red~, green~, blue~, alpha~)
@@ -264,24 +266,19 @@ pub fn Snapshot::append_card(
   height : Float,
   radius : Float,
   fill : @Gdk.RGBA,
-  border_width? : Float = 0.0F,
+  border_width~ : Float = 0.0F,
   border_color? : @Gdk.RGBA,
   shadow_color? : @Gdk.RGBA,
-  shadow_dx? : Float = 0.0F,
-  shadow_dy? : Float = 4.0F,
-  shadow_spread? : Float = 0.0F,
-  shadow_blur? : Float = 12.0F,
+  shadow_dx~ : Float = 0.0F,
+  shadow_dy~ : Float = 4.0F,
+  shadow_spread~ : Float = 0.0F,
+  shadow_blur~ : Float = 12.0F,
 ) -> Unit {
   let outline = @Gsk.RoundedRect::from_rect(x, y, width, height, radius~)
   match shadow_color {
     Some(sc) =>
       self.append_outset_shadow(
-        outline,
-        sc,
-        shadow_dx,
-        shadow_dy,
-        shadow_spread,
-        shadow_blur,
+        outline, sc, shadow_dx, shadow_dy, shadow_spread, shadow_blur,
       )
     None => ()
   }

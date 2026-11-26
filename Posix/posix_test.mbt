@@ -60,7 +60,9 @@ test "posix: PtyMaster open, pts_name, idempotent close, post-close errors" {
 ///|
 test "posix: SocketFd connection failures raise PosixError cleanly" {
   let unix_err : @Posix.PosixError? = try {
-    let _ = @Posix.SocketFd::connect_unix("/tmp/mbt_linux_no_such_socket_99999.sock")
+    let _ = @Posix.SocketFd::connect_unix(
+      "/tmp/mbt_linux_no_such_socket_99999.sock",
+    )
     None
   } catch {
     e => Some(e)

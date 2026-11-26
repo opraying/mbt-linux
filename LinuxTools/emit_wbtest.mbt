@@ -116,11 +116,29 @@ test "emit: generates valid C stubs, MoonBit traits, link.json and moon.pkg" {
   assert_true(c_src.contains("linux_wrap_gobject_none(ret)"))
   assert_true(!c_src.contains("mbt_gtk_tramp_void"))
   assert_true(mbt_src.contains("= \"linux_sig_connect_void\""))
-  assert_true(mbt_src.contains("pub struct Button(@LinuxRuntime.GObjectHandle)"))
-  assert_true(mbt_src.contains("pub impl @LinuxRuntime.IsGObject for Button with as_gobject(self) {\n  self.0\n}"))
-  assert_true(mbt_src.contains("pub impl @LinuxRuntime.GObjectClass for Button with from_gobject(h) {\n  Button(h)\n}"))
-  assert_true(mbt_src.contains("pub extend Button with @LinuxRuntime.IsGObject::{as_gobject, type_name, is_a, ref_count, is_floating, addr}"))
-  assert_true(mbt_src.contains("pub fn Button::tap(self : Button, f : (Button) -> Unit raise?) -> Button raise?"))
+  assert_true(
+    mbt_src.contains("pub struct Button(@LinuxRuntime.GObjectHandle)"),
+  )
+  assert_true(
+    mbt_src.contains(
+      "pub impl @LinuxRuntime.IsGObject for Button with as_gobject(self) {\n  self.0\n}",
+    ),
+  )
+  assert_true(
+    mbt_src.contains(
+      "pub impl @LinuxRuntime.GObjectClass for Button with from_gobject(h) {\n  Button(h)\n}",
+    ),
+  )
+  assert_true(
+    mbt_src.contains(
+      "pub extend Button with @LinuxRuntime.IsGObject::{as_gobject, type_name, is_a, ref_count, is_floating, addr}",
+    ),
+  )
+  assert_true(
+    mbt_src.contains(
+      "pub fn Button::tap(self : Button, f : (Button) -> Unit raise?) -> Button raise?",
+    ),
+  )
   assert_true(!mbt_src.contains("priv obj"))
   assert_true(mbt_src.contains("pub(open) trait IsButton: @GObject.IsObject"))
   assert_true(mbt_src.contains("connect_clicked(Self, (Button) -> Unit"))
@@ -129,7 +147,11 @@ test "emit: generates valid C stubs, MoonBit traits, link.json and moon.pkg" {
   assert_true(emit_link_json(cfg).contains("\"soname\": \"libgtk-4.so.1\""))
   let pkg_src = emit_moon_pkg("opraying/linux", cfg, resolved.imports)
   assert_true(pkg_src.contains("\"opraying/linux/Gio\""))
-  assert_true(pkg_src.contains("\"stub-cc-flags\": \"-O2 -DNDEBUG -ffunction-sections -fdata-sections\""))
+  assert_true(
+    pkg_src.contains(
+      "\"stub-cc-flags\": \"-O2 -DNDEBUG -ffunction-sections -fdata-sections\"",
+    ),
+  )
   cfg.allow_experimental_packages = true
   cfg.extra_imports.push("moonbitlang/core/async/io")
   let exp_pkg_src = emit_moon_pkg("opraying/linux", cfg, resolved.imports)
@@ -185,7 +207,9 @@ test "emit: transfer-full GObject and Boxed params retain/copy ownership" {
               },
               {
                 name: "data",
-                ty: TBoxed("GLib", "Bytes", "g_bytes_get_type", "g_bytes_ref", "g_bytes_unref"),
+                ty: TBoxed(
+                  "GLib", "Bytes", "g_bytes_get_type", "g_bytes_ref", "g_bytes_unref",
+                ),
                 nullable: false,
                 transfer: "full",
                 c_type: "GBytes*",
@@ -216,10 +240,14 @@ test "emit: transfer-full GObject and Boxed params retain/copy ownership" {
   tmap.set("GObject.Object", ["as_gobject_object"])
   let (c_src, _) = emit_package_sources(resolved, tmap)
   assert_true(c_src.contains("void *g_object_ref(void *);"))
-  assert_true(c_src.contains("static inline void *linux_ref_if_nonnull(void *p)"))
+  assert_true(
+    c_src.contains("static inline void *linux_ref_if_nonnull(void *p)"),
+  )
   assert_true(c_src.contains("void * g_bytes_ref(void *);"))
   assert_true(c_src.contains("void *box_1 = linux_unwrap_boxed(arg_1);"))
-  assert_true(c_src.contains("linux_ref_if_nonnull(linux_unwrap_gobject(arg_0))"))
+  assert_true(
+    c_src.contains("linux_ref_if_nonnull(linux_unwrap_gobject(arg_0))"),
+  )
   assert_true(c_src.contains("(box_1 != NULL ? g_bytes_ref(box_1) : NULL)"))
 }
 
@@ -227,7 +255,7 @@ test "emit: transfer-full GObject and Boxed params retain/copy ownership" {
 fn test_param(
   name : String,
   ty : MbtTypeKind,
-  nullable? : Bool = false,
+  nullable~ : Bool = false,
 ) -> ResolvedParam {
   {
     name,
@@ -286,7 +314,9 @@ test "emit: routes shared signal shapes to LinuxRuntime and keeps custom shapes 
             mbt_name: "connect_child_maybe",
             doc: "",
             detailed: false,
-            params: [test_param("child", TGObject("Gtk", "Widget"), nullable=true)],
+            params: [
+              test_param("child", TGObject("Gtk", "Widget"), nullable=true),
+            ],
             ret_ty: TUnit,
           },
           {
@@ -341,7 +371,9 @@ test "emit: routes shared signal shapes to LinuxRuntime and keeps custom shapes 
             params: [
               test_param(
                 "data",
-                TBoxed("GLib", "Bytes", "g_bytes_get_type", "g_bytes_ref", "g_bytes_unref"),
+                TBoxed(
+                  "GLib", "Bytes", "g_bytes_get_type", "g_bytes_ref", "g_bytes_unref",
+                ),
               ),
             ],
             ret_ty: TUnit,
@@ -429,7 +461,11 @@ test "emit: async method with nullable cancellable auto-creates cancellable when
             cancellable_idx: Some(1),
             params: [
               test_param("io_priority", TI32),
-              test_param("cancellable", TGObject("Gio", "Cancellable"), nullable=true),
+              test_param(
+                "cancellable",
+                TGObject("Gio", "Cancellable"),
+                nullable=true,
+              ),
             ],
             ret_ty: TUnit,
             ret_nullable: false,
@@ -447,7 +483,11 @@ test "emit: async method with nullable cancellable auto-creates cancellable when
             userdata_c_pos: 2,
             cancellable_idx: Some(0),
             params: [
-              test_param("cancellable", TGObject("Gio", "Cancellable"), nullable=false),
+              test_param(
+                "cancellable",
+                TGObject("Gio", "Cancellable"),
+                nullable=false,
+              ),
             ],
             ret_ty: TUnit,
             ret_nullable: false,
@@ -484,7 +524,9 @@ test "emit: async method with nullable cancellable auto-creates cancellable when
   let tmap = collect_trait_methods(resolved)
   tmap.set("GObject.Object", ["as_gobject_object"])
   let (_, mbt_src) = emit_package_sources(resolved, tmap)
-  assert_true(mbt_src.contains("Some(c) => @LinuxRuntime.IsGObject::as_gobject(c)"))
+  assert_true(
+    mbt_src.contains("Some(c) => @LinuxRuntime.IsGObject::as_gobject(c)"),
+  )
   assert_true(mbt_src.contains("None => @LinuxRuntime.new_cancellable()"))
   assert_true(mbt_src.contains("let res = box_.wait(cancellable=arg_1)"))
   assert_true(mbt_src.contains("let res = box_.wait(cancellable=arg_0)"))
@@ -543,45 +585,27 @@ test "emit: finish_extra_nulls emits NULL slots and trailing TBitfield becomes o
         interfaces: [],
         constructors: [
           {
-            ..test_callable(
-              "constructor",
-              "new",
-              "gtk_application_new",
-              [
-                test_param("application_id", TString(false), nullable=true),
-                test_param("flags", TBitfield("Gio", "ApplicationFlags")),
-              ],
-            ),
+            ..test_callable("constructor", "new", "gtk_application_new", [
+              test_param("application_id", TString(false), nullable=true),
+              test_param("flags", TBitfield("Gio", "ApplicationFlags")),
+            ]),
             raw_ret_ty: TGObject("Gtk", "Application"),
             ret_ty: TGObject("Gtk", "Application"),
             ret_c_type: "GtkApplication*",
           },
         ],
         methods: [
-          test_callable(
-            "method",
-            "launch",
-            "gtk_application_launch",
-            [
-              test_param("uri", TString(false)),
-              test_param("flags", TBitfield("Gio", "ApplicationFlags")),
-            ],
-          ),
-          test_callable(
-            "method",
-            "set_flags",
-            "gtk_application_set_flags",
-            [
-              test_param("uri", TString(false)),
-              test_param("flags", TBitfield("Gio", "ApplicationFlags")),
-            ],
-          ),
-          test_callable(
-            "method",
-            "only_bits",
-            "gtk_application_only_bits",
-            [test_param("flags", TBitfield("Gio", "ApplicationFlags"))],
-          ),
+          test_callable("method", "launch", "gtk_application_launch", [
+            test_param("uri", TString(false)),
+            test_param("flags", TBitfield("Gio", "ApplicationFlags")),
+          ]),
+          test_callable("method", "set_flags", "gtk_application_set_flags", [
+            test_param("uri", TString(false)),
+            test_param("flags", TBitfield("Gio", "ApplicationFlags")),
+          ]),
+          test_callable("method", "only_bits", "gtk_application_only_bits", [
+            test_param("flags", TBitfield("Gio", "ApplicationFlags")),
+          ]),
         ],
         async_methods: [
           {
@@ -616,7 +640,11 @@ test "emit: finish_extra_nulls emits NULL slots and trailing TBitfield becomes o
   tmap.set("GObject.Object", ["as_gobject_object"])
   let (c_src, mbt_src) = emit_package_sources(resolved, tmap)
   // finish_extra_nulls: 1 with throws: true
-  assert_true(c_src.contains("g_socket_listener_accept_finish(void *, void *, void *, void **);"))
+  assert_true(
+    c_src.contains(
+      "g_socket_listener_accept_finish(void *, void *, void *, void **);",
+    ),
+  )
   assert_true(
     c_src.contains(
       "g_socket_listener_accept_finish(linux_unwrap_gobject(self_h), linux_unwrap_gobject(res_h), NULL, &gerr);",
@@ -643,7 +671,9 @@ test "emit: finish_extra_nulls emits NULL slots and trailing TBitfield becomes o
   assert_true(mbt_src.contains("match flags { Some(f) => f.raw; None => 0U }"))
   // set_* and 1-arg methods stay positional
   assert_true(
-    mbt_src.contains("  set_flags(Self, String, @Gio.ApplicationFlags) -> Unit = _"),
+    mbt_src.contains(
+      "  set_flags(Self, String, @Gio.ApplicationFlags) -> Unit = _",
+    ),
   )
   assert_true(
     mbt_src.contains("  only_bits(Self, @Gio.ApplicationFlags) -> Unit = _"),
@@ -692,7 +722,12 @@ test "emit: lazy_dlopen emits empty pkg_config link.json and thread-safe dlsym C
     constants: [],
     functions: [
       {
-        ..test_callable("function", "get_major_version", "webkit_get_major_version", []),
+        ..test_callable(
+          "function",
+          "get_major_version",
+          "webkit_get_major_version",
+          [],
+        ),
         raw_ret_ty: TU32,
         ret_ty: TU32,
         ret_c_type: "guint",
@@ -705,12 +740,20 @@ test "emit: lazy_dlopen emits empty pkg_config link.json and thread-safe dlsym C
   let (c_src, _) = emit_package_sources(resolved, tmap)
   assert_true(c_src.contains("#include <dlfcn.h>"))
   assert_true(c_src.contains("#include <pthread.h>"))
-  assert_true(c_src.contains("dlopen(\"libwebkitgtk-6.0.so.4\", RTLD_LAZY | RTLD_LOCAL)"))
+  assert_true(
+    c_src.contains("dlopen(\"libwebkitgtk-6.0.so.4\", RTLD_LAZY | RTLD_LOCAL)"),
+  )
   assert_true(c_src.contains("pthread_once(&mbt_dl_once, mbt_dl_init)"))
-  assert_true(c_src.contains("MOONBIT_FFI_EXPORT int32_t mbt_webkit_is_available(void)"))
+  assert_true(
+    c_src.contains("MOONBIT_FFI_EXPORT int32_t mbt_webkit_is_available(void)"),
+  )
   assert_true(c_src.contains("dlsym(mbt_dl_handle, \"webkit_web_view_new\")"))
-  assert_true(c_src.contains("dlsym(mbt_dl_handle, \"webkit_get_major_version\")"))
-  assert_true(c_src.contains("dlsym(mbt_dl_handle, \"webkit_web_view_get_type\")"))
+  assert_true(
+    c_src.contains("dlsym(mbt_dl_handle, \"webkit_get_major_version\")"),
+  )
+  assert_true(
+    c_src.contains("dlsym(mbt_dl_handle, \"webkit_web_view_get_type\")"),
+  )
   assert_true(!c_src.contains("void * webkit_web_view_new(void);"))
   assert_true(!c_src.contains("unsigned webkit_get_major_version(void);"))
   let link_json = emit_link_json(cfg)
@@ -761,8 +804,8 @@ test "emit: tuple-struct Boxed wrapper and IsGObject::tap collision skip" {
         struct_size: 8,
         doc: "",
         fields: [
-          { name: "x", ty: TI32, c_type: "gint", writable: true },
-          { name: "y", ty: TI32, c_type: "gint", writable: true },
+          { name: "x", ty: TI32, c_type: "gint", writable: true, },
+          { name: "y", ty: TI32, c_type: "gint", writable: true, },
         ],
         constructors: [],
         methods: [],
@@ -779,13 +822,35 @@ test "emit: tuple-struct Boxed wrapper and IsGObject::tap collision skip" {
   tmap.set("GObject.Object", ["as_gobject_object"])
   let (_, mbt_src) = emit_package_sources(resolved, tmap)
   assert_true(mbt_src.contains("pub struct Point(@LinuxRuntime.BoxedHandle)"))
-  assert_true(mbt_src.contains("pub fn Point::from_boxed(handle : @LinuxRuntime.BoxedHandle) -> Point {\n  Point(handle)\n}"))
-  assert_true(mbt_src.contains("pub fn Point::as_boxed(self : Point) -> @LinuxRuntime.BoxedHandle {\n  self.0\n}"))
-  assert_true(mbt_src.contains("pub impl @LinuxRuntime.BoxedClass for Point with from_boxed(h) {\n  Point(h)\n}"))
+  assert_true(
+    mbt_src.contains(
+      "pub fn Point::from_boxed(handle : @LinuxRuntime.BoxedHandle) -> Point {\n  Point(handle)\n}",
+    ),
+  )
+  assert_true(
+    mbt_src.contains(
+      "pub fn Point::as_boxed(self : Point) -> @LinuxRuntime.BoxedHandle {\n  self.0\n}",
+    ),
+  )
+  assert_true(
+    mbt_src.contains(
+      "pub impl @LinuxRuntime.BoxedClass for Point with from_boxed(h) {\n  Point(h)\n}",
+    ),
+  )
   assert_true(mbt_src.contains("  Point(c_Point_new_fields(x, y))\n"))
-  assert_true(mbt_src.contains("  let v = c_Point_get_x(self.0)\n  @LinuxRuntime.keep_alive_boxed(self.0)"))
+  assert_true(
+    mbt_src.contains(
+      "  let v = c_Point_get_x(self.0)\n  @LinuxRuntime.keep_alive_boxed(self.0)",
+    ),
+  )
   assert_true(!mbt_src.contains("priv handle"))
-  assert_true(mbt_src.contains("pub extend Pad with @LinuxRuntime.IsGObject::{as_gobject, type_name, is_a, ref_count, is_floating, addr}\n"))
+  assert_true(
+    mbt_src.contains(
+      "pub extend Pad with @LinuxRuntime.IsGObject::{as_gobject, type_name, is_a, ref_count, is_floating, addr}\n",
+    ),
+  )
   assert_true(!mbt_src.contains("pub fn Pad::tap("))
-  assert_true(mbt_src.contains("pub extend Pad with IsPad::{as_gtk_pad, tap}\n"))
+  assert_true(
+    mbt_src.contains("pub extend Pad with IsPad::{as_gtk_pad, tap}\n"),
+  )
 }

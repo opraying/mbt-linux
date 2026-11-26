@@ -21,9 +21,9 @@ fn main {
     i += 1
   }
 
-  let count : Ref[Int] = { val: 42 }
-  let dark_mode : Ref[Bool] = { val: initial_dark }
-  let smoke_ok : Ref[Bool] = { val: false }
+  let count : Ref[Int32] = { val: 42, }
+  let dark_mode : Ref[Bool] = { val: initial_dark, }
+  let smoke_ok : Ref[Bool] = { val: false, }
 
   @Adw.run_app_async("org.opraying.linux.adw_showcase", fn(a, scope) {
     let style = @Adw.StyleManager::get_default()
@@ -39,12 +39,15 @@ fn main {
     // HeaderBar with Adw.WindowTitle + theme pill badge
     let header = @Adw.HeaderBar::new()
     let win_title = @Adw.WindowTitle::new(
-      "MoonBit Native × Libadwaita",
-      "GNOME HIG • GLibMainLoopDriver • Wayland/X11 Ready",
+      "MoonBit Native × Libadwaita", "GNOME HIG • GLibMainLoopDriver • Wayland/X11 Ready",
     )
     header.set_title_widget(win_title)
     let badge = @Gtk.Label::new(
-      if initial_dark { "Adw 1.5 • Dark" } else { "Adw 1.5 • Light" },
+      if initial_dark {
+        "Adw 1.5 • Dark"
+      } else {
+        "Adw 1.5 • Light"
+      },
     )
     badge.set_css_classes(["caption", "dim-label"])
     header.pack_end(badge)
@@ -70,13 +73,17 @@ fn main {
 
     let dark_row = @Adw.SwitchRow::new()
     dark_row.set_title("Dark Appearance")
-    dark_row.set_subtitle("Switches AdwStyleManager between ForceLight and ForceDark")
+    dark_row.set_subtitle(
+      "Switches AdwStyleManager between ForceLight and ForceDark",
+    )
     dark_row.set_active(initial_dark)
     ctrl_group.add(dark_row)
 
     let counter_row = @Adw.ActionRow::new()
     counter_row.set_title("Interactive Telemetry Value")
-    counter_row.set_subtitle("Count: \{count.val} (updates live Cairo bar series)")
+    counter_row.set_subtitle(
+      "Count: \{count.val} (updates live Cairo bar series)",
+    )
 
     let btn_box = @Gtk.Box::new(@Gtk.Orientation::Horizontal, 6)
     btn_box.set_valign(@Gtk.Align::Center)
@@ -103,7 +110,9 @@ fn main {
     let chart_group = @Adw.PreferencesGroup::new()
     chart_group.set_title("Cairo 2D Vector Telemetry")
     chart_group.set_description(
-      Some("Custom DrawingArea rendered synchronously with active Adwaita palette"),
+      Some(
+        "Custom DrawingArea rendered synchronously with active Adwaita palette",
+      ),
     )
 
     let canvas_frame = @Gtk.Box::new(@Gtk.Orientation::Vertical, 0)
@@ -113,72 +122,79 @@ fn main {
     let canvas = @Gtk.DrawingArea::new()
     canvas.set_content_height(126)
     canvas.set_hexpand(true)
-    canvas.set_draw_func(Some(fn(_da, cr : @Cairo.Context, width, height) {
-      let w = width.to_double()
-      let h = height.to_double()
-      let is_dark = dark_mode.val
+    canvas.set_draw_func(
+      Some(fn(_da, cr : @Cairo.Context, width, height) {
+        let w = width.to_double()
+        let h = height.to_double()
+        let is_dark = dark_mode.val
 
-      if is_dark {
-        cr.set_source_rgba(0.15, 0.16, 0.19, 1.0)
-      } else {
-        cr.set_source_rgba(0.98, 0.99, 1.0, 1.0)
-      }
-      cr.rounded_rect(0.0, 0.0, w, h, 10.0)
-      cr.fill_preserve()
+        if is_dark {
+          cr.set_source_rgba(0.15, 0.16, 0.19, 1.0)
+        } else {
+          cr.set_source_rgba(0.98, 0.99, 1.0, 1.0)
+        }
+        cr.rounded_rect(0.0, 0.0, w, h, 10.0)
+        cr.fill_preserve()
 
-      if is_dark {
-        cr.set_source_rgba(0.28, 0.30, 0.35, 1.0)
-      } else {
-        cr.set_source_rgba(0.84, 0.87, 0.93, 1.0)
-      }
-      cr.set_line_width(1.0)
-      cr.stroke()
-
-      if is_dark {
-        cr.set_source_rgba(0.24, 0.26, 0.31, 1.0)
-      } else {
-        cr.set_source_rgba(0.90, 0.92, 0.96, 1.0)
-      }
-      for k in 1..<4 {
-        let gy = 16.0 + (h - 32.0) * (k.to_double() / 4.0)
-        cr.move_to(16.0, gy)
-        cr.line_to(w - 16.0, gy)
+        if is_dark {
+          cr.set_source_rgba(0.28, 0.30, 0.35, 1.0)
+        } else {
+          cr.set_source_rgba(0.84, 0.87, 0.93, 1.0)
+        }
+        cr.set_line_width(1.0)
         cr.stroke()
-      }
-
-      let dyn_raw = (count.val.to_double() % 100.0) / 100.0
-      let dyn_v = if dyn_raw < 0.28 { 0.28 } else { dyn_raw }
-      let bars : Array[Double] = [0.38, 0.56, 0.49, 0.82, 0.67, dyn_v, 0.91]
-      let n = bars.length().to_double()
-      let pad_x = 20.0
-      let gap = 12.0
-      let bar_w = (w - pad_x * 2.0 - gap * (n - 1.0)) / n
-      let plot_h = h - 32.0
-      let base_y = h - 14.0
-      let pi2 = 6.283185307179586
-
-      for idx in 0..<bars.length() {
-        let bx = pad_x + idx.to_double() * (bar_w + gap)
-        let bh = plot_h * bars[idx]
-        let by = base_y - bh
-        let t = idx.to_double() / (n - 1.0)
-        if is_dark {
-          cr.set_source_rgba(0.22 + 0.16 * t, 0.54 + 0.22 * t, 0.96, 0.94)
-        } else {
-          cr.set_source_rgba(0.11 + 0.10 * t, 0.38 + 0.24 * t, 0.86 - 0.10 * t, 0.92)
-        }
-        cr.rounded_rect(bx, by, bar_w, bh, 6.0)
-        cr.fill()
 
         if is_dark {
-          cr.set_source_rgba(0.65, 0.84, 1.0, 0.95)
+          cr.set_source_rgba(0.24, 0.26, 0.31, 1.0)
         } else {
-          cr.set_source_rgba(0.10, 0.28, 0.62, 0.90)
+          cr.set_source_rgba(0.90, 0.92, 0.96, 1.0)
         }
-        cr.arc(bx + bar_w / 2.0, by - 5.0, 2.5, 0.0, pi2)
-        cr.fill()
-      }
-    }))
+        for k in 1..<4 {
+          let gy = 16.0 + (h - 32.0) * (k.to_double() / 4.0)
+          cr.move_to(16.0, gy)
+          cr.line_to(w - 16.0, gy)
+          cr.stroke()
+        }
+
+        let dyn_raw = count.val.to_double() % 100.0 / 100.0
+        let dyn_v = if dyn_raw < 0.28 { 0.28 } else { dyn_raw }
+        let bars : Array[Double] = [0.38, 0.56, 0.49, 0.82, 0.67, dyn_v, 0.91]
+        let n = bars.length().to_double()
+        let pad_x = 20.0
+        let gap = 12.0
+        let bar_w = (w - pad_x * 2.0 - gap * (n - 1.0)) / n
+        let plot_h = h - 32.0
+        let base_y = h - 14.0
+        let pi2 = 6.283185307179586
+
+        for idx in 0..<bars.length() {
+          let bx = pad_x + idx.to_double() * (bar_w + gap)
+          let bh = plot_h * bars[idx]
+          let by = base_y - bh
+          let t = idx.to_double() / (n - 1.0)
+          if is_dark {
+            cr.set_source_rgba(0.22 + 0.16 * t, 0.54 + 0.22 * t, 0.96, 0.94)
+          } else {
+            cr.set_source_rgba(
+              0.11 + 0.10 * t,
+              0.38 + 0.24 * t,
+              0.86 - 0.10 * t,
+              0.92,
+            )
+          }
+          cr.rounded_rect(bx, by, bar_w, bh, 6.0)
+          cr.fill()
+
+          if is_dark {
+            cr.set_source_rgba(0.65, 0.84, 1.0, 0.95)
+          } else {
+            cr.set_source_rgba(0.10, 0.28, 0.62, 0.90)
+          }
+          cr.arc(bx + bar_w / 2.0, by - 5.0, 2.5, 0.0, pi2)
+          cr.fill()
+        }
+      }),
+    )
     canvas_frame.append(canvas)
     chart_group.add(canvas_frame)
     content_box.append(chart_group)
@@ -194,12 +210,16 @@ fn main {
 
     let r2 = @Adw.ActionRow::new()
     r2.set_title("Unified Async Runtime")
-    r2.set_subtitle("moonbitlang/core/async driven by zero-polling GLibMainLoopDriver")
+    r2.set_subtitle(
+      "moonbitlang/core/async driven by zero-polling GLibMainLoopDriver",
+    )
     stack_group.add(r2)
 
     let r3 = @Adw.ActionRow::new()
     r3.set_title("XDG Desktop Portal")
-    r3.set_subtitle("Pure MoonBit async D-Bus client (org.freedesktop.portal.Desktop)")
+    r3.set_subtitle(
+      "Pure MoonBit async D-Bus client (org.freedesktop.portal.Desktop)",
+    )
     stack_group.add(r3)
 
     content_box.append(stack_group)
@@ -227,7 +247,13 @@ fn main {
       match badge_weak.get() {
         Some(h) => {
           let b : @Gtk.Label = h
-          b.set_label(if active { "Adw 1.5 • Dark" } else { "Adw 1.5 • Light" })
+          b.set_label(
+            if active {
+              "Adw 1.5 • Dark"
+            } else {
+              "Adw 1.5 • Light"
+            },
+          )
         }
         None => ()
       }
@@ -333,7 +359,9 @@ fn main {
             )
           }
           None =>
-            println("adw_showcase screenshot error: snapshot produced no RenderNode")
+            println(
+              "adw_showcase screenshot error: snapshot produced no RenderNode",
+            )
         }
         win.close()
       })

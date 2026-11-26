@@ -19,7 +19,7 @@ extern "C" fn c_gsk_color_stop_create(
 extern "C" fn c_gsk_color_stop_read(
   stop : @LinuxRuntime.BoxedHandle,
   out5 : FixedArray[Float],
-) -> Int = "mbt_gsk_color_stop_read"
+) -> Int32 = "mbt_gsk_color_stop_read"
 
 ///|
 extern "C" fn c_gsk_shadow_create(
@@ -37,7 +37,7 @@ extern "C" fn c_gsk_shadow_create(
 extern "C" fn c_gsk_shadow_read(
   shadow : @LinuxRuntime.BoxedHandle,
   out7 : FixedArray[Float],
-) -> Int = "mbt_gsk_shadow_read"
+) -> Int32 = "mbt_gsk_shadow_read"
 
 ///|
 #borrow(children)
@@ -52,9 +52,11 @@ pub fn ColorStop::from_rgba(
   red : Float,
   green : Float,
   blue : Float,
-  alpha? : Float = 1.0F,
+  alpha~ : Float = 1.0F,
 ) -> ColorStop {
-  ColorStop::from_boxed(c_gsk_color_stop_create(offset, red, green, blue, alpha))
+  ColorStop::from_boxed(
+    c_gsk_color_stop_create(offset, red, green, blue, alpha),
+  )
 }
 
 ///|
@@ -100,7 +102,9 @@ pub fn Shadow::from_rgba(
   dy : Float,
   radius : Float,
 ) -> Shadow {
-  Shadow::from_boxed(c_gsk_shadow_create(red, green, blue, alpha, dx, dy, radius))
+  Shadow::from_boxed(
+    c_gsk_shadow_create(red, green, blue, alpha, dx, dy, radius),
+  )
 }
 
 ///|
@@ -169,7 +173,7 @@ pub fn RoundedRect::from_rect(
   y : Float,
   width : Float,
   height : Float,
-  radius? : Float = 0.0F,
+  radius~ : Float = 0.0F,
 ) -> RoundedRect {
   let rr = RoundedRect::new()
   let bounds = @Graphene.Rect::new(x~, y~, width~, height~)
@@ -228,7 +232,7 @@ pub fn RenderNode::color_rect(
   red : Float,
   green : Float,
   blue : Float,
-  alpha? : Float = 1.0F,
+  alpha~ : Float = 1.0F,
 ) -> RenderNode {
   let color = @Gdk.RGBA::new(red~, green~, blue~, alpha~)
   let rect = @Graphene.Rect::new(x~, y~, width~, height~)
@@ -247,9 +251,18 @@ pub fn RenderNode::rounded_color_rect(
   red : Float,
   green : Float,
   blue : Float,
-  alpha? : Float = 1.0F,
+  alpha~ : Float = 1.0F,
 ) -> RenderNode {
-  let base = RenderNode::color_rect(x, y, width, height, red, green, blue, alpha~)
+  let base = RenderNode::color_rect(
+    x,
+    y,
+    width,
+    height,
+    red,
+    green,
+    blue,
+    alpha~,
+  )
   if radius > 0.0F {
     let outline = RoundedRect::from_rect(x, y, width, height, radius~)
     RoundedClipNode::new(base, outline).as_gsk_render_node()
@@ -270,7 +283,7 @@ pub fn RenderNode::rounded_border(
   red : Float,
   green : Float,
   blue : Float,
-  alpha? : Float = 1.0F,
+  alpha~ : Float = 1.0F,
 ) -> RenderNode {
   let outline = RoundedRect::from_rect(x, y, width, height, radius~)
   let c = @Gdk.RGBA::new(red~, green~, blue~, alpha~)
@@ -293,7 +306,7 @@ pub fn RenderNode::linear_gradient(
   end_x : Float,
   end_y : Float,
   stops : ArrayView[ColorStop],
-  radius? : Float = 0.0F,
+  radius~ : Float = 0.0F,
 ) -> RenderNode {
   let bounds = @Graphene.Rect::new(x~, y~, width~, height~)
   let start_pt = @Graphene.Point::new(x=start_x, y=start_y)
@@ -321,8 +334,8 @@ pub fn RenderNode::outset_shadow(
   alpha : Float,
   dx : Float,
   dy : Float,
-  spread? : Float = 0.0F,
-  blur_radius? : Float = 0.0F,
+  spread~ : Float = 0.0F,
+  blur_radius~ : Float = 0.0F,
 ) -> RenderNode {
   let outline = RoundedRect::from_rect(x, y, width, height, radius~)
   let color = @Gdk.RGBA::new(red~, green~, blue~, alpha~)
@@ -343,8 +356,8 @@ pub fn RenderNode::inset_shadow(
   alpha : Float,
   dx : Float,
   dy : Float,
-  spread? : Float = 0.0F,
-  blur_radius? : Float = 0.0F,
+  spread~ : Float = 0.0F,
+  blur_radius~ : Float = 0.0F,
 ) -> RenderNode {
   let outline = RoundedRect::from_rect(x, y, width, height, radius~)
   let color = @Gdk.RGBA::new(red~, green~, blue~, alpha~)
@@ -375,7 +388,10 @@ pub fn RenderNode::clip_rounded_rect(
 
 ///|
 /// Wrap `self` in an `OpacityNode`.
-pub fn RenderNode::with_opacity(self : RenderNode, opacity : Float) -> RenderNode {
+pub fn RenderNode::with_opacity(
+  self : RenderNode,
+  opacity : Float,
+) -> RenderNode {
   OpacityNode::new(self, opacity).as_gsk_render_node()
 }
 
@@ -412,14 +428,14 @@ pub struct RenderNodeBuilder {
 
 ///|
 /// Create an empty `RenderNodeBuilder`.
-pub fn RenderNodeBuilder::new(capacity? : Int = 8) -> RenderNodeBuilder {
+pub fn RenderNodeBuilder::new(capacity~ : Int32 = 8) -> RenderNodeBuilder {
   let cap = if capacity > 0 { capacity } else { 0 }
-  { nodes: Array(capacity=cap) }
+  { nodes: Array(capacity=cap), }
 }
 
 ///|
 /// Number of child nodes currently queued in `self`.
-pub fn RenderNodeBuilder::length(self : RenderNodeBuilder) -> Int {
+pub fn RenderNodeBuilder::length(self : RenderNodeBuilder) -> Int32 {
   self.nodes.length()
 }
 
@@ -449,8 +465,8 @@ pub fn RenderNodeBuilder::push_rect(
   red : Float,
   green : Float,
   blue : Float,
-  alpha? : Float = 1.0F,
-  radius? : Float = 0.0F,
+  alpha~ : Float = 1.0F,
+  radius~ : Float = 0.0F,
 ) -> Unit {
   self.nodes.push(
     RenderNode::rounded_color_rect(
@@ -480,7 +496,7 @@ pub fn RenderNodeBuilder::push_border(
   red : Float,
   green : Float,
   blue : Float,
-  alpha? : Float = 1.0F,
+  alpha~ : Float = 1.0F,
 ) -> Unit {
   self.nodes.push(
     RenderNode::rounded_border(
@@ -511,7 +527,7 @@ pub fn RenderNodeBuilder::push_linear_gradient(
   end_x : Float,
   end_y : Float,
   stops : ArrayView[ColorStop],
-  radius? : Float = 0.0F,
+  radius~ : Float = 0.0F,
 ) -> Unit {
   self.nodes.push(
     RenderNode::linear_gradient(
@@ -544,8 +560,8 @@ pub fn RenderNodeBuilder::push_outset_shadow(
   alpha : Float,
   dx : Float,
   dy : Float,
-  spread? : Float = 0.0F,
-  blur_radius? : Float = 0.0F,
+  spread~ : Float = 0.0F,
+  blur_radius~ : Float = 0.0F,
 ) -> Unit {
   self.nodes.push(
     RenderNode::outset_shadow(
@@ -581,8 +597,8 @@ pub fn RenderNodeBuilder::push_inset_shadow(
   alpha : Float,
   dx : Float,
   dy : Float,
-  spread? : Float = 0.0F,
-  blur_radius? : Float = 0.0F,
+  spread~ : Float = 0.0F,
+  blur_radius~ : Float = 0.0F,
 ) -> Unit {
   self.nodes.push(
     RenderNode::inset_shadow(
@@ -628,25 +644,20 @@ pub fn RenderNodeBuilder::push_card(
   height : Float,
   radius : Float,
   fill : @Gdk.RGBA,
-  border_width? : Float = 0.0F,
+  border_width~ : Float = 0.0F,
   border_color? : @Gdk.RGBA,
   shadow_color? : @Gdk.RGBA,
-  shadow_dx? : Float = 0.0F,
-  shadow_dy? : Float = 4.0F,
-  shadow_spread? : Float = 0.0F,
-  shadow_blur? : Float = 12.0F,
+  shadow_dx~ : Float = 0.0F,
+  shadow_dy~ : Float = 4.0F,
+  shadow_spread~ : Float = 0.0F,
+  shadow_blur~ : Float = 12.0F,
 ) -> Unit {
   let outline = RoundedRect::from_rect(x, y, width, height, radius~)
   match shadow_color {
     Some(sc) =>
       self.nodes.push(
         OutsetShadowNode::new(
-          outline,
-          sc,
-          shadow_dx,
-          shadow_dy,
-          shadow_spread,
-          shadow_blur,
+          outline, sc, shadow_dx, shadow_dy, shadow_spread, shadow_blur,
         ).as_gsk_render_node(),
       )
     None => ()

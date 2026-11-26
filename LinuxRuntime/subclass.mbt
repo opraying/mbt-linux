@@ -5,16 +5,16 @@
 ///|
 pub(all) enum SubclassPropValue {
   PString(String?)
-  PInt(Int)
+  PInt(Int32)
   PBool(Bool)
   PDouble(Double)
   PInt64(Int64)
-  PUInt(UInt)
+  PUInt(UInt32)
   PFloat(Float)
   PObject(GObjectHandle?)
   PBoxed(BoxedHandle?)
-  PEnum(Int)
-  PFlags(UInt)
+  PEnum(Int32)
+  PFlags(UInt32)
   PVariant(BoxedHandle?)
 }
 
@@ -38,9 +38,9 @@ extern "C" fn linux_subclass_add_prop_string_ffi(
 extern "C" fn linux_subclass_add_prop_int_ffi(
   def_ptr : UInt64,
   name : String,
-  min_v : Int,
-  max_v : Int,
-  def_v : Int,
+  min_v : Int32,
+  max_v : Int32,
+  def_v : Int32,
 ) -> Unit = "linux_subclass_add_prop_int"
 
 ///|
@@ -48,7 +48,7 @@ extern "C" fn linux_subclass_add_prop_int_ffi(
 extern "C" fn linux_subclass_add_prop_bool_ffi(
   def_ptr : UInt64,
   name : String,
-  def_v : Int,
+  def_v : Int32,
 ) -> Unit = "linux_subclass_add_prop_bool"
 
 ///|
@@ -76,9 +76,9 @@ extern "C" fn linux_subclass_add_prop_int64_ffi(
 extern "C" fn linux_subclass_add_prop_uint_ffi(
   def_ptr : UInt64,
   name : String,
-  min_v : UInt,
-  max_v : UInt,
-  def_v : UInt,
+  min_v : UInt32,
+  max_v : UInt32,
+  def_v : UInt32,
 ) -> Unit = "linux_subclass_add_prop_uint"
 
 ///|
@@ -113,7 +113,7 @@ extern "C" fn linux_subclass_add_prop_enum_ffi(
   def_ptr : UInt64,
   name : String,
   enum_gtype : UInt64,
-  def_v : Int,
+  def_v : Int32,
 ) -> Unit = "linux_subclass_add_prop_enum"
 
 ///|
@@ -122,7 +122,7 @@ extern "C" fn linux_subclass_add_prop_flags_ffi(
   def_ptr : UInt64,
   name : String,
   flags_gtype : UInt64,
-  def_v : UInt,
+  def_v : UInt32,
 ) -> Unit = "linux_subclass_add_prop_flags"
 
 ///|
@@ -140,7 +140,7 @@ extern "C" fn linux_subclass_add_signal_typed_ffi(
   name : String,
   return_type : UInt64,
   param_types : FixedArray[UInt64],
-  n_params : Int,
+  n_params : Int32,
 ) -> Unit = "linux_subclass_add_signal_typed"
 
 ///|
@@ -173,20 +173,20 @@ extern "C" fn linux_subclass_set_handlers_ffi(
   def_ptr : UInt64,
   get_invoke : FuncRef[
     (
-      (GObjectHandle, String, Int, UInt64) -> Unit,
+      (GObjectHandle, String, Int32, UInt64) -> Unit,
       NullableHandle,
       String,
-      Int,
+      Int32,
       UInt64,
     ) -> Unit,
   ],
-  get_closure : (GObjectHandle, String, Int, UInt64) -> Unit,
+  get_closure : (GObjectHandle, String, Int32, UInt64) -> Unit,
   set_invoke : FuncRef[
     (
       (
         GObjectHandle,
         String,
-        Int,
+        Int32,
         Int64,
         Double,
         String,
@@ -195,7 +195,7 @@ extern "C" fn linux_subclass_set_handlers_ffi(
       ) -> Unit,
       NullableHandle,
       String,
-      Int,
+      Int32,
       Int64,
       Double,
       String,
@@ -206,7 +206,7 @@ extern "C" fn linux_subclass_set_handlers_ffi(
   set_closure : (
     GObjectHandle,
     String,
-    Int,
+    Int32,
     Int64,
     Double,
     String,
@@ -223,10 +223,10 @@ extern "C" fn linux_subclass_register_ffi(def_ptr : UInt64) -> UInt64 = "linux_s
 extern "C" fn linux_subclass_out_string_ffi(ctx : UInt64, s : String) -> Unit = "linux_subclass_out_string"
 
 ///|
-extern "C" fn linux_subclass_out_int_ffi(ctx : UInt64, v : Int) -> Unit = "linux_subclass_out_int"
+extern "C" fn linux_subclass_out_int_ffi(ctx : UInt64, v : Int32) -> Unit = "linux_subclass_out_int"
 
 ///|
-extern "C" fn linux_subclass_out_bool_ffi(ctx : UInt64, v : Int) -> Unit = "linux_subclass_out_bool"
+extern "C" fn linux_subclass_out_bool_ffi(ctx : UInt64, v : Int32) -> Unit = "linux_subclass_out_bool"
 
 ///|
 extern "C" fn linux_subclass_out_double_ffi(ctx : UInt64, v : Double) -> Unit = "linux_subclass_out_double"
@@ -242,7 +242,7 @@ extern "C" fn linux_subclass_out_gobject_ffi(
 extern "C" fn linux_subclass_out_int64_ffi(ctx : UInt64, v : Int64) -> Unit = "linux_subclass_out_int64"
 
 ///|
-extern "C" fn linux_subclass_out_uint_ffi(ctx : UInt64, v : UInt) -> Unit = "linux_subclass_out_uint"
+extern "C" fn linux_subclass_out_uint_ffi(ctx : UInt64, v : UInt32) -> Unit = "linux_subclass_out_uint"
 
 ///|
 extern "C" fn linux_subclass_out_float_ffi(ctx : UInt64, v : Float) -> Unit = "linux_subclass_out_float"
@@ -262,10 +262,10 @@ extern "C" fn linux_subclass_out_value_boxed_ffi(
 ) -> Unit = "linux_subclass_out_value_boxed"
 
 ///|
-extern "C" fn linux_subclass_out_enum_ffi(ctx : UInt64, v : Int) -> Unit = "linux_subclass_out_enum"
+extern "C" fn linux_subclass_out_enum_ffi(ctx : UInt64, v : Int32) -> Unit = "linux_subclass_out_enum"
 
 ///|
-extern "C" fn linux_subclass_out_flags_ffi(ctx : UInt64, v : UInt) -> Unit = "linux_subclass_out_flags"
+extern "C" fn linux_subclass_out_flags_ffi(ctx : UInt64, v : UInt32) -> Unit = "linux_subclass_out_flags"
 
 ///|
 #borrow(v)
@@ -295,7 +295,7 @@ extern "C" fn linux_object_clear_qdata_ffi(
 extern "C" fn linux_object_new_with_properties_ffi(
   gtype : UInt64,
   names : FixedArray[String],
-  kinds : FixedArray[Int],
+  kinds : FixedArray[Int32],
   ivals : FixedArray[Int64],
   dvals : FixedArray[Double],
   svals : FixedArray[String],
@@ -332,21 +332,21 @@ extern "C" fn linux_subclass_set_finalize_ffi(
 extern "C" fn linux_subclass_set_list_model_ffi(
   def_ptr : UInt64,
   item_type : UInt64,
-  get_n_invoke : FuncRef[((GObjectHandle) -> UInt, NullableHandle) -> UInt],
-  get_n_closure : (GObjectHandle) -> UInt,
+  get_n_invoke : FuncRef[((GObjectHandle) -> UInt32, NullableHandle) -> UInt32],
+  get_n_closure : (GObjectHandle) -> UInt32,
   get_item_invoke : FuncRef[
-    ((GObjectHandle, UInt, UInt64) -> Unit, NullableHandle, UInt, UInt64) -> Unit,
+    ((GObjectHandle, UInt32, UInt64) -> Unit, NullableHandle, UInt32, UInt64) -> Unit,
   ],
-  get_item_closure : (GObjectHandle, UInt, UInt64) -> Unit,
+  get_item_closure : (GObjectHandle, UInt32, UInt64) -> Unit,
 ) -> Unit = "linux_subclass_set_list_model"
 
 ///|
 #borrow(model)
 extern "C" fn linux_list_model_items_changed_ffi(
   model : GObjectHandle,
-  pos : UInt,
-  rm : UInt,
-  add : UInt,
+  pos : UInt32,
+  rm : UInt32,
+  add : UInt32,
 ) -> Unit = "linux_list_model_items_changed"
 
 ///|
@@ -360,8 +360,8 @@ pub struct SubclassBuilder {
   priv mut finalize_fn : ((UInt64) -> Unit)?
   priv mut list_model : (
     GType,
-    (GObjectHandle) -> UInt,
-    (GObjectHandle, UInt) -> GObjectHandle?,
+    (GObjectHandle) -> UInt32,
+    (GObjectHandle, UInt32) -> GObjectHandle?,
   )?
 }
 
@@ -384,7 +384,7 @@ pub fn SubclassBuilder::new(name : String, parent : GType) -> SubclassBuilder {
 pub fn SubclassBuilder::add_string_property(
   self : SubclassBuilder,
   name : String,
-  default? : String = "",
+  default~ : String = "",
 ) -> SubclassBuilder {
   linux_subclass_add_prop_string_ffi(self.def_ptr, name, default)
   keep_alive_string(name)
@@ -396,9 +396,9 @@ pub fn SubclassBuilder::add_string_property(
 pub fn SubclassBuilder::add_int_property(
   self : SubclassBuilder,
   name : String,
-  min : Int,
-  max : Int,
-  default? : Int = 0,
+  min : Int32,
+  max : Int32,
+  default~ : Int32 = 0,
 ) -> SubclassBuilder {
   linux_subclass_add_prop_int_ffi(self.def_ptr, name, min, max, default)
   keep_alive_string(name)
@@ -409,9 +409,17 @@ pub fn SubclassBuilder::add_int_property(
 pub fn SubclassBuilder::add_bool_property(
   self : SubclassBuilder,
   name : String,
-  default? : Bool = false,
+  default~ : Bool = false,
 ) -> SubclassBuilder {
-  linux_subclass_add_prop_bool_ffi(self.def_ptr, name, if default { 1 } else { 0 })
+  linux_subclass_add_prop_bool_ffi(
+    self.def_ptr,
+    name,
+    if default {
+      1
+    } else {
+      0
+    },
+  )
   keep_alive_string(name)
   self
 }
@@ -422,7 +430,7 @@ pub fn SubclassBuilder::add_double_property(
   name : String,
   min : Double,
   max : Double,
-  default? : Double = 0.0,
+  default~ : Double = 0.0,
 ) -> SubclassBuilder {
   linux_subclass_add_prop_double_ffi(self.def_ptr, name, min, max, default)
   keep_alive_string(name)
@@ -435,7 +443,7 @@ pub fn SubclassBuilder::add_int64_property(
   name : String,
   min : Int64,
   max : Int64,
-  default? : Int64 = 0L,
+  default~ : Int64 = 0L,
 ) -> SubclassBuilder {
   linux_subclass_add_prop_int64_ffi(self.def_ptr, name, min, max, default)
   keep_alive_string(name)
@@ -446,9 +454,9 @@ pub fn SubclassBuilder::add_int64_property(
 pub fn SubclassBuilder::add_uint_property(
   self : SubclassBuilder,
   name : String,
-  min : UInt,
-  max : UInt,
-  default? : UInt = 0U,
+  min : UInt32,
+  max : UInt32,
+  default~ : UInt32 = 0U,
 ) -> SubclassBuilder {
   linux_subclass_add_prop_uint_ffi(self.def_ptr, name, min, max, default)
   keep_alive_string(name)
@@ -461,7 +469,7 @@ pub fn SubclassBuilder::add_float_property(
   name : String,
   min : Float,
   max : Float,
-  default? : Float = 0.0F,
+  default~ : Float = 0.0F,
 ) -> SubclassBuilder {
   linux_subclass_add_prop_float_ffi(self.def_ptr, name, min, max, default)
   keep_alive_string(name)
@@ -495,9 +503,14 @@ pub fn SubclassBuilder::add_enum_property(
   self : SubclassBuilder,
   name : String,
   enum_gtype : GType,
-  default? : Int = 0,
+  default~ : Int32 = 0,
 ) -> SubclassBuilder {
-  linux_subclass_add_prop_enum_ffi(self.def_ptr, name, enum_gtype.raw(), default)
+  linux_subclass_add_prop_enum_ffi(
+    self.def_ptr,
+    name,
+    enum_gtype.raw(),
+    default,
+  )
   keep_alive_string(name)
   self
 }
@@ -507,9 +520,14 @@ pub fn SubclassBuilder::add_flags_property(
   self : SubclassBuilder,
   name : String,
   flags_gtype : GType,
-  default? : UInt = 0U,
+  default~ : UInt32 = 0U,
 ) -> SubclassBuilder {
-  linux_subclass_add_prop_flags_ffi(self.def_ptr, name, flags_gtype.raw(), default)
+  linux_subclass_add_prop_flags_ffi(
+    self.def_ptr,
+    name,
+    flags_gtype.raw(),
+    default,
+  )
   keep_alive_string(name)
   self
 }
@@ -518,7 +536,7 @@ pub fn SubclassBuilder::add_flags_property(
 pub fn SubclassBuilder::add_variant_property(
   self : SubclassBuilder,
   name : String,
-  variant_type? : String = "*",
+  variant_type~ : String = "*",
 ) -> SubclassBuilder {
   linux_subclass_add_prop_variant_ffi(self.def_ptr, name, variant_type)
   keep_alive_string(name)
@@ -542,8 +560,8 @@ pub fn SubclassBuilder::add_void_signal(
 pub fn SubclassBuilder::add_signal(
   self : SubclassBuilder,
   name : String,
-  param_types? : Array[GType] = [],
-  return_type? : GType = GType::none(),
+  param_types~ : Array[GType] = [],
+  return_type~ : GType = GType::none(),
 ) -> SubclassBuilder {
   let raw_params : FixedArray[UInt64] = FixedArray::makei(
     param_types.length(),
@@ -654,14 +672,16 @@ pub fn SubclassBuilder::on_finalize(
 }
 
 ///|
-extern "C" fn linux_wrap_gobject_nosink_addr_ffi(addr : UInt64) -> NullableHandle = "linux_wrap_gobject_nosink_addr"
+extern "C" fn linux_wrap_gobject_nosink_addr_ffi(
+  addr : UInt64,
+) -> NullableHandle = "linux_wrap_gobject_nosink_addr"
 
 ///|
 pub fn SubclassBuilder::implement_list_model(
   self : SubclassBuilder,
   item_type : GType,
-  get_n_items : (GObjectHandle) -> UInt,
-  get_item : (GObjectHandle, UInt) -> GObjectHandle?,
+  get_n_items : (GObjectHandle) -> UInt32,
+  get_item : (GObjectHandle, UInt32) -> GObjectHandle?,
 ) -> SubclassBuilder {
   self.list_model = Some((item_type, get_n_items, get_item))
   self
@@ -671,9 +691,9 @@ pub fn SubclassBuilder::implement_list_model(
 /// Emit `GListModel::items-changed` on `model`.
 pub fn[T : IsGObject] list_model_items_changed(
   model : T,
-  position : UInt,
-  removed : UInt,
-  added : UInt,
+  position : UInt32,
+  removed : UInt32,
+  added : UInt32,
 ) -> Unit {
   let h = model.as_gobject()
   linux_list_model_items_changed_ffi(h, position, removed, added)
@@ -685,7 +705,7 @@ pub fn[T : IsGObject] list_model_items_changed(
 pub fn SubclassBuilder::register(self : SubclassBuilder) -> GType {
   let gf = self.get_fn
   let sf = self.set_fn
-  let raw_get : (GObjectHandle, String, Int, UInt64) -> Unit = fn(
+  let raw_get : (GObjectHandle, String, Int32, UInt64) -> Unit = fn(
     obj,
     name,
     _kind,
@@ -731,7 +751,7 @@ pub fn SubclassBuilder::register(self : SubclassBuilder) -> GType {
   let raw_set : (
     GObjectHandle,
     String,
-    Int,
+    Int32,
     Int64,
     Double,
     String,
@@ -793,16 +813,18 @@ pub fn SubclassBuilder::register(self : SubclassBuilder) -> GType {
     None => ()
   }
   match self.dispose_fn {
-    Some(f) => linux_subclass_set_dispose_ffi(self.def_ptr, fn(g, p) { g(p) }, f)
+    Some(f) =>
+      linux_subclass_set_dispose_ffi(self.def_ptr, fn(g, p) { g(p) }, f)
     None => ()
   }
   match self.finalize_fn {
-    Some(f) => linux_subclass_set_finalize_ffi(self.def_ptr, fn(g, p) { g(p) }, f)
+    Some(f) =>
+      linux_subclass_set_finalize_ffi(self.def_ptr, fn(g, p) { g(p) }, f)
     None => ()
   }
   match self.list_model {
     Some((item_type, get_n_items, get_item)) => {
-      let raw_get_item : (GObjectHandle, UInt, UInt64) -> Unit = fn(
+      let raw_get_item : (GObjectHandle, UInt32, UInt64) -> Unit = fn(
         obj,
         pos,
         ctx,
@@ -841,7 +863,7 @@ pub fn new_object_with_properties(
   }
   let n = props.length()
   let names : FixedArray[String] = FixedArray::make(n, "")
-  let kinds : FixedArray[Int] = FixedArray::make(n, 0)
+  let kinds : FixedArray[Int32] = FixedArray::make(n, 0)
   let ivals : FixedArray[Int64] = FixedArray::make(n, 0L)
   let dvals : FixedArray[Double] = FixedArray::make(n, 0.0)
   let svals : FixedArray[String] = FixedArray::make(n, "")
@@ -965,7 +987,7 @@ pub struct InstanceStateKey[T] {
 
 ///|
 pub fn[T] InstanceStateKey::new(name : String) -> InstanceStateKey[T] {
-  { name, entries: Map([]) }
+  { name, entries: Map([]), }
 }
 
 ///|
@@ -980,12 +1002,9 @@ pub fn[T, O : IsGObject] InstanceStateKey::set(
     return
   }
   let entries = self.entries
-  linux_object_set_qdata_cleanup_ffi(
-    h,
-    self.name,
-    fn(g) { g() },
-    fn() { entries.remove(addr) },
-  )
+  linux_object_set_qdata_cleanup_ffi(h, self.name, fn(g) { g() }, fn() {
+    entries.remove(addr)
+  })
   keep_alive_gobject(h)
   keep_alive_string(self.name)
   self.entries.set(addr, value)
@@ -1028,6 +1047,6 @@ pub fn[T, O : IsGObject] InstanceStateKey::remove(
 }
 
 ///|
-pub fn[T] InstanceStateKey::len(self : InstanceStateKey[T]) -> Int {
+pub fn[T] InstanceStateKey::len(self : InstanceStateKey[T]) -> Int32 {
   self.entries.length()
 }

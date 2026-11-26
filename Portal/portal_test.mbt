@@ -11,7 +11,9 @@ test "portal: ColorScheme enum, GVariant payload builders and decoders, 0 leaks"
     assert_eq(@Portal.decode_settings_color_scheme(inner_dark), PreferDark)
     let wrapped_v = @GLib.Variant::new_variant(@GLib.Variant::new_uint32(2U))
     assert_eq(@Portal.decode_settings_color_scheme(wrapped_v), PreferLight)
-    let tuple_v = @GLib.Variant::from_tuple([@GLib.Variant::new_variant(@GLib.Variant::new_uint32(1U))])
+    let tuple_v = @GLib.Variant::from_tuple([
+      @GLib.Variant::new_variant(@GLib.Variant::new_uint32(1U)),
+    ])
     assert_eq(@Portal.decode_settings_color_scheme(tuple_v), PreferDark)
 
     // 2. Notification payload (sa{sv})
@@ -33,39 +35,60 @@ test "portal: ColorScheme enum, GVariant payload builders and decoders, 0 leaks"
 
     // 3. OpenURI & FileChooser options (a{sv}) + request object path reply (o)
     let uri_opts = @Portal.build_open_uri_options(
-      writable=true,
-      handle_token="tok_uri",
-    ).as_dict().unwrap()
+        writable=true,
+        handle_token="tok_uri",
+      )
+      .as_dict()
+      .unwrap()
     assert_eq(uri_opts.get("writable").unwrap().as_bool(), Some(true))
-    assert_eq(uri_opts.get("handle_token").unwrap().as_string(), Some("tok_uri"))
+    assert_eq(
+      uri_opts.get("handle_token").unwrap().as_string(),
+      Some("tok_uri"),
+    )
 
     let fc_opts = @Portal.build_open_file_options(
-      multiple=true,
-      directory=false,
-      accept_label="Choose Project",
-      handle_token="tok_open",
-    ).as_dict().unwrap()
+        multiple=true,
+        directory=false,
+        accept_label="Choose Project",
+        handle_token="tok_open",
+      )
+      .as_dict()
+      .unwrap()
     assert_eq(fc_opts.get("multiple").unwrap().as_bool(), Some(true))
     assert_eq(
       fc_opts.get("accept_label").unwrap().as_string(),
       Some("Choose Project"),
     )
-    assert_eq(fc_opts.get("handle_token").unwrap().as_string(), Some("tok_open"))
+    assert_eq(
+      fc_opts.get("handle_token").unwrap().as_string(),
+      Some("tok_open"),
+    )
 
     let save_opts = @Portal.build_save_file_options(
-      current_name="report.pdf",
-      current_folder="/tmp",
-      accept_label="Save Here",
-      handle_token="tok_save",
-    ).as_dict().unwrap()
-    assert_eq(save_opts.get("current_name").unwrap().as_string(), Some("report.pdf"))
+        current_name="report.pdf",
+        current_folder="/tmp",
+        accept_label="Save Here",
+        handle_token="tok_save",
+      )
+      .as_dict()
+      .unwrap()
+    assert_eq(
+      save_opts.get("current_name").unwrap().as_string(),
+      Some("report.pdf"),
+    )
     assert_eq(save_opts.get("current_folder").unwrap().type_string(), "ay")
     assert_eq(
       save_opts.get("current_folder").unwrap().data_as_bytes(),
       @LinuxRuntime.utf8_cstr("/tmp"),
     )
-    assert_eq(save_opts.get("accept_label").unwrap().as_string(), Some("Save Here"))
-    assert_eq(save_opts.get("handle_token").unwrap().as_string(), Some("tok_save"))
+    assert_eq(
+      save_opts.get("accept_label").unwrap().as_string(),
+      Some("Save Here"),
+    )
+    assert_eq(
+      save_opts.get("handle_token").unwrap().as_string(),
+      Some("tok_save"),
+    )
 
     assert_eq(
       @Portal.portal_request_path(":1.42", "tok_0"),
@@ -84,7 +107,9 @@ test "portal: ColorScheme enum, GVariant payload builders and decoders, 0 leaks"
     )
 
     let req_reply = @GLib.Variant::from_tuple([
-      @GLib.Variant::new_object_path("/org/freedesktop/portal/desktop/request/1/t0"),
+      @GLib.Variant::new_object_path(
+        "/org/freedesktop/portal/desktop/request/1/t0",
+      ),
     ])
     assert_eq(
       @Portal.decode_request_handle(req_reply),
@@ -93,10 +118,12 @@ test "portal: ColorScheme enum, GVariant payload builders and decoders, 0 leaks"
 
     // 4. LNX-11 Extended Portal payload builders & decoders
     let sc_opts = @Portal.build_screenshot_options(
-      interactive=true,
-      modal=false,
-      handle_token="tok_shot",
-    ).as_dict().unwrap()
+        interactive=true,
+        modal=false,
+        handle_token="tok_shot",
+      )
+      .as_dict()
+      .unwrap()
     assert_eq(sc_opts.get("interactive").unwrap().as_bool(), Some(true))
     assert_eq(sc_opts.get("modal").unwrap().as_bool(), Some(false))
     assert_eq(
@@ -107,17 +134,24 @@ test "portal: ColorScheme enum, GVariant payload builders and decoders, 0 leaks"
     )
 
     let inh_opts = @Portal.build_inhibit_options(
-      reason="Rendering video",
-      handle_token="tok_inh",
-    ).as_dict().unwrap()
-    assert_eq(inh_opts.get("reason").unwrap().as_string(), Some("Rendering video"))
+        reason="Rendering video",
+        handle_token="tok_inh",
+      )
+      .as_dict()
+      .unwrap()
+    assert_eq(
+      inh_opts.get("reason").unwrap().as_string(),
+      Some("Rendering video"),
+    )
 
     let bg_opts = @Portal.build_background_options(
-      reason="Sync",
-      autostart=true,
-      commandline=["mbt-app", "--bg"],
-      handle_token="tok_bg",
-    ).as_dict().unwrap()
+        reason="Sync",
+        autostart=true,
+        commandline=["mbt-app", "--bg"],
+        handle_token="tok_bg",
+      )
+      .as_dict()
+      .unwrap()
     assert_eq(bg_opts.get("autostart").unwrap().as_bool(), Some(true))
     assert_eq(
       bg_opts.get("commandline").unwrap().as_strv(),
@@ -125,12 +159,14 @@ test "portal: ColorScheme enum, GVariant payload builders and decoders, 0 leaks"
     )
 
     let sc_src_opts = @Portal.build_screencast_select_sources_options(
-      types=3U,
-      multiple=true,
-      cursor_mode=4U,
-      persist_mode=2U,
-      handle_token="tok_sc",
-    ).as_dict().unwrap()
+        types=3U,
+        multiple=true,
+        cursor_mode=4U,
+        persist_mode=2U,
+        handle_token="tok_sc",
+      )
+      .as_dict()
+      .unwrap()
     assert_eq(sc_src_opts.get("types").unwrap().as_uint32(), Some(3U))
     assert_eq(sc_src_opts.get("multiple").unwrap().as_bool(), Some(true))
 
@@ -176,23 +212,25 @@ test "portal: live session D-Bus async ListNames when DBUS_SESSION_BUS_ADDRESS i
   let before_obj = @LinuxRuntime.live_gobjects()
   let before_box = @LinuxRuntime.live_boxed()
   let before_cls = @LinuxRuntime.live_closures()
-  let got_dbus : Ref[Bool] = { val: false }
-  let got_resp_code : Ref[UInt] = { val: 99U }
-  let got_resp_uris : Ref[Array[String]] = { val: [] }
-  let sr_enabled : Ref[Bool] = { val: true }
-  let a11y_active_before : Ref[Bool] = { val: false }
-  let a11y_active_after : Ref[Bool] = { val: true }
-  let got_setting : Ref[(String, String, UInt)?] = { val: None }
-  let got_shortcut : Ref[(String, String, UInt64)?] = { val: None }
+  let got_dbus : Ref[Bool] = { val: false, }
+  let got_resp_code : Ref[UInt32] = { val: 99U, }
+  let got_resp_uris : Ref[Array[String]] = { val: [], }
+  let sr_enabled : Ref[Bool] = { val: true, }
+  let a11y_active_before : Ref[Bool] = { val: false, }
+  let a11y_active_after : Ref[Bool] = { val: true, }
+  let got_setting : Ref[(String, String, UInt32)?] = { val: None, }
+  let got_shortcut : Ref[(String, String, UInt64)?] = { val: None, }
   @LinuxRuntime.try_run_async(async fn() raise @LinuxRuntime.GError {
     let client = @Portal.PortalClient::connect_session_async()
-    let reply = client.connection().call_method_async(
-      Some("org.freedesktop.DBus"),
-      "/org/freedesktop/DBus",
-      "org.freedesktop.DBus",
-      "ListNames",
-      reply_type=@GLib.VariantType::new("(as)"),
-    )
+    let reply = client
+      .connection()
+      .call_method_async(
+        Some("org.freedesktop.DBus"),
+        "/org/freedesktop/DBus",
+        "org.freedesktop.DBus",
+        "ListNames",
+        reply_type=@GLib.VariantType::new("(as)"),
+      )
     if reply.type_string() == "(as)" && reply.n_children() >= 1UL {
       match reply.get_child_value(0UL).as_strv() {
         Some(names) => got_dbus.val = names.contains("org.freedesktop.DBus")
@@ -212,7 +250,9 @@ test "portal: live session D-Bus async ListNames when DBUS_SESSION_BUS_ADDRESS i
           @GLib.Variant::dict_of([("uris", ["file:///tmp/demo.txt"])]),
         ])
         ignore(
-          client.connection().emit_signal(
+          client
+          .connection()
+          .emit_signal(
             Some(unique),
             req_path,
             "org.freedesktop.portal.Request",
@@ -230,20 +270,23 @@ test "portal: live session D-Bus async ListNames when DBUS_SESSION_BUS_ADDRESS i
 
     // LNX-11: Graceful headless fallback when org.a11y.Bus is unavailable
     sr_enabled.val = client.is_screen_reader_enabled()
-    let a11y_sub = @Portal.watch_a11y_status(client.connection(), fn(_enabled) {  })
+    let a11y_sub = @Portal.watch_a11y_status(client.connection(), fn(_enabled) {
+
+    })
     a11y_active_before.val = a11y_sub.is_active()
     a11y_sub.cancel()
     a11y_active_after.val = a11y_sub.is_active()
 
     // LNX-11: Settings::SettingChanged & GlobalShortcuts::Activated D-Bus signal subscriptions
     let sig_cond = @LinuxRuntime.AsyncCond::new()
-    let setting_sub = client.connect_setting_changed(
-      sender=unique,
-      fn(ns, key, val) {
-        got_setting.val = Some((ns, key, val.as_uint32().unwrap_or(0U)))
-        sig_cond.broadcast()
-      },
-    )
+    let setting_sub = client.connect_setting_changed(sender=unique, fn(
+      ns,
+      key,
+      val,
+    ) {
+      got_setting.val = Some((ns, key, val.as_uint32().unwrap_or(0U)))
+      sig_cond.broadcast()
+    })
     let sc_sub = @Portal.connect_shortcut_activated(
       client.connection(),
       sender=unique,
@@ -257,7 +300,9 @@ test "portal: live session D-Bus async ListNames when DBUS_SESSION_BUS_ADDRESS i
     ignore(client.connection().flush_sync())
     @LinuxRuntime.sleep_ms(50)
     ignore(
-      client.connection().emit_signal(
+      client
+      .connection()
+      .emit_signal(
         Some(unique),
         @Portal.desktop_portal_path,
         "org.freedesktop.portal.Settings",
@@ -270,13 +315,17 @@ test "portal: live session D-Bus async ListNames when DBUS_SESSION_BUS_ADDRESS i
       ),
     )
     ignore(
-      client.connection().emit_signal(
+      client
+      .connection()
+      .emit_signal(
         Some(unique),
         @Portal.desktop_portal_path,
         "org.freedesktop.portal.GlobalShortcuts",
         "Activated",
         parameters=@GLib.Variant::from_tuple([
-          @GLib.Variant::new_object_path("/org/freedesktop/portal/desktop/session/1/s1"),
+          @GLib.Variant::new_object_path(
+            "/org/freedesktop/portal/desktop/session/1/s1",
+          ),
           @GLib.Variant::new_string("toggle-palette"),
           @GLib.Variant::new_uint64(12345UL),
           @GLib.Variant::dict_of([]),
@@ -306,7 +355,11 @@ test "portal: live session D-Bus async ListNames when DBUS_SESSION_BUS_ADDRESS i
   )
   assert_eq(
     got_shortcut.val,
-    Some(("/org/freedesktop/portal/desktop/session/1/s1", "toggle-palette", 12345UL)),
+    Some(
+      (
+        "/org/freedesktop/portal/desktop/session/1/s1", "toggle-palette", 12345UL,
+      ),
+    ),
   )
   @LinuxRuntime.pump_glib_events_ms(0)
   assert_eq(@LinuxRuntime.live_boxed(), before_box)
@@ -325,13 +378,13 @@ test "portal: P4-2 GlobalShortcutsSession ergonomic session-filtered activate/de
 
   let act_events : Array[(String, UInt64)] = []
   let deact_events : Array[(String, UInt64)] = []
-  let palette_act : Ref[UInt64] = { val: 0UL }
-  let palette_deact : Ref[UInt64] = { val: 0UL }
-  let closed_bind_err : Ref[Bool] = { val: false }
+  let palette_act : Ref[UInt64] = { val: 0UL, }
+  let palette_deact : Ref[UInt64] = { val: 0UL, }
+  let closed_bind_err : Ref[Bool] = { val: false, }
 
-  let got_handle : Ref[String] = { val: "" }
-  let closed_before : Ref[Bool] = { val: true }
-  let closed_after : Ref[Bool] = { val: false }
+  let got_handle : Ref[String] = { val: "", }
+  let closed_before : Ref[Bool] = { val: true, }
+  let closed_after : Ref[Bool] = { val: false, }
 
   @LinuxRuntime.try_run_async(async fn() raise @LinuxRuntime.GError {
     let client = @Portal.PortalClient::connect_session_async()
@@ -371,13 +424,17 @@ test "portal: P4-2 GlobalShortcutsSession ergonomic session-filtered activate/de
 
     // Emit signal for a DIFFERENT session (must be ignored by session filter)
     ignore(
-      client.connection().emit_signal(
+      client
+      .connection()
+      .emit_signal(
         Some(unique),
         @Portal.desktop_portal_path,
         "org.freedesktop.portal.GlobalShortcuts",
         "Activated",
         parameters=@GLib.Variant::from_tuple([
-          @GLib.Variant::new_object_path("/org/freedesktop/portal/desktop/session/1/other"),
+          @GLib.Variant::new_object_path(
+            "/org/freedesktop/portal/desktop/session/1/other",
+          ),
           @GLib.Variant::new_string("toggle-palette"),
           @GLib.Variant::new_uint64(999UL),
           @GLib.Variant::dict_of([]),
@@ -386,7 +443,9 @@ test "portal: P4-2 GlobalShortcutsSession ergonomic session-filtered activate/de
     )
     // Emit matching Activated & Deactivated signals for our session
     ignore(
-      client.connection().emit_signal(
+      client
+      .connection()
+      .emit_signal(
         Some(unique),
         @Portal.desktop_portal_path,
         "org.freedesktop.portal.GlobalShortcuts",
@@ -400,7 +459,9 @@ test "portal: P4-2 GlobalShortcutsSession ergonomic session-filtered activate/de
       ),
     )
     ignore(
-      client.connection().emit_signal(
+      client
+      .connection()
+      .emit_signal(
         Some(unique),
         @Portal.desktop_portal_path,
         "org.freedesktop.portal.GlobalShortcuts",
@@ -415,7 +476,9 @@ test "portal: P4-2 GlobalShortcutsSession ergonomic session-filtered activate/de
     )
     ignore(client.connection().flush_sync())
     let _ = @LinuxRuntime.with_timeout_ms(2000, async fn() {
-      while act_events.is_empty() || deact_events.is_empty() || palette_deact.val == 0UL {
+      while act_events.is_empty() ||
+            deact_events.is_empty() ||
+            palette_deact.val == 0UL {
         cond.wait()
       }
     }) catch {
@@ -434,7 +497,10 @@ test "portal: P4-2 GlobalShortcutsSession ergonomic session-filtered activate/de
     closed_bind_err.val = err is Some(_)
   })
 
-  assert_eq(got_handle.val, "/org/freedesktop/portal/desktop/session/1/hotkeys_w21")
+  assert_eq(
+    got_handle.val,
+    "/org/freedesktop/portal/desktop/session/1/hotkeys_w21",
+  )
   assert_true(!closed_before.val)
   assert_true(closed_after.val)
 

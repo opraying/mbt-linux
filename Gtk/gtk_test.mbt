@@ -2,7 +2,7 @@
 test "gtk: Button::on_click Subscription, T::cast (L9/L7)" {
   assert_true(@Gtk.init_check())
   let btn = @Gtk.Button::new_with_label("x")
-  let n : Ref[Int] = { val: 0 }
+  let n : Ref[Int32] = { val: 0, }
   let sub = btn.on_click(fn(_b) { n.val += 1 })
   @LinuxRuntime.emit_void(btn, "clicked")
   @LinuxRuntime.emit_void(btn, "clicked")
@@ -57,14 +57,14 @@ test "gtk: Application, ApplicationWindow, Box, Label, Button, signals, 0 leaks"
   assert_true(@Gtk.init_check())
   let before_obj = @LinuxRuntime.live_gobjects()
   let before_cls = @LinuxRuntime.live_closures()
-  let clicks : Ref[Int] = { val: 0 }
-  let activated : Ref[Bool] = { val: false }
-  let seen_label : Ref[String] = { val: "" }
-  let btn_floating : Ref[Bool] = { val: true }
-  let cast_widget_ok : Ref[Bool] = { val: false }
-  let cast_win_ok : Ref[Bool] = { val: false }
+  let clicks : Ref[Int32] = { val: 0, }
+  let activated : Ref[Bool] = { val: false, }
+  let seen_label : Ref[String] = { val: "", }
+  let btn_floating : Ref[Bool] = { val: true, }
+  let cast_widget_ok : Ref[Bool] = { val: false, }
+  let cast_win_ok : Ref[Bool] = { val: false, }
 
-  fn run_app() -> Int {
+  fn run_app() -> Int32 {
     let app = @Gtk.Application::new("org.opraying.linux.gtktest")
     let _ = app.connect_activate(fn(gio_app) {
       let gapp : @Gtk.Application = @LinuxRuntime.cast(gio_app).unwrap()
@@ -122,12 +122,10 @@ test "gtk: measure (4-tuple), compute_bounds (OutStruct), CustomFilter, DrawingA
   let before_obj = @LinuxRuntime.live_gobjects()
   let before_cls = @LinuxRuntime.live_closures()
 
-  fn run_widget_tests() -> Int {
-    let app = @Gtk.Application::new(
-      "org.opraying.linux.gtk_wave1_test",
-    )
-    let ok_all : Ref[Bool] = { val: false }
-    let drew_count : Ref[Int] = { val: 0 }
+  fn run_widget_tests() -> Int32 {
+    let app = @Gtk.Application::new("org.opraying.linux.gtk_wave1_test")
+    let ok_all : Ref[Bool] = { val: false, }
+    let drew_count : Ref[Int32] = { val: 0, }
 
     let _ = app.connect_activate(fn(gio_app) {
       let gapp : @Gtk.Application = @LinuxRuntime.cast(gio_app).unwrap()
@@ -139,12 +137,20 @@ test "gtk: measure (4-tuple), compute_bounds (OutStruct), CustomFilter, DrawingA
       let area = @Gtk.DrawingArea::new()
       area.set_content_width(240)
       area.set_content_height(64)
-      area.set_draw_func(Some(fn(_da, cr, w, h) {
-        drew_count.val += 1
-        cr.set_source_rgba(0.17, 0.35, 0.76, 1.0)
-        cr.rounded_rect(4.0, 4.0, w.to_double() - 8.0, h.to_double() - 8.0, 8.0)
-        cr.fill()
-      }))
+      area.set_draw_func(
+        Some(fn(_da, cr, w, h) {
+          drew_count.val += 1
+          cr.set_source_rgba(0.17, 0.35, 0.76, 1.0)
+          cr.rounded_rect(
+            4.0,
+            4.0,
+            w.to_double() - 8.0,
+            h.to_double() - 8.0,
+            8.0,
+          )
+          cr.fill()
+        }),
+      )
       vbox.append(lbl)
       vbox.append(area)
       win.set_child(Some(vbox))
@@ -164,15 +170,22 @@ test "gtk: measure (4-tuple), compute_bounds (OutStruct), CustomFilter, DrawingA
       }
 
       // 3. Notified callback: Gtk.CustomFilter::new + Filter::match_
-      let filter = @Gtk.CustomFilter::new(Some(fn(item) {
-        let so : @Gtk.StringObject = @LinuxRuntime.cast(item).unwrap()
-        so.string().contains("keep")
-      }))
+      let filter = @Gtk.CustomFilter::new(
+        Some(fn(item) {
+          let so : @Gtk.StringObject = @LinuxRuntime.cast(item).unwrap()
+          so.string().contains("keep")
+        }),
+      )
       let keep_item = @Gtk.StringObject::new("keep-me")
       let drop_item = @Gtk.StringObject::new("drop-me")
       let filter_ok = filter.match_(keep_item) && !filter.match_(drop_item)
 
-      ok_all.val = min_w >= 240 && nat_w >= 240 && min_h >= 64 && nat_h >= 64 && bounds_ok && filter_ok
+      ok_all.val = min_w >= 240 &&
+        nat_w >= 240 &&
+        min_h >= 64 &&
+        nat_h >= 64 &&
+        bounds_ok &&
+        filter_ok
 
       let _ = @LinuxRuntime.idle_add(fn() {
         win.close()
@@ -181,7 +194,11 @@ test "gtk: measure (4-tuple), compute_bounds (OutStruct), CustomFilter, DrawingA
       })
     })
     ignore(app.run())
-    if ok_all.val { 1 } else { 0 }
+    if ok_all.val {
+      1
+    } else {
+      0
+    }
   }
 
   assert_eq(run_widget_tests(), 1)
@@ -195,7 +212,7 @@ test "gtk: measure (4-tuple), compute_bounds (OutStruct), CustomFilter, DrawingA
 async fn _gtk_alert_typecheck(
   dlg : @Gtk.AlertDialog,
   win : @Gtk.Window,
-) -> Int raise @LinuxRuntime.GError {
+) -> Int32 raise @LinuxRuntime.GError {
   dlg.choose_async(Some(win))
 }
 
@@ -203,20 +220,22 @@ async fn _gtk_alert_typecheck(
 test "gtk: unified Application::run_async + on_clicked_async + Gio async IO, 0 leaks" {
   assert_true(@Gtk.init_check())
   let before_cls = @LinuxRuntime.live_closures()
-  let async_text : Ref[String] = { val: "" }
+  let async_text : Ref[String] = { val: "", }
 
   fn run_case() -> Unit {
-    let app = @Gtk.Application::new(
-      "org.opraying.linux.async_ui_test",
-    )
+    let app = @Gtk.Application::new("org.opraying.linux.async_ui_test")
     let tmp = "/tmp/mbt-linux-gtk-run-async.txt"
 
     app.run_async(async fn(gapp, scope) {
       let f = @Gio.File::new_for_path(tmp)
-      let out = f.replace(None, false, flags=@Gio.FileCreateFlags::replace_destination())
-      let _ = out.as_gio_output_stream().write_bytes_async(
-        @LinuxRuntime.utf8_bytes("GTK4+core/async ok"),
+      let out = f.replace(
+        None,
+        false,
+        flags=@Gio.FileCreateFlags::replace_destination(),
       )
+      let _ = out
+        .as_gio_output_stream()
+        .write_bytes_async(@LinuxRuntime.utf8_bytes("GTK4+core/async ok"))
       ignore(out.close())
 
       let win = @Gtk.ApplicationWindow::new(gapp)
@@ -263,23 +282,23 @@ test "gtk: unified Application::run_async + on_clicked_async + Gio async IO, 0 l
 test "gtk: high-load 10,000-item ListStore + CustomFilter + SingleSelection + 50x DrawingArea redraw" {
   assert_true(@Gtk.init_check())
   let before_cls = @LinuxRuntime.live_closures()
-  let filtered_count : Ref[UInt] = { val: 0U }
-  let selected_str : Ref[String] = { val: "" }
-  let draws : Ref[Int] = { val: 0 }
+  let filtered_count : Ref[UInt32] = { val: 0U, }
+  let selected_str : Ref[String] = { val: "", }
+  let draws : Ref[Int32] = { val: 0, }
 
-  let app = @Gtk.Application::new(
-    "org.opraying.linux.gtk_stress_ui",
-  )
+  let app = @Gtk.Application::new("org.opraying.linux.gtk_stress_ui")
   app.run_async(fn(gapp, scope) {
     // Build 10,000-item ListStore of GtkStringObject
     let store = @Gio.ListStore::new(@Gtk.StringObject::static_gtype())
     for i in 0..<10000 {
       store.append(@Gtk.StringObject::new("row-\{i}"))
     }
-    let filter = @Gtk.CustomFilter::new(Some(fn(item) {
-      let so : @Gtk.StringObject = @LinuxRuntime.cast(item).unwrap()
-      so.string().has_suffix("0")
-    }))
+    let filter = @Gtk.CustomFilter::new(
+      Some(fn(item) {
+        let so : @Gtk.StringObject = @LinuxRuntime.cast(item).unwrap()
+        so.string().has_suffix("0")
+      }),
+    )
     let flm = @Gtk.FilterListModel::from_gobject(
       @LinuxRuntime.new_object(@Gtk.FilterListModel::static_gtype()).unwrap(),
     )
@@ -303,12 +322,14 @@ test "gtk: high-load 10,000-item ListStore + CustomFilter + SingleSelection + 50
     let area = @Gtk.DrawingArea::new()
     area.set_content_width(280)
     area.set_content_height(120)
-    area.set_draw_func(Some(fn(_da, cr : @Cairo.Context, w, h) {
-      draws.val += 1
-      cr.set_source_rgba(0.15, 0.4, 0.85, 1.0)
-      cr.rounded_rect(4.0, 4.0, w.to_double() - 8.0, h.to_double() - 8.0, 6.0)
-      cr.fill()
-    }))
+    area.set_draw_func(
+      Some(fn(_da, cr : @Cairo.Context, w, h) {
+        draws.val += 1
+        cr.set_source_rgba(0.15, 0.4, 0.85, 1.0)
+        cr.rounded_rect(4.0, 4.0, w.to_double() - 8.0, h.to_double() - 8.0, 6.0)
+        cr.fill()
+      }),
+    )
     win.set_child(Some(area))
     win.present()
 
@@ -348,7 +369,11 @@ test "gtk: StringList lazy iter & set, cascade UI construction, custom ListModel
           Some(xs) => {
             let i = pos.reinterpret_as_int()
             if i >= 0 && i < xs.length() {
-              Some(@LinuxRuntime.IsGObject::as_gobject(@Gtk.StringObject::new(xs[i])))
+              Some(
+                @LinuxRuntime.IsGObject::as_gobject(
+                  @Gtk.StringObject::new(xs[i]),
+                ),
+              )
             } else {
               None
             }
@@ -419,17 +444,15 @@ test "gtk: Builder::from_xml/get, TypedListItemFactory + ListView, Application::
   assert_eq(title_lbl.label(), "Builder XML OK")
   assert_true((builder.get("missing_id") : @Gtk.Label?) is None)
 
-  let bind_count : Ref[Int] = { val: 0 }
-  let unbind_count : Ref[Int] = { val: 0 }
-  let teardown_count : Ref[Int] = { val: 0 }
+  let bind_count : Ref[Int32] = { val: 0, }
+  let unbind_count : Ref[Int32] = { val: 0, }
+  let teardown_count : Ref[Int32] = { val: 0, }
   let bound_texts : Array[String] = []
-  let ping_count : Ref[Int] = { val: 0 }
-  let accels : Ref[Array[String]] = { val: [] }
+  let ping_count : Ref[Int32] = { val: 0, }
+  let accels : Ref[Array[String]] = { val: [], }
 
   fn run_case() -> Unit {
-    let app = @Gtk.Application::new(
-      "org.opraying.linux.gtk_typed_list_test",
-    )
+    let app = @Gtk.Application::new("org.opraying.linux.gtk_typed_list_test")
     app.run_async(fn(gapp, scope) {
       ignore(gapp.add_simple_action("ping", fn() { ping_count.val += 1 }))
       gapp.set_shortcut("app.ping", "<Ctrl>p")
@@ -514,7 +537,10 @@ test "gtk: LNX-01/02/03/05/11 custom WidgetSubclassBuilder vfuncs, Snapshot, Tex
   assert_eq(preedit, "")
   assert_eq(cur_pos, 0)
 
-  let dt = @Gtk.DropTarget::new(@LinuxRuntime.GType::string(), actions=@Gdk.DragAction::copy())
+  let dt = @Gtk.DropTarget::new(
+    @LinuxRuntime.GType::string(),
+    actions=@Gdk.DragAction::copy(),
+  )
   dt.set_gtypes(Some([@LinuxRuntime.GType::string()]))
 
   let snap = @Gtk.Snapshot::new()
@@ -543,28 +569,33 @@ test "gtk: LNX-01/02/03/05/11 custom WidgetSubclassBuilder vfuncs, Snapshot, Tex
 
   // 2. LNX-11 Accessible::update_property & update_state
   let lbl = @Gtk.Label::new("acc")
-  lbl.as_gtk_accessible().update_property([
-    (@Gtk.AccessibleProperty::Description, @GObject.Value::from_string(Some("desc"))),
+  lbl
+  .as_gtk_accessible()
+  .update_property([
+    (
+      @Gtk.AccessibleProperty::Description,
+      @GObject.Value::from_string(Some("desc")),
+    ),
   ])
-  lbl.as_gtk_accessible().update_state([
+  lbl
+  .as_gtk_accessible()
+  .update_state([
     (@Gtk.AccessibleState::Disabled, @GObject.Value::from_bool(false)),
   ])
 
   // 3. LNX-01 WidgetSubclassBuilder vfuncs (measure, size_allocate, snapshot, realize, map) + AccessibleRange + Paintable
-  let measured : Ref[Bool] = { val: false }
-  let allocated : Ref[Bool] = { val: false }
-  let realized : Ref[Bool] = { val: false }
-  let mapped : Ref[Bool] = { val: false }
-  let snapshotted : Ref[Bool] = { val: false }
+  let measured : Ref[Bool] = { val: false, }
+  let allocated : Ref[Bool] = { val: false, }
+  let realized : Ref[Bool] = { val: false, }
+  let mapped : Ref[Bool] = { val: false, }
+  let snapshotted : Ref[Bool] = { val: false, }
 
   let b = @Gtk.Widget::custom_subclass("MbtCustomCanvasWidget")
     .measure(fn(_w, _orient, _for_sz) {
       measured.val = true
       (40, 80, -1, -1)
     })
-    .size_allocate(fn(_w, _width, _height, _baseline) {
-      allocated.val = true
-    })
+    .size_allocate(fn(_w, _width, _height, _baseline) { allocated.val = true })
     .snapshot(fn(_w, s) {
       snapshotted.val = true
       let rc = @Graphene.Rect::new(x=0.0F, y=0.0F, width=20.0F, height=20.0F)
@@ -586,9 +617,9 @@ test "gtk: LNX-01/02/03/05/11 custom WidgetSubclassBuilder vfuncs, Snapshot, Tex
   ignore(@LinuxRuntime.new_object(custom_gt))
   let before_cls = @LinuxRuntime.live_closures()
 
-  let acc_ok : Ref[Bool] = { val: false }
-  let paint_ok : Ref[Bool] = { val: false }
-  let contains_ok : Ref[Bool] = { val: false }
+  let acc_ok : Ref[Bool] = { val: false, }
+  let paint_ok : Ref[Bool] = { val: false, }
+  let contains_ok : Ref[Bool] = { val: false, }
 
   fn run_widget() -> Unit {
     let app = @Gtk.Application::new("org.opraying.linux.customwidget")
@@ -631,19 +662,19 @@ test "gtk: 2-level Widget::custom_subclass (Parent -> Child) chaining and habit 
   assert_true(@Gtk.init_check())
 
   // 1. 2-level Widget::custom_subclass (Parent <- Child)
-  let p_realize : Ref[Int] = { val: 0 }
-  let p_map : Ref[Int] = { val: 0 }
-  let p_unmap : Ref[Int] = { val: 0 }
-  let p_unrealize : Ref[Int] = { val: 0 }
-  let p_measure : Ref[Int] = { val: 0 }
-  let p_snapshot : Ref[Int] = { val: 0 }
+  let p_realize : Ref[Int32] = { val: 0, }
+  let p_map : Ref[Int32] = { val: 0, }
+  let p_unmap : Ref[Int32] = { val: 0, }
+  let p_unrealize : Ref[Int32] = { val: 0, }
+  let p_measure : Ref[Int32] = { val: 0, }
+  let p_snapshot : Ref[Int32] = { val: 0, }
 
-  let c_realize : Ref[Int] = { val: 0 }
-  let c_map : Ref[Int] = { val: 0 }
-  let c_unmap : Ref[Int] = { val: 0 }
-  let c_unrealize : Ref[Int] = { val: 0 }
-  let c_measure : Ref[Int] = { val: 0 }
-  let c_snapshot : Ref[Int] = { val: 0 }
+  let c_realize : Ref[Int32] = { val: 0, }
+  let c_map : Ref[Int32] = { val: 0, }
+  let c_unmap : Ref[Int32] = { val: 0, }
+  let c_unrealize : Ref[Int32] = { val: 0, }
+  let c_measure : Ref[Int32] = { val: 0, }
+  let c_snapshot : Ref[Int32] = { val: 0, }
 
   let parent_gt = @Gtk.Widget::custom_subclass("MbtParentWidgetV2")
     .realize(fn(_w) { p_realize.val += 1 })
@@ -658,7 +689,10 @@ test "gtk: 2-level Widget::custom_subclass (Parent -> Child) chaining and habit 
     .contains(fn(_w, x, y) { x >= 0.0 && y >= 0.0 })
     .register()
 
-  let child_gt = @Gtk.Widget::custom_subclass("MbtChildWidgetV2", parent_type=parent_gt)
+  let child_gt = @Gtk.Widget::custom_subclass(
+      "MbtChildWidgetV2",
+      parent_type=parent_gt,
+    )
     .realize(fn(_w) { c_realize.val += 1 })
     .map(fn(_w) { c_map.val += 1 })
     .unmap(fn(_w) { c_unmap.val += 1 })
@@ -680,12 +714,12 @@ test "gtk: 2-level Widget::custom_subclass (Parent -> Child) chaining and habit 
   ignore(@LinuxRuntime.new_object(child_gt))
   let before_cls = @LinuxRuntime.live_closures()
 
-  let child_contains_inherited : Ref[Bool] = { val: false }
-  let tick_count : Ref[Int] = { val: 0 }
-  let all_active_before_cancel : Ref[Bool] = { val: false }
-  let key_sub_active_after_cancel : Ref[Bool] = { val: true }
-  let ctrl_count_before_cancel : Ref[UInt] = { val: 0U }
-  let ctrl_count_after_cancel : Ref[UInt] = { val: 0U }
+  let child_contains_inherited : Ref[Bool] = { val: false, }
+  let tick_count : Ref[Int32] = { val: 0, }
+  let all_active_before_cancel : Ref[Bool] = { val: false, }
+  let key_sub_active_after_cancel : Ref[Bool] = { val: true, }
+  let ctrl_count_before_cancel : Ref[UInt32] = { val: 0U, }
+  let ctrl_count_after_cancel : Ref[UInt32] = { val: 0U, }
 
   fn run_2level() -> Unit {
     let app = @Gtk.Application::new("org.opraying.linux.subclass2")
@@ -725,7 +759,8 @@ test "gtk: 2-level Widget::custom_subclass (Parent -> Child) chaining and habit 
 
       scope.spawn_bg(async fn() {
         let mut ticks = 0
-        while (c_snapshot.val == 0 || c_map.val == 0 || tick_count.val == 0) && ticks < 80 {
+        while (c_snapshot.val == 0 || c_map.val == 0 || tick_count.val == 0) &&
+              ticks < 80 {
           ticks += 1
           @LinuxRuntime.sleep_ms(10)
         }
@@ -787,7 +822,9 @@ test "gtk: PasswordEntry::set_max_length and Accessible::set_accessibility_label
 
   let btn = @Gtk.Button::new_with_label("OK")
   @Gtk.Accessible::set_accessibility_label(btn, "Confirm Action")
-  assert_true(@Gtk.test_accessible_has_property(btn, @Gtk.AccessibleProperty::Label))
+  assert_true(
+    @Gtk.test_accessible_has_property(btn, @Gtk.AccessibleProperty::Label),
+  )
 }
 
 ///|
@@ -809,21 +846,20 @@ test "gtk: Settings::is_dark_mode, on_dark_mode_changed, is_reduce_motion_enable
       sub.cancel()
       assert_true(!sub.is_active())
       @LinuxRuntime.set_property_bool(
-        settings,
-        "gtk-application-prefer-dark-theme",
-        orig,
+        settings, "gtk-application-prefer-dark-theme", orig,
       )
       assert_eq(settings.is_dark_mode(), orig)
       assert_eq(seen, [!orig])
 
       let orig_anim = @LinuxRuntime.get_property_bool(
-        settings,
-        "gtk-enable-animations",
+        settings, "gtk-enable-animations",
       )
       assert_eq(settings.is_reduce_motion_enabled(), !orig_anim)
       @LinuxRuntime.set_property_bool(settings, "gtk-enable-animations", false)
       assert_true(settings.is_reduce_motion_enabled())
-      @LinuxRuntime.set_property_bool(settings, "gtk-enable-animations", orig_anim)
+      @LinuxRuntime.set_property_bool(
+        settings, "gtk-enable-animations", orig_anim,
+      )
     }
     None => ()
   }
@@ -834,8 +870,8 @@ test "gtk: on_display_frame subscription" {
   assert_true(@Gtk.init_check())
   let before_cls = @LinuxRuntime.live_closures()
   let frames : Array[Double] = []
-  let active_before : Ref[Bool] = { val: false }
-  let active_after : Ref[Bool] = { val: true }
+  let active_before : Ref[Bool] = { val: false, }
+  let active_after : Ref[Bool] = { val: true, }
   let app = @Gtk.Application::new("org.opraying.linux.display_frame_test")
   app.run_async(fn(gapp, scope) {
     let win = @Gtk.ApplicationWindow::new(gapp)
@@ -870,14 +906,14 @@ test "gtk: Widget::set_standard_cursor, on_file_drop, popup_context_menu, 0 leak
   let before_cls = @LinuxRuntime.live_closures()
 
   let cursor_names : Array[String?] = []
-  let drop_active_before : Ref[Bool] = { val: false }
-  let drop_active_after : Ref[Bool] = { val: true }
-  let drop_actions : Ref[@Gdk.DragAction] = { val: @Gdk.DragAction::empty() }
-  let drop_ret : Ref[Bool] = { val: false }
+  let drop_active_before : Ref[Bool] = { val: false, }
+  let drop_active_after : Ref[Bool] = { val: true, }
+  let drop_actions : Ref[@Gdk.DragAction] = { val: @Gdk.DragAction::empty(), }
+  let drop_ret : Ref[Bool] = { val: false, }
   let dropped_paths : Array[String] = []
-  let dropped_xy : Ref[(Double, Double)] = { val: (0.0, 0.0) }
-  let menu_active_before : Ref[Bool] = { val: false }
-  let menu_active_after : Ref[Bool] = { val: true }
+  let dropped_xy : Ref[(Double, Double)] = { val: (0.0, 0.0), }
+  let menu_active_before : Ref[Bool] = { val: false, }
+  let menu_active_after : Ref[Bool] = { val: true, }
   let menu_hits : Array[String] = []
 
   fn run_case() -> Unit {
@@ -1061,10 +1097,10 @@ test "gtk: Entry::on_submit reads current text on activate and cancels cleanly, 
 ///|
 test "gtk: FileDialog::open_file_opt_async and save_file_opt_async return None on cancel" {
   assert_true(@Gtk.init_check())
-  let open_pre_cancelled_ok : Ref[Bool] = { val: false }
-  let save_pre_cancelled_ok : Ref[Bool] = { val: false }
-  let open_live_cancelled_ok : Ref[Bool] = { val: false }
-  let save_live_cancelled_ok : Ref[Bool] = { val: false }
+  let open_pre_cancelled_ok : Ref[Bool] = { val: false, }
+  let save_pre_cancelled_ok : Ref[Bool] = { val: false, }
+  let open_live_cancelled_ok : Ref[Bool] = { val: false, }
+  let save_live_cancelled_ok : Ref[Bool] = { val: false, }
 
   // 1. Pre-cancelled Cancellable short-circuits cleanly without blocking
   @LinuxRuntime.run_async_with_glib(async fn() {
@@ -1127,12 +1163,12 @@ test "gtk: Window chromeless helpers, WindowHandle::wrap, toggle_maximize, 0 lea
   let before_obj = @LinuxRuntime.live_gobjects()
   let before_cls = @LinuxRuntime.live_closures()
 
-  let before_toplevel_none : Ref[Bool] = { val: false }
-  let after_toplevel_some : Ref[Bool] = { val: false }
-  let undecorated_ok : Ref[Bool] = { val: false }
-  let decorated_placeholder_ok : Ref[Bool] = { val: false }
-  let custom_titlebar_ok : Ref[Bool] = { val: false }
-  let handle_child_ok : Ref[Bool] = { val: false }
+  let before_toplevel_none : Ref[Bool] = { val: false, }
+  let after_toplevel_some : Ref[Bool] = { val: false, }
+  let undecorated_ok : Ref[Bool] = { val: false, }
+  let decorated_placeholder_ok : Ref[Bool] = { val: false, }
+  let custom_titlebar_ok : Ref[Bool] = { val: false, }
+  let handle_child_ok : Ref[Bool] = { val: false, }
 
   fn run_case() -> Unit {
     let app = @Gtk.Application::new("org.opraying.linux.window_chrome_test")
@@ -1147,7 +1183,8 @@ test "gtk: Window chromeless helpers, WindowHandle::wrap, toggle_maximize, 0 lea
 
       // 2. Decorated chromeless mode with placeholder titlebar
       win.configure_chromeless(decorated=true)
-      decorated_placeholder_ok.val = win.decorated() && win.titlebar() is Some(_)
+      decorated_placeholder_ok.val = win.decorated() &&
+        win.titlebar() is Some(_)
 
       // 3. Custom titlebar wrapped in WindowHandle::wrap
       let drag_lbl = @Gtk.Label::new("Custom Drag Titleband")
@@ -1197,9 +1234,9 @@ test "gtk: P4-2 multi-window secondary helpers and monitor queries, 0 leaks" {
   let before_obj = @LinuxRuntime.live_gobjects()
   let before_cls = @LinuxRuntime.live_closures()
 
-  let secondary_ok : Ref[Bool] = { val: false }
-  let monitor_ok : Ref[Bool] = { val: false }
-  let toplevels_ok : Ref[Bool] = { val: false }
+  let secondary_ok : Ref[Bool] = { val: false, }
+  let monitor_ok : Ref[Bool] = { val: false, }
+  let toplevels_ok : Ref[Bool] = { val: false, }
 
   fn run_case() -> Unit {
     let app = @Gtk.Application::new("org.opraying.linux.multi_window_test")
@@ -1279,7 +1316,9 @@ test "gtk: P4-1 Snapshot retained GPU render-node helpers, scoped clip/opacity/s
       @Gsk.ColorStop::from_rgba(1.0F, 0.4F, 0.8F, 1.0F),
     ]
     let sh = @Gsk.Shadow::from_rgba(0.0F, 0.0F, 0.0F, 0.3F, 0.0F, 3.0F, 8.0F)
-    let extra = @Gsk.RenderNode::color_rect(2.0F, 2.0F, 20.0F, 10.0F, 1.0F, 0.0F, 0.0F)
+    let extra = @Gsk.RenderNode::color_rect(
+      2.0F, 2.0F, 20.0F, 10.0F, 1.0F, 0.0F, 0.0F,
+    )
 
     let node = @Gtk.Snapshot::build_node(fn(snap) {
       snap.append_card(
@@ -1290,14 +1329,33 @@ test "gtk: P4-1 Snapshot retained GPU render-node helpers, scoped clip/opacity/s
         12.0F,
         @Gdk.RGBA::new(red=0.98F, green=0.98F, blue=0.99F, alpha=1.0F),
         border_width=1.0F,
-        border_color=@Gdk.RGBA::new(red=0.82F, green=0.84F, blue=0.88F, alpha=1.0F),
-        shadow_color=@Gdk.RGBA::new(red=0.0F, green=0.0F, blue=0.0F, alpha=0.18F),
+        border_color=@Gdk.RGBA::new(
+          red=0.82F,
+          green=0.84F,
+          blue=0.88F,
+          alpha=1.0F,
+        ),
+        shadow_color=@Gdk.RGBA::new(
+          red=0.0F,
+          green=0.0F,
+          blue=0.0F,
+          alpha=0.18F,
+        ),
       )
       snap.with_save(fn(s) {
         s.translate_xy(20.0F, 20.0F)
         s.with_clip_rect(0.0F, 0.0F, 200.0F, 100.0F, fn(s2) {
           s2.append_linear_gradient_rect(
-            0.0F, 0.0F, 200.0F, 40.0F, 0.0F, 0.0F, 200.0F, 0.0F, stops, radius=8.0F,
+            0.0F,
+            0.0F,
+            200.0F,
+            40.0F,
+            0.0F,
+            0.0F,
+            200.0F,
+            0.0F,
+            stops,
+            radius=8.0F,
           )
           s2.with_opacity(0.85, fn(s3) {
             s3.with_shadow([sh], fn(s4) {
@@ -1311,8 +1369,18 @@ test "gtk: P4-1 Snapshot retained GPU render-node helpers, scoped clip/opacity/s
           })
           s2.with_blur(1.0, fn(s3) {
             s3.append_inset_shadow_rect(
-              100.0F, 48.0F, 80.0F, 32.0F, 6.0F, 0.0F, 0.0F, 0.0F, 0.25F, 0.0F,
-              1.0F, blur_radius=3.0F,
+              100.0F,
+              48.0F,
+              80.0F,
+              32.0F,
+              6.0F,
+              0.0F,
+              0.0F,
+              0.0F,
+              0.25F,
+              0.0F,
+              1.0F,
+              blur_radius=3.0F,
             )
           })
           s2.append_nodes([extra])

@@ -1,10 +1,15 @@
 ///|
 /// Headless smoke example using GLib, GObject, and Gio (runs without a display).
 fn main {
-  println("GLib=\{@GLib.MAJOR_VERSION}.\{@GLib.MINOR_VERSION}.\{@GLib.MICRO_VERSION}")
+  println(
+    "GLib=\{@GLib.MAJOR_VERSION}.\{@GLib.MINOR_VERSION}.\{@GLib.MICRO_VERSION}",
+  )
 
   let tz = @GLib.TimeZone::new_utc()
-  let dt = @GLib.DateTime::new_from_iso8601("2026-11-21T12:00:00Z", default_tz=tz).unwrap()
+  let dt = @GLib.DateTime::new_from_iso8601(
+    "2026-11-21T12:00:00Z",
+    default_tz=tz,
+  ).unwrap()
   println("DateTime=\{dt.format_iso8601().unwrap()}")
 
   let kf = @GLib.KeyFile::new()
@@ -19,7 +24,7 @@ fn main {
 
   let store = @Gio.ListStore::new(@GObject.Object::static_gtype())
   let action = @Gio.SimpleAction::new("ping")
-  let fired : Ref[Int] = { val: 0 }
+  let fired : Ref[Int32] = { val: 0, }
   let _ = action.connect_activate(fn(_a, _v) { fired.val += 1 })
   store.append(action)
   action.activate(None)

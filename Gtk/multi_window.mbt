@@ -11,13 +11,13 @@ pub fn Window::new_secondary(
   parent? : &IsWindow,
   application? : &IsApplication,
   title? : String,
-  width? : Int = -1,
-  height? : Int = -1,
-  modal? : Bool = false,
-  destroy_with_parent? : Bool = true,
-  resizable? : Bool = true,
-  hide_on_close? : Bool = false,
-  decorated? : Bool = true,
+  width~ : Int32 = -1,
+  height~ : Int32 = -1,
+  modal~ : Bool = false,
+  destroy_with_parent~ : Bool = true,
+  resizable~ : Bool = true,
+  hide_on_close~ : Bool = false,
+  decorated~ : Bool = true,
   child? : &IsWidget,
 ) -> Window {
   let win = Window::new()
@@ -64,15 +64,15 @@ pub fn Window::new_secondary(
 pub fn Window::open_secondary(
   self : Window,
   title? : String,
-  width? : Int = -1,
-  height? : Int = -1,
-  modal? : Bool = false,
-  destroy_with_parent? : Bool = true,
-  resizable? : Bool = true,
-  hide_on_close? : Bool = false,
-  decorated? : Bool = true,
+  width~ : Int32 = -1,
+  height~ : Int32 = -1,
+  modal~ : Bool = false,
+  destroy_with_parent~ : Bool = true,
+  resizable~ : Bool = true,
+  hide_on_close~ : Bool = false,
+  decorated~ : Bool = true,
   child? : &IsWidget,
-  present? : Bool = true,
+  present~ : Bool = true,
 ) -> Window {
   let win = Window::new_secondary(
     parent=self,
@@ -98,30 +98,30 @@ pub fn Window::open_secondary(
 pub fn ApplicationWindow::open_secondary(
   self : ApplicationWindow,
   title? : String,
-  width? : Int = -1,
-  height? : Int = -1,
-  modal? : Bool = false,
-  destroy_with_parent? : Bool = true,
-  resizable? : Bool = true,
-  hide_on_close? : Bool = false,
-  decorated? : Bool = true,
+  width~ : Int32 = -1,
+  height~ : Int32 = -1,
+  modal~ : Bool = false,
+  destroy_with_parent~ : Bool = true,
+  resizable~ : Bool = true,
+  hide_on_close~ : Bool = false,
+  decorated~ : Bool = true,
   child? : &IsWidget,
-  present? : Bool = true,
+  present~ : Bool = true,
 ) -> Window {
   self
-    .as_gtk_window()
-    .open_secondary(
-      title?,
-      width~,
-      height~,
-      modal~,
-      destroy_with_parent~,
-      resizable~,
-      hide_on_close~,
-      decorated~,
-      child?,
-      present~,
-    )
+  .as_gtk_window()
+  .open_secondary(
+    title?,
+    width~,
+    height~,
+    modal~,
+    destroy_with_parent~,
+    resizable~,
+    hide_on_close~,
+    decorated~,
+    child?,
+    present~,
+  )
 }
 
 ///|

@@ -14,5 +14,9 @@ supported_targets = "native"
 
 options(
   "native-stub": [ "gstaudio.generated.c" ],
-  "link": { "native": { "stub-cc-flags": "-O2 -DNDEBUG -ffunction-sections -fdata-sections" } },
+  link: {
+    "native": {
+      "stub-cc-flags": "-O2 -DNDEBUG -ffunction-sections -fdata-sections",
+    },
+  },
 )

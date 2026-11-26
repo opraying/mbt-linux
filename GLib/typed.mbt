@@ -22,7 +22,7 @@ pub fn GBytes::to_bytes(self : GBytes) -> Bytes {
 }
 
 ///|
-fn clamp_gbytes_offset(offset : Int, len : UInt64) -> UInt64 {
+fn clamp_gbytes_offset(offset : Int32, len : UInt64) -> UInt64 {
   if offset <= 0 {
     0UL
   } else {
@@ -41,8 +41,8 @@ fn clamp_gbytes_offset(offset : Int, len : UInt64) -> UInt64 {
 #alias("_[_:_]")
 pub fn GBytes::clamped_view(
   self : GBytes,
-  start? : Int = 0,
-  end? : Int,
+  start~ : Int32 = 0,
+  end? : Int32,
 ) -> GBytes {
   let len = self.size()
   let lo = clamp_gbytes_offset(start, len)
@@ -62,7 +62,7 @@ pub fn Variant::from_string(s : String) -> Variant {
 
 ///|
 /// Create a `GVariant` holding a signed 32-bit integer.
-pub fn Variant::from_int32(v : Int) -> Variant {
+pub fn Variant::from_int32(v : Int32) -> Variant {
   Variant::new_int32(v)
 }
 
@@ -96,7 +96,7 @@ pub fn Variant::as_string(self : Variant) -> String? {
 
 ///|
 /// Extract an `Int` if `self` has type `"i"`, else `None`.
-pub fn Variant::as_int32(self : Variant) -> Int? {
+pub fn Variant::as_int32(self : Variant) -> Int32? {
   if self.type_string() == "i" {
     Some(self.int32())
   } else {
@@ -209,11 +209,11 @@ pub fn Variant::from_tuple(items : ArrayView[Variant]) -> Variant {
 ///|
 /// Trait for MoonBit types convertible into a `GLib.Variant`.
 pub(open) trait ToVariant {
-  to_variant(Self) -> Variant
+  fn to_variant(Self) -> Variant
 }
 
 ///|
-pub impl ToVariant for Variant with to_variant(self) {
+pub impl ToVariant for Variant with fn to_variant(self) {
   self
 }
 
@@ -221,52 +221,52 @@ pub impl ToVariant for Variant with to_variant(self) {
 pub extend Variant with ToVariant::{to_variant}
 
 ///|
-pub impl ToVariant for String with to_variant(self) {
+pub impl ToVariant for String with fn to_variant(self) {
   Variant::new_string(self)
 }
 
 ///|
-pub impl ToVariant for Int with to_variant(self) {
+pub impl ToVariant for Int32 with fn to_variant(self) {
   Variant::new_int32(self)
 }
 
 ///|
-pub impl ToVariant for Int64 with to_variant(self) {
+pub impl ToVariant for Int64 with fn to_variant(self) {
   Variant::new_int64(self)
 }
 
 ///|
-pub impl ToVariant for UInt with to_variant(self) {
+pub impl ToVariant for UInt32 with fn to_variant(self) {
   Variant::new_uint32(self)
 }
 
 ///|
-pub impl ToVariant for UInt64 with to_variant(self) {
+pub impl ToVariant for UInt64 with fn to_variant(self) {
   Variant::new_uint64(self)
 }
 
 ///|
-pub impl ToVariant for Bool with to_variant(self) {
+pub impl ToVariant for Bool with fn to_variant(self) {
   Variant::new_boolean(self)
 }
 
 ///|
-pub impl ToVariant for Double with to_variant(self) {
+pub impl ToVariant for Double with fn to_variant(self) {
   Variant::new_double(self)
 }
 
 ///|
-pub impl ToVariant for Array[String] with to_variant(self) {
+pub impl ToVariant for Array[String] with fn to_variant(self) {
   Variant::from_strv(self)
 }
 
 ///|
-pub impl ToVariant for BytesView with to_variant(self) {
+pub impl ToVariant for BytesView with fn to_variant(self) {
   Variant::new_from_bytes(VariantType::new("ay"), self.to_owned(), true)
 }
 
 ///|
-pub impl ToVariant for Map[String, Variant] with to_variant(self) {
+pub impl ToVariant for Map[String, Variant] with fn to_variant(self) {
   let entries : Array[(String, Variant)] = Array(capacity=self.length())
   self.each(fn(k, v) { entries.push((k, v)) })
   Variant::from_dict(entries)
@@ -279,8 +279,8 @@ pub(all) enum VariantView {
   Byte(Byte)
   Int16(Int16)
   UInt16(UInt16)
-  Int32(Int)
-  UInt32(UInt)
+  Int32(Int32)
+  UInt32(UInt32)
   Int64(Int64)
   UInt64(UInt64)
   Double(Double)
@@ -297,7 +297,7 @@ pub(all) enum VariantView {
 ///|
 /// Index a child element of a container `Variant` (`v[i]` -> `get_child_value`).
 #alias("_[_]")
-pub fn Variant::at(self : Variant, index : Int) -> Variant {
+pub fn Variant::at(self : Variant, index : Int32) -> Variant {
   self.get_child_value(index.to_uint64())
 }
 
@@ -387,22 +387,22 @@ pub fn Variant::tuple_of(items : ArrayView[&ToVariant]) -> Variant {
 ///|
 /// Trait for MoonBit byte/string sources convertible into `GLib.GBytes` or `Bytes`.
 pub(open) trait ToBytes {
-  to_gbytes(Self) -> GBytes
-  to_bytes(Self) -> Bytes = _
+  fn to_gbytes(Self) -> GBytes
+  fn to_bytes(Self) -> Bytes = _
 }
 
 ///|
-impl ToBytes with to_bytes(self) {
+impl ToBytes with fn to_bytes(self) {
   self.to_gbytes().to_bytes()
 }
 
 ///|
-pub impl ToBytes for GBytes with to_gbytes(self) {
+pub impl ToBytes for GBytes with fn to_gbytes(self) {
   self
 }
 
 ///|
-pub impl ToBytes for GBytes with to_bytes(self) {
+pub impl ToBytes for GBytes with fn to_bytes(self) {
   GBytes::to_bytes(self)
 }
 
@@ -410,32 +410,32 @@ pub impl ToBytes for GBytes with to_bytes(self) {
 pub extend GBytes with ToBytes::{to_gbytes}
 
 ///|
-pub impl ToBytes for Bytes with to_gbytes(self) {
+pub impl ToBytes for Bytes with fn to_gbytes(self) {
   GBytes::from_bytes(self)
 }
 
 ///|
-pub impl ToBytes for Bytes with to_bytes(self) {
+pub impl ToBytes for Bytes with fn to_bytes(self) {
   self
 }
 
 ///|
-pub impl ToBytes for String with to_gbytes(self) {
+pub impl ToBytes for String with fn to_gbytes(self) {
   GBytes::from_bytes(@LinuxRuntime.utf8_bytes(self))
 }
 
 ///|
-pub impl ToBytes for String with to_bytes(self) {
+pub impl ToBytes for String with fn to_bytes(self) {
   @LinuxRuntime.utf8_bytes(self)
 }
 
 ///|
-pub impl ToBytes for BytesView with to_gbytes(self) {
+pub impl ToBytes for BytesView with fn to_gbytes(self) {
   GBytes::from_bytes_view(self)
 }
 
 ///|
-pub impl ToBytes for BytesView with to_bytes(self) {
+pub impl ToBytes for BytesView with fn to_bytes(self) {
   self.to_owned()
 }
 
@@ -443,7 +443,7 @@ pub impl ToBytes for BytesView with to_bytes(self) {
 /// Format `self` using GLib's `g_variant_print` textual syntax.
 pub fn Variant::print_text(
   self : Variant,
-  type_annotate? : Bool = false,
+  type_annotate~ : Bool = false,
 ) -> String {
   self.print(type_annotate)
 }
@@ -453,7 +453,7 @@ pub fn Variant::print_text(
 pub fn KeyFile::load_from_string(
   self : KeyFile,
   data : String,
-  flags? : KeyFileFlags = KeyFileFlags::none(),
+  flags~ : KeyFileFlags = KeyFileFlags::none(),
 ) -> Unit raise @LinuxRuntime.GError {
   let byte_len = @LinuxRuntime.utf8_bytes(data).length().to_uint64()
   ignore(self.load_from_data(data, byte_len, flags~))
@@ -493,13 +493,13 @@ pub fn Variant::as_object_path(self : Variant) -> String? {
 
 ///|
 /// Create a `GVariant` Unix FD index (`h`).
-pub fn Variant::from_handle(h : Int) -> Variant {
+pub fn Variant::from_handle(h : Int32) -> Variant {
   Variant::new_handle(h)
 }
 
 ///|
 /// Extract a handle index `Int` if `self` has type `"h"`, else `None`.
-pub fn Variant::as_handle(self : Variant) -> Int? {
+pub fn Variant::as_handle(self : Variant) -> Int32? {
   if self.type_string() == "h" {
     Some(self.handle())
   } else {
@@ -508,12 +508,12 @@ pub fn Variant::as_handle(self : Variant) -> Int? {
 }
 
 ///|
-pub fn Variant::from_uint32(v : UInt) -> Variant {
+pub fn Variant::from_uint32(v : UInt32) -> Variant {
   Variant::new_uint32(v)
 }
 
 ///|
-pub fn Variant::as_uint32(self : Variant) -> UInt? {
+pub fn Variant::as_uint32(self : Variant) -> UInt32? {
   if self.type_string() == "u" {
     Some(self.uint32())
   } else {
@@ -578,7 +578,11 @@ pub fn Variant::as_nested_dict(
   let out : Map[String, Map[String, Variant]] = Map([])
   for i in 0..<n {
     let entry = self.get_child_value(i.to_uint64())
-    match (entry.get_child_value(0UL).as_string(), entry.get_child_value(1UL).as_dict()) {
+    match
+      (
+        entry.get_child_value(0UL).as_string(),
+        entry.get_child_value(1UL).as_dict(),
+      ) {
       (Some(k), Some(inner)) => out.set(k, inner)
       _ => return None
     }
@@ -587,41 +591,41 @@ pub fn Variant::as_nested_dict(
 }
 
 ///|
-pub impl ToVariant for Bytes with to_variant(self) {
+pub impl ToVariant for Bytes with fn to_variant(self) {
   Variant::from_bytes(self)
 }
 
 ///|
 #borrow(data, out)
 extern "C" fn c_glib_checksum_bytes(
-  alg : Int,
+  alg : Int32,
   data : Bytes,
-  len : Int,
+  len : Int32,
   out : FixedArray[Byte],
-  expected_len : Int,
-) -> Int = "mbt_glib_checksum_bytes"
+  expected_len : Int32,
+) -> Int32 = "mbt_glib_checksum_bytes"
 
 ///|
 #borrow(key, data, out)
 extern "C" fn c_glib_hmac_bytes(
-  alg : Int,
+  alg : Int32,
   key : Bytes,
-  key_len : Int,
+  key_len : Int32,
   data : Bytes,
-  data_len : Int,
+  data_len : Int32,
   out : FixedArray[Byte],
-  expected_len : Int,
-) -> Int = "mbt_glib_hmac_bytes"
+  expected_len : Int32,
+) -> Int32 = "mbt_glib_hmac_bytes"
 
 ///|
 #borrow(out)
 extern "C" fn c_linux_random_bytes(
   out : FixedArray[Byte],
-  len : Int,
-) -> Int = "mbt_linux_random_bytes"
+  len : Int32,
+) -> Int32 = "mbt_linux_random_bytes"
 
 ///|
-fn digest_bytes(alg : ChecksumType, out_len : Int, data : Bytes) -> Bytes {
+fn digest_bytes(alg : ChecksumType, out_len : Int32, data : Bytes) -> Bytes {
   let out = FixedArray::make(out_len, b'\x00')
   let rc = c_glib_checksum_bytes(
     alg.to_raw(),
@@ -641,7 +645,7 @@ fn digest_bytes(alg : ChecksumType, out_len : Int, data : Bytes) -> Bytes {
 ///|
 fn hmac_bytes(
   alg : ChecksumType,
-  out_len : Int,
+  out_len : Int32,
   key : Bytes,
   data : Bytes,
 ) -> Bytes {
@@ -714,7 +718,7 @@ pub fn hmac_sha512(key : Bytes, data : Bytes) -> Bytes {
 
 ///|
 /// Read `len` cryptographically secure random bytes from `/dev/urandom`.
-pub fn random_bytes(len : Int) -> Bytes {
+pub fn random_bytes(len : Int32) -> Bytes {
   if len <= 0 {
     return Bytes::make(0, b'\x00')
   }
@@ -771,9 +775,7 @@ pub fn user_locale() -> String {
 
 ///|
 #borrow(kf)
-extern "C" fn c_glib_key_file_to_bytes(
-  kf : @LinuxRuntime.BoxedHandle,
-) -> Bytes = "mbt_glib_key_file_to_bytes"
+extern "C" fn c_glib_key_file_to_bytes(kf : @LinuxRuntime.BoxedHandle) -> Bytes = "mbt_glib_key_file_to_bytes"
 
 ///|
 /// Serialize `self` to UTF-8 INI `Bytes` (`g_key_file_to_data`).
@@ -808,12 +810,10 @@ pub fn AppPrefs::open(app_id : String, dir? : String) -> AppPrefs {
   }
   let path = build_filenamev([base_dir, "prefs.ini"])
   let kf = KeyFile::new()
-  try {
-    ignore(kf.load_from_file(path))
-  } catch {
+  ignore(kf.load_from_file(path)) catch {
     _ => ()
   }
-  { kf, path }
+  { kf, path, }
 }
 
 ///|
@@ -827,11 +827,9 @@ pub fn AppPrefs::path(self : AppPrefs) -> String {
 pub fn AppPrefs::get_string(
   self : AppPrefs,
   key : String,
-  group? : String = APP_PREFS_GROUP,
+  group~ : String = APP_PREFS_GROUP,
 ) -> String? {
-  try {
-    Some(self.kf.get_string(group, key))
-  } catch {
+  Some(self.kf.get_string(group, key)) catch {
     _ => None
   }
 }
@@ -842,7 +840,7 @@ pub fn AppPrefs::set_string(
   self : AppPrefs,
   key : String,
   value : String,
-  group? : String = APP_PREFS_GROUP,
+  group~ : String = APP_PREFS_GROUP,
 ) -> Unit {
   self.kf.set_string(group, key, value)
 }
@@ -852,11 +850,9 @@ pub fn AppPrefs::set_string(
 pub fn AppPrefs::get_int(
   self : AppPrefs,
   key : String,
-  group? : String = APP_PREFS_GROUP,
-) -> Int? {
-  try {
-    Some(self.kf.get_integer(group, key))
-  } catch {
+  group~ : String = APP_PREFS_GROUP,
+) -> Int32? {
+  Some(self.kf.get_integer(group, key)) catch {
     _ => None
   }
 }
@@ -866,8 +862,8 @@ pub fn AppPrefs::get_int(
 pub fn AppPrefs::set_int(
   self : AppPrefs,
   key : String,
-  value : Int,
-  group? : String = APP_PREFS_GROUP,
+  value : Int32,
+  group~ : String = APP_PREFS_GROUP,
 ) -> Unit {
   self.kf.set_integer(group, key, value)
 }
@@ -877,11 +873,9 @@ pub fn AppPrefs::set_int(
 pub fn AppPrefs::get_bool(
   self : AppPrefs,
   key : String,
-  group? : String = APP_PREFS_GROUP,
+  group~ : String = APP_PREFS_GROUP,
 ) -> Bool? {
-  try {
-    Some(self.kf.get_boolean(group, key))
-  } catch {
+  Some(self.kf.get_boolean(group, key)) catch {
     _ => None
   }
 }
@@ -892,7 +886,7 @@ pub fn AppPrefs::set_bool(
   self : AppPrefs,
   key : String,
   value : Bool,
-  group? : String = APP_PREFS_GROUP,
+  group~ : String = APP_PREFS_GROUP,
 ) -> Unit {
   self.kf.set_boolean(group, key, value)
 }
@@ -902,11 +896,9 @@ pub fn AppPrefs::set_bool(
 pub fn AppPrefs::remove(
   self : AppPrefs,
   key : String,
-  group? : String = APP_PREFS_GROUP,
+  group~ : String = APP_PREFS_GROUP,
 ) -> Unit {
-  try {
-    ignore(self.kf.remove_key(group, key))
-  } catch {
+  ignore(self.kf.remove_key(group, key)) catch {
     _ => ()
   }
 }
@@ -935,9 +927,7 @@ extern "C" fn c_glib_executable_path() -> String = "mbt_glib_executable_path"
 
 ///|
 /// Read the entire contents of `filename` into `Bytes` (`g_file_get_contents`).
-pub fn file_get_contents(
-  filename : String,
-) -> Bytes raise @LinuxRuntime.GError {
+pub fn file_get_contents(filename : String) -> Bytes raise @LinuxRuntime.GError {
   let out = c_glib_file_get_contents(filename)
   @LinuxRuntime.keep_alive_string(filename)
   @LinuxRuntime.check_gerror()
@@ -988,9 +978,9 @@ pub fn uname_info() -> (String, String, String)? {
 extern "C" fn c_glib_file_set_contents_slice(
   filename : String,
   data : Bytes,
-  off : Int,
-  len : Int,
-) -> Int = "mbt_glib_file_set_contents_slice"
+  off : Int32,
+  len : Int32,
+) -> Int32 = "mbt_glib_file_set_contents_slice"
 
 ///|
 /// Atomically write a `BytesView` slice to `filename` (`g_file_set_contents`)
@@ -1034,7 +1024,9 @@ pub fn[R] with_dir(path : String, f : (Dir) -> R raise?) -> R raise {
 
 ///|
 /// Read all entry names from `path`, closing the directory stream automatically.
-pub fn Dir::list_names(path : String) -> Array[String] raise @LinuxRuntime.GError {
+pub fn Dir::list_names(
+  path : String,
+) -> Array[String] raise @LinuxRuntime.GError {
   let dir = Dir::open_path(path)
   defer dir.close()
   let names : Array[String] = []

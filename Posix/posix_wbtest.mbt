@@ -1,35 +1,39 @@
 ///|
-extern "C" fn c_test_listen_ipv4() -> Int = "mbt_posix_test_listen_ipv4"
+extern "C" fn c_test_listen_ipv4() -> Int32 = "mbt_posix_test_listen_ipv4"
 
 ///|
-extern "C" fn c_test_sock_port(fd : Int) -> Int = "mbt_posix_test_sock_port"
+extern "C" fn c_test_sock_port(fd : Int32) -> Int32 = "mbt_posix_test_sock_port"
 
 ///|
 #borrow(path)
-extern "C" fn c_test_listen_unix(path : String) -> Int = "mbt_posix_test_listen_unix"
+extern "C" fn c_test_listen_unix(path : String) -> Int32 = "mbt_posix_test_listen_unix"
 
 ///|
 #borrow(reply)
 extern "C" fn c_test_serve_once_bg(
-  listen_fd : Int,
+  listen_fd : Int32,
   reply : Bytes,
-  len : Int,
-) -> Int = "mbt_posix_test_serve_once_bg"
+  len : Int32,
+) -> Int32 = "mbt_posix_test_serve_once_bg"
 
 ///|
-extern "C" fn c_test_close_raw(fd : Int) -> Unit = "mbt_posix_test_close_raw"
+extern "C" fn c_test_close_raw(fd : Int32) -> Unit = "mbt_posix_test_close_raw"
 
 ///|
 #borrow(path)
-extern "C" fn c_test_pty_slave_open(path : String) -> Int = "mbt_posix_test_pty_slave_open"
+extern "C" fn c_test_pty_slave_open(path : String) -> Int32 = "mbt_posix_test_pty_slave_open"
 
 ///|
 #borrow(data)
-extern "C" fn c_test_raw_write(fd : Int, data : Bytes, len : Int) -> Int = "mbt_posix_test_raw_write"
+extern "C" fn c_test_raw_write(fd : Int32, data : Bytes, len : Int32) -> Int32 = "mbt_posix_test_raw_write"
 
 ///|
 #borrow(buf)
-extern "C" fn c_test_raw_read(fd : Int, buf : FixedArray[Byte], len : Int) -> Int = "mbt_posix_test_raw_read"
+extern "C" fn c_test_raw_read(
+  fd : Int32,
+  buf : FixedArray[Byte],
+  len : Int32,
+) -> Int32 = "mbt_posix_test_raw_read"
 
 ///|
 test "posix-wb: SocketFd TCP IPv4 loopback echo, read_all, read_some, with_ipv4" {

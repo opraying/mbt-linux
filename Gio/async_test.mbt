@@ -4,15 +4,19 @@ test "gio async: File::load_contents_async, read_async, read_bytes_async, GError
   let before_cls = @LinuxRuntime.live_closures()
   let tmp_path = "/tmp/mbt-linux-gio-async-test.txt"
   let payload = "Hello MoonBit Async GTK/Gio! 你好 🚀"
-  let ok_content : Ref[String] = { val: "" }
-  let stream_content : Ref[String] = { val: "" }
-  let missing_err : Ref[Bool] = { val: false }
-  let cancelled_err : Ref[Bool] = { val: false }
+  let ok_content : Ref[String] = { val: "", }
+  let stream_content : Ref[String] = { val: "", }
+  let missing_err : Ref[Bool] = { val: false, }
+  let cancelled_err : Ref[Bool] = { val: false, }
 
   @LinuxRuntime.run_async(async fn() {
     // Prepare temp file synchronously via File::replace + OutputStream::write(Bytes)
     let f = @Gio.File::new_for_path(tmp_path)
-    let out = f.replace(None, false, flags=@Gio.FileCreateFlags::replace_destination())
+    let out = f.replace(
+      None,
+      false,
+      flags=@Gio.FileCreateFlags::replace_destination(),
+    )
     let raw_bytes = @LinuxRuntime.utf8_bytes(payload)
     let written = out.as_gio_output_stream().write(raw_bytes)
     assert_eq(written, raw_bytes.length().to_int64())
@@ -21,7 +25,11 @@ test "gio async: File::load_contents_async, read_async, read_bytes_async, GError
     // Also verify auto-generated OutputStream::write_bytes_async on a second temp path
     let tmp2 = "/tmp/mbt-linux-gio-async-bytes2.txt"
     let f2w = @Gio.File::new_for_path(tmp2)
-    let out2 = f2w.replace(None, false, flags=@Gio.FileCreateFlags::replace_destination())
+    let out2 = f2w.replace(
+      None,
+      false,
+      flags=@Gio.FileCreateFlags::replace_destination(),
+    )
     let w2 = out2.as_gio_output_stream().write_bytes_async(b"ok")
     assert_eq(w2, 2L)
     ignore(out2.close())
@@ -39,7 +47,9 @@ test "gio async: File::load_contents_async, read_async, read_bytes_async, GError
     ignore(f.delete())
 
     // 3. Error propagation from background Gio thread
-    let missing = @Gio.File::new_for_path("/tmp/mbt-linux-definitely-missing-async-999")
+    let missing = @Gio.File::new_for_path(
+      "/tmp/mbt-linux-definitely-missing-async-999",
+    )
     let err : @LinuxRuntime.GError? = try {
       let _ = missing.load_contents_async()
       None
@@ -59,7 +69,8 @@ test "gio async: File::load_contents_async, read_async, read_bytes_async, GError
       e => Some(e)
     }
     cancelled_err.val = match cerr {
-      Some(e) => e.is_cancelled() && !e.is_timeout() && e.domain() == "g-io-error-quark"
+      Some(e) =>
+        e.is_cancelled() && !e.is_timeout() && e.domain() == "g-io-error-quark"
       None => false
     }
     // 5. with_timeout raises a GError with is_timeout()
@@ -107,19 +118,23 @@ test "gio async: 64 concurrent bounded file IO pipelines + timeout cancel storm,
   let before_obj = @LinuxRuntime.live_gobjects()
   let before_box = @LinuxRuntime.live_boxed()
   let before_cls = @LinuxRuntime.live_closures()
-  let verified : Ref[Int] = { val: 0 }
+  let verified : Ref[Int32] = { val: 0, }
 
   @LinuxRuntime.run_async(async fn() {
-    let tasks : Array[async () -> Int] = Array(capacity=64)
+    let tasks : Array[async () -> Int32] = Array(capacity=64)
     for i in 0..<64 {
       tasks.push(async fn() {
         let path = "/tmp/mbt-linux-gio-conc-\{i}.txt"
         let msg = "concurrent-payload-\{i}-你好"
         let f = @Gio.File::new_for_path(path)
-        let out = f.replace(None, false, flags=@Gio.FileCreateFlags::replace_destination())
-        let written = out.as_gio_output_stream().write_bytes_async(
-          @LinuxRuntime.utf8_bytes(msg),
+        let out = f.replace(
+          None,
+          false,
+          flags=@Gio.FileCreateFlags::replace_destination(),
         )
+        let written = out
+          .as_gio_output_stream()
+          .write_bytes_async(@LinuxRuntime.utf8_bytes(msg))
         assert_true(written > 0L)
         ignore(out.close())
 
@@ -137,7 +152,7 @@ test "gio async: 64 concurrent bounded file IO pipelines + timeout cancel storm,
     verified.val = sum
 
     // Timeout cancellation storm
-    let timeouts : Array[async () -> Int] = Array(capacity=16)
+    let timeouts : Array[async () -> Int32] = Array(capacity=16)
     for i in 0..<16 {
       timeouts.push(async fn() {
         let r = @LinuxRuntime.with_timeout_ms(2, async fn() {

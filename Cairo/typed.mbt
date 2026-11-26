@@ -302,7 +302,7 @@ pub extend Matrix with Eq::{equal, not_equal}
 pub extend Matrix with @debug.Debug::{to_repr}
 
 ///|
-pub impl Show for Matrix with output(self, logger) {
+pub impl Show for Matrix with fn output(self, logger) {
   logger.write_string(
     "Matrix(\{self.xx}, \{self.yx}, \{self.xy}, \{self.yy}, \{self.x0}, \{self.y0})",
   )
@@ -320,7 +320,7 @@ extern "C" fn c_cairo_matrix_init_rotate(
 
 ///|
 pub fn Matrix::identity() -> Matrix {
-  { xx: 1.0, yx: 0.0, xy: 0.0, yy: 1.0, x0: 0.0, y0: 0.0 }
+  { xx: 1.0, yx: 0.0, xy: 0.0, yy: 1.0, x0: 0.0, y0: 0.0, }
 }
 
 ///|
@@ -332,24 +332,24 @@ pub fn Matrix::new(
   x0 : Double,
   y0 : Double,
 ) -> Matrix {
-  { xx, yx, xy, yy, x0, y0 }
+  { xx, yx, xy, yy, x0, y0, }
 }
 
 ///|
 pub fn Matrix::translate(tx : Double, ty : Double) -> Matrix {
-  { xx: 1.0, yx: 0.0, xy: 0.0, yy: 1.0, x0: tx, y0: ty }
+  { xx: 1.0, yx: 0.0, xy: 0.0, yy: 1.0, x0: tx, y0: ty, }
 }
 
 ///|
 pub fn Matrix::scale(sx : Double, sy : Double) -> Matrix {
-  { xx: sx, yx: 0.0, xy: 0.0, yy: sy, x0: 0.0, y0: 0.0 }
+  { xx: sx, yx: 0.0, xy: 0.0, yy: sy, x0: 0.0, y0: 0.0, }
 }
 
 ///|
 pub fn Matrix::rotate(radians : Double) -> Matrix {
   let out = FixedArray::make(6, 0.0)
   c_cairo_matrix_init_rotate(radians, out)
-  { xx: out[0], yx: out[1], xy: out[2], yy: out[3], x0: out[4], y0: out[5] }
+  { xx: out[0], yx: out[1], xy: out[2], yy: out[3], x0: out[4], y0: out[5], }
 }
 
 ///|
@@ -366,20 +366,20 @@ pub fn Matrix::multiply(a : Matrix, b : Matrix) -> Matrix {
 
 ///|
 extern "C" fn c_cairo_image_surface_create(
-  fmt : Int,
-  w : Int,
-  h : Int,
+  fmt : Int32,
+  w : Int32,
+  h : Int32,
 ) -> @LinuxRuntime.BoxedHandle = "mbt_cairo_image_surface_create"
 
 ///|
 #borrow(data)
 extern "C" fn c_cairo_image_surface_create_for_data(
   data : Bytes,
-  fmt : Int,
-  w : Int,
-  h : Int,
-  has_stride : Int,
-  stride : Int,
+  fmt : Int32,
+  w : Int32,
+  h : Int32,
+  has_stride : Int32,
+  stride : Int32,
 ) -> @LinuxRuntime.BoxedHandle = "mbt_cairo_image_surface_create_for_data"
 
 ///|
@@ -392,41 +392,49 @@ extern "C" fn c_cairo_surface_mark_dirty(s : @LinuxRuntime.BoxedHandle) -> Unit 
 
 ///|
 #borrow(s)
-extern "C" fn c_cairo_image_surface_width(s : @LinuxRuntime.BoxedHandle) -> Int = "mbt_cairo_image_surface_get_width"
+extern "C" fn c_cairo_image_surface_width(
+  s : @LinuxRuntime.BoxedHandle,
+) -> Int32 = "mbt_cairo_image_surface_get_width"
 
 ///|
 #borrow(s)
-extern "C" fn c_cairo_image_surface_height(s : @LinuxRuntime.BoxedHandle) -> Int = "mbt_cairo_image_surface_get_height"
+extern "C" fn c_cairo_image_surface_height(
+  s : @LinuxRuntime.BoxedHandle,
+) -> Int32 = "mbt_cairo_image_surface_get_height"
 
 ///|
 #borrow(s)
-extern "C" fn c_cairo_image_surface_stride(s : @LinuxRuntime.BoxedHandle) -> Int = "mbt_cairo_image_surface_get_stride"
+extern "C" fn c_cairo_image_surface_stride(
+  s : @LinuxRuntime.BoxedHandle,
+) -> Int32 = "mbt_cairo_image_surface_get_stride"
 
 ///|
 #borrow(s)
-extern "C" fn c_cairo_image_surface_data_bytes(s : @LinuxRuntime.BoxedHandle) -> Bytes = "mbt_cairo_image_surface_data_bytes"
+extern "C" fn c_cairo_image_surface_data_bytes(
+  s : @LinuxRuntime.BoxedHandle,
+) -> Bytes = "mbt_cairo_image_surface_data_bytes"
 
 ///|
 #borrow(s, dst)
 extern "C" fn c_cairo_image_surface_copy_pixels_to(
   s : @LinuxRuntime.BoxedHandle,
   dst : FixedArray[Byte],
-  dst_len : Int,
-) -> Int = "mbt_cairo_image_surface_copy_pixels_to"
+  dst_len : Int32,
+) -> Int32 = "mbt_cairo_image_surface_copy_pixels_to"
 
 ///|
 #borrow(s, pixels)
 extern "C" fn c_cairo_image_surface_write_pixels(
   s : @LinuxRuntime.BoxedHandle,
   pixels : Bytes,
-) -> Int = "mbt_cairo_image_surface_write_pixels"
+) -> Int32 = "mbt_cairo_image_surface_write_pixels"
 
 ///|
 #borrow(s, path)
 extern "C" fn c_cairo_surface_write_to_png(
   s : @LinuxRuntime.BoxedHandle,
   path : String,
-) -> Int = "mbt_cairo_surface_write_to_png"
+) -> Int32 = "mbt_cairo_surface_write_to_png"
 
 ///|
 #borrow(s)
@@ -598,7 +606,7 @@ extern "C" fn c_cairo_set_source_surface(
 #borrow(cr)
 extern "C" fn c_cairo_set_operator(
   cr : @LinuxRuntime.BoxedHandle,
-  op : Int,
+  op : Int32,
 ) -> Unit = "mbt_cairo_draw_set_operator"
 
 ///|
@@ -606,7 +614,7 @@ extern "C" fn c_cairo_set_operator(
 extern "C" fn c_cairo_set_dash(
   cr : @LinuxRuntime.BoxedHandle,
   dashes : FixedArray[Double],
-  n : Int,
+  n : Int32,
   offset : Double,
 ) -> Unit = "mbt_cairo_draw_set_dash"
 
@@ -614,21 +622,21 @@ extern "C" fn c_cairo_set_dash(
 #borrow(cr)
 extern "C" fn c_cairo_set_line_cap(
   cr : @LinuxRuntime.BoxedHandle,
-  cap : Int,
+  cap : Int32,
 ) -> Unit = "mbt_cairo_draw_set_line_cap"
 
 ///|
 #borrow(cr)
 extern "C" fn c_cairo_set_line_join(
   cr : @LinuxRuntime.BoxedHandle,
-  join : Int,
+  join : Int32,
 ) -> Unit = "mbt_cairo_draw_set_line_join"
 
 ///|
 #borrow(cr)
 extern "C" fn c_cairo_set_fill_rule(
   cr : @LinuxRuntime.BoxedHandle,
-  rule : Int,
+  rule : Int32,
 ) -> Unit = "mbt_cairo_draw_set_fill_rule"
 
 ///|
@@ -653,18 +661,22 @@ extern "C" fn c_cairo_push_group(cr : @LinuxRuntime.BoxedHandle) -> Unit = "mbt_
 
 ///|
 #borrow(cr)
-extern "C" fn c_cairo_pop_group(cr : @LinuxRuntime.BoxedHandle) -> @LinuxRuntime.BoxedHandle = "mbt_cairo_draw_pop_group"
+extern "C" fn c_cairo_pop_group(
+  cr : @LinuxRuntime.BoxedHandle,
+) -> @LinuxRuntime.BoxedHandle = "mbt_cairo_draw_pop_group"
 
 ///|
 #borrow(cr)
-extern "C" fn c_cairo_pop_group_to_source(cr : @LinuxRuntime.BoxedHandle) -> Unit = "mbt_cairo_draw_pop_group_to_source"
+extern "C" fn c_cairo_pop_group_to_source(
+  cr : @LinuxRuntime.BoxedHandle,
+) -> Unit = "mbt_cairo_draw_pop_group_to_source"
 
 ///|
 /// Create an in-memory image `Surface` with the given pixel `format`, `width`, and `height`.
 pub fn Surface::create_image(
   format : Format,
-  width : Int,
-  height : Int,
+  width : Int32,
+  height : Int32,
 ) -> Surface {
   Surface::from_boxed(
     c_cairo_image_surface_create(format.to_raw(), width, height),
@@ -675,8 +687,8 @@ pub fn Surface::create_image(
 /// Create an in-memory image `Surface` (alias of `Surface::create_image`).
 pub fn create_image_surface(
   format : Format,
-  width : Int,
-  height : Int,
+  width : Int32,
+  height : Int32,
 ) -> Surface {
   Surface::create_image(format, width, height)
 }
@@ -688,10 +700,10 @@ pub fn create_image_surface(
 /// `cairo_format_stride_for_width(format, width)` when omitted.
 pub fn Surface::create_for_data(
   data : Bytes,
-  format : Int,
-  width : Int,
-  height : Int,
-  stride? : Int,
+  format : Int32,
+  width : Int32,
+  height : Int32,
+  stride? : Int32,
 ) -> Surface {
   let (has_stride, stride_val) = match stride {
     Some(s) => (1, s)
@@ -722,7 +734,7 @@ pub fn Surface::mark_dirty(self : Surface) -> Unit {
 
 ///|
 /// Image surface width in pixels.
-pub fn Surface::width(self : Surface) -> Int {
+pub fn Surface::width(self : Surface) -> Int32 {
   let h = self.as_boxed()
   let v = c_cairo_image_surface_width(h)
   @LinuxRuntime.keep_alive_boxed(h)
@@ -731,7 +743,7 @@ pub fn Surface::width(self : Surface) -> Int {
 
 ///|
 /// Image surface height in pixels.
-pub fn Surface::height(self : Surface) -> Int {
+pub fn Surface::height(self : Surface) -> Int32 {
   let h = self.as_boxed()
   let v = c_cairo_image_surface_height(h)
   @LinuxRuntime.keep_alive_boxed(h)
@@ -740,7 +752,7 @@ pub fn Surface::height(self : Surface) -> Int {
 
 ///|
 /// Image surface stride in bytes per row.
-pub fn Surface::stride(self : Surface) -> Int {
+pub fn Surface::stride(self : Surface) -> Int32 {
   let h = self.as_boxed()
   let v = c_cairo_image_surface_stride(h)
   @LinuxRuntime.keep_alive_boxed(h)
@@ -758,10 +770,7 @@ pub fn Surface::data_bytes(self : Surface) -> Bytes {
 
 ///|
 /// Flush `self` and copy up to `dst.length()` bytes into `dst`; returns bytes copied.
-pub fn Surface::copy_pixels_to(
-  self : Surface,
-  dst : FixedArray[Byte],
-) -> Int {
+pub fn Surface::copy_pixels_to(self : Surface, dst : FixedArray[Byte]) -> Int32 {
   let h = self.as_boxed()
   let n = c_cairo_image_surface_copy_pixels_to(h, dst, dst.length())
   @LinuxRuntime.keep_alive_boxed(h)
@@ -771,7 +780,7 @@ pub fn Surface::copy_pixels_to(
 ///|
 /// Flush `self`, copy up to `min(pixels.length(), stride * height)` bytes into
 /// `self`'s pixel buffer, and mark the surface dirty; returns bytes written.
-pub fn Surface::write_pixels(self : Surface, pixels : Bytes) -> Int {
+pub fn Surface::write_pixels(self : Surface, pixels : Bytes) -> Int32 {
   let h = self.as_boxed()
   let n = c_cairo_image_surface_write_pixels(h, pixels)
   @LinuxRuntime.keep_alive_boxed(h)
@@ -926,7 +935,7 @@ pub fn Context::get_matrix(self : Context) -> Matrix {
   let out = FixedArray::make(6, 0.0)
   c_cairo_get_matrix(h, out)
   @LinuxRuntime.keep_alive_boxed(h)
-  { xx: out[0], yx: out[1], xy: out[2], yy: out[3], x0: out[4], y0: out[5] }
+  { xx: out[0], yx: out[1], xy: out[2], yy: out[3], x0: out[4], y0: out[5], }
 }
 
 ///|
@@ -993,8 +1002,8 @@ pub fn Context::set_source_pattern(self : Context, pattern : Pattern) -> Unit {
 pub fn Context::set_source_surface(
   self : Context,
   surface : Surface,
-  x? : Double = 0.0,
-  y? : Double = 0.0,
+  x~ : Double = 0.0,
+  y~ : Double = 0.0,
 ) -> Unit {
   let h = self.as_boxed()
   let sh = surface.as_boxed()
@@ -1014,7 +1023,7 @@ pub fn Context::set_operator(self : Context, op : Operator) -> Unit {
 pub fn Context::set_dash(
   self : Context,
   dashes : ArrayView[Double],
-  offset? : Double = 0.0,
+  offset~ : Double = 0.0,
 ) -> Unit {
   let h = self.as_boxed()
   let arr = FixedArray::makei(dashes.length(), fn(i) { dashes[i] })
@@ -1054,8 +1063,8 @@ pub fn Context::paint_with_alpha(self : Context, alpha : Double) -> Unit {
 pub fn Context::mask_surface(
   self : Context,
   surface : Surface,
-  x? : Double = 0.0,
-  y? : Double = 0.0,
+  x~ : Double = 0.0,
+  y~ : Double = 0.0,
 ) -> Unit {
   let h = self.as_boxed()
   let sh = surface.as_boxed()

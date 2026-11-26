@@ -5,9 +5,14 @@ test "giounix: FDMessage, DesktopAppInfo from KeyFile, InputStream/OutputStream"
     let msg = @GioUnix.FDMessage::new()
     assert_true(msg.fd_list().length() == 0)
 
-    assert_true(@GioUnix.DesktopAppInfo::new("org.opraying.linux.nonexistent.desktop") is None)
+    assert_true(
+      @GioUnix.DesktopAppInfo::new("org.opraying.linux.nonexistent.desktop")
+      is None,
+    )
     let kf = @GLib.KeyFile::new()
-    kf.load_from_string("[Desktop Entry]\nType=Application\nName=MoonBit App\nExec=/usr/bin/true\n")
+    kf.load_from_string(
+      "[Desktop Entry]\nType=Application\nName=MoonBit App\nExec=/usr/bin/true\n",
+    )
     match @GioUnix.DesktopAppInfo::new_from_keyfile(kf) {
       Some(info) => assert_eq(info.as_gio_app_info().name(), "MoonBit App")
       None => abort("expected DesktopAppInfo from KeyFile")

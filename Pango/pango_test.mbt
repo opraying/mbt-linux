@@ -37,12 +37,12 @@ test "pango: LNX-06 HarfBuzz metrics, FontConfig app font loading, GlyphString &
     let asc = font.hb_metric(@Pango.hb_tag_horizontal_ascender)
     assert_true(asc is Some(_))
     assert_true(asc.unwrap() > 0)
-    let _cap : Int? = font.hb_cap_height()
-    let _xh : Int? = font.hb_x_height()
+    let _cap : Int32? = font.hb_cap_height()
+    let _xh : Int32? = font.hb_x_height()
 
     // Also test register_app_font_bytes with a real TTF loaded via Gio.File.
     let f = @Gio.File::new_for_path(font_path)
-    let font_bytes : Ref[Bytes] = { val: Bytes::make(0, b'\x00') }
+    let font_bytes : Ref[Bytes] = { val: Bytes::make(0, b'\x00'), }
     @LinuxRuntime.try_run_async(async fn() raise @LinuxRuntime.GError {
       font_bytes.val = f.load_contents_async()
     })

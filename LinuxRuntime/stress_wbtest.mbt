@@ -1,8 +1,14 @@
 ///|
-extern "C" fn linux_stress_bg_decref_ffi(threads : Int, items : Int) -> Unit = "linux_stress_bg_decref"
+extern "C" fn linux_stress_bg_decref_ffi(
+  threads : Int32,
+  items : Int32,
+) -> Unit = "linux_stress_bg_decref"
 
 ///|
-extern "C" fn linux_stress_bg_wakeup_ffi(threads : Int, count : Int) -> Unit = "linux_stress_bg_wakeup"
+extern "C" fn linux_stress_bg_wakeup_ffi(
+  threads : Int32,
+  count : Int32,
+) -> Unit = "linux_stress_bg_wakeup"
 
 ///|
 extern "C" fn linux_current_rss_kb_ffi() -> Int64 = "linux_current_rss_kb"
@@ -50,7 +56,8 @@ test "stress: 100k object/string/signal churn keeps flat RSS and 0 leaks" {
   assert_eq(live_boxed(), before_box)
   assert_eq(live_closures(), before_cls)
   if stress_getenv_ffi(b"LINUX_SANITIZE\x00") == 0UL &&
-      rss_after_warmup > 0L && rss_after_load > 0L {
+    rss_after_warmup > 0L &&
+    rss_after_load > 0L {
     let growth_kb = rss_after_load - rss_after_warmup
     assert_true(growth_kb < 16384L)
   }

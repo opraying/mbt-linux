@@ -11,8 +11,8 @@
 ///   xvfb-run -a moon run examples/counter --target native -- --smoke
 fn main {
   let smoke = @env.args().contains("--smoke")
-  let count : Ref[Int] = { val: 0 }
-  let final_label : Ref[String] = { val: "" }
+  let count : Ref[Int32] = { val: 0, }
+  let final_label : Ref[String] = { val: "", }
   @Gtk.run_app("org.opraying.linux.counter", on_activate=fn(app) {
     let win = @Gtk.ApplicationWindow::new(app)
     win.set_title("MoonBit GTK 4 Counter")

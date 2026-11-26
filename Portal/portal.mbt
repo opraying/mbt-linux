@@ -19,7 +19,7 @@ pub(all) enum ColorScheme {
 }
 
 ///|
-pub fn ColorScheme::from_portal_uint(v : UInt) -> ColorScheme {
+pub fn ColorScheme::from_portal_uint(v : UInt32) -> ColorScheme {
   match v {
     1U => PreferDark
     2U => PreferLight
@@ -28,7 +28,7 @@ pub fn ColorScheme::from_portal_uint(v : UInt) -> ColorScheme {
 }
 
 ///|
-pub fn ColorScheme::to_portal_uint(self : ColorScheme) -> UInt {
+pub fn ColorScheme::to_portal_uint(self : ColorScheme) -> UInt32 {
   match self {
     NoPreference => 0U
     PreferDark => 1U
@@ -37,7 +37,7 @@ pub fn ColorScheme::to_portal_uint(self : ColorScheme) -> UInt {
 }
 
 ///|
-pub impl Eq for ColorScheme with equal(self, other) {
+pub impl Eq for ColorScheme with fn equal(self, other) {
   self.to_portal_uint() == other.to_portal_uint()
 }
 
@@ -45,7 +45,7 @@ pub impl Eq for ColorScheme with equal(self, other) {
 pub extend ColorScheme with Eq::{equal, not_equal}
 
 ///|
-pub impl Show for ColorScheme with output(self, logger) {
+pub impl Show for ColorScheme with fn output(self, logger) {
   let s = match self {
     NoPreference => "ColorScheme::NoPreference"
     PreferDark => "ColorScheme::PreferDark"
@@ -58,7 +58,7 @@ pub impl Show for ColorScheme with output(self, logger) {
 pub extend ColorScheme with Show::{output, to_string}
 
 ///|
-pub impl @debug.Debug for ColorScheme with to_repr(self) {
+pub impl @debug.Debug for ColorScheme with fn to_repr(self) {
   @debug.Repr::literal(self.to_string())
 }
 
@@ -73,7 +73,9 @@ pub struct PortalClient {
 
 ///|
 /// Wrap an existing `Gio.DBusConnection` as a `PortalClient`.
-pub fn PortalClient::from_connection(conn : @Gio.DBusConnection) -> PortalClient {
+pub fn PortalClient::from_connection(
+  conn : @Gio.DBusConnection,
+) -> PortalClient {
   { conn, }
 }
 
@@ -94,11 +96,9 @@ pub async fn PortalClient::connect_session_async(
 
 ///|
 fn extract_string_or_objpath(v : @GLib.Variant) -> String? {
-  let ty = v.type_string()
-  if ty == "s" || ty == "o" || ty == "g" {
-    Some(@LinuxRuntime.gvariant_get_string(v.as_boxed()))
-  } else {
-    None
+  match v.type_string() {
+    "s" | "o" | "g" => Some(@LinuxRuntime.gvariant_get_string(v.as_boxed()))
+    _ => None
   }
 }
 
@@ -152,7 +152,7 @@ pub fn build_notification_variant(
 ///|
 /// Build options dictionary (`a{sv}`) for `org.freedesktop.portal.OpenURI.OpenURI`.
 pub fn build_open_uri_options(
-  writable? : Bool = false,
+  writable~ : Bool = false,
   handle_token? : String,
 ) -> @GLib.Variant {
   let entries : Array[(String, &@GLib.ToVariant)] = []
@@ -169,8 +169,8 @@ pub fn build_open_uri_options(
 ///|
 /// Build options dictionary (`a{sv}`) for `org.freedesktop.portal.FileChooser.OpenFile`.
 pub fn build_open_file_options(
-  multiple? : Bool = false,
-  directory? : Bool = false,
+  multiple~ : Bool = false,
+  directory~ : Bool = false,
   accept_label? : String,
   handle_token? : String,
 ) -> @GLib.Variant {
@@ -230,7 +230,10 @@ pub fn build_save_file_options(
 ///|
 /// Compute the expected XDG Desktop Portal `Request` object path from the
 /// connection's unique D-Bus name and `handle_token`.
-pub fn portal_request_path(sender_unique_name : String, token : String) -> String {
+pub fn portal_request_path(
+  sender_unique_name : String,
+  token : String,
+) -> String {
   let stripped = if sender_unique_name.has_prefix(":") {
     let buf = StringBuilder()
     let mut first = true
@@ -254,14 +257,12 @@ pub fn portal_request_path(sender_unique_name : String, token : String) -> Strin
 /// `(response_code, results_map)`.
 pub fn decode_portal_response(
   params : @GLib.Variant,
-) -> (UInt, Map[String, @GLib.Variant])? {
-  if params.type_string() != "(ua{sv})" || params.n_children() < 2UL {
+) -> (UInt32, Map[String, @GLib.Variant])? {
+  guard params.type_string() == "(ua{sv})" && params.n_children() >= 2UL else {
     return None
   }
   let code_v = params.get_child_value(0UL)
-  if code_v.type_string() != "u" {
-    return None
-  }
+  guard code_v.type_string() == "u" else { return None }
   match params.get_child_value(1UL).as_dict() {
     Some(results) => Some((code_v.uint32(), results))
     None => None
@@ -269,7 +270,7 @@ pub fn decode_portal_response(
 }
 
 ///|
-let portal_token_seq : Ref[Int] = { val: 0 }
+let portal_token_seq : Ref[Int32] = { val: 0, }
 
 ///|
 fn next_portal_token() -> String {
@@ -292,10 +293,10 @@ pub async fn PortalClient::await_request_response_async(
   self : PortalClient,
   request_path : String,
   trigger : async () -> Unit raise @LinuxRuntime.GError,
-  sender? : String = desktop_portal_bus,
-) -> (UInt, Map[String, @GLib.Variant]) raise @LinuxRuntime.GError {
+  sender~ : String = desktop_portal_bus,
+) -> (UInt32, Map[String, @GLib.Variant]) raise @LinuxRuntime.GError {
   let cond = @LinuxRuntime.AsyncCond::new()
-  let result : Ref[(UInt, Map[String, @GLib.Variant])?] = { val: None }
+  let result : Ref[(UInt32, Map[String, @GLib.Variant])?] = { val: None, }
   let sub_sender : String? = if sender.is_empty() { None } else { Some(sender) }
   let sub_id = self.conn.signal_subscribe(
     sub_sender,
@@ -420,8 +421,8 @@ pub async fn PortalClient::remove_notification_async(
 pub async fn PortalClient::open_uri_async(
   self : PortalClient,
   uri : String,
-  parent_window? : String = "",
-  writable? : Bool = false,
+  parent_window~ : String = "",
+  writable~ : Bool = false,
   cancellable? : &@Gio.IsCancellable,
 ) -> String raise @LinuxRuntime.GError {
   let params = @GLib.Variant::tuple_of([
@@ -447,9 +448,9 @@ pub async fn PortalClient::open_uri_async(
 pub async fn PortalClient::open_file_request_async(
   self : PortalClient,
   title : String,
-  parent_window? : String = "",
-  multiple? : Bool = false,
-  directory? : Bool = false,
+  parent_window~ : String = "",
+  multiple~ : Bool = false,
+  directory~ : Bool = false,
   accept_label? : String,
   cancellable? : &@Gio.IsCancellable,
 ) -> String raise @LinuxRuntime.GError {
@@ -485,40 +486,37 @@ fn extract_response_uris(results : Map[String, @GLib.Variant]) -> Array[String] 
 pub async fn PortalClient::open_file_async(
   self : PortalClient,
   title : String,
-  parent_window? : String = "",
-  multiple? : Bool = false,
-  directory? : Bool = false,
+  parent_window~ : String = "",
+  multiple~ : Bool = false,
+  directory~ : Bool = false,
   accept_label? : String,
   cancellable? : &@Gio.IsCancellable,
 ) -> Array[String]? raise @LinuxRuntime.GError {
   let token = next_portal_token()
   let request_path = predicted_request_path(self.conn, token)
-  let (code, results) = self.await_request_response_async(
-    request_path,
-    async fn() raise @LinuxRuntime.GError {
-      let params = @GLib.Variant::tuple_of([
-        parent_window,
-        title,
-        build_open_file_options(
-          multiple~,
-          directory~,
-          accept_label?,
-          handle_token=token,
-        ),
-      ])
-      ignore(
-        self.conn.call_method_async(
-          Some(desktop_portal_bus),
-          desktop_portal_path,
-          "org.freedesktop.portal.FileChooser",
-          "OpenFile",
-          parameters=params,
-          reply_type=@GLib.VariantType::new("(o)"),
-          cancellable?,
-        ),
-      )
-    },
-  )
+  let (code, results) = self.await_request_response_async(request_path, async fn() raise @LinuxRuntime.GError {
+    let params = @GLib.Variant::tuple_of([
+      parent_window,
+      title,
+      build_open_file_options(
+        multiple~,
+        directory~,
+        accept_label?,
+        handle_token=token,
+      ),
+    ])
+    ignore(
+      self.conn.call_method_async(
+        Some(desktop_portal_bus),
+        desktop_portal_path,
+        "org.freedesktop.portal.FileChooser",
+        "OpenFile",
+        parameters=params,
+        reply_type=@GLib.VariantType::new("(o)"),
+        cancellable?,
+      ),
+    )
+  })
   if code == 0U {
     Some(extract_response_uris(results))
   } else {
@@ -533,7 +531,7 @@ pub async fn PortalClient::open_file_async(
 pub async fn PortalClient::save_file_async(
   self : PortalClient,
   title : String,
-  parent_window? : String = "",
+  parent_window~ : String = "",
   current_name? : String,
   current_folder? : String,
   accept_label? : String,
@@ -541,32 +539,29 @@ pub async fn PortalClient::save_file_async(
 ) -> String? raise @LinuxRuntime.GError {
   let token = next_portal_token()
   let request_path = predicted_request_path(self.conn, token)
-  let (code, results) = self.await_request_response_async(
-    request_path,
-    async fn() raise @LinuxRuntime.GError {
-      let params = @GLib.Variant::tuple_of([
-        parent_window,
-        title,
-        build_save_file_options(
-          current_name?,
-          current_folder?,
-          accept_label?,
-          handle_token=token,
-        ),
-      ])
-      ignore(
-        self.conn.call_method_async(
-          Some(desktop_portal_bus),
-          desktop_portal_path,
-          "org.freedesktop.portal.FileChooser",
-          "SaveFile",
-          parameters=params,
-          reply_type=@GLib.VariantType::new("(o)"),
-          cancellable?,
-        ),
-      )
-    },
-  )
+  let (code, results) = self.await_request_response_async(request_path, async fn() raise @LinuxRuntime.GError {
+    let params = @GLib.Variant::tuple_of([
+      parent_window,
+      title,
+      build_save_file_options(
+        current_name?,
+        current_folder?,
+        accept_label?,
+        handle_token=token,
+      ),
+    ])
+    ignore(
+      self.conn.call_method_async(
+        Some(desktop_portal_bus),
+        desktop_portal_path,
+        "org.freedesktop.portal.FileChooser",
+        "SaveFile",
+        parameters=params,
+        reply_type=@GLib.VariantType::new("(o)"),
+        cancellable?,
+      ),
+    )
+  })
   if code == 0U {
     let uris = extract_response_uris(results)
     if uris.is_empty() {
@@ -582,10 +577,12 @@ pub async fn PortalClient::save_file_async(
 ///|
 fn dbus_signal_subscription(
   conn : @Gio.DBusConnection,
-  sub_id : UInt,
+  sub_id : UInt32,
 ) -> @LinuxRuntime.Subscription {
-  let weak = @LinuxRuntime.WeakRef::new(@LinuxRuntime.IsGObject::as_gobject(conn))
-  let active : Ref[Bool] = { val: sub_id != 0U }
+  let weak = @LinuxRuntime.WeakRef::new(
+    @LinuxRuntime.IsGObject::as_gobject(conn),
+  )
+  let active : Ref[Bool] = { val: sub_id != 0U, }
   @LinuxRuntime.Subscription::new(
     fn() {
       if active.val {
@@ -602,7 +599,7 @@ fn dbus_signal_subscription(
 }
 
 ///|
-fn portal_error(code : UInt, msg : String) -> @LinuxRuntime.GError {
+fn portal_error(code : UInt32, msg : String) -> @LinuxRuntime.GError {
   @LinuxRuntime.GError::new("portal-error", code.reinterpret_as_int(), msg)
 }
 
@@ -615,9 +612,9 @@ pub async fn PortalClient::read_value(
   key : String,
   cancellable? : &@Gio.IsCancellable,
 ) -> @GLib.Variant? raise @LinuxRuntime.GError {
-  let res : Result[@GLib.Variant, @LinuxRuntime.GError] = try {
-    Ok(self.read_setting_async(namespace_, key, cancellable?))
-  } catch {
+  let res : Result[@GLib.Variant, @LinuxRuntime.GError] = Ok(
+    self.read_setting_async(namespace_, key, cancellable?),
+  ) catch {
     err => Err(err)
   }
   match res {
@@ -654,7 +651,7 @@ pub async fn PortalClient::read_uint(
   namespace_ : String,
   key : String,
   cancellable? : &@Gio.IsCancellable,
-) -> UInt? raise @LinuxRuntime.GError {
+) -> UInt32? raise @LinuxRuntime.GError {
   match self.read_value(namespace_, key, cancellable?) {
     Some(v) => v.as_uint32()
     None => None
@@ -685,7 +682,7 @@ pub fn decode_setting_changed(
 pub fn connect_setting_changed(
   conn : @Gio.DBusConnection,
   f : (String, String, @GLib.Variant) -> Unit,
-  sender? : String = desktop_portal_bus,
+  sender~ : String = desktop_portal_bus,
 ) -> @LinuxRuntime.Subscription {
   let sub_sender : String? = if sender.is_empty() { None } else { Some(sender) }
   let sub_id = conn.signal_subscribe(
@@ -710,7 +707,7 @@ pub fn connect_setting_changed(
 pub fn PortalClient::connect_setting_changed(
   self : PortalClient,
   f : (String, String, @GLib.Variant) -> Unit,
-  sender? : String = desktop_portal_bus,
+  sender~ : String = desktop_portal_bus,
 ) -> @LinuxRuntime.Subscription {
   connect_setting_changed(self.conn, f, sender~)
 }
@@ -718,8 +715,8 @@ pub fn PortalClient::connect_setting_changed(
 ///|
 /// Build options dictionary (`a{sv}`) for `org.freedesktop.portal.Screenshot.Screenshot`.
 pub fn build_screenshot_options(
-  interactive? : Bool = false,
-  modal? : Bool = true,
+  interactive~ : Bool = false,
+  modal~ : Bool = true,
   handle_token? : String,
 ) -> @GLib.Variant {
   let entries : Array[(String, &@GLib.ToVariant)] = [
@@ -747,37 +744,30 @@ pub fn extract_screenshot_uri(results : Map[String, @GLib.Variant]) -> String? {
 /// return the resulting file URI.
 pub async fn PortalClient::take_screenshot(
   self : PortalClient,
-  parent_window? : String = "",
-  interactive? : Bool = false,
-  modal? : Bool = true,
+  parent_window~ : String = "",
+  interactive~ : Bool = false,
+  modal~ : Bool = true,
   cancellable? : &@Gio.IsCancellable,
 ) -> String raise @LinuxRuntime.GError {
   let token = next_portal_token()
   let request_path = predicted_request_path(self.conn, token)
-  let (code, results) = self.await_request_response_async(
-    request_path,
-    async fn() raise @LinuxRuntime.GError {
-      let params = @GLib.Variant::tuple_of([
-        parent_window,
-        build_screenshot_options(
-          interactive~,
-          modal~,
-          handle_token=token,
-        ),
-      ])
-      ignore(
-        self.conn.call_method_async(
-          Some(desktop_portal_bus),
-          desktop_portal_path,
-          "org.freedesktop.portal.Screenshot",
-          "Screenshot",
-          parameters=params,
-          reply_type=@GLib.VariantType::new("(o)"),
-          cancellable?,
-        ),
-      )
-    },
-  )
+  let (code, results) = self.await_request_response_async(request_path, async fn() raise @LinuxRuntime.GError {
+    let params = @GLib.Variant::tuple_of([
+      parent_window,
+      build_screenshot_options(interactive~, modal~, handle_token=token),
+    ])
+    ignore(
+      self.conn.call_method_async(
+        Some(desktop_portal_bus),
+        desktop_portal_path,
+        "org.freedesktop.portal.Screenshot",
+        "Screenshot",
+        parameters=params,
+        reply_type=@GLib.VariantType::new("(o)"),
+        cancellable?,
+      ),
+    )
+  })
   if code != 0U {
     raise portal_error(code, "Screenshot portal failed with response \{code}")
   }
@@ -789,16 +779,16 @@ pub async fn PortalClient::take_screenshot(
 
 ///|
 /// `org.freedesktop.portal.Inhibit` flags: Logout (`1`), UserSwitch (`2`), Suspend (`4`), Idle (`8`).
-pub let inhibit_logout : UInt = 1U
+pub let inhibit_logout : UInt32 = 1U
 
 ///|
-pub let inhibit_user_switch : UInt = 2U
+pub let inhibit_user_switch : UInt32 = 2U
 
 ///|
-pub let inhibit_suspend : UInt = 4U
+pub let inhibit_suspend : UInt32 = 4U
 
 ///|
-pub let inhibit_idle : UInt = 8U
+pub let inhibit_idle : UInt32 = 8U
 
 ///|
 /// Build options dictionary (`a{sv}`) for `org.freedesktop.portal.Inhibit.Inhibit`.
@@ -824,7 +814,7 @@ pub fn build_inhibit_options(
 pub async fn PortalClient::inhibit(
   self : PortalClient,
   window_id : String,
-  flags : UInt,
+  flags : UInt32,
   reason : String,
   cancellable? : &@Gio.IsCancellable,
 ) -> String raise @LinuxRuntime.GError {
@@ -869,7 +859,7 @@ pub async fn PortalClient::uninhibit(
 /// Build options dictionary (`a{sv}`) for `org.freedesktop.portal.Background.RequestBackground`.
 pub fn build_background_options(
   reason? : String,
-  autostart? : Bool = false,
+  autostart~ : Bool = false,
   commandline? : Array[String],
   handle_token? : String,
 ) -> @GLib.Variant {
@@ -893,39 +883,36 @@ pub fn build_background_options(
 /// Request background/autostart permission via `org.freedesktop.portal.Background.RequestBackground`.
 pub async fn PortalClient::request_background(
   self : PortalClient,
-  parent_window? : String = "",
+  parent_window~ : String = "",
   reason? : String,
-  autostart? : Bool = false,
+  autostart~ : Bool = false,
   commandline? : Array[String],
   cancellable? : &@Gio.IsCancellable,
 ) -> Bool raise @LinuxRuntime.GError {
   let token = next_portal_token()
   let request_path = predicted_request_path(self.conn, token)
-  let (code, results) = self.await_request_response_async(
-    request_path,
-    async fn() raise @LinuxRuntime.GError {
-      let params = @GLib.Variant::tuple_of([
-        parent_window,
-        build_background_options(
-          reason?,
-          autostart~,
-          commandline?,
-          handle_token=token,
-        ),
-      ])
-      ignore(
-        self.conn.call_method_async(
-          Some(desktop_portal_bus),
-          desktop_portal_path,
-          "org.freedesktop.portal.Background",
-          "RequestBackground",
-          parameters=params,
-          reply_type=@GLib.VariantType::new("(o)"),
-          cancellable?,
-        ),
-      )
-    },
-  )
+  let (code, results) = self.await_request_response_async(request_path, async fn() raise @LinuxRuntime.GError {
+    let params = @GLib.Variant::tuple_of([
+      parent_window,
+      build_background_options(
+        reason?,
+        autostart~,
+        commandline?,
+        handle_token=token,
+      ),
+    ])
+    ignore(
+      self.conn.call_method_async(
+        Some(desktop_portal_bus),
+        desktop_portal_path,
+        "org.freedesktop.portal.Background",
+        "RequestBackground",
+        parameters=params,
+        reply_type=@GLib.VariantType::new("(o)"),
+        cancellable?,
+      ),
+    )
+  })
   if code != 0U {
     return false
   }
@@ -938,7 +925,7 @@ pub async fn PortalClient::request_background(
 ///|
 /// PipeWire stream descriptor returned by `org.freedesktop.portal.ScreenCast.Start`.
 pub(all) struct ScreenCastStream {
-  node_id : UInt
+  node_id : UInt32
   props : Map[String, @GLib.Variant]
 }
 
@@ -963,10 +950,10 @@ pub fn build_session_create_options(
 ///|
 /// Build options dictionary (`a{sv}`) for `org.freedesktop.portal.ScreenCast.SelectSources`.
 pub fn build_screencast_select_sources_options(
-  types? : UInt = 1U,
-  multiple? : Bool = false,
-  cursor_mode? : UInt = 2U,
-  persist_mode? : UInt = 0U,
+  types~ : UInt32 = 1U,
+  multiple~ : Bool = false,
+  cursor_mode~ : UInt32 = 2U,
+  persist_mode~ : UInt32 = 0U,
   handle_token? : String,
 ) -> @GLib.Variant {
   let entries : Array[(String, &@GLib.ToVariant)] = [
@@ -999,7 +986,7 @@ pub fn decode_screencast_streams(
         if item.n_children() >= 2UL {
           let node_id = item.get_child_value(0UL).as_uint32().unwrap_or(0U)
           let props = item.get_child_value(1UL).as_dict().unwrap_or(Map([]))
-          out.push({ node_id, props })
+          out.push({ node_id, props, })
         }
       }
       out
@@ -1027,34 +1014,34 @@ pub async fn PortalClient::screencast_create_session(
   let token = next_portal_token()
   let session_token = "mbt_sc_\{portal_token_seq.val}"
   let request_path = predicted_request_path(self.conn, token)
-  let (code, results) = self.await_request_response_async(
-    request_path,
-    async fn() raise @LinuxRuntime.GError {
-      let params = @GLib.Variant::tuple_of([
-        build_session_create_options(
-          handle_token=token,
-          session_handle_token=session_token,
-        ),
-      ])
-      ignore(
-        self.conn.call_method_async(
-          Some(desktop_portal_bus),
-          desktop_portal_path,
-          "org.freedesktop.portal.ScreenCast",
-          "CreateSession",
-          parameters=params,
-          reply_type=@GLib.VariantType::new("(o)"),
-          cancellable?,
-        ),
-      )
-    },
-  )
+  let (code, results) = self.await_request_response_async(request_path, async fn() raise @LinuxRuntime.GError {
+    let params = @GLib.Variant::tuple_of([
+      build_session_create_options(
+        handle_token=token,
+        session_handle_token=session_token,
+      ),
+    ])
+    ignore(
+      self.conn.call_method_async(
+        Some(desktop_portal_bus),
+        desktop_portal_path,
+        "org.freedesktop.portal.ScreenCast",
+        "CreateSession",
+        parameters=params,
+        reply_type=@GLib.VariantType::new("(o)"),
+        cancellable?,
+      ),
+    )
+  })
   if code != 0U {
     raise portal_error(code, "ScreenCast.CreateSession failed with \{code}")
   }
   match extract_session_handle(results) {
     Some(sh) => sh
-    None => raise portal_error(2U, "ScreenCast.CreateSession missing 'session_handle'")
+    None =>
+      raise portal_error(
+        2U, "ScreenCast.CreateSession missing 'session_handle'",
+      )
   }
 }
 
@@ -1064,40 +1051,37 @@ pub async fn PortalClient::screencast_create_session(
 pub async fn PortalClient::screencast_select_sources(
   self : PortalClient,
   session_handle : String,
-  types? : UInt = 1U,
-  multiple? : Bool = false,
-  cursor_mode? : UInt = 2U,
-  persist_mode? : UInt = 0U,
+  types~ : UInt32 = 1U,
+  multiple~ : Bool = false,
+  cursor_mode~ : UInt32 = 2U,
+  persist_mode~ : UInt32 = 0U,
   cancellable? : &@Gio.IsCancellable,
 ) -> Unit raise @LinuxRuntime.GError {
   let token = next_portal_token()
   let request_path = predicted_request_path(self.conn, token)
-  let (code, _results) = self.await_request_response_async(
-    request_path,
-    async fn() raise @LinuxRuntime.GError {
-      let params = @GLib.Variant::tuple_of([
-        @GLib.Variant::new_object_path(session_handle),
-        build_screencast_select_sources_options(
-          types~,
-          multiple~,
-          cursor_mode~,
-          persist_mode~,
-          handle_token=token,
-        ),
-      ])
-      ignore(
-        self.conn.call_method_async(
-          Some(desktop_portal_bus),
-          desktop_portal_path,
-          "org.freedesktop.portal.ScreenCast",
-          "SelectSources",
-          parameters=params,
-          reply_type=@GLib.VariantType::new("(o)"),
-          cancellable?,
-        ),
-      )
-    },
-  )
+  let (code, _results) = self.await_request_response_async(request_path, async fn() raise @LinuxRuntime.GError {
+    let params = @GLib.Variant::tuple_of([
+      @GLib.Variant::new_object_path(session_handle),
+      build_screencast_select_sources_options(
+        types~,
+        multiple~,
+        cursor_mode~,
+        persist_mode~,
+        handle_token=token,
+      ),
+    ])
+    ignore(
+      self.conn.call_method_async(
+        Some(desktop_portal_bus),
+        desktop_portal_path,
+        "org.freedesktop.portal.ScreenCast",
+        "SelectSources",
+        parameters=params,
+        reply_type=@GLib.VariantType::new("(o)"),
+        cancellable?,
+      ),
+    )
+  })
   if code != 0U {
     raise portal_error(code, "ScreenCast.SelectSources failed with \{code}")
   }
@@ -1109,33 +1093,30 @@ pub async fn PortalClient::screencast_select_sources(
 pub async fn PortalClient::screencast_start(
   self : PortalClient,
   session_handle : String,
-  parent_window? : String = "",
+  parent_window~ : String = "",
   cancellable? : &@Gio.IsCancellable,
 ) -> Array[ScreenCastStream] raise @LinuxRuntime.GError {
   let token = next_portal_token()
   let request_path = predicted_request_path(self.conn, token)
-  let (code, results) = self.await_request_response_async(
-    request_path,
-    async fn() raise @LinuxRuntime.GError {
-      let opts = @GLib.Variant::dict_of([("handle_token", token)])
-      let params = @GLib.Variant::tuple_of([
-        @GLib.Variant::new_object_path(session_handle),
-        parent_window,
-        opts,
-      ])
-      ignore(
-        self.conn.call_method_async(
-          Some(desktop_portal_bus),
-          desktop_portal_path,
-          "org.freedesktop.portal.ScreenCast",
-          "Start",
-          parameters=params,
-          reply_type=@GLib.VariantType::new("(o)"),
-          cancellable?,
-        ),
-      )
-    },
-  )
+  let (code, results) = self.await_request_response_async(request_path, async fn() raise @LinuxRuntime.GError {
+    let opts = @GLib.Variant::dict_of([("handle_token", token)])
+    let params = @GLib.Variant::tuple_of([
+      @GLib.Variant::new_object_path(session_handle),
+      parent_window,
+      opts,
+    ])
+    ignore(
+      self.conn.call_method_async(
+        Some(desktop_portal_bus),
+        desktop_portal_path,
+        "org.freedesktop.portal.ScreenCast",
+        "Start",
+        parameters=params,
+        reply_type=@GLib.VariantType::new("(o)"),
+        cancellable?,
+      ),
+    )
+  })
   if code != 0U {
     raise portal_error(code, "ScreenCast.Start failed with \{code}")
   }
@@ -1149,7 +1130,7 @@ pub async fn PortalClient::screencast_open_pipewire_remote(
   self : PortalClient,
   session_handle : String,
   cancellable? : &@Gio.IsCancellable,
-) -> Int raise @LinuxRuntime.GError {
+) -> Int32 raise @LinuxRuntime.GError {
   let params = @GLib.Variant::tuple_of([
     @GLib.Variant::new_object_path(session_handle),
     @GLib.Variant::dict_of([]),
@@ -1172,8 +1153,7 @@ pub async fn PortalClient::screencast_open_pipewire_remote(
     Some(list) => list.get(fd_idx)
     None =>
       raise portal_error(
-        2U,
-        "ScreenCast.OpenPipeWireRemote did not return a UnixFDList",
+        2U, "ScreenCast.OpenPipeWireRemote did not return a UnixFDList",
       )
   }
 }
@@ -1192,7 +1172,7 @@ pub fn ShortcutSpec::new(
   description : String,
   preferred_trigger? : String,
 ) -> ShortcutSpec {
-  { id, description, preferred_trigger }
+  { id, description, preferred_trigger, }
 }
 
 ///|
@@ -1205,7 +1185,9 @@ pub(all) struct BoundShortcut {
 
 ///|
 /// Build an `a(sa{sv})` GVariant array for `org.freedesktop.portal.GlobalShortcuts.BindShortcuts`.
-pub fn build_shortcuts_variant(shortcuts : ArrayView[ShortcutSpec]) -> @GLib.Variant {
+pub fn build_shortcuts_variant(
+  shortcuts : ArrayView[ShortcutSpec],
+) -> @GLib.Variant {
   let b = @GLib.VariantBuilder::new(@GLib.VariantType::new("a(sa{sv})"))
   for s in shortcuts {
     let props : Array[(String, &@GLib.ToVariant)] = [
@@ -1245,7 +1227,7 @@ pub fn decode_bound_shortcuts(
             Some(v) => v.as_string().unwrap_or("")
             None => ""
           }
-          out.push({ id, description, trigger_description })
+          out.push({ id, description, trigger_description, })
         }
       }
       out
@@ -1263,37 +1245,36 @@ pub async fn PortalClient::shortcuts_create_session(
   let token = next_portal_token()
   let session_token = "mbt_gs_\{portal_token_seq.val}"
   let request_path = predicted_request_path(self.conn, token)
-  let (code, results) = self.await_request_response_async(
-    request_path,
-    async fn() raise @LinuxRuntime.GError {
-      let params = @GLib.Variant::tuple_of([
-        build_session_create_options(
-          handle_token=token,
-          session_handle_token=session_token,
-        ),
-      ])
-      ignore(
-        self.conn.call_method_async(
-          Some(desktop_portal_bus),
-          desktop_portal_path,
-          "org.freedesktop.portal.GlobalShortcuts",
-          "CreateSession",
-          parameters=params,
-          reply_type=@GLib.VariantType::new("(o)"),
-          cancellable?,
-        ),
-      )
-    },
-  )
+  let (code, results) = self.await_request_response_async(request_path, async fn() raise @LinuxRuntime.GError {
+    let params = @GLib.Variant::tuple_of([
+      build_session_create_options(
+        handle_token=token,
+        session_handle_token=session_token,
+      ),
+    ])
+    ignore(
+      self.conn.call_method_async(
+        Some(desktop_portal_bus),
+        desktop_portal_path,
+        "org.freedesktop.portal.GlobalShortcuts",
+        "CreateSession",
+        parameters=params,
+        reply_type=@GLib.VariantType::new("(o)"),
+        cancellable?,
+      ),
+    )
+  })
   if code != 0U {
-    raise portal_error(code, "GlobalShortcuts.CreateSession failed with \{code}")
+    raise portal_error(
+      code,
+      "GlobalShortcuts.CreateSession failed with \{code}",
+    )
   }
   match extract_session_handle(results) {
     Some(sh) => sh
     None =>
       raise portal_error(
-        2U,
-        "GlobalShortcuts.CreateSession missing 'session_handle'",
+        2U, "GlobalShortcuts.CreateSession missing 'session_handle'",
       )
   }
 }
@@ -1304,35 +1285,35 @@ pub async fn PortalClient::shortcuts_bind(
   self : PortalClient,
   session_handle : String,
   shortcuts : Array[ShortcutSpec],
-  parent_window? : String = "",
+  parent_window~ : String = "",
   cancellable? : &@Gio.IsCancellable,
 ) -> Array[BoundShortcut] raise @LinuxRuntime.GError {
   let token = next_portal_token()
   let request_path = predicted_request_path(self.conn, token)
-  let (code, results) = self.await_request_response_async(
-    request_path,
-    async fn() raise @LinuxRuntime.GError {
-      let params = @GLib.Variant::tuple_of([
-        @GLib.Variant::new_object_path(session_handle),
-        build_shortcuts_variant(shortcuts),
-        parent_window,
-        @GLib.Variant::dict_of([("handle_token", token)]),
-      ])
-      ignore(
-        self.conn.call_method_async(
-          Some(desktop_portal_bus),
-          desktop_portal_path,
-          "org.freedesktop.portal.GlobalShortcuts",
-          "BindShortcuts",
-          parameters=params,
-          reply_type=@GLib.VariantType::new("(o)"),
-          cancellable?,
-        ),
-      )
-    },
-  )
+  let (code, results) = self.await_request_response_async(request_path, async fn() raise @LinuxRuntime.GError {
+    let params = @GLib.Variant::tuple_of([
+      @GLib.Variant::new_object_path(session_handle),
+      build_shortcuts_variant(shortcuts),
+      parent_window,
+      @GLib.Variant::dict_of([("handle_token", token)]),
+    ])
+    ignore(
+      self.conn.call_method_async(
+        Some(desktop_portal_bus),
+        desktop_portal_path,
+        "org.freedesktop.portal.GlobalShortcuts",
+        "BindShortcuts",
+        parameters=params,
+        reply_type=@GLib.VariantType::new("(o)"),
+        cancellable?,
+      ),
+    )
+  })
   if code != 0U {
-    raise portal_error(code, "GlobalShortcuts.BindShortcuts failed with \{code}")
+    raise portal_error(
+      code,
+      "GlobalShortcuts.BindShortcuts failed with \{code}",
+    )
   }
   decode_bound_shortcuts(results)
 }
@@ -1346,28 +1327,28 @@ pub async fn PortalClient::shortcuts_list(
 ) -> Array[BoundShortcut] raise @LinuxRuntime.GError {
   let token = next_portal_token()
   let request_path = predicted_request_path(self.conn, token)
-  let (code, results) = self.await_request_response_async(
-    request_path,
-    async fn() raise @LinuxRuntime.GError {
-      let params = @GLib.Variant::tuple_of([
-        @GLib.Variant::new_object_path(session_handle),
-        @GLib.Variant::dict_of([("handle_token", token)]),
-      ])
-      ignore(
-        self.conn.call_method_async(
-          Some(desktop_portal_bus),
-          desktop_portal_path,
-          "org.freedesktop.portal.GlobalShortcuts",
-          "ListShortcuts",
-          parameters=params,
-          reply_type=@GLib.VariantType::new("(o)"),
-          cancellable?,
-        ),
-      )
-    },
-  )
+  let (code, results) = self.await_request_response_async(request_path, async fn() raise @LinuxRuntime.GError {
+    let params = @GLib.Variant::tuple_of([
+      @GLib.Variant::new_object_path(session_handle),
+      @GLib.Variant::dict_of([("handle_token", token)]),
+    ])
+    ignore(
+      self.conn.call_method_async(
+        Some(desktop_portal_bus),
+        desktop_portal_path,
+        "org.freedesktop.portal.GlobalShortcuts",
+        "ListShortcuts",
+        parameters=params,
+        reply_type=@GLib.VariantType::new("(o)"),
+        cancellable?,
+      ),
+    )
+  })
   if code != 0U {
-    raise portal_error(code, "GlobalShortcuts.ListShortcuts failed with \{code}")
+    raise portal_error(
+      code,
+      "GlobalShortcuts.ListShortcuts failed with \{code}",
+    )
   }
   decode_bound_shortcuts(results)
 }
@@ -1389,6 +1370,7 @@ pub fn decode_shortcut_event(
   Some((session_handle, shortcut_id, timestamp, options))
 }
 
+///|
 fn connect_shortcut_signal(
   conn : @Gio.DBusConnection,
   member_name : String,
@@ -1418,7 +1400,7 @@ fn connect_shortcut_signal(
 pub fn connect_shortcut_activated(
   conn : @Gio.DBusConnection,
   f : (String, String, UInt64, Map[String, @GLib.Variant]) -> Unit,
-  sender? : String = desktop_portal_bus,
+  sender~ : String = desktop_portal_bus,
 ) -> @LinuxRuntime.Subscription {
   connect_shortcut_signal(conn, "Activated", f, sender)
 }
@@ -1428,7 +1410,7 @@ pub fn connect_shortcut_activated(
 pub fn connect_shortcut_deactivated(
   conn : @Gio.DBusConnection,
   f : (String, String, UInt64, Map[String, @GLib.Variant]) -> Unit,
-  sender? : String = desktop_portal_bus,
+  sender~ : String = desktop_portal_bus,
 ) -> @LinuxRuntime.Subscription {
   connect_shortcut_signal(conn, "Deactivated", f, sender)
 }
@@ -1446,8 +1428,7 @@ pub async fn is_screen_reader_enabled(
     "org.freedesktop.DBus.Properties",
     "Get",
     parameters=@GLib.Variant::tuple_of([
-      "org.a11y.Status",
-      "ScreenReaderEnabled",
+      "org.a11y.Status", "ScreenReaderEnabled",
     ]),
     reply_type=@GLib.VariantType::new("(v)"),
     cancellable?,
@@ -1492,7 +1473,7 @@ pub fn decode_a11y_screen_reader_changed(params : @GLib.Variant) -> Bool? {
 pub fn watch_a11y_status(
   conn : @Gio.DBusConnection,
   on_change : (Bool) -> Unit,
-  sender? : String = "org.a11y.Bus",
+  sender~ : String = "org.a11y.Bus",
 ) -> @LinuxRuntime.Subscription {
   let sub_sender : String? = if sender.is_empty() { None } else { Some(sender) }
   let sub_id = conn.signal_subscribe(

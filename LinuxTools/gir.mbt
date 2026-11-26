@@ -15,9 +15,9 @@ pub struct GirTypeRef {
   name : String
   c_type : String
   is_array : Bool
-  array_len_param : Int?
+  array_len_param : Int32?
   zero_terminated : Bool
-  fixed_size : Int?
+  fixed_size : Int32?
   elem : GirTypeRef?
 }
 
@@ -31,8 +31,8 @@ pub struct GirParam {
   optional : Bool
   caller_allocates : Bool
   scope : String
-  closure : Int?
-  destroy : Int?
+  closure : Int32?
+  destroy : Int32?
 }
 
 ///|
@@ -221,7 +221,7 @@ fn empty_type_ref() -> GirTypeRef {
 }
 
 ///|
-fn parse_opt_int(s : String?) -> Int? {
+fn parse_opt_int(s : String?) -> Int32? {
   match s {
     None => None
     Some(v) => {
@@ -231,21 +231,20 @@ fn parse_opt_int(s : String?) -> Int? {
       }
       let neg = t.has_prefix("-")
       let start = if neg { 1 } else { 0 }
+      if start >= t.length() {
+        return None
+      }
       let mut acc = 0
-      let mut i = start
-      while i < t.length() {
-        let ch = t.code_unit_at(i).to_int()
-        if ch < 48 || ch > 57 {
+      for i = start; i < t.length(); i = i + 1 {
+        let ch = t.code_unit_at(i).to_int().unsafe_to_char()
+        guard ch is ('0'..<='9') else { return None }
+        let d = ch.to_int() - '0'.to_int()
+        if acc > (2147483647 - d) / 10 {
           return None
         }
-        acc = acc * 10 + (ch - 48)
-        i += 1
+        acc = acc * 10 + d
       }
-      if neg {
-        Some(-acc)
-      } else {
-        Some(acc)
-      }
+      Some(if neg { -acc } else { acc })
     }
   }
 }
@@ -337,7 +336,13 @@ fn parse_param(node : XmlNode) -> GirParam {
 ///|
 fn parse_return(node : XmlNode?) -> GirReturn {
   match node {
-    None => { type_ref: empty_type_ref(), transfer: "none", nullable: false, doc: "" }
+    None =>
+      {
+        type_ref: empty_type_ref(),
+        transfer: "none",
+        nullable: false,
+        doc: "",
+      }
     Some(r) =>
       {
         type_ref: parse_type_ref(r),
@@ -353,7 +358,7 @@ fn parse_callable(node : XmlNode, kind : String) -> GirCallable {
   let mut inst_transfer = "none"
   let params : Array[GirParam] = []
   match node.child("parameters") {
-    Some(ps) => {
+    Some(ps) =>
       for c in ps.children {
         if c.name == "instance-parameter" {
           inst_transfer = c.attr_or("transfer-ownership", "none")
@@ -361,7 +366,6 @@ fn parse_callable(node : XmlNode, kind : String) -> GirCallable {
           params.push(parse_param(c))
         }
       }
-    }
     None => ()
   }
   let introspectable = match node.attr("introspectable") {
@@ -559,7 +563,7 @@ pub fn parse_gir(root : XmlNode) -> Result[GirNamespace, String] {
           type_ref: parse_type_ref(sub),
           writable: sub.flag("writable"),
           is_private: sub.flag("private"),
-          has_bits: !(sub.attr_or("bits", "").is_empty()),
+          has_bits: !sub.attr_or("bits", "").is_empty(),
           is_callback: sub.child("callback") is Some(_),
           doc: doc_text(sub),
         }
@@ -583,7 +587,7 @@ pub fn parse_gir(root : XmlNode) -> Result[GirNamespace, String] {
               usubs.push(sf)
             }
           }
-          unions.push({ fields: ufields, subrecords: usubs })
+          unions.push({ fields: ufields, subrecords: usubs, })
         } else if sub.name == "constructor" {
           constructors.push(parse_callable(sub, "constructor"))
         } else if sub.name == "method" {

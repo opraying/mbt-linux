@@ -11,9 +11,9 @@ pub struct Subscription {
 /// underlying registration is still live (defaults to "not cancelled yet").
 pub fn Subscription::new(
   cancel : () -> Unit,
-  is_active? : () -> Bool = fn() { true },
+  is_active~ : () -> Bool = fn() { true },
 ) -> Subscription {
-  { cancel_fn: { val: Some(cancel) }, active_fn: is_active }
+  { cancel_fn: { val: Some(cancel), }, active_fn: is_active, }
 }
 
 ///|
@@ -87,11 +87,11 @@ pub fn[T : IsGObject] SignalHandlerId::to_subscription(
 /// Call `f` every `interval_ms` milliseconds on the default main context
 /// until the returned subscription is cancelled (`once=true`: a single call).
 pub fn on_timeout(
-  interval_ms : Int,
+  interval_ms : Int32,
   f : () -> Unit,
-  once? : Bool = false,
+  once~ : Bool = false,
 ) -> Subscription {
-  let alive : Ref[Bool] = { val: true }
+  let alive : Ref[Bool] = { val: true, }
   let id = timeout_add(interval_ms.reinterpret_as_uint(), fn() {
     if !alive.val {
       return false

@@ -34,7 +34,7 @@ fn topo_order(configs : Array[TranslationConfig]) -> Array[TranslationConfig] {
   for c in configs {
     by_pkg.set(c.pkg, c)
   }
-  let state : Map[String, Int] = Map([]) // 1=visiting, 2=done
+  let state : Map[String, Int32] = Map([]) // 1=visiting, 2=done
   let out : Array[TranslationConfig] = []
   fn visit(p : String) -> Unit {
     match state.get(p) {
@@ -167,7 +167,9 @@ fn write_if_changed(path : String, contents : String) -> Bool {
 
 ///|
 fn usage() -> Unit {
-  println("Usage: moon run LinuxTools --target native -- [generate] [Pkg ...] [--with-deps] [--force] [--readmes] [--print-deps]")
+  println(
+    "Usage: moon run LinuxTools --target native -- [generate] [Pkg ...] [--with-deps] [--force] [--readmes] [--print-deps]",
+  )
 }
 
 ///|
@@ -250,7 +252,11 @@ fn main {
   if readmes_only {
     let mut n = 0
     for c in configs {
-      write_package_readme(c, c.pkg, readme_key_types(resolved_map.get(c.pkg).unwrap()))
+      write_package_readme(
+        c,
+        c.pkg,
+        readme_key_types(resolved_map.get(c.pkg).unwrap()),
+      )
       n += 1
     }
     println("readmes \{n}")
@@ -285,10 +291,10 @@ fn main {
     let pkg_file = "\{c.pkg}/moon.pkg"
 
     if !force &&
-        stamp_matches(c.pkg, stamp) &&
-        file_exists(c_path) &&
-        file_exists(mbt_path) &&
-        file_exists(link_path) {
+      stamp_matches(c.pkg, stamp) &&
+      file_exists(c_path) &&
+      file_exists(mbt_path) &&
+      file_exists(link_path) {
       ignore(symlink(c_link, "../\{c_path}"))
       ignore(symlink(mbt_link, "../\{mbt_path}"))
       write_package_readme(c, c.pkg, readme_key_types(res))

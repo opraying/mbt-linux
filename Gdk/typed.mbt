@@ -28,7 +28,7 @@ extern "C" fn c_gdk_clipboard_set_texture(
 extern "C" fn c_gdk_clipboard_read_start(
   cb : @LinuxRuntime.GObjectHandle,
   mimes : FixedArray[String],
-  io_priority : Int,
+  io_priority : Int32,
   cancel : @LinuxRuntime.GObjectHandle,
   cb_addr : UInt64,
   user_data : UInt64,
@@ -93,8 +93,8 @@ pub fn Clipboard::set_texture(self : Clipboard, texture : &IsTexture) -> Unit {
 pub fn Clipboard::set_rgba_bytes(
   self : Clipboard,
   rgba : Bytes,
-  width : Int,
-  height : Int,
+  width : Int32,
+  height : Int32,
 ) -> Unit raise @LinuxRuntime.GError {
   if width <= 0 || height <= 0 {
     raise @LinuxRuntime.GError::new(
@@ -128,7 +128,7 @@ pub fn Clipboard::set_rgba_bytes(
 pub async fn Clipboard::read_async_with_mime(
   self : Clipboard,
   mime_types : Array[String],
-  io_priority? : Int = 0,
+  io_priority~ : Int32 = 0,
   cancellable? : &@Gio.IsCancellable,
 ) -> (@Gio.InputStream, String) raise @LinuxRuntime.GError {
   let h = self.as_gobject()
@@ -156,13 +156,20 @@ pub async fn Clipboard::read_async_with_mime(
   @LinuxRuntime.keep_alive_gobject(h)
   @LinuxRuntime.keep_alive_gobject(res)
   @LinuxRuntime.check_gerror()
-  let mime = @LinuxRuntime.take_utf8_raw(out_mime[0], free_after=false).unwrap_or("")
-  (@Gio.InputStream::from_gobject(@LinuxRuntime.adopt_gobject(raw_stream).unwrap()), mime)
+  let mime = @LinuxRuntime.take_utf8_raw(out_mime[0], free_after=false).unwrap_or(
+    "",
+  )
+  (
+    @Gio.InputStream::from_gobject(
+      @LinuxRuntime.adopt_gobject(raw_stream).unwrap(),
+    ),
+    mime,
+  )
 }
 
 ///|
 /// Compare a `Gdk.KeyEvent`'s keyval against a `Gdk.KEY_*` constant (`Int`).
-pub fn KeyEvent::matches_key(self : KeyEvent, key : Int) -> Bool {
+pub fn KeyEvent::matches_key(self : KeyEvent, key : Int32) -> Bool {
   self.keyval().reinterpret_as_int() == key
 }
 
@@ -193,10 +200,10 @@ pub fn Clipboard::on_changed(
 /// Build a `Gdk.Texture` from raw 8-bit `R8G8B8A8` pixel bytes.
 /// Computes `stride = width * 4` when `stride <= 0`.
 pub fn Texture::from_rgba_bytes(
-  width : Int,
-  height : Int,
+  width : Int32,
+  height : Int32,
   rgba : Bytes,
-  stride? : Int = 0,
+  stride~ : Int32 = 0,
 ) -> Texture {
   let eff_stride = if stride <= 0 { width * 4 } else { stride }
   MemoryTexture::new(
@@ -212,17 +219,17 @@ pub fn Texture::from_rgba_bytes(
 /// Snapshot of a `Gdk.Monitor`'s geometry, DPI scaling, physical dimensions,
 /// and hardware identifiers.
 pub(all) struct MonitorInfo {
-  index : Int
+  index : Int32
   monitor : Monitor
-  x : Int
-  y : Int
-  width : Int
-  height : Int
-  scale_factor : Int
+  x : Int32
+  y : Int32
+  width : Int32
+  height : Int32
+  scale_factor : Int32
   scale : Double
-  refresh_rate_mhz : Int
-  width_mm : Int
-  height_mm : Int
+  refresh_rate_mhz : Int32
+  width_mm : Int32
+  height_mm : Int32
   connector : String?
   manufacturer : String?
   model : String?
@@ -232,7 +239,7 @@ pub(all) struct MonitorInfo {
 ///|
 /// Read a `MonitorInfo` snapshot (geometry, `scale_factor`, fractional `scale`,
 /// refresh rate, physical size, and connector metadata) from `self`.
-pub fn Monitor::info(self : Monitor, index? : Int = 0) -> MonitorInfo {
+pub fn Monitor::info(self : Monitor, index~ : Int32 = 0) -> MonitorInfo {
   let geom = self.geometry()
   {
     index,
@@ -313,11 +320,11 @@ pub fn Display::on_monitors_changed(
   let model = self.monitors()
   let weak_display = @LinuxRuntime.WeakRef::new(self)
   model
-    .connect_items_changed(fn(_m, _pos, _removed, _added) {
-      match weak_display.get() {
-        Some(d) => f(d.list_monitors())
-        None => ()
-      }
-    })
-    .to_subscription(model)
+  .connect_items_changed(fn(_m, _pos, _removed, _added) {
+    match weak_display.get() {
+      Some(d) => f(d.list_monitors())
+      None => ()
+    }
+  })
+  .to_subscription(model)
 }

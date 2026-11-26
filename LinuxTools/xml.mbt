@@ -12,7 +12,7 @@ pub struct XmlNode {
 
 ///|
 fn XmlNode::new(name : String) -> XmlNode {
-  { name, attrs: [], children: [], text: "" }
+  { name, attrs: [], children: [], text: "", }
 }
 
 ///|
@@ -26,7 +26,11 @@ pub fn XmlNode::attr(self : XmlNode, key : String) -> String? {
 }
 
 ///|
-pub fn XmlNode::attr_or(self : XmlNode, key : String, fallback : String) -> String {
+pub fn XmlNode::attr_or(
+  self : XmlNode,
+  key : String,
+  fallback : String,
+) -> String {
   match self.attr(key) {
     Some(v) => v
     None => fallback
@@ -63,46 +67,24 @@ pub fn XmlNode::children_named(self : XmlNode, name : String) -> Array[XmlNode] 
 }
 
 ///|
-fn is_xml_space(c : Int) -> Bool {
+fn is_xml_space(c : Int32) -> Bool {
   c == 32 || c == 9 || c == 10 || c == 13
 }
 
 ///|
-fn find_seq(b : Bytes, from : Int, pat : Bytes) -> Int {
-  let n = b.length()
-  let m = pat.length()
-  let mut i = from
-  while i + m <= n {
-    let mut ok = true
-    let mut k = 0
-    while k < m {
-      if b[i + k] != pat[k] {
-        ok = false
-        break
-      }
-      k += 1
-    }
-    if ok {
-      return i
-    }
-    i += 1
+fn find_seq(b : Bytes, from : Int32, pat : Bytes) -> Int32 {
+  if from < 0 || from > b.length() {
+    return -1
   }
-  -1
+  match b[from:].find(pat[:]) {
+    Some(i) => from + i
+    None => -1
+  }
 }
 
 ///|
-fn starts_with_at(b : Bytes, at : Int, pat : Bytes) -> Bool {
-  if at + pat.length() > b.length() {
-    return false
-  }
-  let mut k = 0
-  while k < pat.length() {
-    if b[at + k] != pat[k] {
-      return false
-    }
-    k += 1
-  }
-  true
+fn starts_with_at(b : Bytes, at : Int32, pat : Bytes) -> Bool {
+  at >= 0 && at <= b.length() && b[at:].has_prefix(pat[:])
 }
 
 ///|

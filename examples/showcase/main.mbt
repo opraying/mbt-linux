@@ -77,9 +77,9 @@ fn main {
     i += 1
   }
 
-  let count : Ref[Int] = { val: 42 }
-  let smoke_label : Ref[String] = { val: "" }
-  let smoke_tags : Ref[Array[String]] = { val: [] }
+  let count : Ref[Int32] = { val: 42, }
+  let smoke_label : Ref[String] = { val: "", }
+  let smoke_tags : Ref[Array[String]] = { val: [], }
 
   @Gtk.run_app_async("org.opraying.linux.showcase", async fn(gapp, scope) {
     let win = @Gtk.ApplicationWindow::new(gapp)
@@ -155,7 +155,9 @@ fn main {
     card2.append(c2_title)
 
     let entry = @Gtk.Entry::new()
-    entry.set_text("Hello from MoonBit! — Native GTK 4 & GLib Async • UTF-8")
+    entry.set_text(
+      "Hello from MoonBit! — Native GTK 4 & GLib Async • UTF-8",
+    )
     card2.append(entry)
 
     let toggle_row = @Gtk.Box::new(@Gtk.Orientation::Horizontal, 16)
@@ -195,11 +197,7 @@ fn main {
 
     let chips = @Gtk.Box::new(@Gtk.Orientation::Horizontal, 8)
     let items = @Gtk.StringList::from_array([
-      "GLib 2.80",
-      "Gio Async",
-      "Gsk.Transform",
-      "GTK 4.14",
-      "Cairo 2D",
+      "GLib 2.80", "Gio Async", "Gsk.Transform", "GTK 4.14", "Cairo 2D",
     ])
     for item in items.iter() {
       smoke_tags.val.push(item)
@@ -223,55 +221,62 @@ fn main {
     let canvas = @Gtk.DrawingArea::new()
     canvas.set_content_height(96)
     canvas.set_hexpand(true)
-    canvas.set_draw_func(Some(fn(_da, cr : @Cairo.Context, width, height) {
-      let w = width.to_double()
-      let h = height.to_double()
-      // Soft chart card frame
-      cr.set_source_rgba(0.97, 0.98, 1.0, 1.0)
-      cr.rounded_rect(0.0, 0.0, w, h, 8.0)
-      cr.fill_preserve()
-      cr.set_source_rgba(0.84, 0.88, 0.94, 1.0)
-      cr.set_line_width(1.0)
-      cr.stroke()
-
-      // Subtle horizontal guide lines
-      cr.set_source_rgba(0.89, 0.92, 0.96, 1.0)
-      cr.set_line_width(1.0)
-      for k in 1..<4 {
-        let gy = 14.0 + (h - 28.0) * (k.to_double() / 4.0)
-        cr.move_to(14.0, gy)
-        cr.line_to(w - 14.0, gy)
+    canvas.set_draw_func(
+      Some(fn(_da, cr : @Cairo.Context, width, height) {
+        let w = width.to_double()
+        let h = height.to_double()
+        // Soft chart card frame
+        cr.set_source_rgba(0.97, 0.98, 1.0, 1.0)
+        cr.rounded_rect(0.0, 0.0, w, h, 8.0)
+        cr.fill_preserve()
+        cr.set_source_rgba(0.84, 0.88, 0.94, 1.0)
+        cr.set_line_width(1.0)
         cr.stroke()
-      }
 
-      // Live vector bar series synced with interactive count
-      let dynamic_v = (count.val.to_double() % 100.0) / 100.0
-      let dyn_clamped = if dynamic_v < 0.25 { 0.25 } else { dynamic_v }
-      let bars : Array[Double] = [0.42, 0.65, 0.54, 0.88, 0.72, dyn_clamped]
-      let n = bars.length().to_double()
-      let pad_x = 18.0
-      let gap = 12.0
-      let usable_w = w - pad_x * 2.0
-      let bar_w = (usable_w - gap * (n - 1.0)) / n
-      let plot_h = h - 26.0
-      let base_y = h - 13.0
-      let pi2 = 6.283185307179586
+        // Subtle horizontal guide lines
+        cr.set_source_rgba(0.89, 0.92, 0.96, 1.0)
+        cr.set_line_width(1.0)
+        for k in 1..<4 {
+          let gy = 14.0 + (h - 28.0) * (k.to_double() / 4.0)
+          cr.move_to(14.0, gy)
+          cr.line_to(w - 14.0, gy)
+          cr.stroke()
+        }
 
-      for i in 0..<bars.length() {
-        let bx = pad_x + i.to_double() * (bar_w + gap)
-        let bh = plot_h * bars[i]
-        let by = base_y - bh
-        let t = i.to_double() / (n - 1.0)
-        cr.set_source_rgba(0.11 + 0.05 * t, 0.35 + 0.32 * t, 0.78 - 0.14 * t, 0.92)
-        cr.rounded_rect(bx, by, bar_w, bh, 5.0)
-        cr.fill()
+        // Live vector bar series synced with interactive count
+        let dynamic_v = count.val.to_double() % 100.0 / 100.0
+        let dyn_clamped = if dynamic_v < 0.25 { 0.25 } else { dynamic_v }
+        let bars : Array[Double] = [0.42, 0.65, 0.54, 0.88, 0.72, dyn_clamped]
+        let n = bars.length().to_double()
+        let pad_x = 18.0
+        let gap = 12.0
+        let usable_w = w - pad_x * 2.0
+        let bar_w = (usable_w - gap * (n - 1.0)) / n
+        let plot_h = h - 26.0
+        let base_y = h - 13.0
+        let pi2 = 6.283185307179586
 
-        // Accent dot centered above each bar
-        cr.set_source_rgba(0.08, 0.24, 0.54, 0.9)
-        cr.arc(bx + bar_w / 2.0, by - 4.0, 2.5, 0.0, pi2)
-        cr.fill()
-      }
-    }))
+        for i in 0..<bars.length() {
+          let bx = pad_x + i.to_double() * (bar_w + gap)
+          let bh = plot_h * bars[i]
+          let by = base_y - bh
+          let t = i.to_double() / (n - 1.0)
+          cr.set_source_rgba(
+            0.11 + 0.05 * t,
+            0.35 + 0.32 * t,
+            0.78 - 0.14 * t,
+            0.92,
+          )
+          cr.rounded_rect(bx, by, bar_w, bh, 5.0)
+          cr.fill()
+
+          // Accent dot centered above each bar
+          cr.set_source_rgba(0.08, 0.24, 0.54, 0.9)
+          cr.arc(bx + bar_w / 2.0, by - 4.0, 2.5, 0.0, pi2)
+          cr.fill()
+        }
+      }),
+    )
     card4.append(canvas)
     root.append(card4)
 
@@ -330,9 +335,14 @@ fn main {
                 false
               }
             }
-            println("showcase screenshot saved=\{ok} size=\{w.to_int()}x\{h.to_int()} path=\{screenshot_path}")
+            println(
+              "showcase screenshot saved=\{ok} size=\{w.to_int()}x\{h.to_int()} path=\{screenshot_path}",
+            )
           }
-          None => println("showcase screenshot error: snapshot produced no RenderNode")
+          None =>
+            println(
+              "showcase screenshot error: snapshot produced no RenderNode",
+            )
         }
         win.close()
       })
@@ -345,6 +355,8 @@ fn main {
         "showcase smoke failed: label=\{smoke_label.val} tags=\{smoke_tags.val.length()}",
       )
     }
-    println("showcase smoke: ok (\{smoke_label.val}, tags=\{smoke_tags.val.length()})")
+    println(
+      "showcase smoke: ok (\{smoke_label.val}, tags=\{smoke_tags.val.length()})",
+    )
   }
 }

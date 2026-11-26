@@ -5,7 +5,7 @@ test "gdkx11: X11 GTypes resolve under Xvfb and Display casts cleanly" {
   assert_true(disp_gt.raw() != 0UL)
   assert_true(surf_gt.raw() != 0UL)
   match @Gdk.Display::get_default() {
-    Some(d) => {
+    Some(d) =>
       match @GdkX11.X11Display::cast(d) {
         Some(xd) => {
           assert_true(xd.xdisplay() != 0UL)
@@ -15,7 +15,6 @@ test "gdkx11: X11 GTypes resolve under Xvfb and Display casts cleanly" {
         }
         None => ()
       }
-    }
     None => ()
   }
 }

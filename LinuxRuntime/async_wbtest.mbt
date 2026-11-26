@@ -1,7 +1,7 @@
 ///|
 test "async: GLibMainLoopDriver coordinates MoonBit sleep_ms and GLib timers" {
   let order : Array[String] = []
-  let done : Ref[Bool] = { val: false }
+  let done : Ref[Bool] = { val: false, }
   run_async(async fn() {
     let tid = timeout_add_once(15U, fn() { order.push("glib_timer") })
     assert_true(tid > 0U)
@@ -20,7 +20,7 @@ test "async: GLibMainLoopDriver coordinates MoonBit sleep_ms and GLib timers" {
 
 ///|
 test "async: all_async, with_timeout_ms, MainThreadMarker, strv round-trip" {
-  let sums : Ref[Int] = { val: 0 }
+  let sums : Ref[Int32] = { val: 0, }
   run_async(async fn() {
     let m = MainThreadMarker::obtain()
     assert_true(m is Some(_))
@@ -62,8 +62,8 @@ test "async: all_async, with_timeout_ms, MainThreadMarker, strv round-trip" {
 #borrow(s)
 extern "C" fn linux_stress_push_stream_bg_ffi(
   s : NativeAsyncStream,
-  threads : Int,
-  count : Int,
+  threads : Int32,
+  count : Int32,
 ) -> Unit = "linux_stress_push_stream_bg"
 
 ///|
@@ -72,8 +72,8 @@ extern "C" fn async_now_us_ffi() -> Int64 = "g_get_monotonic_time"
 ///|
 test "async: zero-polling NativeAsyncStream 4x250 MPSC background threads, 0 leaks" {
   let stream = NativeAsyncStream::new()
-  let count : Ref[Int] = { val: 0 }
-  let sum : Ref[Int64] = { val: 0L }
+  let count : Ref[Int32] = { val: 0, }
+  let sum : Ref[Int64] = { val: 0L, }
   run_async(async fn() {
     linux_stress_push_stream_bg_ffi(stream, 4, 250)
     while true {
@@ -94,11 +94,11 @@ test "async: zero-polling NativeAsyncStream 4x250 MPSC background threads, 0 lea
 
 ///|
 test "async: AsyncScope, bounded all_async(max_concurrent=8), AsyncQueue, AsyncMutex/Cond" {
-  let max_seen : Ref[Int] = { val: 0 }
-  let done_count : Ref[Int] = { val: 0 }
+  let max_seen : Ref[Int32] = { val: 0, }
+  let done_count : Ref[Int32] = { val: 0, }
   run_async(async fn() {
-    let active : Ref[Int] = { val: 0 }
-    let tasks : Array[async () -> Int] = Array(capacity=64)
+    let active : Ref[Int32] = { val: 0, }
+    let tasks : Array[async () -> Int32] = Array(capacity=64)
     for idx in 0..<64 {
       tasks.push(async fn() {
         active.val += 1
@@ -116,9 +116,9 @@ test "async: AsyncScope, bounded all_async(max_concurrent=8), AsyncQueue, AsyncM
     assert_true(max_seen.val <= 8)
 
     // AsyncScope + AsyncQueue + AsyncMutex
-    let q : AsyncQueue[Int] = AsyncQueue::bounded(4)
+    let q : AsyncQueue[Int32] = AsyncQueue::bounded(4)
     let mtx = AsyncMutex::new()
-    let acc : Ref[Int] = { val: 0 }
+    let acc : Ref[Int32] = { val: 0, }
     with_async_scope(async fn(scope) {
       scope.spawn_bg(async fn() {
         for i in 1..<=20 {
@@ -128,11 +128,7 @@ test "async: AsyncScope, bounded all_async(max_concurrent=8), AsyncQueue, AsyncM
       })
       let t1 = scope.spawn(async fn() {
         while true {
-          let v = try {
-            Some(q.get())
-          } catch {
-            _ => None
-          }
+          let v = Some(q.get()) catch { _ => None }
           match v {
             Some(x) => {
               mtx.acquire()
@@ -182,7 +178,7 @@ test "async: assert_main_thread, dispatch_main_once, run_on_main_async, 0 leaks"
   let base_closures = live_closures()
   assert_main_thread("sync test")
 
-  let dispatched : Ref[Int] = { val: 0 }
+  let dispatched : Ref[Int32] = { val: 0, }
   dispatch_main(fn() {
     assert_main_thread("dispatch_main_once")
     dispatched.val += 1
@@ -191,7 +187,7 @@ test "async: assert_main_thread, dispatch_main_once, run_on_main_async, 0 leaks"
   assert_eq(dispatched.val, 1)
   assert_eq(live_closures(), base_closures)
 
-  let got : Ref[Int] = { val: 0 }
+  let got : Ref[Int32] = { val: 0, }
   run_async(async fn() {
     assert_main_thread("inside run_async")
     let v = run_on_main_async(fn() {
@@ -200,7 +196,7 @@ test "async: assert_main_thread, dispatch_main_once, run_on_main_async, 0 leaks"
     })
     got.val = v
 
-    let seq : Array[Int] = []
+    let seq : Array[Int32] = []
     dispatch_main(fn() { seq.push(1) })
     dispatch_main(fn() { seq.push(2) })
     pump_glib_events_ms(0)
@@ -213,16 +209,20 @@ test "async: assert_main_thread, dispatch_main_once, run_on_main_async, 0 leaks"
 
 ///|
 #borrow(name)
-extern "C" fn async_test_quark(name : Bytes) -> UInt = "g_quark_from_string"
+extern "C" fn async_test_quark(name : Bytes) -> UInt32 = "g_quark_from_string"
 
 ///|
 #borrow(msg)
-extern "C" fn async_test_gerror_new(domain : UInt, code : Int, msg : Bytes) -> UInt64 = "g_error_new_literal"
+extern "C" fn async_test_gerror_new(
+  domain : UInt32,
+  code : Int32,
+  msg : Bytes,
+) -> UInt64 = "g_error_new_literal"
 
 ///|
 test "async: AsyncQueue::discard_oldest and discard_latest" {
   run_async(async fn() {
-    let qo : AsyncQueue[Int] = AsyncQueue::discard_oldest(2)
+    let qo : AsyncQueue[Int32] = AsyncQueue::discard_oldest(2)
     qo.put(1)
     qo.put(2)
     assert_true(!qo.try_put(3))
@@ -231,7 +231,7 @@ test "async: AsyncQueue::discard_oldest and discard_latest" {
     assert_eq(qo.try_get(), Some(3))
     assert_eq(qo.try_get(), None)
 
-    let ql : AsyncQueue[Int] = AsyncQueue::discard_latest(2)
+    let ql : AsyncQueue[Int32] = AsyncQueue::discard_latest(2)
     ql.put(1)
     ql.put(2)
     assert_true(!ql.try_put(3))
@@ -268,15 +268,11 @@ test "async: signal_stream auto-closes on object dispose, 0 leaks" {
     }
     produce()
     let q = q_holder[0]
-    let got : Ref[Int] = { val: 0 }
-    let closed_seen : Ref[Bool] = { val: false }
+    let got : Ref[Int32] = { val: 0, }
+    let closed_seen : Ref[Bool] = { val: false, }
     run_async(async fn() {
       while true {
-        let item = try {
-          Some(q.get())
-        } catch {
-          _ => None
-        }
+        let item = Some(q.get()) catch { _ => None }
         match item {
           Some(_) => got.val += 1
           None => {
@@ -296,7 +292,7 @@ test "async: signal_stream auto-closes on object dispose, 0 leaks" {
 
 ///|
 test "async: try_run_async propagates GError" {
-  let ok : Ref[Bool] = { val: false }
+  let ok : Ref[Bool] = { val: false, }
   try_run_async(async fn() -> Unit raise GError {
     sleep_ms(1)
     check_gerror()
@@ -327,11 +323,11 @@ test "async: try_run_async propagates GError" {
 
 ///|
 priv suberror RunOnMainTestError {
-  Boom(Int, String)
+  Boom(Int32, String)
 }
 
 ///|
-fn run_on_main_test_op(should_fail : Bool) -> Int raise RunOnMainTestError {
+fn run_on_main_test_op(should_fail : Bool) -> Int32 raise RunOnMainTestError {
   assert_main_thread("run_on_main_async_try")
   if should_fail {
     raise RunOnMainTestError::Boom(13, "boom")
@@ -343,31 +339,28 @@ fn run_on_main_test_op(should_fail : Bool) -> Int raise RunOnMainTestError {
 test "async: run_on_main_async_try success and error propagation, 0 leaks" {
   let base_objs = live_gobjects()
   let base_closures = live_closures()
-  let got : Ref[Int] = { val: 0 }
-  let caught_custom : Ref[(Int, String)?] = { val: None }
-  let caught_gerror : Ref[GError?] = { val: None }
+  let got : Ref[Int32] = { val: 0, }
+  let caught_custom : Ref[(Int32, String)?] = { val: None, }
+  let caught_gerror : Ref[GError?] = { val: None, }
 
   run_async(async fn() {
-    let ok_val = try {
-      run_on_main_async_try(() => run_on_main_test_op(false))
-    } catch {
+    let ok_val = run_on_main_async_try(() => run_on_main_test_op(false)) catch {
       _ => -1
     }
     got.val = ok_val
 
     try {
-      let _ : Int = run_on_main_async_try(() => run_on_main_test_op(true))
+      let _ : Int32 = run_on_main_async_try(() => run_on_main_test_op(true))
     } catch {
-      RunOnMainTestError::Boom(code, msg) => caught_custom.val = Some((code, msg))
+      RunOnMainTestError::Boom(code, msg) =>
+        caught_custom.val = Some((code, msg))
     }
 
     let q = async_test_quark(b"mbt-main-async-err\x00")
-    try {
-      run_on_main_async_try(fn() -> Unit raise GError {
-        stash_gerror(async_test_gerror_new(q, 55, b"main err\x00"))
-        check_gerror()
-      })
-    } catch {
+    run_on_main_async_try(fn() -> Unit raise GError {
+      stash_gerror(async_test_gerror_new(q, 55, b"main err\x00"))
+      check_gerror()
+    }) catch {
       e => caught_gerror.val = Some(e)
     }
   })

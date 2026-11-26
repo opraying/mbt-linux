@@ -79,7 +79,13 @@ test "gsk: P4-1 ColorStop, Shadow, RoundedRect, ContainerNode, RenderNodeBuilder
     assert_eq(sh.rgba().alpha(), 0.4F)
 
     // 2. RoundedRect helpers
-    let rr_uni = @Gsk.RoundedRect::from_rect(4.0F, 8.0F, 120.0F, 64.0F, radius=12.0F)
+    let rr_uni = @Gsk.RoundedRect::from_rect(
+      4.0F,
+      8.0F,
+      120.0F,
+      64.0F,
+      radius=12.0F,
+    )
     assert_true(!rr_uni.is_rectilinear())
     let rr_var = @Gsk.RoundedRect::from_radii(
       0.0F, 0.0F, 100.0F, 50.0F, 8.0F, 8.0F, 0.0F, 0.0F,
@@ -88,44 +94,74 @@ test "gsk: P4-1 ColorStop, Shadow, RoundedRect, ContainerNode, RenderNodeBuilder
 
     // 3. Direct RenderNode builders + ContainerNode::new
     let grad = @Gsk.RenderNode::linear_gradient(
-      0.0F, 0.0F, 100.0F, 50.0F, 0.0F, 0.0F, 100.0F, 50.0F, [s0, s1], radius=8.0F,
+      0.0F,
+      0.0F,
+      100.0F,
+      50.0F,
+      0.0F,
+      0.0F,
+      100.0F,
+      50.0F,
+      [s0, s1],
+      radius=8.0F,
     )
     let shadowed = @Gsk.RenderNode::rounded_color_rect(
-      10.0F, 10.0F, 80.0F, 40.0F, 6.0F, 0.2F, 0.4F, 0.9F,
-    )
+        10.0F, 10.0F, 80.0F, 40.0F, 6.0F, 0.2F, 0.4F, 0.9F,
+      )
       .with_shadow([sh])
       .with_opacity(0.9F)
       .with_blur(1.5F)
       .clip_rect(0.0F, 0.0F, 120.0F, 80.0F)
     let container = @Gsk.ContainerNode::new([grad, shadowed])
     assert_eq(container.n_children(), 2U)
-    assert_true(container.get_child(0U).node_type() == @Gsk.RenderNodeType::RoundedClipNode)
+    assert_true(
+      container.get_child(0U).node_type() ==
+      @Gsk.RenderNodeType::RoundedClipNode,
+    )
 
     // 4. RenderNodeBuilder card + texture + clear
     let px = Bytes::make(16, b'\xff')
     let tex = @Gdk.Texture::from_rgba_bytes(2, 2, px)
     let builder = @Gsk.RenderNodeBuilder::new()
     builder
-      ..push_card(
-        8.0F,
-        8.0F,
-        200.0F,
-        120.0F,
-        12.0F,
-        @Gdk.RGBA::new(red=1.0F, green=1.0F, blue=1.0F, alpha=1.0F),
-        border_width=1.0F,
-        border_color=@Gdk.RGBA::new(red=0.8F, green=0.8F, blue=0.8F, alpha=1.0F),
-        shadow_color=@Gdk.RGBA::new(red=0.0F, green=0.0F, blue=0.0F, alpha=0.25F),
-      )
-      ..push_linear_gradient(
-        16.0F, 16.0F, 184.0F, 24.0F, 16.0F, 16.0F, 200.0F, 16.0F, [s0, s1],
-        radius=4.0F,
-      )
-      ..push_inset_shadow(
-        16.0F, 48.0F, 184.0F, 40.0F, 6.0F, 0.0F, 0.0F, 0.0F, 0.2F, 0.0F, 2.0F,
-        blur_radius=4.0F,
-      )
-      .push_texture(tex, 16.0F, 92.0F, 16.0F, 16.0F)
+    ..push_card(
+      8.0F,
+      8.0F,
+      200.0F,
+      120.0F,
+      12.0F,
+      @Gdk.RGBA::new(red=1.0F, green=1.0F, blue=1.0F, alpha=1.0F),
+      border_width=1.0F,
+      border_color=@Gdk.RGBA::new(red=0.8F, green=0.8F, blue=0.8F, alpha=1.0F),
+      shadow_color=@Gdk.RGBA::new(red=0.0F, green=0.0F, blue=0.0F, alpha=0.25F),
+    )
+    ..push_linear_gradient(
+      16.0F,
+      16.0F,
+      184.0F,
+      24.0F,
+      16.0F,
+      16.0F,
+      200.0F,
+      16.0F,
+      [s0, s1],
+      radius=4.0F,
+    )
+    ..push_inset_shadow(
+      16.0F,
+      48.0F,
+      184.0F,
+      40.0F,
+      6.0F,
+      0.0F,
+      0.0F,
+      0.0F,
+      0.2F,
+      0.0F,
+      2.0F,
+      blur_radius=4.0F,
+    )
+    .push_texture(tex, 16.0F, 92.0F, 16.0F, 16.0F)
     assert_eq(builder.length(), 6)
     let root = builder.build().unwrap()
     let root_cn = @Gsk.ContainerNode::cast(root).unwrap()

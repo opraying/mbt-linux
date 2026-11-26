@@ -5,10 +5,10 @@ extern "C" fn linux_gerror_pending_ffi() -> Bool = "linux_gerror_pending"
 extern "C" fn linux_gerror_clear_ffi() -> Unit = "linux_gerror_clear"
 
 ///|
-extern "C" fn linux_gerror_domain_ffi() -> UInt = "linux_gerror_domain"
+extern "C" fn linux_gerror_domain_ffi() -> UInt32 = "linux_gerror_domain"
 
 ///|
-extern "C" fn linux_gerror_code_ffi() -> Int = "linux_gerror_code"
+extern "C" fn linux_gerror_code_ffi() -> Int32 = "linux_gerror_code"
 
 ///|
 extern "C" fn linux_gerror_message_ffi() -> String = "linux_gerror_message"
@@ -21,7 +21,7 @@ extern "C" fn linux_stash_gerror_addr_ffi(raw : UInt64) -> Unit = "linux_stash_g
 
 ///|
 #borrow(s)
-extern "C" fn linux_quark_from_string_ffi(s : String) -> UInt = "linux_quark_from_string"
+extern "C" fn linux_quark_from_string_ffi(s : String) -> UInt32 = "linux_quark_from_string"
 
 ///|
 /// A GLib `GError`: domain (`"g-io-error-quark"`), domain-specific code,
@@ -29,7 +29,7 @@ extern "C" fn linux_quark_from_string_ffi(s : String) -> UInt = "linux_quark_fro
 /// method whose C function takes a `GError **`.
 #derive(Eq, Debug)
 pub(all) suberror GError {
-  Failed(domain~ : String, code~ : Int, message~ : String, quark~ : UInt)
+  Failed(domain~ : String, code~ : Int32, message~ : String, quark~ : UInt32)
 }
 
 ///|
@@ -40,7 +40,7 @@ pub extend GError with @debug.Debug::{to_repr}
 
 ///|
 /// `g-file-error-quark (4): No such file or directory`
-pub impl Show for GError with output(self, logger) {
+pub impl Show for GError with fn output(self, logger) {
   match self {
     Failed(domain~, code~, message~, ..) =>
       logger.write_string("\{domain} (\{code}): \{message}")
@@ -52,7 +52,7 @@ pub extend GError with Show::{output, to_string}
 
 ///|
 /// Build a `GError` for `domain` (a quark string such as `"g-io-error-quark"`).
-pub fn GError::new(domain : String, code : Int, message : String) -> GError {
+pub fn GError::new(domain : String, code : Int32, message : String) -> GError {
   Failed(domain~, code~, message~, quark=linux_quark_from_string_ffi(domain))
 }
 
@@ -66,7 +66,7 @@ pub fn GError::message(self : GError) -> String {
 
 ///|
 /// The domain-specific error code (`GError.code`).
-pub fn GError::code(self : GError) -> Int {
+pub fn GError::code(self : GError) -> Int32 {
   match self {
     Failed(code~, ..) => code
   }
@@ -83,7 +83,7 @@ pub fn GError::domain(self : GError) -> String {
 
 ///|
 /// The domain quark (`GError.domain`).
-pub fn GError::quark(self : GError) -> UInt {
+pub fn GError::quark(self : GError) -> UInt32 {
   match self {
     Failed(quark~, ..) => quark
   }
@@ -91,7 +91,7 @@ pub fn GError::quark(self : GError) -> UInt {
 
 ///|
 /// Check whether this `GError` matches a given domain name and error code.
-pub fn GError::matches(self : GError, domain : String, code : Int) -> Bool {
+pub fn GError::matches(self : GError, domain : String, code : Int32) -> Bool {
   match self {
     Failed(domain=d, code=c, ..) => d == domain && c == code
   }

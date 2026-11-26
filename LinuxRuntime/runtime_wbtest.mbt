@@ -3,10 +3,16 @@
 extern "C" fn g_simple_action_new(name : Bytes, ty : UInt64) -> UInt64 = "g_simple_action_new"
 
 ///|
-extern "C" fn g_simple_action_set_enabled_raw(action : UInt64, enabled : Bool) -> Unit = "g_simple_action_set_enabled"
+extern "C" fn g_simple_action_set_enabled_raw(
+  action : UInt64,
+  enabled : Bool,
+) -> Unit = "g_simple_action_set_enabled"
 
 ///|
-extern "C" fn g_action_activate_raw(action : UInt64, parameter : UInt64) -> Unit = "g_action_activate"
+extern "C" fn g_action_activate_raw(
+  action : UInt64,
+  parameter : UInt64,
+) -> Unit = "g_action_activate"
 
 ///|
 extern "C" fn g_list_store_new(ty : UInt64) -> UInt64 = "g_list_store_new"
@@ -16,20 +22,24 @@ extern "C" fn g_list_store_append_raw(store : UInt64, item : UInt64) -> Unit = "
 
 ///|
 #borrow(name)
-extern "C" fn g_quark_from_string(name : Bytes) -> UInt = "g_quark_from_string"
+extern "C" fn g_quark_from_string(name : Bytes) -> UInt32 = "g_quark_from_string"
 
 ///|
 #borrow(msg)
-extern "C" fn g_error_new_literal(domain : UInt, code : Int, msg : Bytes) -> UInt64 = "g_error_new_literal"
+extern "C" fn g_error_new_literal(
+  domain : UInt32,
+  code : Int32,
+  msg : Bytes,
+) -> UInt64 = "g_error_new_literal"
 
 ///|
 extern "C" fn g_list_model_get_item_type_raw(model : UInt64) -> UInt64 = "g_list_model_get_item_type"
 
 ///|
-extern "C" fn g_list_model_get_n_items_raw(model : UInt64) -> UInt = "g_list_model_get_n_items"
+extern "C" fn g_list_model_get_n_items_raw(model : UInt64) -> UInt32 = "g_list_model_get_n_items"
 
 ///|
-extern "C" fn g_list_model_get_item_raw(model : UInt64, pos : UInt) -> UInt64 = "g_list_model_get_item"
+extern "C" fn g_list_model_get_item_raw(model : UInt64, pos : UInt32) -> UInt64 = "g_list_model_get_item"
 
 ///|
 #borrow(path)
@@ -41,15 +51,21 @@ extern "C" fn g_dbus_object_skeleton_new_raw(path : Bytes) -> UInt64 = "g_dbus_o
 
 ///|
 #borrow(name)
-extern "C" fn g_signal_lookup_raw(name : Bytes, itype : UInt64) -> UInt = "g_signal_lookup"
+extern "C" fn g_signal_lookup_raw(name : Bytes, itype : UInt64) -> UInt32 = "g_signal_lookup"
 
 ///|
 #borrow(val)
-extern "C" fn g_value_init_raw(val : FixedArray[UInt64], gtype : UInt64) -> UInt64 = "g_value_init"
+extern "C" fn g_value_init_raw(
+  val : FixedArray[UInt64],
+  gtype : UInt64,
+) -> UInt64 = "g_value_init"
 
 ///|
 #borrow(val)
-extern "C" fn g_value_set_object_raw(val : FixedArray[UInt64], obj : UInt64) -> Unit = "g_value_set_object"
+extern "C" fn g_value_set_object_raw(
+  val : FixedArray[UInt64],
+  obj : UInt64,
+) -> Unit = "g_value_set_object"
 
 ///|
 #borrow(val)
@@ -59,8 +75,8 @@ extern "C" fn g_value_unset_raw(val : FixedArray[UInt64]) -> Unit = "g_value_uns
 #borrow(vals)
 extern "C" fn g_signal_emitv_raw(
   vals : FixedArray[UInt64],
-  signal_id : UInt,
-  detail : UInt,
+  signal_id : UInt32,
+  detail : UInt32,
   ret_val : UInt64,
 ) -> Unit = "g_signal_emitv"
 
@@ -79,8 +95,16 @@ extern "C" fn linux_sig_connect_void_test_ffi(
 extern "C" fn linux_sig_connect_void_u32_u32_u32_test_ffi(
   obj : GObjectHandle,
   name : String,
-  invoke : FuncRef[((GObjectHandle, UInt, UInt, UInt) -> Unit, NullableHandle, UInt, UInt, UInt) -> Unit],
-  closure : (GObjectHandle, UInt, UInt, UInt) -> Unit,
+  invoke : FuncRef[
+    (
+      (GObjectHandle, UInt32, UInt32, UInt32) -> Unit,
+      NullableHandle,
+      UInt32,
+      UInt32,
+      UInt32,
+    ) -> Unit,
+  ],
+  closure : (GObjectHandle, UInt32, UInt32, UInt32) -> Unit,
   after : Bool,
 ) -> UInt64 = "linux_sig_connect_void_u32_u32_u32"
 
@@ -127,7 +151,10 @@ fn new_action(name : String) -> GObjectHandle {
 
 ///|
 test "strings: utf-8 / utf-16 round trips" {
-  for s in ["", "hello", "你好，世界", "emoji 😀 ok", "tab\tnl\n", "é ñ ü"] {
+  for
+    s in [
+      "", "hello", "你好，世界", "emoji 😀 ok", "tab\tnl\n", "é ñ ü",
+    ] {
     assert_eq(string_from_utf8(utf8_bytes(s)), s)
   }
   assert_eq(utf8_bytes("a").length(), 1)
@@ -166,7 +193,7 @@ test "gtype: names, is_a, Eq / Hash / Show / Debug" {
 }
 
 ///|
-fn make_and_drop(base : Int) -> Unit raise {
+fn make_and_drop(base : Int32) -> Unit raise {
   let t = g_object_type()
   let o = new_object(t).unwrap()
   assert_eq(o.ref_count(), 1)
@@ -229,17 +256,17 @@ test "gobject: WeakRef reads None once the object is gone" {
 struct TObj(GObjectHandle)
 
 ///|
-impl IsGObject for TObj with as_gobject(self) {
+impl IsGObject for TObj with fn as_gobject(self) {
   self.0
 }
 
 ///|
-impl GObjectClass for TObj with from_gobject(h) {
+impl GObjectClass for TObj with fn from_gobject(h) {
   TObj(h)
 }
 
 ///|
-impl GObjectClass for TObj with static_gtype() {
+impl GObjectClass for TObj with fn static_gtype() {
   g_object_type()
 }
 
@@ -247,17 +274,17 @@ impl GObjectClass for TObj with static_gtype() {
 struct TUnowned(GObjectHandle)
 
 ///|
-impl IsGObject for TUnowned with as_gobject(self) {
+impl IsGObject for TUnowned with fn as_gobject(self) {
   self.0
 }
 
 ///|
-impl GObjectClass for TUnowned with from_gobject(h) {
+impl GObjectClass for TUnowned with fn from_gobject(h) {
   TUnowned(h)
 }
 
 ///|
-impl GObjectClass for TUnowned with static_gtype() {
+impl GObjectClass for TUnowned with fn static_gtype() {
   unowned_type()
 }
 
@@ -311,11 +338,11 @@ test "properties: string / bool round trip" {
 }
 
 ///|
-fn signal_stress(rounds : Int) -> Int raise {
+fn signal_stress(rounds : Int32) -> Int32 raise {
   let action = new_action("stress")
   // The closure owns this object: it must be released with the closure.
   let captured = new_object(g_object_type()).unwrap()
-  let count : Ref[Int] = { val: 0 }
+  let count : Ref[Int32] = { val: 0, }
   let id = connect_pointer(action, "activate", fn(_p) {
     count.val += 1
     ignore(captured.addr())
@@ -326,7 +353,7 @@ fn signal_stress(rounds : Int) -> Int raise {
     g_action_activate(action)
     // Churn the allocator: a closure freed too early would be reused here.
     if i % 1000 == 0 {
-      let junk : Array[Int] = Array::make(64, i)
+      let junk : Array[Int32] = Array::make(64, i)
       assert_eq(junk[0], i)
     }
   }
@@ -362,7 +389,7 @@ test "signals: unknown signal names fail cleanly" {
 ///|
 test "signals: detailed notify and emit_void" {
   let a = new_action("notify")
-  let seen : Ref[Int] = { val: 0 }
+  let seen : Ref[Int32] = { val: 0, }
   let id = connect_pointer(a, "notify::enabled", fn(_pspec) { seen.val += 1 })
   assert_true(id.is_valid())
   g_simple_action_set_enabled(a, false)
@@ -380,7 +407,7 @@ test "signals: detailed notify and emit_void" {
 test "signals: three guint arguments (GListModel::items-changed)" {
   let store = wrap_raw_full(g_list_store_new(g_object_type().raw())).unwrap()
   let item = new_object(g_object_type()).unwrap()
-  let log : Array[(UInt, UInt, UInt)] = []
+  let log : Array[(UInt32, UInt32, UInt32)] = []
   let id = connect_u32_u32_u32(store, "items-changed", fn(p, r, a) {
     log.push((p, r, a))
   })
@@ -396,25 +423,25 @@ test "signals: three guint arguments (GListModel::items-changed)" {
 ///|
 test "sources: idle, timeout, once, remove" {
   let closures = live_closures()
-  let idle : Ref[Int] = { val: 0 }
+  let idle : Ref[Int32] = { val: 0, }
   let _ = idle_add(fn() {
     idle.val += 1
     idle.val < 3
   })
   main_run_for(50U)
   assert_eq(idle.val, 3)
-  let ticks : Ref[Int] = { val: 0 }
+  let ticks : Ref[Int32] = { val: 0, }
   let _ = timeout_add(10U, fn() {
     ticks.val += 1
     ticks.val < 3
   })
   main_run_for(250U)
   assert_eq(ticks.val, 3)
-  let once : Ref[Int] = { val: 0 }
+  let once : Ref[Int32] = { val: 0, }
   let _ = timeout_add_once(5U, fn() { once.val += 1 })
   main_run_for(60U)
   assert_eq(once.val, 1)
-  let never : Ref[Int] = { val: 0 }
+  let never : Ref[Int32] = { val: 0, }
   let id = timeout_add(1000U, fn() {
     never.val += 1
     true
@@ -423,7 +450,7 @@ test "sources: idle, timeout, once, remove" {
   main_run_for(20U)
   assert_eq(never.val, 0)
   assert_eq(live_closures(), closures)
-  let later : Ref[Int] = { val: 0 }
+  let later : Ref[Int32] = { val: 0, }
   let _ = idle_add(fn() {
     later.val += 1
     false
@@ -446,7 +473,7 @@ fn void_signal_source_type() -> GType {
 ///|
 fn bind_lifetime_target_drops_first_helper(
   source : GObjectHandle,
-  fired : Ref[Int],
+  fired : Ref[Int32],
 ) -> SignalHandlerId raise {
   let target = new_object(g_object_type()).unwrap()
   let id = connect_pointer(source, "activate", fn(_p) { fired.val += 1 }).bind_lifetime(
@@ -462,11 +489,11 @@ fn bind_lifetime_target_drops_first_helper(
 
 ///|
 fn bind_lifetime_target_drops_first_run(
-  base_objs : Int,
-  base_closures : Int,
+  base_objs : Int32,
+  base_closures : Int32,
 ) -> Unit raise {
   let source = new_action("bind-target-first")
-  let fired : Ref[Int] = { val: 0 }
+  let fired : Ref[Int32] = { val: 0, }
   let id = bind_lifetime_target_drops_first_helper(source, fired)
   // `target` was disposed on helper return -> handler auto-disconnected.
   assert_true(!is_connected(source, id))
@@ -489,7 +516,7 @@ test "signals: bind_lifetime disconnects when target drops first" {
 ///|
 fn bind_lifetime_source_drops_first_helper(
   target : GObjectHandle,
-  fired : Ref[Int],
+  fired : Ref[Int32],
 ) -> Unit raise {
   let source = new_action("bind-source-first")
   let id = connect_pointer(source, "activate", fn(_p) { fired.val += 1 }).bind_lifetime(
@@ -504,11 +531,11 @@ fn bind_lifetime_source_drops_first_helper(
 
 ///|
 fn bind_lifetime_source_drops_first_run(
-  base_objs : Int,
-  base_closures : Int,
+  base_objs : Int32,
+  base_closures : Int32,
 ) -> Unit raise {
   let target = new_object(g_object_type()).unwrap()
-  let fired : Ref[Int] = { val: 0 }
+  let fired : Ref[Int32] = { val: 0, }
   bind_lifetime_source_drops_first_helper(target, fired)
   assert_eq(fired.val, 1)
   // `source` was disposed first -> weak ref on `target` removed cleanly.
@@ -528,7 +555,7 @@ test "signals: bind_lifetime cleans up weak watch when source drops first" {
 }
 
 ///|
-fn bind_lifetime_same_object_helper(fired : Ref[Int]) -> Unit raise {
+fn bind_lifetime_same_object_helper(fired : Ref[Int32]) -> Unit raise {
   let source = new_action("bind-same")
   let id = connect_pointer(source, "activate", fn(_p) { fired.val += 1 }).bind_lifetime(
     source, source,
@@ -544,7 +571,7 @@ fn bind_lifetime_same_object_helper(fired : Ref[Int]) -> Unit raise {
 test "signals: bind_lifetime on same object is safe" {
   let base_objs = live_gobjects()
   let base_closures = live_closures()
-  let fired : Ref[Int] = { val: 0 }
+  let fired : Ref[Int32] = { val: 0, }
   bind_lifetime_same_object_helper(fired)
   assert_eq(fired.val, 1)
   assert_eq(live_closures(), base_closures)
@@ -554,7 +581,7 @@ test "signals: bind_lifetime on same object is safe" {
 ///|
 fn connect_void_weak_helper(
   source : GObjectHandle,
-  fired : Ref[Int],
+  fired : Ref[Int32],
   seen_addr : Ref[UInt64],
 ) -> (SignalHandlerId, UInt64) raise {
   let target = TObj(new_object(g_object_type()).unwrap())
@@ -575,12 +602,12 @@ fn connect_void_weak_helper(
 ///|
 fn connect_void_weak_run(
   src_ty : GType,
-  base_objs : Int,
-  base_closures : Int,
+  base_objs : Int32,
+  base_closures : Int32,
 ) -> Unit raise {
   let source = new_object(src_ty).unwrap()
-  let fired : Ref[Int] = { val: 0 }
-  let seen_addr : Ref[UInt64] = { val: 0UL }
+  let fired : Ref[Int32] = { val: 0, }
+  let seen_addr : Ref[UInt64] = { val: 0UL, }
   let (id, _addr) = connect_void_weak_helper(source, fired, seen_addr)
   assert_true(!is_connected(source, id))
   assert_eq(live_closures(), base_closures)
@@ -607,7 +634,7 @@ test "cancellable & fixed bytes keep_alive" {
   fn scope() -> Unit raise {
     let c = new_cancellable()
     assert_eq(c.type_name(), "GCancellable")
-    let cancelled : Ref[Int] = { val: 0 }
+    let cancelled : Ref[Int32] = { val: 0, }
     let sid = connect_void(c, "cancelled", fn() { cancelled.val += 1 })
     assert_true(sid.is_valid())
     cancel_cancellable(c)
@@ -625,7 +652,7 @@ test "cancellable & fixed bytes keep_alive" {
 test "signals: on_dispose_weak, with_signal, with_signal_blocked, 0 leaks" {
   let base_objs = live_gobjects()
   let base_closures = live_closures()
-  let disposed : Ref[Int] = { val: 0 }
+  let disposed : Ref[Int32] = { val: 0, }
   fn run_weak_scope() -> Unit raise {
     let o = new_object(g_object_type()).unwrap()
     on_dispose_weak(o, fn() { disposed.val += 1 })
@@ -638,7 +665,7 @@ test "signals: on_dispose_weak, with_signal, with_signal_blocked, 0 leaks" {
   assert_eq(live_gobjects(), base_objs)
 
   let action = new_action("with-sig")
-  let hits : Ref[Int] = { val: 0 }
+  let hits : Ref[Int32] = { val: 0, }
   let id = connect_pointer(action, "activate", fn(_p) { hits.val += 1 })
   with_signal(action, id, fn() raise {
     assert_true(is_connected(action, id))
@@ -662,7 +689,7 @@ test "signals: on_dispose_weak, with_signal, with_signal_blocked, 0 leaks" {
 ///|
 fn connect_notify_weak_helper(
   source : GObjectHandle,
-  fired : Ref[Int],
+  fired : Ref[Int32],
 ) -> SignalHandlerId raise {
   let target = TObj(new_object(g_object_type()).unwrap())
   let id = connect_notify_weak(source, "enabled", target, fn(_t) {
@@ -681,9 +708,15 @@ fn emit_object_added(server : GObjectHandle, skel : GObjectHandle) -> Unit {
   let sig_id = g_signal_lookup_raw(b"object-added\x00", mgr_ty)
   let v0 : FixedArray[UInt64] = [0UL, 0UL, 0UL]
   let v1 : FixedArray[UInt64] = [0UL, 0UL, 0UL]
-  let _ = g_value_init_raw(v0, GType::from_name("GDBusObjectManagerServer").unwrap().raw())
+  let _ = g_value_init_raw(
+    v0,
+    GType::from_name("GDBusObjectManagerServer").unwrap().raw(),
+  )
   g_value_set_object_raw(v0, server.addr())
-  let _ = g_value_init_raw(v1, GType::from_name("GDBusObjectSkeleton").unwrap().raw())
+  let _ = g_value_init_raw(
+    v1,
+    GType::from_name("GDBusObjectSkeleton").unwrap().raw(),
+  )
   g_value_set_object_raw(v1, skel.addr())
   let vals : FixedArray[UInt64] = [v0[0], v0[1], v0[2], v1[0], v1[1], v1[2]]
   g_signal_emitv_raw(vals, sig_id, 0U, 0UL)
@@ -696,7 +729,7 @@ fn emit_object_added(server : GObjectHandle, skel : GObjectHandle) -> Unit {
 ///|
 fn connect_object_weak_helper(
   server : GObjectHandle,
-  fired : Ref[Int],
+  fired : Ref[Int32],
   seen_obj_addr : Ref[UInt64],
 ) -> SignalHandlerId raise {
   let target = TObj(new_object(g_object_type()).unwrap())
@@ -724,7 +757,7 @@ test "signals: connect_notify_weak and connect_object_weak auto-disconnect, 0 le
 
   fn run_notify() -> Unit raise {
     let source = new_action("notify-weak")
-    let fired : Ref[Int] = { val: 0 }
+    let fired : Ref[Int32] = { val: 0, }
     let id = connect_notify_weak_helper(source, fired)
     assert_true(!is_connected(source, id))
     set_property_bool(source, "enabled", true)
@@ -736,12 +769,16 @@ test "signals: connect_notify_weak and connect_object_weak auto-disconnect, 0 le
   assert_eq(live_gobjects(), base_objs)
 
   fn run_obj() -> Unit raise {
-    let server = wrap_raw_full(g_dbus_object_manager_server_new_raw(b"/org/mbt\x00")).unwrap()
-    let fired : Ref[Int] = { val: 0 }
-    let seen : Ref[UInt64] = { val: 0UL }
+    let server = wrap_raw_full(
+      g_dbus_object_manager_server_new_raw(b"/org/mbt\x00"),
+    ).unwrap()
+    let fired : Ref[Int32] = { val: 0, }
+    let seen : Ref[UInt64] = { val: 0UL, }
     let id = connect_object_weak_helper(server, fired, seen)
     assert_true(!is_connected(server, id))
-    let skel2 = wrap_raw_full(g_dbus_object_skeleton_new_raw(b"/org/mbt/Obj2\x00")).unwrap()
+    let skel2 = wrap_raw_full(
+      g_dbus_object_skeleton_new_raw(b"/org/mbt/Obj2\x00"),
+    ).unwrap()
     emit_object_added(server, skel2)
     assert_eq(fired.val, 1)
     keep_alive_gobject(skel2)
@@ -759,7 +796,7 @@ test "signals: shared linux_sig_connect_* pass wrapped self" {
   let base_closures = live_closures()
   fn run() -> Unit raise {
     let src = new_object(src_ty).unwrap()
-    let seen_self : Ref[UInt64] = { val: 0UL }
+    let seen_self : Ref[UInt64] = { val: 0UL, }
     let raw_id = linux_sig_connect_void_test_ffi(
       src,
       "ping",
@@ -775,7 +812,7 @@ test "signals: shared linux_sig_connect_* pass wrapped self" {
 
     let store = wrap_raw_full(g_list_store_new(g_object_type().raw())).unwrap()
     let item = new_object(g_object_type()).unwrap()
-    let got_log : Array[(UInt64, UInt, UInt, UInt)] = []
+    let got_log : Array[(UInt64, UInt32, UInt32, UInt32)] = []
     let raw_id2 = linux_sig_connect_void_u32_u32_u32_test_ffi(
       store,
       "items-changed",
@@ -842,7 +879,7 @@ test "subclass: on_init, on_dispose, on_finalize, implement_list_model, 0 leaks"
     let got2 = wrap_raw_full(g_list_model_get_item_raw(raw_addr, 2U))
     assert_true(got2 is None)
 
-    let changes : Array[(UInt, UInt, UInt)] = []
+    let changes : Array[(UInt32, UInt32, UInt32)] = []
     let sid = connect_u32_u32_u32(model, "items-changed", fn(p, r, a) {
       changes.push((p, r, a))
     })
@@ -880,7 +917,7 @@ test "gerror: domain / is_cancelled / is_timeout / is_unavailable (L5)" {
 ///|
 test "subscription: signal to_subscription, idempotent cancel, on_timeout (L9)" {
   let a = new_object(g_object_type()).unwrap()
-  let hits : Ref[Int] = { val: 0 }
+  let hits : Ref[Int32] = { val: 0, }
   let sub = connect_pointer(a, "notify::x", fn(_p) { hits.val += 1 }).to_subscription(
     a,
   )
@@ -888,7 +925,7 @@ test "subscription: signal to_subscription, idempotent cancel, on_timeout (L9)" 
   sub.cancel()
   sub.cancel()
   assert_true(!sub.is_active())
-  let ticks : Ref[Int] = { val: 0 }
+  let ticks : Ref[Int32] = { val: 0, }
   let t = on_timeout(1, fn() { ticks.val += 1 })
   let mut spins = 0
   while ticks.val < 3 && spins < 200 {
@@ -928,8 +965,8 @@ test "subscription: empty and combine" {
   empty_combined.cancel()
   assert_true(!empty_combined.is_active())
 
-  let c1 : Ref[Int] = { val: 0 }
-  let a1 : Ref[Bool] = { val: true }
+  let c1 : Ref[Int32] = { val: 0, }
+  let a1 : Ref[Bool] = { val: true, }
   let s1 = Subscription::new(
     fn() {
       c1.val += 1
@@ -937,8 +974,8 @@ test "subscription: empty and combine" {
     },
     is_active=fn() { a1.val },
   )
-  let c2 : Ref[Int] = { val: 0 }
-  let a2 : Ref[Bool] = { val: true }
+  let c2 : Ref[Int32] = { val: 0, }
+  let a2 : Ref[Bool] = { val: true, }
   let s2 = Subscription::new(
     fn() {
       c2.val += 1
@@ -963,7 +1000,7 @@ test "subscription: empty and combine" {
 ///|
 test "waker: coalescing, re-wake, close, and to_subscription, 0 leaks" {
   let base_closures = live_closures()
-  let hits : Ref[Int] = { val: 0 }
+  let hits : Ref[Int32] = { val: 0, }
   let waker = MainLoopWaker::new(fn() { hits.val += 1 })
   assert_true(waker.is_active())
 
@@ -987,7 +1024,7 @@ test "waker: coalescing, re-wake, close, and to_subscription, 0 leaks" {
   assert_eq(hits.val, 2)
 
   // to_subscription delegates cancel -> close and is_active
-  let hits2 : Ref[Int] = { val: 0 }
+  let hits2 : Ref[Int32] = { val: 0, }
   let waker2 = MainLoopWaker::new(fn() { hits2.val += 1 })
   let sub = waker2.to_subscription()
   assert_true(sub.is_active())

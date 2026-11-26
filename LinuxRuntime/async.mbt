@@ -1,20 +1,20 @@
 ///|
-extern "C" fn linux_is_main_thread_ffi() -> Int = "linux_is_main_thread"
+extern "C" fn linux_is_main_thread_ffi() -> Int32 = "linux_is_main_thread"
 
 ///|
 extern "C" fn linux_glib_driver_wakeup_ffi() -> Unit = "linux_glib_driver_wakeup"
 
 ///|
-extern "C" fn linux_glib_driver_poll_ffi(timeout_ms : Int) -> Unit = "linux_glib_driver_poll"
+extern "C" fn linux_glib_driver_poll_ffi(timeout_ms : Int32) -> Unit = "linux_glib_driver_poll"
 
 ///|
-extern "C" fn linux_glib_driver_set_active_ffi(active : Int) -> Unit = "linux_glib_driver_set_active"
+extern "C" fn linux_glib_driver_set_active_ffi(active : Int32) -> Unit = "linux_glib_driver_set_active"
 
 ///|
-extern "C" fn linux_glib_driver_is_active_ffi() -> Int = "linux_glib_driver_is_active"
+extern "C" fn linux_glib_driver_is_active_ffi() -> Int32 = "linux_glib_driver_is_active"
 
 ///|
-extern "C" fn linux_async_consume_notify_ffi() -> Int = "linux_async_consume_notify"
+extern "C" fn linux_async_consume_notify_ffi() -> Int32 = "linux_async_consume_notify"
 
 ///|
 extern "C" fn linux_async_signal_notify_ffi() -> Unit = "linux_async_signal_notify"
@@ -57,7 +57,7 @@ pub async fn[T] run_on_main_async(f : () -> T) -> T noraise {
     return f()
   }
   let cond = AsyncCond::new()
-  let result : Ref[T?] = { val: None }
+  let result : Ref[T?] = { val: None, }
   dispatch_main(fn() {
     result.val = Some(f())
     cond.signal()
@@ -81,15 +81,9 @@ pub async fn[T, E : Error] run_on_main_async_try(
     return f()
   }
   let cond = AsyncCond::new()
-  let result : Ref[Result[T, E]?] = { val: None }
+  let result : Ref[Result[T, E]?] = { val: None, }
   dispatch_main(fn() {
-    result.val = Some(
-      try {
-        Ok(f())
-      } catch {
-        e => Err(e)
-      },
-    )
+    result.val = Some(Ok(f()) catch { e => Err(e) })
     cond.signal()
     linux_async_signal_notify_ffi()
   })
@@ -107,7 +101,7 @@ pub async fn[T, E : Error] run_on_main_async_try(
 /// (`0` = non-blocking flush, `< 0` = wait until an event or `g_main_context_wakeup`).
 /// Also wakes any MoonBit `GioAsyncBox` / `NativeAsyncStream` waiters whose
 /// background completions arrived.
-pub fn pump_glib_events_ms(timeout_ms : Int) -> Unit {
+pub fn pump_glib_events_ms(timeout_ms : Int32) -> Unit {
   linux_glib_driver_poll_ffi(timeout_ms)
   drain_async_notifications()
 }
@@ -123,11 +117,11 @@ pub struct GLibMainLoopDriver {
 
 ///|
 pub fn GLibMainLoopDriver::new() -> GLibMainLoopDriver {
-  { _unit: () }
+  { _unit: (), }
 }
 
 ///|
-pub impl @external_loop_integration.ExternalEventLoop for GLibMainLoopDriver with poll(
+pub impl @external_loop_integration.ExternalEventLoop for GLibMainLoopDriver with fn poll(
   _self,
   timeout?,
 ) {
@@ -140,14 +134,14 @@ pub impl @external_loop_integration.ExternalEventLoop for GLibMainLoopDriver wit
 }
 
 ///|
-pub impl @external_loop_integration.ExternalEventLoop for GLibMainLoopDriver with get_wakeup_callback_for_foreign_thread(
+pub impl @external_loop_integration.ExternalEventLoop for GLibMainLoopDriver with fn get_wakeup_callback_for_foreign_thread(
   _self,
 ) {
   fn() { linux_glib_driver_wakeup_ffi() }
 }
 
 ///|
-pub impl @external_loop_integration.ExternalEventLoop for GLibMainLoopDriver with terminate(
+pub impl @external_loop_integration.ExternalEventLoop for GLibMainLoopDriver with fn terminate(
   _self,
 ) {
   linux_glib_driver_set_active_ffi(0)
@@ -190,14 +184,8 @@ pub fn run_async_with_glib(main : async () -> Unit) -> Unit {
 /// Run a MoonBit `async` entry point that may raise `GError`, propagating any
 /// error raised out to the synchronous caller.
 pub fn try_run_async(main : async () -> Unit raise GError) -> Unit raise GError {
-  let err : Ref[GError?] = { val: None }
-  run_async_with_glib(async fn() {
-    try {
-      main()
-    } catch {
-      e => err.val = Some(e)
-    }
-  })
+  let err : Ref[GError?] = { val: None, }
+  run_async_with_glib(async fn() { main() catch { e => err.val = Some(e) } })
   match err.val {
     Some(e) => raise e
     None => ()
@@ -206,7 +194,7 @@ pub fn try_run_async(main : async () -> Unit raise GError) -> Unit raise GError 
 
 ///|
 /// Suspend the current coroutine for `ms` milliseconds.
-pub async fn sleep_ms(ms : Int) -> Unit noraise {
+pub async fn sleep_ms(ms : Int32) -> Unit noraise {
   @async.sleep(ms)
 }
 
@@ -218,7 +206,7 @@ pub async fn yield_now() -> Unit noraise {
 
 ///|
 /// Run `f` with a timeout of `ms` milliseconds, returning `None` on timeout.
-pub async fn[X] with_timeout_ms(ms : Int, f : async () -> X) -> X? {
+pub async fn[X] with_timeout_ms(ms : Int32, f : async () -> X) -> X? {
   @async.with_timeout_opt(ms, f)
 }
 
@@ -226,11 +214,15 @@ pub async fn[X] with_timeout_ms(ms : Int, f : async () -> X) -> X? {
 /// Run `f` with a deadline of `ms` milliseconds. On timeout `f` is cancelled
 /// (which cancels the GIO operation it awaits) and a `GError` with
 /// `is_timeout()` (`G_IO_ERROR_TIMED_OUT`) is raised; other errors propagate.
-pub async fn[X] with_timeout(ms : Int, f : async () -> X) -> X {
+pub async fn[X] with_timeout(ms : Int32, f : async () -> X) -> X {
   @async.with_timeout(
     ms,
     f,
-    error=GError::new("g-io-error-quark", 24, "operation timed out after \{ms} ms"),
+    error=GError::new(
+      "g-io-error-quark",
+      24,
+      "operation timed out after \{ms} ms",
+    ),
   )
 }
 
@@ -239,7 +231,7 @@ pub async fn[X] with_timeout(ms : Int, f : async () -> X) -> X {
 /// and collect results in order.
 pub async fn[X] all_async(
   tasks : ArrayView[async () -> X],
-  max_concurrent? : Int,
+  max_concurrent? : Int32,
 ) -> Array[X] {
   match max_concurrent {
     None => @async.all(tasks)
@@ -273,7 +265,7 @@ pub async fn[X] all_async(
 /// Run async tasks concurrently and return the first successful result.
 pub async fn[X] any_async(
   tasks : ArrayView[async () -> X],
-  max_concurrent? : Int,
+  max_concurrent? : Int32,
   allow_failure~ : Bool = false,
 ) -> X {
   match max_concurrent {
@@ -302,7 +294,7 @@ pub struct AsyncCond {
 
 ///|
 pub fn AsyncCond::new() -> AsyncCond {
-  { inner: @async.Cond() }
+  { inner: @async.Cond(), }
 }
 
 ///|
@@ -328,12 +320,12 @@ pub struct AsyncSemaphore {
 
 ///|
 pub fn AsyncSemaphore::new(
-  size : Int,
-  initial_value? : Int,
+  size : Int32,
+  initial_value? : Int32,
 ) -> AsyncSemaphore {
   match initial_value {
-    Some(v) => { inner: @async.Semaphore(size, initial_value=v) }
-    None => { inner: @async.Semaphore(size) }
+    Some(v) => { inner: @async.Semaphore(size, initial_value=v), }
+    None => { inner: @async.Semaphore(size), }
   }
 }
 
@@ -360,7 +352,7 @@ pub struct AsyncMutex {
 
 ///|
 pub fn AsyncMutex::new() -> AsyncMutex {
-  { inner: @async.Mutex() }
+  { inner: @async.Mutex(), }
 }
 
 ///|
@@ -386,22 +378,22 @@ pub struct AsyncQueue[X] {
 
 ///|
 pub fn[X] AsyncQueue::unbounded() -> AsyncQueue[X] {
-  { inner: @async.Queue(kind=Unbounded) }
+  { inner: @async.Queue(kind=Unbounded), }
 }
 
 ///|
-pub fn[X] AsyncQueue::bounded(capacity : Int) -> AsyncQueue[X] {
-  { inner: @async.Queue(kind=Blocking(capacity)) }
+pub fn[X] AsyncQueue::bounded(capacity : Int32) -> AsyncQueue[X] {
+  { inner: @async.Queue(kind=Blocking(capacity)), }
 }
 
 ///|
-pub fn[X] AsyncQueue::discard_oldest(capacity : Int) -> AsyncQueue[X] {
-  { inner: @async.Queue(kind=DiscardOldest(capacity)) }
+pub fn[X] AsyncQueue::discard_oldest(capacity : Int32) -> AsyncQueue[X] {
+  { inner: @async.Queue(kind=DiscardOldest(capacity)), }
 }
 
 ///|
-pub fn[X] AsyncQueue::discard_latest(capacity : Int) -> AsyncQueue[X] {
-  { inner: @async.Queue(kind=DiscardLatest(capacity)) }
+pub fn[X] AsyncQueue::discard_latest(capacity : Int32) -> AsyncQueue[X] {
+  { inner: @async.Queue(kind=DiscardLatest(capacity)), }
 }
 
 ///|
@@ -427,7 +419,7 @@ pub fn[X] AsyncQueue::try_get(self : AsyncQueue[X]) -> X? raise {
 ///|
 pub fn[X] AsyncQueue::close(
   self : AsyncQueue[X],
-  clear? : Bool = false,
+  clear~ : Bool = false,
 ) -> Unit {
   self.inner.close(clear~)
 }
@@ -465,11 +457,11 @@ pub struct AsyncScope {
 pub fn[X] AsyncScope::spawn(
   self : AsyncScope,
   f : async () -> X,
-  no_wait? : Bool = false,
-  allow_failure? : Bool = false,
+  no_wait~ : Bool = false,
+  allow_failure~ : Bool = false,
   loc~ : SourceLoc,
 ) -> AsyncTask[X] {
-  { inner: self.inner.spawn(f, no_wait~, allow_failure~, loc~) }
+  { inner: self.inner.spawn(f, no_wait~, allow_failure~, loc~), }
 }
 
 ///|
@@ -477,8 +469,8 @@ pub fn[X] AsyncScope::spawn(
 pub fn AsyncScope::spawn_bg(
   self : AsyncScope,
   f : async () -> Unit,
-  no_wait? : Bool = true,
-  allow_failure? : Bool = false,
+  no_wait~ : Bool = true,
+  allow_failure~ : Bool = false,
   loc~ : SourceLoc,
 ) -> Unit {
   self.inner.spawn_bg(f, no_wait~, allow_failure~, loc~)
@@ -500,7 +492,7 @@ pub async fn AsyncScope::return_immediately(self : AsyncScope) -> Unit noraise {
 ///|
 /// Execute `f` inside a structured `AsyncScope`, waiting for child tasks before returning.
 pub async fn with_async_scope(f : async (AsyncScope) -> Unit) -> Unit {
-  @async.with_task_group(async fn(tg) { f({ inner: tg }) })
+  @async.with_task_group(async fn(tg) { f({ inner: tg, }) })
 }
 
 ///|
@@ -512,7 +504,7 @@ pub struct MainThreadMarker {
 ///|
 pub fn MainThreadMarker::obtain() -> MainThreadMarker? {
   if is_main_thread() {
-    Some({ _unit: () })
+    Some({ _unit: (), })
   } else {
     None
   }
@@ -556,15 +548,19 @@ extern "C" fn linux_gio_async_box_callback_addr_ffi() -> UInt64 = "linux_gio_asy
 
 ///|
 #borrow(box)
-extern "C" fn linux_gio_async_box_userdata_retain_ffi(box : GioAsyncBox) -> UInt64 = "linux_gio_async_box_userdata_retain"
+extern "C" fn linux_gio_async_box_userdata_retain_ffi(
+  box : GioAsyncBox,
+) -> UInt64 = "linux_gio_async_box_userdata_retain"
 
 ///|
 #borrow(box)
-extern "C" fn linux_gio_async_box_is_ready_ffi(box : GioAsyncBox) -> Int = "linux_gio_async_box_is_ready"
+extern "C" fn linux_gio_async_box_is_ready_ffi(box : GioAsyncBox) -> Int32 = "linux_gio_async_box_is_ready"
 
 ///|
 #borrow(box)
-extern "C" fn linux_gio_async_box_take_result_ffi(box : GioAsyncBox) -> NullableHandle = "linux_gio_async_box_take_result"
+extern "C" fn linux_gio_async_box_take_result_ffi(
+  box : GioAsyncBox,
+) -> NullableHandle = "linux_gio_async_box_take_result"
 
 ///|
 #borrow(box)
@@ -593,14 +589,14 @@ extern "C" fn linux_async_stream_new_ffi() -> NativeAsyncStream = "linux_async_s
 extern "C" fn linux_async_stream_push_i64_ffi(
   s : NativeAsyncStream,
   val : Int64,
-) -> Int = "linux_async_stream_push_i64"
+) -> Int32 = "linux_async_stream_push_i64"
 
 ///|
 #borrow(s, obj)
 extern "C" fn linux_async_stream_push_gobject_ffi(
   s : NativeAsyncStream,
   obj : GObjectHandle,
-) -> Int = "linux_async_stream_push_gobject"
+) -> Int32 = "linux_async_stream_push_gobject"
 
 ///|
 #borrow(s)
@@ -608,20 +604,22 @@ extern "C" fn linux_async_stream_close_ffi(s : NativeAsyncStream) -> Unit = "lin
 
 ///|
 #borrow(s)
-extern "C" fn linux_async_stream_has_pending_ffi(s : NativeAsyncStream) -> Int = "linux_async_stream_has_pending"
+extern "C" fn linux_async_stream_has_pending_ffi(
+  s : NativeAsyncStream,
+) -> Int32 = "linux_async_stream_has_pending"
 
 ///|
 #borrow(s, out_val)
 extern "C" fn linux_async_stream_try_pop_i64_ffi(
   s : NativeAsyncStream,
   out_val : FixedArray[Int64],
-) -> Int = "linux_async_stream_try_pop_i64"
+) -> Int32 = "linux_async_stream_try_pop_i64"
 
 ///|
 #borrow(s, out_state)
 extern "C" fn linux_async_stream_try_pop_gobject_ffi(
   s : NativeAsyncStream,
-  out_state : FixedArray[Int],
+  out_state : FixedArray[Int32],
 ) -> NullableHandle = "linux_async_stream_try_pop_gobject"
 
 ///|
@@ -742,7 +740,7 @@ pub fn[T : IsGObject] cancel_cancellable(cancellable : T) -> Unit {
 pub fn[S : IsGObject] signal_stream(
   source : S,
   detailed_signal : String,
-  capacity? : Int = 64,
+  capacity~ : Int32 = 64,
 ) -> (AsyncQueue[Unit], SignalHandlerId) {
   let q : AsyncQueue[Unit] = if capacity > 0 {
     AsyncQueue::discard_oldest(capacity)
@@ -750,7 +748,7 @@ pub fn[S : IsGObject] signal_stream(
     AsyncQueue::unbounded()
   }
   let sid = connect_void(source, detailed_signal, fn() {
-    ignore(try { q.try_put(()) } catch { _ => false })
+    ignore(q.try_put(()) catch { _ => false })
   })
   on_dispose_weak(source, fn() { q.close() })
   (q, sid)
@@ -764,17 +762,15 @@ async fn GioAsyncBox::wait_ready(
   if self.is_ready() {
     return
   }
-  defer {
-    if !self.is_ready() {
-      match cancellable {
-        Some(c) => {
-          linux_cancellable_cancel_ffi(c)
-          keep_alive_gobject(c)
-        }
-        None => ()
+  defer (if !self.is_ready() {
+    match cancellable {
+      Some(c) => {
+        linux_cancellable_cancel_ffi(c)
+        keep_alive_gobject(c)
       }
+      None => ()
     }
-  }
+  })
   if linux_glib_driver_is_active_ffi() != 0 {
     let cond = @async.Cond()
     gio_waiters.push((self, cond))
@@ -812,7 +808,10 @@ pub fn NativeAsyncStream::new() -> NativeAsyncStream {
 
 ///|
 /// Push an `Int64` event onto the stream; returns `false` if already closed.
-pub fn NativeAsyncStream::push_i64(self : NativeAsyncStream, val : Int64) -> Bool {
+pub fn NativeAsyncStream::push_i64(
+  self : NativeAsyncStream,
+  val : Int64,
+) -> Bool {
   let ok = linux_async_stream_push_i64_ffi(self, val) == 0
   linux_keep_alive_stream_ffi(self)
   ok
@@ -839,7 +838,9 @@ pub fn NativeAsyncStream::close(self : NativeAsyncStream) -> Unit {
 }
 
 ///|
-async fn NativeAsyncStream::wait_pending(self : NativeAsyncStream) -> Unit noraise {
+async fn NativeAsyncStream::wait_pending(
+  self : NativeAsyncStream,
+) -> Unit noraise {
   if linux_async_stream_has_pending_ffi(self) != 0 {
     return
   }
@@ -862,7 +863,9 @@ async fn NativeAsyncStream::wait_pending(self : NativeAsyncStream) -> Unit norai
 
 ///|
 /// Receive the next `Int64` item in FIFO order, or `None` once closed and drained.
-pub async fn NativeAsyncStream::next_i64(self : NativeAsyncStream) -> Int64? noraise {
+pub async fn NativeAsyncStream::next_i64(
+  self : NativeAsyncStream,
+) -> Int64? noraise {
   let out : FixedArray[Int64] = [0L]
   while true {
     let st = linux_async_stream_try_pop_i64_ffi(self, out)
@@ -883,7 +886,7 @@ pub async fn NativeAsyncStream::next_i64(self : NativeAsyncStream) -> Int64? nor
 pub async fn NativeAsyncStream::next_gobject(
   self : NativeAsyncStream,
 ) -> GObjectHandle? noraise {
-  let out_state : FixedArray[Int] = [0]
+  let out_state : FixedArray[Int32] = [0]
   while true {
     let raw = linux_async_stream_try_pop_gobject_ffi(self, out_state)
     linux_keep_alive_stream_ffi(self)

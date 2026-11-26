@@ -5,7 +5,7 @@
 
 ///|
 /// Run the GTK application's main loop (`g_application_run(app, 0, NULL)`).
-pub fn Application::run(self : Application) -> Int {
+pub fn Application::run(self : Application) -> Int32 {
   @LinuxRuntime.application_run(self)
 }
 
@@ -14,7 +14,7 @@ pub fn Application::run(self : Application) -> Int {
 /// with `app_id`, call `on_activate(app)` on every `"activate"`, run the main
 /// loop and exit the process with its status when it is non-zero.
 ///
-/// ```moonbit
+/// ```moonbit nocheck
 /// fn main {
 ///   @Gtk.run_app("org.example.Hello", on_activate=fn(app) {
 ///     let win = @Gtk.ApplicationWindow::new(app)
@@ -27,8 +27,8 @@ pub fn Application::run(self : Application) -> Int {
 pub fn run_app(
   app_id : String,
   on_activate~ : (Application) -> Unit,
-  flags? : @Gio.ApplicationFlags = @Gio.ApplicationFlags::empty(),
-  non_unique? : Bool = false,
+  flags~ : @Gio.ApplicationFlags = @Gio.ApplicationFlags::empty(),
+  non_unique~ : Bool = false,
 ) -> Unit {
   let eff_flags = if non_unique {
     flags | @Gio.ApplicationFlags::non_unique()
@@ -51,8 +51,8 @@ pub fn run_app(
 pub fn run_app_async(
   app_id : String,
   on_activate : async (Application, @LinuxRuntime.AsyncScope) -> Unit,
-  flags? : @Gio.ApplicationFlags = @Gio.ApplicationFlags::empty(),
-  non_unique? : Bool = false,
+  flags~ : @Gio.ApplicationFlags = @Gio.ApplicationFlags::empty(),
+  non_unique~ : Bool = false,
 ) -> Unit {
   let eff_flags = if non_unique {
     flags | @Gio.ApplicationFlags::non_unique()
@@ -174,7 +174,7 @@ pub fn PasswordEntry::on_changed(
 
 ///|
 /// Set the maximum character length on `self`'s internal editable `Text` delegate.
-pub fn PasswordEntry::set_max_length(self : PasswordEntry, max : Int) -> Unit {
+pub fn PasswordEntry::set_max_length(self : PasswordEntry, max : Int32) -> Unit {
   match self.delegate() {
     Some(del) =>
       match Text::cast(del) {
@@ -264,7 +264,7 @@ fn[C : IsEventController] widget_controller_subscription(
 /// `cancel()` disconnects the handler and removes the controller from `self`.
 pub fn Widget::on_key_pressed(
   self : Widget,
-  handler : (UInt, UInt, @Gdk.ModifierType) -> Bool,
+  handler : (UInt32, UInt32, @Gdk.ModifierType) -> Bool,
 ) -> @LinuxRuntime.Subscription {
   let ctrl = EventControllerKey::new()
   let sid = ctrl.connect_key_pressed(fn(_c, keyval, keycode, state) {
@@ -278,7 +278,7 @@ pub fn Widget::on_key_pressed(
 /// `cancel()` disconnects the handler and removes the controller from `self`.
 pub fn Widget::on_key_released(
   self : Widget,
-  handler : (UInt, UInt, @Gdk.ModifierType) -> Unit,
+  handler : (UInt32, UInt32, @Gdk.ModifierType) -> Unit,
 ) -> @LinuxRuntime.Subscription {
   let ctrl = EventControllerKey::new()
   let sid = ctrl.connect_key_released(fn(_c, keyval, keycode, state) {
@@ -328,7 +328,7 @@ pub fn Widget::on_pointer_leave(
 /// `cancel()` disconnects the handler and removes the controller from `self`.
 pub fn Widget::on_scroll(
   self : Widget,
-  flags? : EventControllerScrollFlags = EventControllerScrollFlags::both_axes(),
+  flags~ : EventControllerScrollFlags = EventControllerScrollFlags::both_axes(),
   handler : (Double, Double) -> Bool,
 ) -> @LinuxRuntime.Subscription {
   let ctrl = EventControllerScroll::new(flags)
@@ -341,8 +341,8 @@ pub fn Widget::on_scroll(
 /// `cancel()` disconnects the handler and removes the controller from `self`.
 pub fn Widget::on_click_gesture(
   self : Widget,
-  button? : UInt = 1U,
-  handler : (Int, Double, Double) -> Unit,
+  button~ : UInt32 = 1U,
+  handler : (Int32, Double, Double) -> Unit,
 ) -> @LinuxRuntime.Subscription {
   let ctrl = GestureClick::new()
   ctrl.set_button(button)
@@ -359,7 +359,7 @@ pub fn Widget::on_tick(
   self : Widget,
   handler : (Widget, @Gdk.FrameClock) -> Bool,
 ) -> @LinuxRuntime.Subscription {
-  let alive : Ref[Bool] = { val: true }
+  let alive : Ref[Bool] = { val: true, }
   let id = self.add_tick_callback(fn(w, fc) {
     if !alive.val {
       return false
@@ -481,9 +481,9 @@ pub fn Widget::popup_context_menu(
     Some(@Gdk.Rectangle::new(x=x.to_int(), y=y.to_int(), width=1, height=1)),
   )
 
-  let active : Ref[Bool] = { val: true }
+  let active : Ref[Bool] = { val: true, }
   let weak_pop = @LinuxRuntime.WeakRef::new(popover.as_gobject())
-  let closed_sid : Ref[@LinuxRuntime.SignalHandlerId?] = { val: None }
+  let closed_sid : Ref[@LinuxRuntime.SignalHandlerId?] = { val: None, }
 
   let cleanup = fn() {
     if active.val {
@@ -527,10 +527,9 @@ pub fn Widget::popup_context_menu(
   )
   popover.popup()
 
-  @LinuxRuntime.Subscription::new(
-    cleanup,
-    is_active=fn() { active.val && weak_pop.get() is Some(_) },
-  )
+  @LinuxRuntime.Subscription::new(cleanup, is_active=fn() {
+    active.val && weak_pop.get() is Some(_)
+  })
 }
 
 ///|
@@ -541,7 +540,7 @@ pub fn StringList::from_array(strings : ArrayView[String]) -> StringList {
 
 ///|
 /// Number of strings in `self`.
-pub fn StringList::length(self : StringList) -> Int {
+pub fn StringList::length(self : StringList) -> Int32 {
   self.n_items().reinterpret_as_int()
 }
 
@@ -554,7 +553,7 @@ pub fn StringList::is_empty(self : StringList) -> Bool {
 ///|
 /// Index a string (`list[i]`) safely; returns `None` when out of bounds.
 #alias("_[_]")
-pub fn StringList::at(self : StringList, index : Int) -> String? {
+pub fn StringList::at(self : StringList, index : Int32) -> String? {
   if index < 0 {
     None
   } else {
@@ -567,7 +566,7 @@ pub fn StringList::at(self : StringList, index : Int) -> String? {
 #alias("_[_]=_")
 pub fn StringList::set(
   self : StringList,
-  index : Int,
+  index : Int32,
   value : String,
 ) -> Unit {
   if index >= 0 && index < self.length() {
@@ -607,7 +606,7 @@ pub fn CssProvider::load_from_css(self : CssProvider, css : String) -> Unit {
 pub fn add_css_provider_for_display(
   display : &@Gdk.IsDisplay,
   provider : &IsStyleProvider,
-  priority? : UInt = STYLE_PROVIDER_PRIORITY_APPLICATION.reinterpret_as_uint(),
+  priority~ : UInt32 = STYLE_PROVIDER_PRIORITY_APPLICATION.reinterpret_as_uint(),
 ) -> Unit {
   StyleContext::add_provider_for_display(display, provider, priority)
 }
@@ -688,7 +687,10 @@ fn[Item : @LinuxRuntime.GObjectClass, Widget : @LinuxRuntime.GObjectClass] with_
 
 ///|
 /// Create a `TypedListItemFactory[Item, Widget]` backed by `Gtk.SignalListItemFactory`.
-pub fn[Item : @LinuxRuntime.GObjectClass, Widget : IsWidget + @LinuxRuntime.GObjectClass] TypedListItemFactory::new(
+pub fn[
+  Item : @LinuxRuntime.GObjectClass,
+  Widget : IsWidget + @LinuxRuntime.GObjectClass,
+] TypedListItemFactory::new(
   setup~ : () -> Widget,
   bind~ : (Item, Widget) -> Unit,
   unbind? : (Item, Widget) -> Unit,
@@ -701,9 +703,7 @@ pub fn[Item : @LinuxRuntime.GObjectClass, Widget : IsWidget + @LinuxRuntime.GObj
       list_item.set_child(Some(setup()))
     }),
   )
-  ignore(
-    factory.connect_bind(fn(_f, obj) { with_list_item_pair(obj, bind) }),
-  )
+  ignore(factory.connect_bind(fn(_f, obj) { with_list_item_pair(obj, bind) }))
   match unbind {
     Some(unbind_fn) =>
       ignore(
@@ -730,7 +730,7 @@ pub fn[Item : @LinuxRuntime.GObjectClass, Widget : IsWidget + @LinuxRuntime.GObj
       )
     None => ()
   }
-  { inner: factory, _phantom: None }
+  { inner: factory, _phantom: None, }
 }
 
 ///|
@@ -770,7 +770,7 @@ pub fn Application::set_shortcut(
 #borrow(invoke, closure)
 extern "C" fn c_gtk_widget_class_install_vfunc_void(
   klass_addr : UInt64,
-  kind : Int,
+  kind : Int32,
   invoke : FuncRef[((Widget) -> Unit, @LinuxRuntime.NullableHandle) -> Unit],
   closure : (Widget) -> Unit,
 ) -> Unit = "mbt_gtk_widget_class_install_void"
@@ -779,40 +779,52 @@ extern "C" fn c_gtk_widget_class_install_vfunc_void(
 #borrow(invoke, closure)
 extern "C" fn c_gtk_widget_class_install_vfunc_size_allocate(
   klass_addr : UInt64,
-  kind : Int,
+  kind : Int32,
   invoke : FuncRef[
-    ((Widget, Int, Int, Int) -> Unit, @LinuxRuntime.NullableHandle, Int, Int, Int) -> Unit
+    (
+      (Widget, Int32, Int32, Int32) -> Unit,
+      @LinuxRuntime.NullableHandle,
+      Int32,
+      Int32,
+      Int32,
+    ) -> Unit,
   ],
-  closure : (Widget, Int, Int, Int) -> Unit,
+  closure : (Widget, Int32, Int32, Int32) -> Unit,
 ) -> Unit = "mbt_gtk_widget_class_install_size_allocate"
 
 ///|
 extern "C" fn c_gtk_measure_write(
   out4_addr : UInt64,
-  min_v : Int,
-  nat_v : Int,
-  min_b : Int,
-  nat_b : Int,
+  min_v : Int32,
+  nat_v : Int32,
+  min_b : Int32,
+  nat_b : Int32,
 ) -> Unit = "mbt_gtk_measure_write"
 
 ///|
 #borrow(invoke, closure)
 extern "C" fn c_gtk_widget_class_install_vfunc_measure(
   klass_addr : UInt64,
-  kind : Int,
+  kind : Int32,
   invoke : FuncRef[
-    ((Widget, Orientation, Int, UInt64) -> Unit, @LinuxRuntime.NullableHandle, Int, Int, UInt64) -> Unit
+    (
+      (Widget, Orientation, Int32, UInt64) -> Unit,
+      @LinuxRuntime.NullableHandle,
+      Int32,
+      Int32,
+      UInt64,
+    ) -> Unit,
   ],
-  closure : (Widget, Orientation, Int, UInt64) -> Unit,
+  closure : (Widget, Orientation, Int32, UInt64) -> Unit,
 ) -> Unit = "mbt_gtk_widget_class_install_measure"
 
 ///|
 #borrow(invoke, closure)
 extern "C" fn c_gtk_widget_class_install_vfunc_focus(
   klass_addr : UInt64,
-  kind : Int,
+  kind : Int32,
   invoke : FuncRef[
-    ((Widget, DirectionType) -> Bool, @LinuxRuntime.NullableHandle, Int) -> Int
+    ((Widget, DirectionType) -> Bool, @LinuxRuntime.NullableHandle, Int32) -> Int32,
   ],
   closure : (Widget, DirectionType) -> Bool,
 ) -> Unit = "mbt_gtk_widget_class_install_focus"
@@ -821,9 +833,13 @@ extern "C" fn c_gtk_widget_class_install_vfunc_focus(
 #borrow(invoke, closure)
 extern "C" fn c_gtk_widget_class_install_vfunc_snapshot(
   klass_addr : UInt64,
-  kind : Int,
+  kind : Int32,
   invoke : FuncRef[
-    ((Widget, Snapshot) -> Unit, @LinuxRuntime.NullableHandle, @LinuxRuntime.NullableHandle) -> Unit
+    (
+      (Widget, Snapshot) -> Unit,
+      @LinuxRuntime.NullableHandle,
+      @LinuxRuntime.NullableHandle,
+    ) -> Unit,
   ],
   closure : (Widget, Snapshot) -> Unit,
 ) -> Unit = "mbt_gtk_widget_class_install_snapshot"
@@ -832,9 +848,14 @@ extern "C" fn c_gtk_widget_class_install_vfunc_snapshot(
 #borrow(invoke, closure)
 extern "C" fn c_gtk_widget_class_install_vfunc_contains(
   klass_addr : UInt64,
-  kind : Int,
+  kind : Int32,
   invoke : FuncRef[
-    ((Widget, Double, Double) -> Bool, @LinuxRuntime.NullableHandle, Double, Double) -> Int
+    (
+      (Widget, Double, Double) -> Bool,
+      @LinuxRuntime.NullableHandle,
+      Double,
+      Double,
+    ) -> Int32,
   ],
   closure : (Widget, Double, Double) -> Bool,
 ) -> Unit = "mbt_gtk_widget_class_install_contains"
@@ -844,7 +865,7 @@ extern "C" fn c_gtk_widget_class_install_vfunc_contains(
 extern "C" fn c_gtk_accessible_range_install(
   iface_addr : UInt64,
   invoke : FuncRef[
-    ((Widget, Double) -> Bool, @LinuxRuntime.NullableHandle, Double) -> Int
+    ((Widget, Double) -> Bool, @LinuxRuntime.NullableHandle, Double) -> Int32,
   ],
   closure : (Widget, Double) -> Bool,
 ) -> Unit = "mbt_gtk_accessible_range_iface_install"
@@ -853,9 +874,15 @@ extern "C" fn c_gtk_accessible_range_install(
 #borrow(invoke, closure)
 extern "C" fn c_gdk_paintable_install_snapshot(
   iface_addr : UInt64,
-  slot : Int,
+  slot : Int32,
   invoke : FuncRef[
-    ((@GObject.Object, @Gdk.Snapshot, Double, Double) -> Unit, @LinuxRuntime.NullableHandle, @LinuxRuntime.NullableHandle, Double, Double) -> Unit
+    (
+      (@GObject.Object, @Gdk.Snapshot, Double, Double) -> Unit,
+      @LinuxRuntime.NullableHandle,
+      @LinuxRuntime.NullableHandle,
+      Double,
+      Double,
+    ) -> Unit,
   ],
   closure : (@GObject.Object, @Gdk.Snapshot, Double, Double) -> Unit,
 ) -> Unit = "mbt_gdk_paintable_install_snapshot"
@@ -864,9 +891,9 @@ extern "C" fn c_gdk_paintable_install_snapshot(
 #borrow(invoke, closure)
 extern "C" fn c_gdk_paintable_install_current_image(
   iface_addr : UInt64,
-  slot : Int,
+  slot : Int32,
   invoke : FuncRef[
-    ((@GObject.Object) -> @Gdk.Paintable, @LinuxRuntime.NullableHandle) -> @LinuxRuntime.GObjectHandle
+    ((@GObject.Object) -> @Gdk.Paintable, @LinuxRuntime.NullableHandle) -> @LinuxRuntime.GObjectHandle,
   ],
   closure : (@GObject.Object) -> @Gdk.Paintable,
 ) -> Unit = "mbt_gdk_paintable_install_current_image"
@@ -875,9 +902,9 @@ extern "C" fn c_gdk_paintable_install_current_image(
 #borrow(invoke, closure)
 extern "C" fn c_gdk_paintable_install_flags(
   iface_addr : UInt64,
-  slot : Int,
+  slot : Int32,
   invoke : FuncRef[
-    ((@GObject.Object) -> @Gdk.PaintableFlags, @LinuxRuntime.NullableHandle) -> UInt
+    ((@GObject.Object) -> @Gdk.PaintableFlags, @LinuxRuntime.NullableHandle) -> UInt32,
   ],
   closure : (@GObject.Object) -> @Gdk.PaintableFlags,
 ) -> Unit = "mbt_gdk_paintable_install_flags"
@@ -886,20 +913,20 @@ extern "C" fn c_gdk_paintable_install_flags(
 #borrow(invoke, closure)
 extern "C" fn c_gdk_paintable_install_i32(
   iface_addr : UInt64,
-  slot : Int,
+  slot : Int32,
   invoke : FuncRef[
-    ((@GObject.Object) -> Int, @LinuxRuntime.NullableHandle) -> Int
+    ((@GObject.Object) -> Int32, @LinuxRuntime.NullableHandle) -> Int32,
   ],
-  closure : (@GObject.Object) -> Int,
+  closure : (@GObject.Object) -> Int32,
 ) -> Unit = "mbt_gdk_paintable_install_i32"
 
 ///|
 #borrow(invoke, closure)
 extern "C" fn c_gdk_paintable_install_f64(
   iface_addr : UInt64,
-  slot : Int,
+  slot : Int32,
   invoke : FuncRef[
-    ((@GObject.Object) -> Double, @LinuxRuntime.NullableHandle) -> Double
+    ((@GObject.Object) -> Double, @LinuxRuntime.NullableHandle) -> Double,
   ],
   closure : (@GObject.Object) -> Double,
 ) -> Unit = "mbt_gdk_paintable_install_f64"
@@ -908,10 +935,10 @@ extern "C" fn c_gdk_paintable_install_f64(
 #borrow(acc, keys, vals)
 extern "C" fn c_gtk_accessible_update_values(
   acc : @LinuxRuntime.GObjectHandle,
-  kind : Int,
-  keys : FixedArray[Int],
+  kind : Int32,
+  keys : FixedArray[Int32],
   vals : FixedArray[@LinuxRuntime.BoxedHandle],
-  count : Int,
+  count : Int32,
 ) -> Unit = "mbt_gtk_accessible_update_values"
 
 ///|
@@ -924,8 +951,13 @@ pub struct WidgetSubclassBuilder {
   priv mut on_unmap : ((Widget) -> Unit)?
   priv mut on_realize : ((Widget) -> Unit)?
   priv mut on_unrealize : ((Widget) -> Unit)?
-  priv mut on_size_allocate : ((Widget, Int, Int, Int) -> Unit)?
-  priv mut on_measure : ((Widget, Orientation, Int) -> (Int, Int, Int, Int))?
+  priv mut on_size_allocate : ((Widget, Int32, Int32, Int32) -> Unit)?
+  priv mut on_measure : ((Widget, Orientation, Int32) -> (
+    Int32,
+    Int32,
+    Int32,
+    Int32,
+  ))?
   priv mut on_focus : ((Widget, DirectionType) -> Bool)?
   priv mut on_snapshot : ((Widget, Snapshot) -> Unit)?
   priv mut on_contains : ((Widget, Double, Double) -> Bool)?
@@ -935,7 +967,7 @@ pub struct WidgetSubclassBuilder {
 /// Create a `WidgetSubclassBuilder` deriving from `parent_type` (default `Gtk.Widget`).
 pub fn WidgetSubclassBuilder::new(
   name : String,
-  parent_type? : @LinuxRuntime.GType = Widget::static_gtype(),
+  parent_type~ : @LinuxRuntime.GType = Widget::static_gtype(),
 ) -> WidgetSubclassBuilder {
   {
     inner: @LinuxRuntime.SubclassBuilder::new(name, parent_type),
@@ -957,7 +989,7 @@ pub fn WidgetSubclassBuilder::new(
 /// `realize`, `unrealize`, `map`, `unmap`).
 pub fn Widget::custom_subclass(
   name : String,
-  parent_type? : @LinuxRuntime.GType = Widget::static_gtype(),
+  parent_type~ : @LinuxRuntime.GType = Widget::static_gtype(),
 ) -> WidgetSubclassBuilder {
   WidgetSubclassBuilder::new(name, parent_type~)
 }
@@ -1010,7 +1042,7 @@ pub fn WidgetSubclassBuilder::unrealize(
 ///|
 pub fn WidgetSubclassBuilder::size_allocate(
   self : WidgetSubclassBuilder,
-  f : (Widget, Int, Int, Int) -> Unit,
+  f : (Widget, Int32, Int32, Int32) -> Unit,
 ) -> WidgetSubclassBuilder {
   self.on_size_allocate = Some(f)
   self
@@ -1020,7 +1052,7 @@ pub fn WidgetSubclassBuilder::size_allocate(
 /// Override `GtkWidgetClass::measure(widget, orientation, for_size) -> (min, nat, min_baseline, nat_baseline)`.
 pub fn WidgetSubclassBuilder::measure(
   self : WidgetSubclassBuilder,
-  f : (Widget, Orientation, Int) -> (Int, Int, Int, Int),
+  f : (Widget, Orientation, Int32) -> (Int32, Int32, Int32, Int32),
 ) -> WidgetSubclassBuilder {
   self.on_measure = Some(f)
   self
@@ -1065,7 +1097,9 @@ pub fn WidgetSubclassBuilder::implement_accessible_range(
     c_gtk_accessible_range_install(
       iface_addr,
       fn(g, w_raw, val) {
-        let w = Widget::from_gobject(@LinuxRuntime.adopt_gobject(w_raw).unwrap())
+        let w = Widget::from_gobject(
+          @LinuxRuntime.adopt_gobject(w_raw).unwrap(),
+        )
         if g(w, val) {
           1
         } else {
@@ -1085,13 +1119,11 @@ pub fn implement_paintable(
   snapshot~ : (@GObject.Object, @Gdk.Snapshot, Double, Double) -> Unit,
   get_current_image? : (@GObject.Object) -> @Gdk.Paintable,
   get_flags? : (@GObject.Object) -> @Gdk.PaintableFlags,
-  get_intrinsic_width? : (@GObject.Object) -> Int,
-  get_intrinsic_height? : (@GObject.Object) -> Int,
+  get_intrinsic_width? : (@GObject.Object) -> Int32,
+  get_intrinsic_height? : (@GObject.Object) -> Int32,
   get_intrinsic_aspect_ratio? : (@GObject.Object) -> Double,
 ) -> Unit {
-  let _ = builder.add_interface(@Gdk.Paintable::static_gtype(), fn(
-    iface_addr,
-  ) {
+  let _ = builder.add_interface(@Gdk.Paintable::static_gtype(), fn(iface_addr) {
     c_gdk_paintable_install_snapshot(
       iface_addr,
       0,
@@ -1269,7 +1301,7 @@ pub fn WidgetSubclassBuilder::register(
         let wrapped = fn(
           w : Widget,
           orient : Orientation,
-          for_size : Int,
+          for_size : Int32,
           out4_addr : UInt64,
         ) {
           let (min_v, nat_v, min_b, nat_b) = f(w, orient, for_size)
@@ -1361,7 +1393,9 @@ pub fn Accessible::update_property(
   }
   let h = self.as_gobject()
   let keys = FixedArray::makei(updates.length(), fn(i) { updates[i].0.to_raw() })
-  let vals = FixedArray::makei(updates.length(), fn(i) { updates[i].1.as_boxed() })
+  let vals = FixedArray::makei(updates.length(), fn(i) {
+    updates[i].1.as_boxed()
+  })
   c_gtk_accessible_update_values(h, 0, keys, vals, updates.length())
   @LinuxRuntime.keep_alive_gobject(h)
   for pair in updates {
@@ -1380,7 +1414,9 @@ pub fn Accessible::update_state(
   }
   let h = self.as_gobject()
   let keys = FixedArray::makei(updates.length(), fn(i) { updates[i].0.to_raw() })
-  let vals = FixedArray::makei(updates.length(), fn(i) { updates[i].1.as_boxed() })
+  let vals = FixedArray::makei(updates.length(), fn(i) {
+    updates[i].1.as_boxed()
+  })
   c_gtk_accessible_update_values(h, 1, keys, vals, updates.length())
   @LinuxRuntime.keep_alive_gobject(h)
   for pair in updates {
@@ -1399,7 +1435,9 @@ pub fn Accessible::update_relation(
   }
   let h = self.as_gobject()
   let keys = FixedArray::makei(updates.length(), fn(i) { updates[i].0.to_raw() })
-  let vals = FixedArray::makei(updates.length(), fn(i) { updates[i].1.as_boxed() })
+  let vals = FixedArray::makei(updates.length(), fn(i) {
+    updates[i].1.as_boxed()
+  })
   c_gtk_accessible_update_values(h, 2, keys, vals, updates.length())
   @LinuxRuntime.keep_alive_gobject(h)
   for pair in updates {
@@ -1481,7 +1519,7 @@ pub fn TextView::on_changed(
 ///|
 /// Return character offsets `(start, end)` if `self`'s buffer has an active
 /// selection, or `None` when only the cursor is positioned.
-pub fn TextView::selection_bounds(self : TextView) -> (Int, Int)? {
+pub fn TextView::selection_bounds(self : TextView) -> (Int32, Int32)? {
   match self.buffer().selection_bounds() {
     Some((start_it, end_it)) => Some((start_it.offset(), end_it.offset()))
     None => None
@@ -1493,12 +1531,12 @@ pub fn TextView::selection_bounds(self : TextView) -> (Int, Int)? {
 /// cursor when `start == end`), clamping offsets to `[0, char_count]`.
 pub fn TextView::select_range(
   self : TextView,
-  start : Int,
-  end : Int,
+  start : Int32,
+  end : Int32,
 ) -> Unit {
   let buf = self.buffer()
   let char_count = buf.char_count()
-  let clamp = fn(pos : Int) -> Int {
+  let clamp = fn(pos : Int32) -> Int32 {
     if pos < 0 {
       0
     } else if pos > char_count {
@@ -1533,7 +1571,7 @@ async fn run_file_dialog_opt_async(
     Some(c) => if c.is_cancelled() { return None }
     None => ()
   }
-  try Some(op()) catch {
+  Some(op()) catch {
     err => if is_file_dialog_cancel_error(err) { None } else { raise err }
   }
 }

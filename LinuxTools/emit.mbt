@@ -123,7 +123,12 @@ fn c_abi_type_str(ty : MbtTypeKind, is_return : Bool) -> String {
     TSignalHandlerId => "uint64_t"
     TString(_) => if is_return { "const char *" } else { "const char *" }
     TBytes | TMutByteBuf => "const void *"
-    TStrv | TArray(_, _, _) | TRetArray(_, _, _) | TGList(_, _) | TGObject(_, _) | TBoxed(_, _, _, _, _) => "void *"
+    TStrv
+    | TArray(_, _, _)
+    | TRetArray(_, _, _)
+    | TGList(_, _)
+    | TGObject(_, _)
+    | TBoxed(_, _, _, _, _) => "void *"
   }
 }
 
@@ -143,7 +148,13 @@ fn c_ffi_type_str(ty : MbtTypeKind) -> String {
     TF64 => "double"
     TString(_) => "moonbit_string_t"
     TBytes => "moonbit_bytes_t"
-    TStrv | TArray(_, _, _) | TMutByteBuf | TRetArray(_, _, _) | TGList(_, _) | TGObject(_, _) | TBoxed(_, _, _, _, _) => "void *"
+    TStrv
+    | TArray(_, _, _)
+    | TMutByteBuf
+    | TRetArray(_, _, _)
+    | TGList(_, _)
+    | TGObject(_, _)
+    | TBoxed(_, _, _, _, _) => "void *"
   }
 }
 
@@ -173,7 +184,10 @@ fn write_doc_lines(
   docs_url : String,
   indent : String,
 ) -> Unit {
-  let cleaned = doc.replace(old="\r\n", new="\n").replace(old="\r", new="\n").trim()
+  let cleaned = doc
+    .replace(old="\r\n", new="\n")
+    .replace(old="\r", new="\n")
+    .trim()
   let mut wrote_doc = false
   if !cleaned.is_empty() {
     let mut line_cnt = 0
@@ -186,7 +200,9 @@ fn write_doc_lines(
         }
         continue
       }
-      if trimmed.has_prefix("#") || trimmed.has_prefix("```") || trimmed.has_prefix("<") {
+      if trimmed.has_prefix("#") ||
+        trimmed.has_prefix("```") ||
+        trimmed.has_prefix("<") {
         if wrote_doc {
           break
         }
@@ -196,7 +212,11 @@ fn write_doc_lines(
         break
       }
       let line = trimmed.to_owned()
-      let clipped = if line.length() > 140 { line[:140].to_owned() + "..." } else { line }
+      let clipped = if line.length() > 140 {
+        line[:140].to_owned() + "..."
+      } else {
+        line
+      }
       buf.write_string("\{indent}/// ")
       buf.write_string(clipped)
       buf.write_char('\n')
@@ -219,10 +239,30 @@ fn gir_type_name(name : String) -> String {
   if name.length() > 1 && name.has_prefix("G") {
     let rest = name[1:].to_owned()
     match rest {
-      "String" | "Bytes" | "Array" | "Error" | "Option" | "Result" | "Int" |
-      "Int16" | "Int64" | "UInt" | "UInt16" | "UInt64" | "Byte" | "Bool" |
-      "Float" | "Double" | "Char" | "Unit" | "Map" | "Ref" | "Self" | "Iter" |
-      "StringBuilder" | "FixedArray" => return rest
+      "String"
+      | "Bytes"
+      | "Array"
+      | "Error"
+      | "Option"
+      | "Result"
+      | "Int"
+      | "Int16"
+      | "Int64"
+      | "UInt"
+      | "UInt16"
+      | "UInt64"
+      | "Byte"
+      | "Bool"
+      | "Float"
+      | "Double"
+      | "Char"
+      | "Unit"
+      | "Map"
+      | "Ref"
+      | "Self"
+      | "Iter"
+      | "StringBuilder"
+      | "FixedArray" => return rest
       _ => ()
     }
   }
@@ -253,11 +293,23 @@ fn docs_url_for(
       let page = owner_ctype.to_lower()
       match kind {
         "class" | "iface" | "struct" =>
-          if page.is_empty() { "" } else { "\{b}\{page}.html" }
+          if page.is_empty() {
+            ""
+          } else {
+            "\{b}\{page}.html"
+          }
         "signal" =>
-          if page.is_empty() { "" } else { "\{b}\{page}.html#\{owner_ctype}::\{mem}" }
+          if page.is_empty() {
+            ""
+          } else {
+            "\{b}\{page}.html#\{owner_ctype}::\{mem}"
+          }
         "ctor" | "method" | "type_func" =>
-          if page.is_empty() || c_id.is_empty() { "" } else { "\{b}\{page}.html#\{c_id}" }
+          if page.is_empty() || c_id.is_empty() {
+            ""
+          } else {
+            "\{b}\{page}.html#\{c_id}"
+          }
         _ => ""
       }
     }
@@ -266,13 +318,18 @@ fn docs_url_for(
       match kind {
         "class" | "iface" | "struct" => "\{b}\{page}"
         "ctor" | "method" | "type_func" =>
-          if c_id.is_empty() { "" } else { "\{b}\{page}#\{c_id.replace_all(old="_", new="-")}" }
+          if c_id.is_empty() {
+            ""
+          } else {
+            "\{b}\{page}#\{c_id.replace_all(old="_", new="-")}"
+          }
         _ => ""
       }
     }
     _ =>
       match kind {
-        "class" | "iface" | "struct" | "enum" | "flags" => "\{b}\{kind}.\{o}.html"
+        "class" | "iface" | "struct" | "enum" | "flags" =>
+          "\{b}\{kind}.\{o}.html"
         "func" => "\{b}func.\{mem}.html"
         "enum_func" => "\{b}type_func.\{o}.\{mem}.html"
         _ => "\{b}\{kind}.\{o}.\{mem}.html"
@@ -298,7 +355,11 @@ fn trait_conv_name(pkg : String, name : String) -> String {
 ///|
 fn type_tag_opt(ty : MbtTypeKind, nullable : Bool) -> String {
   let base = type_tag(ty)
-  if nullable { base + "_opt" } else { base }
+  if nullable {
+    base + "_opt"
+  } else {
+    base
+  }
 }
 
 ///|
@@ -335,7 +396,8 @@ fn type_tag(ty : MbtTypeKind) -> String {
     TArray(inner, _, _) => "arr_" + type_tag(inner)
     TMutByteBuf => "mutbytes"
     TRetArray(inner, _, _) => "retarr_" + type_tag(inner)
-    TGList(is_s, inner) => (if is_s { "slist_" } else { "list_" }) + type_tag(inner)
+    TGList(is_s, inner) =>
+      (if is_s { "slist_" } else { "list_" }) + type_tag(inner)
     TGObject(_, _) => "obj"
     TBoxed(p, n, _, _, _) => "box_\{p.to_lower()}_\{to_snake_case(n)}"
     TEnum(_, _) => "enum"
@@ -346,7 +408,9 @@ fn type_tag(ty : MbtTypeKind) -> String {
 ///|
 /// Collect the method names promoted by each trait (`pkg.Name` -> names),
 /// including its `as_<pkg>_<name>` converter, its methods, async methods, and its signals.
-pub fn collect_trait_methods(resolved : ResolvedPackage) -> Map[String, Array[String]] {
+pub fn collect_trait_methods(
+  resolved : ResolvedPackage,
+) -> Map[String, Array[String]] {
   let map : Map[String, Array[String]] = Map([])
   for cl in resolved.classes {
     let names : Array[String] = [trait_conv_name(cl.pkg, cl.name)]
@@ -374,7 +438,19 @@ pub fn collect_trait_signals(
   for cl in resolved.classes {
     let sigs : Array[(ResolvedSignal, String)] = []
     for s in cl.signals {
-      sigs.push((s, docs_url_for(resolved.cfg, "signal", cl.name, cl.c_type, s.gir_name, "")))
+      sigs.push(
+        (
+          s,
+          docs_url_for(
+            resolved.cfg,
+            "signal",
+            cl.name,
+            cl.c_type,
+            s.gir_name,
+            "",
+          ),
+        ),
+      )
     }
     map.set("\{cl.pkg}.\{cl.name}", sigs)
   }
@@ -414,7 +490,9 @@ fn emit_typed_sender_connector(
   }
   let cb_ps : Array[String] = [cls]
   let lam_ps : Array[String] = ["s"]
-  let lam_args : Array[String] = ["\{cls}::from_gobject(@LinuxRuntime.IsGObject::as_gobject(s))"]
+  let lam_args : Array[String] = [
+    "\{cls}::from_gobject(@LinuxRuntime.IsGObject::as_gobject(s))",
+  ]
   for i in 0..<sig.params.length() {
     let p = sig.params[i]
     let pt = mbt_type_str(cur_pkg, p.ty, false)
@@ -430,12 +508,16 @@ fn emit_typed_sender_connector(
     mbt_buf.write_string(
       "pub fn \{cls}::\{sig.mbt_name}(self : \{cls}, f : (\{comma(cb_ps)}) -> \{cb_ret}, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId {\n",
     )
-    mbt_buf.write_string("  \{tr}::\{sig.mbt_name}(self, \{lam}, detail?, after?)\n}\n\n")
+    mbt_buf.write_string(
+      "  \{tr}::\{sig.mbt_name}(self, \{lam}, detail?, after?)\n}\n\n",
+    )
   } else {
     mbt_buf.write_string(
       "pub fn \{cls}::\{sig.mbt_name}(self : \{cls}, f : (\{comma(cb_ps)}) -> \{cb_ret}, after? : Bool) -> @LinuxRuntime.SignalHandlerId {\n",
     )
-    mbt_buf.write_string("  \{tr}::\{sig.mbt_name}(self, \{lam}, after?)\n}\n\n")
+    mbt_buf.write_string(
+      "  \{tr}::\{sig.mbt_name}(self, \{lam}, after?)\n}\n\n",
+    )
   }
   true
 }
@@ -456,7 +538,8 @@ fn signal_ret_mbt_str(cur_pkg : String, ty : MbtTypeKind) -> String {
   match ty {
     TUnit => "Unit"
     TBool => "Bool"
-    TGObject(_, _) | TBoxed(_, _, _, _, _) => "\{mbt_type_str(cur_pkg, ty, false)}?"
+    TGObject(_, _) | TBoxed(_, _, _, _, _) =>
+      "\{mbt_type_str(cur_pkg, ty, false)}?"
     _ => mbt_type_str(cur_pkg, ty, false)
   }
 }
@@ -564,20 +647,32 @@ fn emit_c_proto(
     } else {
       "return 0;"
     }
-    let esc_sym = c_id.replace(old="\\", new="\\\\").replace(old="\"", new="\\\"")
+    let esc_sym = c_id
+      .replace(old="\\", new="\\\\")
+      .replace(old="\"", new="\\\"")
     c_proto_buf.write_string("static void *mbt_dl_sym_\{c_id} = NULL;\n")
-    c_proto_buf.write_string("static __attribute__((unused)) \{ret_c} \{c_id}(\{sig_s}) {\n")
+    c_proto_buf.write_string(
+      "static __attribute__((unused)) \{ret_c} \{c_id}(\{sig_s}) {\n",
+    )
     c_proto_buf.write_string("  if (!mbt_dl_ensure()) { \{fallback} }\n")
-    c_proto_buf.write_string("  void *p = __atomic_load_n(&mbt_dl_sym_\{c_id}, __ATOMIC_ACQUIRE);\n")
+    c_proto_buf.write_string(
+      "  void *p = __atomic_load_n(&mbt_dl_sym_\{c_id}, __ATOMIC_ACQUIRE);\n",
+    )
     c_proto_buf.write_string("  if (p == NULL) {\n")
     c_proto_buf.write_string("    p = dlsym(mbt_dl_handle, \"\{esc_sym}\");\n")
     c_proto_buf.write_string("    if (p == NULL) { \{fallback} }\n")
-    c_proto_buf.write_string("    __atomic_store_n(&mbt_dl_sym_\{c_id}, p, __ATOMIC_RELEASE);\n")
+    c_proto_buf.write_string(
+      "    __atomic_store_n(&mbt_dl_sym_\{c_id}, p, __ATOMIC_RELEASE);\n",
+    )
     c_proto_buf.write_string("  }\n")
     if ret_c == "void" {
-      c_proto_buf.write_string("  ((\{ret_c} (*)(\{fn_ptr_args}))p)(\{call_ps.join(", ")});\n")
+      c_proto_buf.write_string(
+        "  ((\{ret_c} (*)(\{fn_ptr_args}))p)(\{call_ps.join(", ")});\n",
+      )
     } else {
-      c_proto_buf.write_string("  return ((\{ret_c} (*)(\{fn_ptr_args}))p)(\{call_ps.join(", ")});\n")
+      c_proto_buf.write_string(
+        "  return ((\{ret_c} (*)(\{fn_ptr_args}))p)(\{call_ps.join(", ")});\n",
+      )
     }
     c_proto_buf.write_string("}\n")
     return
@@ -611,7 +706,7 @@ fn emit_c_param_marshal(
   c_proto_buf : StringBuilder,
   c_body_buf : StringBuilder,
   p : ResolvedParam,
-  arg_idx : Int,
+  arg_idx : Int32,
   proto_slots : Array[String],
   call_slots : Array[String],
   cleanup_strs : Array[String],
@@ -623,7 +718,9 @@ fn emit_c_param_marshal(
       call_slots[p.c_pos] = "c_p\{arg_idx}"
     }
     TStrv => {
-      c_body_buf.write_string("  char **c_p\{arg_idx} = linux_strv_from_mbt(arg_\{arg_idx});\n")
+      c_body_buf.write_string(
+        "  char **c_p\{arg_idx} = linux_strv_from_mbt(arg_\{arg_idx});\n",
+      )
       cleanup_strs.push("linux_strv_free_temp(c_p\{arg_idx});")
       call_slots[p.c_pos] = "(void *)c_p\{arg_idx}"
       match p.bytes_len_pos {
@@ -631,7 +728,9 @@ fn emit_c_param_marshal(
           let l_abi = c_abi_type_str(p.bytes_len_ty, false)
           proto_slots[lp] = l_abi
           c_body_buf.write_string("  size_t c_plen_\{arg_idx} = 0;\n")
-          c_body_buf.write_string("  if (c_p\{arg_idx} != NULL) { while (c_p\{arg_idx}[c_plen_\{arg_idx}] != NULL) { c_plen_\{arg_idx}++; } }\n")
+          c_body_buf.write_string(
+            "  if (c_p\{arg_idx} != NULL) { while (c_p\{arg_idx}[c_plen_\{arg_idx}] != NULL) { c_plen_\{arg_idx}++; } }\n",
+          )
           call_slots[lp] = "(\{l_abi})c_plen_\{arg_idx}"
         }
         None => ()
@@ -648,43 +747,62 @@ fn emit_c_param_marshal(
         None => ()
       }
     }
-    TMutByteBuf =>
-      call_slots[p.c_pos] = "linux_fixed_bytes_ptr(arg_\{arg_idx})"
+    TMutByteBuf => call_slots[p.c_pos] = "linux_fixed_bytes_ptr(arg_\{arg_idx})"
     TArray(inner, fixed_sz_opt, elem_struct_sz) => {
       let fixed_n = fixed_sz_opt.unwrap_or(0)
       match inner {
         TGObject(_, _) => {
           let tf = if p.transfer == "full" { "1" } else { "0" }
           c_body_buf.write_string("  size_t c_alen_\{arg_idx} = 0;\n")
-          c_body_buf.write_string("  void **c_arr_\{arg_idx} = linux_pack_gobject_array(arg_\{arg_idx}, \{tf}, &c_alen_\{arg_idx});\n")
+          c_body_buf.write_string(
+            "  void **c_arr_\{arg_idx} = linux_pack_gobject_array(arg_\{arg_idx}, \{tf}, &c_alen_\{arg_idx});\n",
+          )
           cleanup_strs.push("free(c_arr_\{arg_idx});")
           call_slots[p.c_pos] = "(void *)c_arr_\{arg_idx}"
         }
         TBoxed(_, _, _, _, _) => {
           c_body_buf.write_string("  size_t c_alen_\{arg_idx} = 0;\n")
-          c_body_buf.write_string("  void *c_arr_\{arg_idx} = linux_pack_boxed_array(arg_\{arg_idx}, \{elem_struct_sz}, \{fixed_n}, &c_alen_\{arg_idx});\n")
+          c_body_buf.write_string(
+            "  void *c_arr_\{arg_idx} = linux_pack_boxed_array(arg_\{arg_idx}, \{elem_struct_sz}, \{fixed_n}, &c_alen_\{arg_idx});\n",
+          )
           cleanup_strs.push("free(c_arr_\{arg_idx});")
           call_slots[p.c_pos] = "c_arr_\{arg_idx}"
         }
         TGType =>
           if fixed_n > 0 {
-            c_body_buf.write_string("  size_t c_alen_\{arg_idx} = arg_\{arg_idx} != NULL ? (size_t)Moonbit_array_length(arg_\{arg_idx}) : 0;\n")
-            c_body_buf.write_string("  size_t c_arr_\{arg_idx}[\{fixed_n}] = {0};\n")
-            c_body_buf.write_string("  if (c_alen_\{arg_idx} > 0) { size_t n_ = c_alen_\{arg_idx} < \{fixed_n} ? c_alen_\{arg_idx} : \{fixed_n}; for (size_t k_ = 0; k_ < n_; k_++) { c_arr_\{arg_idx}[k_] = (size_t)((uint64_t *)arg_\{arg_idx})[k_]; } }\n")
+            c_body_buf.write_string(
+              "  size_t c_alen_\{arg_idx} = arg_\{arg_idx} != NULL ? (size_t)Moonbit_array_length(arg_\{arg_idx}) : 0;\n",
+            )
+            c_body_buf.write_string(
+              "  size_t c_arr_\{arg_idx}[\{fixed_n}] = {0};\n",
+            )
+            c_body_buf.write_string(
+              "  if (c_alen_\{arg_idx} > 0) { size_t n_ = c_alen_\{arg_idx} < \{fixed_n} ? c_alen_\{arg_idx} : \{fixed_n}; for (size_t k_ = 0; k_ < n_; k_++) { c_arr_\{arg_idx}[k_] = (size_t)((uint64_t *)arg_\{arg_idx})[k_]; } }\n",
+            )
             call_slots[p.c_pos] = "(void *)c_arr_\{arg_idx}"
           } else {
-            c_body_buf.write_string("  size_t c_alen_\{arg_idx} = arg_\{arg_idx} != NULL ? (size_t)Moonbit_array_length(arg_\{arg_idx}) : 0;\n")
+            c_body_buf.write_string(
+              "  size_t c_alen_\{arg_idx} = arg_\{arg_idx} != NULL ? (size_t)Moonbit_array_length(arg_\{arg_idx}) : 0;\n",
+            )
             call_slots[p.c_pos] = "(c_alen_\{arg_idx} > 0 ? (void *)arg_\{arg_idx} : NULL)"
           }
         _ => {
           let el_c = c_abi_type_str(inner, false)
           if fixed_n > 0 {
-            c_body_buf.write_string("  size_t c_alen_\{arg_idx} = arg_\{arg_idx} != NULL ? (size_t)Moonbit_array_length(arg_\{arg_idx}) : 0;\n")
-            c_body_buf.write_string("  \{el_c} c_arr_\{arg_idx}[\{fixed_n}] = {0};\n")
-            c_body_buf.write_string("  if (c_alen_\{arg_idx} > 0) { size_t n_ = c_alen_\{arg_idx} < \{fixed_n} ? c_alen_\{arg_idx} : \{fixed_n}; memcpy(c_arr_\{arg_idx}, arg_\{arg_idx}, n_ * sizeof(\{el_c})); }\n")
+            c_body_buf.write_string(
+              "  size_t c_alen_\{arg_idx} = arg_\{arg_idx} != NULL ? (size_t)Moonbit_array_length(arg_\{arg_idx}) : 0;\n",
+            )
+            c_body_buf.write_string(
+              "  \{el_c} c_arr_\{arg_idx}[\{fixed_n}] = {0};\n",
+            )
+            c_body_buf.write_string(
+              "  if (c_alen_\{arg_idx} > 0) { size_t n_ = c_alen_\{arg_idx} < \{fixed_n} ? c_alen_\{arg_idx} : \{fixed_n}; memcpy(c_arr_\{arg_idx}, arg_\{arg_idx}, n_ * sizeof(\{el_c})); }\n",
+            )
             call_slots[p.c_pos] = "(void *)c_arr_\{arg_idx}"
           } else {
-            c_body_buf.write_string("  size_t c_alen_\{arg_idx} = arg_\{arg_idx} != NULL ? (size_t)Moonbit_array_length(arg_\{arg_idx}) : 0;\n")
+            c_body_buf.write_string(
+              "  size_t c_alen_\{arg_idx} = arg_\{arg_idx} != NULL ? (size_t)Moonbit_array_length(arg_\{arg_idx}) : 0;\n",
+            )
             call_slots[p.c_pos] = "(c_alen_\{arg_idx} > 0 ? (void *)arg_\{arg_idx} : NULL)"
           }
         }
@@ -711,7 +829,9 @@ fn emit_c_param_marshal(
       }
     TBoxed(_, _, gt, copy_fn, _) =>
       if p.transfer == "full" && !copy_fn.is_empty() {
-        let (_, cfn_expr, _) = boxed_copy_free_c_exprs(cur_pkg, protos, c_proto_buf, c_body_buf, gt, copy_fn, "")
+        let (_, cfn_expr, _) = boxed_copy_free_c_exprs(
+          cur_pkg, protos, c_proto_buf, c_body_buf, gt, copy_fn, "",
+        )
         let fn_call = if copy_fn.has_prefix("__memcopy__:") {
           let sz_str = copy_fn[12:].to_owned()
           ensure_memcopy_helper(cur_pkg, protos, c_proto_buf, sz_str)
@@ -719,7 +839,9 @@ fn emit_c_param_marshal(
           ignore(cfn_expr)
           copy_fn
         }
-        c_body_buf.write_string("  void *box_\{arg_idx} = linux_unwrap_boxed(arg_\{arg_idx});\n")
+        c_body_buf.write_string(
+          "  void *box_\{arg_idx} = linux_unwrap_boxed(arg_\{arg_idx});\n",
+        )
         call_slots[p.c_pos] = "(box_\{arg_idx} != NULL ? \{fn_call}(box_\{arg_idx}) : NULL)"
       } else {
         call_slots[p.c_pos] = "linux_unwrap_boxed(arg_\{arg_idx})"
@@ -746,36 +868,66 @@ fn emit_c_return_wrap(
   match ty {
     TUnit => ()
     TBool => c_body_buf.write_string("  return (\{val_expr}) ? 1 : 0;\n")
-    TI8 | TI16 | TI32 | TI64 | TU8 | TU16 | TU32 | TU64 | TF32 | TF64 | TEnum(_, _) | TBitfield(_, _) =>
+    TI8
+    | TI16
+    | TI32
+    | TI64
+    | TU8
+    | TU16
+    | TU32
+    | TU64
+    | TF32
+    | TF64
+    | TEnum(_, _)
+    | TBitfield(_, _) =>
       c_body_buf.write_string("  return (\{ffi_ret})(\{val_expr});\n")
-    TGType | TSignalHandlerId => c_body_buf.write_string("  return (uint64_t)(\{val_expr});\n")
+    TGType | TSignalHandlerId =>
+      c_body_buf.write_string("  return (uint64_t)(\{val_expr});\n")
     TString(_) => {
       let free_flag = if transfer == "full" { "1" } else { "0" }
       if nullable {
-        c_body_buf.write_string("  return linux_utf8_to_string(\{val_expr}, \{free_flag});\n")
+        c_body_buf.write_string(
+          "  return linux_utf8_to_string(\{val_expr}, \{free_flag});\n",
+        )
       } else {
-        c_body_buf.write_string("  return linux_utf8_to_string_nonnull(\{val_expr}, \{free_flag});\n")
+        c_body_buf.write_string(
+          "  return linux_utf8_to_string_nonnull(\{val_expr}, \{free_flag});\n",
+        )
       }
     }
     TStrv => {
       let mode = strv_transfer_mode(transfer)
       if nullable {
-        c_body_buf.write_string("  return linux_strv_to_mbt((char **)(\{val_expr}), \{mode});\n")
+        c_body_buf.write_string(
+          "  return linux_strv_to_mbt((char **)(\{val_expr}), \{mode});\n",
+        )
       } else {
-        c_body_buf.write_string("  return linux_strv_to_mbt_nonnull((char **)(\{val_expr}), \{mode});\n")
+        c_body_buf.write_string(
+          "  return linux_strv_to_mbt_nonnull((char **)(\{val_expr}), \{mode});\n",
+        )
       }
     }
     TBytes | TMutByteBuf | TArray(_, _, _) => ()
     TRetArray(inner, _, _) => {
-      let tf = if transfer == "full" || transfer == "container" { "1" } else { "0" }
+      let tf = if transfer == "full" || transfer == "container" {
+        "1"
+      } else {
+        "0"
+      }
       match inner {
         TF32 =>
-          c_body_buf.write_string("  return linux_f32_array_to_mbt((const float *)(\{val_expr}), ret_arr_len, \{tf});\n")
+          c_body_buf.write_string(
+            "  return linux_f32_array_to_mbt((const float *)(\{val_expr}), ret_arr_len, \{tf});\n",
+          )
         TGType =>
-          c_body_buf.write_string("  return linux_gtype_array_to_mbt((const size_t *)(\{val_expr}), ret_arr_len, \{tf});\n")
+          c_body_buf.write_string(
+            "  return linux_gtype_array_to_mbt((const size_t *)(\{val_expr}), ret_arr_len, \{tf});\n",
+          )
         TString(_) => {
           let mode = strv_transfer_mode(transfer)
-          c_body_buf.write_string("  return linux_strv_n_to_mbt((const char *const *)(\{val_expr}), ret_arr_len, \{mode});\n")
+          c_body_buf.write_string(
+            "  return linux_strv_n_to_mbt((const char *const *)(\{val_expr}), ret_arr_len, \{mode});\n",
+          )
         }
         _ => c_body_buf.write_string("  return NULL;\n")
       }
@@ -798,12 +950,18 @@ fn emit_c_return_wrap(
     }
     TGObject(_, _) =>
       if transfer == "full" {
-        c_body_buf.write_string("  return linux_wrap_gobject_full(\{val_expr});\n")
+        c_body_buf.write_string(
+          "  return linux_wrap_gobject_full(\{val_expr});\n",
+        )
       } else {
-        c_body_buf.write_string("  return linux_wrap_gobject_none(\{val_expr});\n")
+        c_body_buf.write_string(
+          "  return linux_wrap_gobject_none(\{val_expr});\n",
+        )
       }
     TBoxed(_, _, gt, cfn, ffn) => {
-      let (gt_expr, cfn_expr, ffn_expr) = boxed_copy_free_c_exprs(cur_pkg, protos, c_proto_buf, c_body_buf, gt, cfn, ffn)
+      let (gt_expr, cfn_expr, ffn_expr) = boxed_copy_free_c_exprs(
+        cur_pkg, protos, c_proto_buf, c_body_buf, gt, cfn, ffn,
+      )
       let full_flag = if transfer == "full" { "1" } else { "0" }
       c_body_buf.write_string(
         "  return linux_wrap_boxed(\{val_expr}, \{gt_expr}, \{cfn_expr}, \{ffn_expr}, \{full_flag});\n",
@@ -815,7 +973,11 @@ fn emit_c_return_wrap(
 ///|
 fn c_stub_ffi_ret(ty : MbtTypeKind) -> String {
   match ty {
-    TGObject(_, _) | TBoxed(_, _, _, _, _) | TStrv | TRetArray(_, _, _) | TGList(_, _) => "void *"
+    TGObject(_, _)
+    | TBoxed(_, _, _, _, _)
+    | TStrv
+    | TRetArray(_, _, _)
+    | TGList(_, _) => "void *"
     _ => c_ffi_type_str(ty)
   }
 }
@@ -824,7 +986,7 @@ fn c_stub_ffi_ret(ty : MbtTypeKind) -> String {
 fn is_trailing_opt_param(
   mbt_name : String,
   params : Array[ResolvedParam],
-  idx : Int,
+  idx : Int32,
 ) -> Bool {
   let p = params[idx]
   if p.nullable {
@@ -846,7 +1008,7 @@ fn callable_first_opt(
   mbt_name : String,
   params : Array[ResolvedParam],
   has_cb : Bool,
-) -> Int {
+) -> Int32 {
   if has_cb {
     return params.length()
   }
@@ -879,10 +1041,10 @@ fn param_styles(
   mbt_name : String,
   params : Array[ResolvedParam],
   has_cb : Bool,
-) -> Array[Int] {
-  let styles : Array[Int] = []
+) -> Array[Int32] {
+  let styles : Array[Int32] = []
   let rest : Array[ResolvedParam] = []
-  let rest_idx : Array[Int] = []
+  let rest_idx : Array[Int32] = []
   for i in 0..<params.length() {
     let p = params[i]
     if is_always_labelled(p) && !mbt_name.has_prefix("set_") {
@@ -929,7 +1091,12 @@ fn is_gbytes(ty : MbtTypeKind) -> Bool {
 ///|
 /// Public type of a callable parameter/result: `GBytes` is shown as `Bytes`
 /// when `conv` (every callable except `GLib.GBytes`'s own members).
-fn pub_type_str(cur_pkg : String, ty : MbtTypeKind, for_param : Bool, conv : Bool) -> String {
+fn pub_type_str(
+  cur_pkg : String,
+  ty : MbtTypeKind,
+  for_param : Bool,
+  conv : Bool,
+) -> String {
   if conv && is_gbytes(ty) {
     "Bytes"
   } else {
@@ -938,10 +1105,18 @@ fn pub_type_str(cur_pkg : String, ty : MbtTypeKind, for_param : Bool, conv : Boo
 }
 
 ///|
-fn callable_ret_mbt_str(cur_pkg : String, c : ResolvedCallable, conv? : Bool = true) -> String {
+fn callable_ret_mbt_str(
+  cur_pkg : String,
+  c : ResolvedCallable,
+  conv~ : Bool = true,
+) -> String {
   if c.out_params.is_empty() {
     let base = pub_type_str(cur_pkg, c.ret_ty, false, conv)
-    if c.ret_nullable { "\{base}?" } else { base }
+    if c.ret_nullable {
+      "\{base}?"
+    } else {
+      base
+    }
   } else if c.raw_ret_ty is TBool || c.raw_ret_ty is TUnit {
     let base = if c.out_params.length() > 1 {
       let parts : Array[String] = []
@@ -955,7 +1130,11 @@ fn callable_ret_mbt_str(cur_pkg : String, c : ResolvedCallable, conv? : Bool = t
     } else {
       pub_type_str(cur_pkg, c.ret_ty, false, conv)
     }
-    if c.ret_nullable { "\{base}?" } else { base }
+    if c.ret_nullable {
+      "\{base}?"
+    } else {
+      base
+    }
   } else {
     let parts : Array[String] = []
     let pbase = pub_type_str(cur_pkg, c.raw_ret_ty, false, conv)
@@ -971,7 +1150,11 @@ fn callable_ret_mbt_str(cur_pkg : String, c : ResolvedCallable, conv? : Bool = t
 }
 
 ///|
-fn out_scalar_decode_expr(cur_pkg : String, ty : MbtTypeKind, idx : Int) -> String {
+fn out_scalar_decode_expr(
+  cur_pkg : String,
+  ty : MbtTypeKind,
+  idx : Int32,
+) -> String {
   let slot = "out_buf[\{idx}]"
   match ty {
     TBool => "\{slot} != 0UL"
@@ -988,7 +1171,8 @@ fn out_scalar_decode_expr(cur_pkg : String, ty : MbtTypeKind, idx : Int) -> Stri
     TGType => "@LinuxRuntime.GType::from_raw(\{slot})"
     TSignalHandlerId => "@LinuxRuntime.SignalHandlerId::from_raw(\{slot})"
     TEnum(rp, rn) => "\{qual_pkg(cur_pkg, rp)}\{rn}::from_raw(\{slot}.to_int())"
-    TBitfield(rp, rn) => "\{qual_pkg(cur_pkg, rp)}\{rn}::from_raw(\{slot}.to_uint())"
+    TBitfield(rp, rn) =>
+      "\{qual_pkg(cur_pkg, rp)}\{rn}::from_raw(\{slot}.to_uint())"
     _ => slot
   }
 }
@@ -1000,11 +1184,13 @@ fn emit_mbt_return_wrap(
   ty : MbtTypeKind,
   nullable : Bool,
   c_id : String,
-  conv? : Bool = true,
+  conv~ : Bool = true,
 ) -> Unit {
   if conv && is_gbytes(ty) {
     if nullable {
-      mbt_buf.write_string("  @LinuxRuntime.adopt_boxed(raw).map(@LinuxRuntime.gbytes_to_bytes)\n")
+      mbt_buf.write_string(
+        "  @LinuxRuntime.adopt_boxed(raw).map(@LinuxRuntime.gbytes_to_bytes)\n",
+      )
     } else {
       mbt_buf.write_string(
         "  match @LinuxRuntime.adopt_boxed(raw) {\n    Some(h) => @LinuxRuntime.gbytes_to_bytes(h)\n    None => abort(\"unexpected NULL from \{c_id}\")\n  }\n",
@@ -1014,16 +1200,31 @@ fn emit_mbt_return_wrap(
   }
   match ty {
     TUnit => ()
-    TBool | TI8 | TI16 | TI32 | TI64 | TU8 | TU16 | TU32 | TU64 | TF32 | TF64 | TBytes | TMutByteBuf =>
-      mbt_buf.write_string("  raw\n")
+    TBool
+    | TI8
+    | TI16
+    | TI32
+    | TI64
+    | TU8
+    | TU16
+    | TU32
+    | TU64
+    | TF32
+    | TF64
+    | TBytes
+    | TMutByteBuf => mbt_buf.write_string("  raw\n")
     TArray(_, _, _) => ()
     TRetArray(inner, _, _) =>
       match inner {
-        TGType => mbt_buf.write_string("  Array::from_fixed_array(raw).map(@LinuxRuntime.GType::from_raw)\n")
+        TGType =>
+          mbt_buf.write_string(
+            "  Array::from_fixed_array(raw).map(@LinuxRuntime.GType::from_raw)\n",
+          )
         _ => mbt_buf.write_string("  Array::from_fixed_array(raw)\n")
       }
     TGType => mbt_buf.write_string("  @LinuxRuntime.GType::from_raw(raw)\n")
-    TSignalHandlerId => mbt_buf.write_string("  @LinuxRuntime.SignalHandlerId::from_raw(raw)\n")
+    TSignalHandlerId =>
+      mbt_buf.write_string("  @LinuxRuntime.SignalHandlerId::from_raw(raw)\n")
     TString(_) =>
       if nullable {
         mbt_buf.write_string("  @LinuxRuntime.string_or_none(raw)\n")
@@ -1042,13 +1243,16 @@ fn emit_mbt_return_wrap(
           mbt_buf.write_string(
             "  @LinuxRuntime.glist_objects_to_array(raw, \{qual_pkg(cur_pkg, rp)}\{rn}::from_gobject)\n",
           )
-        TString(_) => mbt_buf.write_string("  @LinuxRuntime.strv_to_array(raw)\n")
+        TString(_) =>
+          mbt_buf.write_string("  @LinuxRuntime.strv_to_array(raw)\n")
         _ => mbt_buf.write_string("  []\n")
       }
     TGObject(rp, rn) => {
       let ctor = "\{qual_pkg(cur_pkg, rp)}\{rn}::from_gobject"
       if nullable {
-        mbt_buf.write_string("  @LinuxRuntime.adopt_gobject(raw).map(\{ctor})\n")
+        mbt_buf.write_string(
+          "  @LinuxRuntime.adopt_gobject(raw).map(\{ctor})\n",
+        )
       } else {
         mbt_buf.write_string(
           "  match @LinuxRuntime.adopt_gobject(raw) {\n    Some(h) => \{ctor}(h)\n    None => abort(\"unexpected NULL from \{c_id}\")\n  }\n",
@@ -1079,7 +1283,7 @@ fn emit_c_tramp_param_conv(
   c_body_buf : StringBuilder,
   protos : Map[String, Bool],
   p : ResolvedParam,
-  idx : Int,
+  idx : Int32,
   tramp_params : Array[String],
   ffi_cb_params : Array[String],
   ffi_cb_args : Array[String],
@@ -1094,7 +1298,9 @@ fn emit_c_tramp_param_conv(
     }
     TBoxed(_, _, gt, cfn, ffn) => {
       ffi_cb_params.push("void *")
-      let (gt_expr, cfn_expr, ffn_expr) = boxed_copy_free_c_exprs(cur_pkg, protos, c_proto_buf, c_body_buf, gt, cfn, ffn)
+      let (gt_expr, cfn_expr, ffn_expr) = boxed_copy_free_c_exprs(
+        cur_pkg, protos, c_proto_buf, c_body_buf, gt, cfn, ffn,
+      )
       conv_lines.push(
         "  void *a_\{idx} = linux_wrap_boxed(p_\{idx}, \{gt_expr}, \{cfn_expr}, \{ffn_expr}, 0);",
       )
@@ -1103,18 +1309,26 @@ fn emit_c_tramp_param_conv(
     TString(_) => {
       ffi_cb_params.push("moonbit_string_t")
       if p.nullable {
-        conv_lines.push("  moonbit_string_t a_\{idx} = linux_utf8_to_string(p_\{idx}, 0);")
+        conv_lines.push(
+          "  moonbit_string_t a_\{idx} = linux_utf8_to_string(p_\{idx}, 0);",
+        )
       } else {
-        conv_lines.push("  moonbit_string_t a_\{idx} = linux_utf8_to_string_nonnull(p_\{idx}, 0);")
+        conv_lines.push(
+          "  moonbit_string_t a_\{idx} = linux_utf8_to_string_nonnull(p_\{idx}, 0);",
+        )
       }
       ffi_cb_args.push("a_\{idx}")
     }
     TStrv => {
       ffi_cb_params.push("void *")
       if p.nullable {
-        conv_lines.push("  void *a_\{idx} = linux_strv_to_mbt((char **)p_\{idx}, 0);")
+        conv_lines.push(
+          "  void *a_\{idx} = linux_strv_to_mbt((char **)p_\{idx}, 0);",
+        )
       } else {
-        conv_lines.push("  void *a_\{idx} = linux_strv_to_mbt_nonnull((char **)p_\{idx}, 0);")
+        conv_lines.push(
+          "  void *a_\{idx} = linux_strv_to_mbt_nonnull((char **)p_\{idx}, 0);",
+        )
       }
       ffi_cb_args.push("a_\{idx}")
     }
@@ -1179,7 +1393,9 @@ fn emit_callback_trampoline_c(
   }
   tramp_params.push("void *data")
 
-  c_body_buf.write_string("static \{c_ret} \{c_tramp}(\{comma(tramp_params)}) {\n")
+  c_body_buf.write_string(
+    "static \{c_ret} \{c_tramp}(\{comma(tramp_params)}) {\n",
+  )
   c_body_buf.write_string("  LINUX_GIL_HOLD_SCOPE;\n")
   c_body_buf.write_string("  void *closure = linux_cb_closure(data);\n")
   if cb.ret_ty is TBool || cb.ret_ty is TI32 {
@@ -1235,23 +1451,30 @@ fn emit_callable_full(
     }
   }
   let bool_ret_out = c.raw_ret_ty is TBool
-  let has_primary_ret = !c.out_params.is_empty() && !(c.raw_ret_ty is TUnit) && !bool_ret_out
-  let single_ptr_fast = c.out_params.length() == 1 && ptr_count == 1 && !has_primary_ret
+  let has_primary_ret = !c.out_params.is_empty() &&
+    !(c.raw_ret_ty is TUnit) &&
+    !bool_ret_out
+  let single_ptr_fast = c.out_params.length() == 1 &&
+    ptr_count == 1 &&
+    !has_primary_ret
   let scalar_fast = scalar_count > 0 && ptr_count == 0 && !has_primary_ret
   let general_out = !c.out_params.is_empty() && !single_ptr_fast && !scalar_fast
   let has_scalar_out = scalar_fast || (general_out && scalar_count > 0)
   let has_ptr_out = general_out && ptr_count > 0
-  let ret_arr_len_pos : Int? = match c.ret_ty {
+  let ret_arr_len_pos : Int32? = match c.ret_ty {
     TRetArray(_, lp, _) => Some(lp)
     _ => None
   }
 
   let cb_tramp_c = match c.cb_param {
-    Some(cb) => emit_callback_trampoline_c(cur_pkg, c_proto_buf, c_body_buf, protos, emitted_cbs, cb)
+    Some(cb) =>
+      emit_callback_trampoline_c(
+        cur_pkg, c_proto_buf, c_body_buf, protos, emitted_cbs, cb,
+      )
     None => ""
   }
 
-  let general_box_helpers : Map[Int, String] = Map([])
+  let general_box_helpers : Map[Int32, String] = Map([])
   if has_ptr_out {
     for k in 0..<c.out_params.length() {
       let op_opt : ResolvedParam? = match c.out_params[k] {
@@ -1265,14 +1488,18 @@ fn emit_callable_full(
               let hsym = "mbt_\{cur_pkg.to_lower()}_wrap_box_\{rp.to_lower()}_\{to_snake_case(rn)}"
               if !protos.contains("wrap_box:" + hsym) {
                 protos.set("wrap_box:" + hsym, true)
-                let (gt_e, cf_e, ff_e) = boxed_copy_free_c_exprs(cur_pkg, protos, c_proto_buf, c_body_buf, gt, cfn, ffn)
+                let (gt_e, cf_e, ff_e) = boxed_copy_free_c_exprs(
+                  cur_pkg, protos, c_proto_buf, c_body_buf, gt, cfn, ffn,
+                )
                 c_body_buf.write_string(
                   "MOONBIT_FFI_EXPORT void *\{hsym}(uint64_t addr, int32_t transfer_full) {\n  return linux_wrap_boxed_addr(addr, \{gt_e}, \{cf_e}, \{ff_e}, transfer_full);\n}\n\n",
                 )
               }
               let mbt_wrap_fn = "c_wrap_box_\{rp}_\{rn}_\{c.c_identifier}_\{c.kind}_\{static_owner_s}_\{k}"
               mbt_buf.write_string("///|\n")
-              mbt_buf.write_string("extern \"C\" fn \{mbt_wrap_fn}(addr : UInt64, full : Int) -> @LinuxRuntime.NullableHandle = \"\{hsym}\"\n\n")
+              mbt_buf.write_string(
+                "extern \"C\" fn \{mbt_wrap_fn}(addr : UInt64, full : Int) -> @LinuxRuntime.NullableHandle = \"\{hsym}\"\n\n",
+              )
               general_box_helpers.set(k, mbt_wrap_fn)
             }
             _ => ()
@@ -1299,7 +1526,11 @@ fn emit_callable_full(
     let ffi_ret = if has_primary_ret {
       c_stub_ffi_ret(c.raw_ret_ty)
     } else if scalar_fast || general_out {
-      if bool_ret_out { "int32_t" } else { "void" }
+      if bool_ret_out {
+        "int32_t"
+      } else {
+        "void"
+      }
     } else if single_ptr_fast {
       match c.out_params[0] {
         OutPtr(op) | OutStruct(op, _, _) => c_stub_ffi_ret(op.ty)
@@ -1368,7 +1599,9 @@ fn emit_callable_full(
     match c.cb_param {
       Some(cb) => {
         if cb.scope == "notified" {
-          c_body_buf.write_string("  linux_cb *cb_ctx = cb_has ? linux_cb_new(cb_invoke, cb_closure) : NULL;\n")
+          c_body_buf.write_string(
+            "  linux_cb *cb_ctx = cb_has ? linux_cb_new(cb_invoke, cb_closure) : NULL;\n",
+          )
           call_slots[cb.userdata_c_pos] = "(void *)cb_ctx"
           match cb.destroy_c_pos {
             Some(dp) => {
@@ -1378,10 +1611,16 @@ fn emit_callable_full(
             None => ()
           }
         } else {
-          c_body_buf.write_string("  linux_cb cb_ctx = { cb_invoke, cb_closure };\n")
+          c_body_buf.write_string(
+            "  linux_cb cb_ctx = { cb_invoke, cb_closure };\n",
+          )
           c_body_buf.write_string("  int32_t cb_need_decref = 0;\n")
-          c_body_buf.write_string("  if (cb_has) {\n    moonbit_incref(cb_closure);\n    cb_need_decref = 1;\n  }\n")
-          cleanup_strs.push("if (cb_need_decref) { moonbit_decref(cb_closure); }")
+          c_body_buf.write_string(
+            "  if (cb_has) {\n    moonbit_incref(cb_closure);\n    cb_need_decref = 1;\n  }\n",
+          )
+          cleanup_strs.push(
+            "if (cb_need_decref) { moonbit_decref(cb_closure); }",
+          )
           call_slots[cb.userdata_c_pos] = "cb_has ? (void *)&cb_ctx : NULL"
         }
         proto_slots[cb.cb_c_pos] = "void *"
@@ -1395,7 +1634,9 @@ fn emit_callable_full(
       match c.out_params[k] {
         OutScalar(op) => {
           proto_slots[op.c_pos] = "void *"
-          c_body_buf.write_string("  \{c_abi_type_str(op.ty, false)} out_\{k} = 0;\n")
+          c_body_buf.write_string(
+            "  \{c_abi_type_str(op.ty, false)} out_\{k} = 0;\n",
+          )
           call_slots[op.c_pos] = "&out_\{k}"
         }
         OutPtr(op) => {
@@ -1411,7 +1652,9 @@ fn emit_callable_full(
         OutStruct(op, _, sz) => {
           proto_slots[op.c_pos] = "void *"
           let buf_sz = if sz < 16 { 16 } else { sz }
-          c_body_buf.write_string("  _Alignas(16) unsigned char out_val_\{k}[\{buf_sz}];\n  memset(out_val_\{k}, 0, sizeof(out_val_\{k}));\n")
+          c_body_buf.write_string(
+            "  _Alignas(16) unsigned char out_val_\{k}[\{buf_sz}];\n  memset(out_val_\{k}, 0, sizeof(out_val_\{k}));\n",
+          )
           call_slots[op.c_pos] = "out_val_\{k}"
         }
       }
@@ -1425,15 +1668,24 @@ fn emit_callable_full(
         match st {
           TGObject(_, _) =>
             if c.self_transfer_full {
-              call_args.push("linux_ref_if_nonnull(linux_unwrap_gobject(self_h))")
+              call_args.push(
+                "linux_ref_if_nonnull(linux_unwrap_gobject(self_h))",
+              )
             } else {
               call_args.push("linux_unwrap_gobject(self_h)")
             }
           TBoxed(_, _, gt, cfn, _) =>
             if c.self_transfer_full {
-              let (_, cfn_e, _) = boxed_copy_free_c_exprs(cur_pkg, protos, c_proto_buf, c_body_buf, gt, cfn, "")
+              let (_, cfn_e, _) = boxed_copy_free_c_exprs(
+                cur_pkg, protos, c_proto_buf, c_body_buf, gt, cfn, "",
+              )
               let fn_call = if c.self_copy_fn.has_prefix("__memcopy__:") {
-                ensure_memcopy_helper(cur_pkg, protos, c_proto_buf, c.self_copy_fn[12:].to_owned())
+                ensure_memcopy_helper(
+                  cur_pkg,
+                  protos,
+                  c_proto_buf,
+                  c.self_copy_fn[12:].to_owned(),
+                )
               } else {
                 ignore(cfn_e)
                 c.self_copy_fn
@@ -1495,7 +1747,10 @@ fn emit_callable_full(
                 c_body_buf.write_string(
                   "    int64_t sv_\{si} = (int64_t)out_\{k};\n    memcpy(&u_\{si}, &sv_\{si}, sizeof(u_\{si}));\n",
                 )
-              TBool => c_body_buf.write_string("    u_\{si} = out_\{k} ? 1ULL : 0ULL;\n")
+              TBool =>
+                c_body_buf.write_string(
+                  "    u_\{si} = out_\{k} ? 1ULL : 0ULL;\n",
+                )
               _ =>
                 c_body_buf.write_string(
                   "    memcpy(&u_\{si}, &out_\{k}, sizeof(out_\{k}) < sizeof(u_\{si}) ? sizeof(out_\{k}) : sizeof(u_\{si}));\n",
@@ -1519,13 +1774,17 @@ fn emit_callable_full(
       for k in 0..<c.out_params.length() {
         match c.out_params[k] {
           OutPtr(_) => {
-            c_body_buf.write_string("      out_ptrs[\{pi}] = (uint64_t)(uintptr_t)out_val_\{k};\n")
+            c_body_buf.write_string(
+              "      out_ptrs[\{pi}] = (uint64_t)(uintptr_t)out_val_\{k};\n",
+            )
             pi += 1
           }
           OutStruct(op, flat_gt, sz) => {
             let copy_call = if !flat_gt.is_empty() {
               emit_c_proto(protos, c_proto_buf, flat_gt, "size_t", [])
-              emit_c_proto(protos, c_proto_buf, "g_boxed_copy", "void *", ["size_t", "const void *"])
+              emit_c_proto(protos, c_proto_buf, "g_boxed_copy", "void *", [
+                "size_t", "const void *",
+              ])
               "g_boxed_copy(\{flat_gt}(), out_val_\{k})"
             } else {
               let cfn_s = match op.ty {
@@ -1533,15 +1792,27 @@ fn emit_callable_full(
                 _ => ""
               }
               if cfn_s.has_prefix("__memcopy__:") {
-                let sym = ensure_memcopy_helper(cur_pkg, protos, c_proto_buf, cfn_s[12:].to_owned())
+                let sym = ensure_memcopy_helper(
+                  cur_pkg,
+                  protos,
+                  c_proto_buf,
+                  cfn_s[12:].to_owned(),
+                )
                 "\{sym}(out_val_\{k})"
               } else {
-                let sym = ensure_memcopy_helper(cur_pkg, protos, c_proto_buf, sz.to_string())
+                let sym = ensure_memcopy_helper(
+                  cur_pkg,
+                  protos,
+                  c_proto_buf,
+                  sz.to_string(),
+                )
                 "\{sym}(out_val_\{k})"
               }
             }
             c_body_buf.write_string("      void *out_cp_\{k} = \{copy_call};\n")
-            c_body_buf.write_string("      out_ptrs[\{pi}] = (uint64_t)(uintptr_t)out_cp_\{k};\n")
+            c_body_buf.write_string(
+              "      out_ptrs[\{pi}] = (uint64_t)(uintptr_t)out_cp_\{k};\n",
+            )
             pi += 1
           }
           OutScalar(_) => ()
@@ -1554,7 +1825,17 @@ fn emit_callable_full(
     }
 
     if has_primary_ret {
-      emit_c_return_wrap(cur_pkg, protos, c_proto_buf, c_body_buf, c.raw_ret_ty, "ret", c.ret_nullable, c.ret_transfer, ffi_ret)
+      emit_c_return_wrap(
+        cur_pkg,
+        protos,
+        c_proto_buf,
+        c_body_buf,
+        c.raw_ret_ty,
+        "ret",
+        c.ret_nullable,
+        c.ret_transfer,
+        ffi_ret,
+      )
     } else if scalar_fast || general_out {
       if bool_ret_out {
         c_body_buf.write_string("  return ret ? 1 : 0;\n")
@@ -1565,13 +1846,25 @@ fn emit_callable_full(
           if bool_ret_out {
             c_body_buf.write_string("  if (!ret) {\n")
             match op.ty {
-              TString(_) => c_body_buf.write_string("    return linux_null_string();\n")
-              TStrv => c_body_buf.write_string("    return linux_null_strv();\n")
+              TString(_) =>
+                c_body_buf.write_string("    return linux_null_string();\n")
+              TStrv =>
+                c_body_buf.write_string("    return linux_null_strv();\n")
               _ => c_body_buf.write_string("    return NULL;\n")
             }
             c_body_buf.write_string("  }\n")
           }
-          emit_c_return_wrap(cur_pkg, protos, c_proto_buf, c_body_buf, op.ty, "out_val_0", bool_ret_out, op.transfer, ffi_ret)
+          emit_c_return_wrap(
+            cur_pkg,
+            protos,
+            c_proto_buf,
+            c_body_buf,
+            op.ty,
+            "out_val_0",
+            bool_ret_out,
+            op.transfer,
+            ffi_ret,
+          )
         }
         OutStruct(op, flat_gt, sz) => {
           if bool_ret_out {
@@ -1579,19 +1872,46 @@ fn emit_callable_full(
           }
           let copy_call = if !flat_gt.is_empty() {
             emit_c_proto(protos, c_proto_buf, flat_gt, "size_t", [])
-            emit_c_proto(protos, c_proto_buf, "g_boxed_copy", "void *", ["size_t", "const void *"])
+            emit_c_proto(protos, c_proto_buf, "g_boxed_copy", "void *", [
+              "size_t", "const void *",
+            ])
             "g_boxed_copy(\{flat_gt}(), out_val_0)"
           } else {
-            let sym = ensure_memcopy_helper(cur_pkg, protos, c_proto_buf, sz.to_string())
+            let sym = ensure_memcopy_helper(
+              cur_pkg,
+              protos,
+              c_proto_buf,
+              sz.to_string(),
+            )
             "\{sym}(out_val_0)"
           }
           c_body_buf.write_string("  void *out_copy = \{copy_call};\n")
-          emit_c_return_wrap(cur_pkg, protos, c_proto_buf, c_body_buf, op.ty, "out_copy", bool_ret_out, "full", ffi_ret)
+          emit_c_return_wrap(
+            cur_pkg,
+            protos,
+            c_proto_buf,
+            c_body_buf,
+            op.ty,
+            "out_copy",
+            bool_ret_out,
+            "full",
+            ffi_ret,
+          )
         }
         OutScalar(_) => ()
       }
     } else {
-      emit_c_return_wrap(cur_pkg, protos, c_proto_buf, c_body_buf, c.ret_ty, "ret", c.ret_nullable, c.ret_transfer, ffi_ret)
+      emit_c_return_wrap(
+        cur_pkg,
+        protos,
+        c_proto_buf,
+        c_body_buf,
+        c.ret_ty,
+        "ret",
+        c.ret_nullable,
+        c.ret_transfer,
+        ffi_ret,
+      )
     }
     c_body_buf.write_string("}\n\n")
   }
@@ -1610,8 +1930,13 @@ fn emit_callable_full(
     let p = c.params[i]
     let an = "p_\{i}"
     match p.ty {
-      TString(_) | TStrv | TBytes | TMutByteBuf | TArray(_, _, _) | TGObject(_, _) | TBoxed(_, _, _, _, _) =>
-        borrow_names.push(an)
+      TString(_)
+      | TStrv
+      | TBytes
+      | TMutByteBuf
+      | TArray(_, _, _)
+      | TGObject(_, _)
+      | TBoxed(_, _, _, _, _) => borrow_names.push(an)
       _ => ()
     }
     ext_params.push("\{an} : \{mbt_ffi_type_str(p.ty, false)}")
@@ -1624,11 +1949,31 @@ fn emit_callable_full(
         cb_args_ffi.push(mbt_ffi_type_str(p.ty, true))
         match p.ty {
           TGObject(_, _) =>
-            cb_args_pub.push(if p.nullable { "@LinuxRuntime.GObjectHandle?" } else { "@LinuxRuntime.GObjectHandle" })
+            cb_args_pub.push(
+              if p.nullable {
+                "@LinuxRuntime.GObjectHandle?"
+              } else {
+                "@LinuxRuntime.GObjectHandle"
+              },
+            )
           TBoxed(_, _, _, _, _) =>
-            cb_args_pub.push(if p.nullable { "@LinuxRuntime.BoxedHandle?" } else { "@LinuxRuntime.BoxedHandle" })
-          TString(_) => cb_args_pub.push(if p.nullable { "String?" } else { "String" })
-          TStrv => cb_args_pub.push(if p.nullable { "Array[String]?" } else { "Array[String]" })
+            cb_args_pub.push(
+              if p.nullable {
+                "@LinuxRuntime.BoxedHandle?"
+              } else {
+                "@LinuxRuntime.BoxedHandle"
+              },
+            )
+          TString(_) =>
+            cb_args_pub.push(if p.nullable { "String?" } else { "String" })
+          TStrv =>
+            cb_args_pub.push(
+              if p.nullable {
+                "Array[String]?"
+              } else {
+                "Array[String]"
+              },
+            )
           TEnum(_, _) => cb_args_pub.push("Int")
           TBitfield(_, _) => cb_args_pub.push("UInt")
           _ => cb_args_pub.push(mbt_type_str(cur_pkg, p.ty, false))
@@ -1649,7 +1994,9 @@ fn emit_callable_full(
         invoke_params.push(af)
       }
       ext_params.push("cb_has : Bool")
-      ext_params.push("cb_invoke : FuncRef[(\{comma(invoke_params)}) -> \{cb_ret_ffi}]")
+      ext_params.push(
+        "cb_invoke : FuncRef[(\{comma(invoke_params)}) -> \{cb_ret_ffi}]",
+      )
       ext_params.push("cb_closure : \{inner_fn_ty}")
       borrow_names.push("cb_closure")
     }
@@ -1670,7 +2017,11 @@ fn emit_callable_full(
   let ext_ret = if has_primary_ret {
     mbt_ffi_type_str(c.raw_ret_ty, true)
   } else if scalar_fast || general_out {
-    if bool_ret_out { "Bool" } else { "Unit" }
+    if bool_ret_out {
+      "Bool"
+    } else {
+      "Unit"
+    }
   } else {
     mbt_ffi_type_str(c.ret_ty, true)
   }
@@ -1685,7 +2036,8 @@ fn emit_callable_full(
     Some(_) => sig_params.push("self")
     None =>
       match self_ty {
-        Some(st) => sig_params.push("self : \{mbt_type_str(cur_pkg, st, false)}")
+        Some(st) =>
+          sig_params.push("self : \{mbt_type_str(cur_pkg, st, false)}")
         None => ()
       }
   }
@@ -1714,7 +2066,13 @@ fn emit_callable_full(
       let cb_positional = cb.nullable && c.params.is_empty()
       match trait_owner {
         Some(_) =>
-          sig_params.push(if cb.nullable && !cb_positional { "\{cb.mbt_name}?" } else { cb.mbt_name })
+          sig_params.push(
+            if cb.nullable && !cb_positional {
+              "\{cb.mbt_name}?"
+            } else {
+              cb.mbt_name
+            },
+          )
         None =>
           sig_params.push(
             if cb_positional {
@@ -1778,7 +2136,9 @@ fn emit_callable_full(
     match p.ty {
       TString(_) => {
         if p.nullable {
-          mbt_buf.write_string("  let \{vname} = @LinuxRuntime.string_or_null(\{p.name})\n")
+          mbt_buf.write_string(
+            "  let \{vname} = @LinuxRuntime.string_or_null(\{p.name})\n",
+          )
         } else {
           mbt_buf.write_string("  let \{vname} = \{p.name}\n")
         }
@@ -1787,16 +2147,22 @@ fn emit_callable_full(
       }
       TStrv => {
         if p.nullable {
-          mbt_buf.write_string("  let \{vname} = @LinuxRuntime.strv_or_null(\{p.name})\n")
+          mbt_buf.write_string(
+            "  let \{vname} = @LinuxRuntime.strv_or_null(\{p.name})\n",
+          )
         } else {
-          mbt_buf.write_string("  let \{vname} = @LinuxRuntime.strv_from_array(\{p.name})\n")
+          mbt_buf.write_string(
+            "  let \{vname} = @LinuxRuntime.strv_from_array(\{p.name})\n",
+          )
         }
         call_args.push(vname)
         keep_lines.push("  @LinuxRuntime.keep_alive_strv(\{vname})")
       }
       TBytes => {
         if p.nullable {
-          mbt_buf.write_string("  let \{vname} = @LinuxRuntime.bytes_or_null(\{p.name})\n")
+          mbt_buf.write_string(
+            "  let \{vname} = @LinuxRuntime.bytes_or_null(\{p.name})\n",
+          )
         } else {
           mbt_buf.write_string("  let \{vname} = \{p.name}\n")
         }
@@ -1836,9 +2202,13 @@ fn emit_callable_full(
         }
         match inner {
           TGObject(_, _) =>
-            keep_lines.push("  for x_ in \{vname} { @LinuxRuntime.keep_alive_gobject(x_) }")
+            keep_lines.push(
+              "  for x_ in \{vname} { @LinuxRuntime.keep_alive_gobject(x_) }",
+            )
           TBoxed(_, _, _, _, _) =>
-            keep_lines.push("  for x_ in \{vname} { @LinuxRuntime.keep_alive_boxed(x_) }")
+            keep_lines.push(
+              "  for x_ in \{vname} { @LinuxRuntime.keep_alive_boxed(x_) }",
+            )
           _ => ()
         }
         call_args.push(vname)
@@ -1849,7 +2219,9 @@ fn emit_callable_full(
             "  let \{vname} = @LinuxRuntime.gobject_or_none(\{p.name}.map(fn(x) { @LinuxRuntime.IsGObject::as_gobject(x) }))\n",
           )
         } else {
-          mbt_buf.write_string("  let \{vname} = @LinuxRuntime.IsGObject::as_gobject(\{p.name})\n")
+          mbt_buf.write_string(
+            "  let \{vname} = @LinuxRuntime.IsGObject::as_gobject(\{p.name})\n",
+          )
         }
         call_args.push(vname)
         keep_lines.push("  @LinuxRuntime.keep_alive_gobject(\{vname})")
@@ -1861,7 +2233,9 @@ fn emit_callable_full(
               "  let \{vname} = @LinuxRuntime.boxed_or_none(\{p.name}.map(@LinuxRuntime.gbytes_from_bytes))\n",
             )
           } else {
-            mbt_buf.write_string("  let \{vname} = @LinuxRuntime.gbytes_from_bytes(\{p.name})\n")
+            mbt_buf.write_string(
+              "  let \{vname} = @LinuxRuntime.gbytes_from_bytes(\{p.name})\n",
+            )
           }
         } else if p.nullable {
           mbt_buf.write_string(
@@ -1904,21 +2278,31 @@ fn emit_callable_full(
             if p.nullable {
               cb_args_pub.push("@LinuxRuntime.GObjectHandle?")
               invoke_call_args.push("@LinuxRuntime.adopt_gobject(\{an})")
-              wrap_call_args.push("w_\{i}.map(\{qual_pkg(cur_pkg, rp)}\{rn}::from_gobject)")
+              wrap_call_args.push(
+                "w_\{i}.map(\{qual_pkg(cur_pkg, rp)}\{rn}::from_gobject)",
+              )
             } else {
               cb_args_pub.push("@LinuxRuntime.GObjectHandle")
-              invoke_call_args.push("@LinuxRuntime.adopt_gobject(\{an}).unwrap()")
-              wrap_call_args.push("\{qual_pkg(cur_pkg, rp)}\{rn}::from_gobject(w_\{i})")
+              invoke_call_args.push(
+                "@LinuxRuntime.adopt_gobject(\{an}).unwrap()",
+              )
+              wrap_call_args.push(
+                "\{qual_pkg(cur_pkg, rp)}\{rn}::from_gobject(w_\{i})",
+              )
             }
           TBoxed(rp, rn, _, _, _) =>
             if p.nullable {
               cb_args_pub.push("@LinuxRuntime.BoxedHandle?")
               invoke_call_args.push("@LinuxRuntime.adopt_boxed(\{an})")
-              wrap_call_args.push("w_\{i}.map(\{qual_pkg(cur_pkg, rp)}\{rn}::from_boxed)")
+              wrap_call_args.push(
+                "w_\{i}.map(\{qual_pkg(cur_pkg, rp)}\{rn}::from_boxed)",
+              )
             } else {
               cb_args_pub.push("@LinuxRuntime.BoxedHandle")
               invoke_call_args.push("@LinuxRuntime.adopt_boxed(\{an}).unwrap()")
-              wrap_call_args.push("\{qual_pkg(cur_pkg, rp)}\{rn}::from_boxed(w_\{i})")
+              wrap_call_args.push(
+                "\{qual_pkg(cur_pkg, rp)}\{rn}::from_boxed(w_\{i})",
+              )
             }
           TString(_) =>
             if p.nullable {
@@ -1943,12 +2327,16 @@ fn emit_callable_full(
           TEnum(rp, rn) => {
             cb_args_pub.push("Int")
             invoke_call_args.push(an)
-            wrap_call_args.push("\{qual_pkg(cur_pkg, rp)}\{rn}::from_raw(w_\{i})")
+            wrap_call_args.push(
+              "\{qual_pkg(cur_pkg, rp)}\{rn}::from_raw(w_\{i})",
+            )
           }
           TBitfield(rp, rn) => {
             cb_args_pub.push("UInt")
             invoke_call_args.push(an)
-            wrap_call_args.push("\{qual_pkg(cur_pkg, rp)}\{rn}::from_raw(w_\{i})")
+            wrap_call_args.push(
+              "\{qual_pkg(cur_pkg, rp)}\{rn}::from_raw(w_\{i})",
+            )
           }
           _ => {
             cb_args_pub.push(mbt_type_str(cur_pkg, p.ty, false))
@@ -2004,7 +2392,9 @@ fn emit_callable_full(
     for _ in 0..<scalar_count {
       zeros.push("0UL")
     }
-    mbt_buf.write_string("  let out_buf : FixedArray[UInt64] = [\{comma(zeros)}]\n")
+    mbt_buf.write_string(
+      "  let out_buf : FixedArray[UInt64] = [\{comma(zeros)}]\n",
+    )
     call_args.push("out_buf")
   }
   if has_ptr_out {
@@ -2012,7 +2402,9 @@ fn emit_callable_full(
     for _ in 0..<ptr_count {
       zeros.push("0UL")
     }
-    mbt_buf.write_string("  let out_ptrs : FixedArray[UInt64] = [\{comma(zeros)}]\n")
+    mbt_buf.write_string(
+      "  let out_ptrs : FixedArray[UInt64] = [\{comma(zeros)}]\n",
+    )
     call_args.push("out_ptrs")
   }
 
@@ -2084,7 +2476,12 @@ fn emit_callable_full(
           }
         TEnum(rp, rn) => "\{qual_pkg(cur_pkg, rp)}\{rn}::from_raw(raw)"
         TBitfield(rp, rn) => "\{qual_pkg(cur_pkg, rp)}\{rn}::from_raw(raw)"
-        TString(_) => if c.ret_nullable { "@LinuxRuntime.string_or_none(raw)" } else { "raw" }
+        TString(_) =>
+          if c.ret_nullable {
+            "@LinuxRuntime.string_or_none(raw)"
+          } else {
+            "raw"
+          }
         TStrv =>
           if c.ret_nullable {
             "@LinuxRuntime.strv_or_none(raw)"
@@ -2093,7 +2490,8 @@ fn emit_callable_full(
           }
         TRetArray(inner, _, _) =>
           match inner {
-            TGType => "Array::from_fixed_array(raw).map(@LinuxRuntime.GType::from_raw)"
+            TGType =>
+              "Array::from_fixed_array(raw).map(@LinuxRuntime.GType::from_raw)"
             _ => "Array::from_fixed_array(raw)"
           }
         TGList(_, inner) =>
@@ -2125,12 +2523,20 @@ fn emit_callable_full(
             TStrv =>
               "@LinuxRuntime.take_strv_raw(out_ptrs[\{pi}], transfer_mode=\{strv_transfer_mode(op.transfer)}).unwrap_or([])"
             TGObject(rp, rn) => {
-              let wrap_fn = if op.transfer == "full" { "wrap_raw_full" } else { "wrap_raw_none" }
+              let wrap_fn = if op.transfer == "full" {
+                "wrap_raw_full"
+              } else {
+                "wrap_raw_none"
+              }
               "@LinuxRuntime.\{wrap_fn}(out_ptrs[\{pi}]).map(\{qual_pkg(cur_pkg, rp)}\{rn}::from_gobject).unwrap()"
             }
             TBoxed(rp, rn, _, _, _) => {
               let hfn = general_box_helpers.get(k).unwrap()
-              let tf = if is_struct || op.transfer == "full" { "1" } else { "0" }
+              let tf = if is_struct || op.transfer == "full" {
+                "1"
+              } else {
+                "0"
+              }
               if conv && is_gbytes(op.ty) {
                 "@LinuxRuntime.adopt_boxed(\{hfn}(out_ptrs[\{pi}], \{tf})).map(@LinuxRuntime.gbytes_to_bytes).unwrap()"
               } else {
@@ -2151,7 +2557,14 @@ fn emit_callable_full(
       mbt_buf.write_string("  \{res_expr}\n")
     }
   } else {
-    emit_mbt_return_wrap(cur_pkg, mbt_buf, c.ret_ty, c.ret_nullable, c.c_identifier, conv~)
+    emit_mbt_return_wrap(
+      cur_pkg,
+      mbt_buf,
+      c.ret_ty,
+      c.ret_nullable,
+      c.c_identifier,
+      conv~,
+    )
   }
   mbt_buf.write_string("}\n\n")
 }
@@ -2189,7 +2602,9 @@ fn emit_async_method(
     ffi_args.push("uint64_t cb_addr")
     ffi_args.push("uint64_t user_data")
 
-    c_body_buf.write_string("MOONBIT_FFI_EXPORT void \{c_start}(\{comma(ffi_args)}) {\n")
+    c_body_buf.write_string(
+      "MOONBIT_FFI_EXPORT void \{c_start}(\{comma(ffi_args)}) {\n",
+    )
     let cleanup_strs : Array[String] = []
     for i in 0..<am.params.length() {
       emit_c_param_marshal(
@@ -2219,7 +2634,9 @@ fn emit_async_method(
     }
     emit_c_proto(protos, c_proto_buf, am.start_c_id, "void", start_proto_args)
     c_body_buf.write_string("  {\n    LINUX_GIL_RELEASE_SCOPE;\n")
-    c_body_buf.write_string("    \{am.start_c_id}(\{comma(start_call_args)});\n")
+    c_body_buf.write_string(
+      "    \{am.start_c_id}(\{comma(start_call_args)});\n",
+    )
     c_body_buf.write_string("  }\n")
     for s in cleanup_strs {
       c_body_buf.write_string("  \{s}\n")
@@ -2250,7 +2667,9 @@ fn emit_async_method(
       c_body_buf.write_string("  \{abi_ret} ret;\n")
     }
     let fin_args_buf = StringBuilder()
-    fin_args_buf.write_string("linux_unwrap_gobject(self_h), linux_unwrap_gobject(res_h)")
+    fin_args_buf.write_string(
+      "linux_unwrap_gobject(self_h), linux_unwrap_gobject(res_h)",
+    )
     for _ in 0..<am.finish_extra_nulls {
       fin_args_buf.write_string(", NULL")
     }
@@ -2266,13 +2685,25 @@ fn emit_async_method(
     if am.throws {
       c_body_buf.write_string("  linux_stash_gerror(gerr);\n")
     }
-    emit_c_return_wrap(cur_pkg, protos, c_proto_buf, c_body_buf, am.ret_ty, "ret", am.ret_nullable, am.ret_transfer, ffi_ret)
+    emit_c_return_wrap(
+      cur_pkg,
+      protos,
+      c_proto_buf,
+      c_body_buf,
+      am.ret_ty,
+      "ret",
+      am.ret_nullable,
+      am.ret_transfer,
+      ffi_ret,
+    )
     c_body_buf.write_string("}\n\n")
   }
 
   // MoonBit extern "C" start & finish
   let borrow_names : Array[String] = ["self_h"]
-  let ext_start_params : Array[String] = ["self_h : @LinuxRuntime.GObjectHandle"]
+  let ext_start_params : Array[String] = [
+    "self_h : @LinuxRuntime.GObjectHandle",
+  ]
   for i in 0..<am.params.length() {
     let p = am.params[i]
     let an = "p_\{i}"
@@ -2319,16 +2750,22 @@ fn emit_async_method(
   mbt_buf.write_string(
     "impl Is\{owner_name} with \{am.mbt_name}(\{comma(sig_params)}) {\n",
   )
-  mbt_buf.write_string("  let self_h = self.\{trait_conv_name(cur_pkg, owner_name)}().0\n")
+  mbt_buf.write_string(
+    "  let self_h = self.\{trait_conv_name(cur_pkg, owner_name)}().0\n",
+  )
   let call_args : Array[String] = ["self_h"]
-  let keep_lines : Array[String] = ["  @LinuxRuntime.keep_alive_gobject(self_h)"]
+  let keep_lines : Array[String] = [
+    "  @LinuxRuntime.keep_alive_gobject(self_h)",
+  ]
   for i in 0..<am.params.length() {
     let p = am.params[i]
     let vname = "arg_\{i}"
     match p.ty {
       TString(_) => {
         if p.nullable {
-          mbt_buf.write_string("  let \{vname} = @LinuxRuntime.string_or_null(\{p.name})\n")
+          mbt_buf.write_string(
+            "  let \{vname} = @LinuxRuntime.string_or_null(\{p.name})\n",
+          )
         } else {
           mbt_buf.write_string("  let \{vname} = \{p.name}\n")
         }
@@ -2337,16 +2774,22 @@ fn emit_async_method(
       }
       TStrv => {
         if p.nullable {
-          mbt_buf.write_string("  let \{vname} = @LinuxRuntime.strv_or_null(\{p.name})\n")
+          mbt_buf.write_string(
+            "  let \{vname} = @LinuxRuntime.strv_or_null(\{p.name})\n",
+          )
         } else {
-          mbt_buf.write_string("  let \{vname} = @LinuxRuntime.strv_from_array(\{p.name})\n")
+          mbt_buf.write_string(
+            "  let \{vname} = @LinuxRuntime.strv_from_array(\{p.name})\n",
+          )
         }
         call_args.push(vname)
         keep_lines.push("  @LinuxRuntime.keep_alive_strv(\{vname})")
       }
       TBytes => {
         if p.nullable {
-          mbt_buf.write_string("  let \{vname} = @LinuxRuntime.bytes_or_null(\{p.name})\n")
+          mbt_buf.write_string(
+            "  let \{vname} = @LinuxRuntime.bytes_or_null(\{p.name})\n",
+          )
         } else {
           mbt_buf.write_string("  let \{vname} = \{p.name}\n")
         }
@@ -2363,7 +2806,9 @@ fn emit_async_method(
             "  let \{vname} = @LinuxRuntime.gobject_or_none(\{p.name}.map(fn(x) { @LinuxRuntime.IsGObject::as_gobject(x) }))\n",
           )
         } else {
-          mbt_buf.write_string("  let \{vname} = @LinuxRuntime.IsGObject::as_gobject(\{p.name})\n")
+          mbt_buf.write_string(
+            "  let \{vname} = @LinuxRuntime.IsGObject::as_gobject(\{p.name})\n",
+          )
         }
         call_args.push(vname)
         keep_lines.push("  @LinuxRuntime.keep_alive_gobject(\{vname})")
@@ -2375,7 +2820,9 @@ fn emit_async_method(
               "  let \{vname} = @LinuxRuntime.boxed_or_none(\{p.name}.map(@LinuxRuntime.gbytes_from_bytes))\n",
             )
           } else {
-            mbt_buf.write_string("  let \{vname} = @LinuxRuntime.gbytes_from_bytes(\{p.name})\n")
+            mbt_buf.write_string(
+              "  let \{vname} = @LinuxRuntime.gbytes_from_bytes(\{p.name})\n",
+            )
           }
         } else if p.nullable {
           mbt_buf.write_string(
@@ -2422,7 +2869,13 @@ fn emit_async_method(
   if am.throws {
     mbt_buf.write_string("  @LinuxRuntime.check_gerror()\n")
   }
-  emit_mbt_return_wrap(cur_pkg, mbt_buf, am.ret_ty, am.ret_nullable, am.finish_c_id)
+  emit_mbt_return_wrap(
+    cur_pkg,
+    mbt_buf,
+    am.ret_ty,
+    am.ret_nullable,
+    am.finish_c_id,
+  )
   mbt_buf.write_string("}\n\n")
 }
 
@@ -2573,16 +3026,35 @@ fn emit_signal_trampoline_c(
   let (c_ret, fn_ret, null_ret) = match sig.ret_ty {
     TUnit => ("void", "void", "return;")
     TBool => ("int", "int32_t", "return 0;")
-    TI8 | TI16 | TI32 | TEnum(_, _) | TU8 | TU16 | TU32 | TBitfield(_, _) | TI64 | TU64 | TGType | TF32 | TF64 =>
-      (c_abi_type_str(sig.ret_ty, false), c_ffi_type_str(sig.ret_ty), "return 0;")
+    TI8
+    | TI16
+    | TI32
+    | TEnum(_, _)
+    | TU8
+    | TU16
+    | TU32
+    | TBitfield(_, _)
+    | TI64
+    | TU64
+    | TGType
+    | TF32
+    | TF64 =>
+      (
+        c_abi_type_str(sig.ret_ty, false),
+        c_ffi_type_str(sig.ret_ty),
+        "return 0;",
+      )
     TString(_) => ("char *", "moonbit_string_t", "return NULL;")
-    TGObject(_, _) | TBoxed(_, _, _, _, _) => ("void *", "void *", "return NULL;")
+    TGObject(_, _) | TBoxed(_, _, _, _, _) =>
+      ("void *", "void *", "return NULL;")
     _ => ("void", "void", "return;")
   }
   let tramp_params : Array[String] = ["void *inst"]
   let ffi_cb_params : Array[String] = ["void *", "void *"]
   let ffi_cb_args : Array[String] = ["closure", "a_self"]
-  let conv_lines : Array[String] = ["  void *a_self = linux_wrap_gobject_none(inst);"]
+  let conv_lines : Array[String] = [
+    "  void *a_self = linux_wrap_gobject_none(inst);",
+  ]
   let post_lines : Array[String] = []
 
   for i in 0..<sig.params.length() {
@@ -2597,12 +3069,16 @@ fn emit_signal_trampoline_c(
       TBoxed(_, _, gt, cfn, ffn) => {
         ffi_cb_params.push("void *")
         if p.transfer == "out_borrowed" {
-          conv_lines.push("  void *a_\{i} = linux_wrap_boxed(p_\{i}, 0, NULL, NULL, 1);")
+          conv_lines.push(
+            "  void *a_\{i} = linux_wrap_boxed(p_\{i}, 0, NULL, NULL, 1);",
+          )
           conv_lines.push("  moonbit_incref(a_\{i});")
           post_lines.push("  linux_disarm_borrowed_boxed(a_\{i});")
           post_lines.push("  moonbit_decref(a_\{i});")
         } else {
-          let (gt_expr, cfn_expr, ffn_expr) = boxed_copy_free_c_exprs(cur_pkg, protos, c_proto_buf, c_body_buf, gt, cfn, ffn)
+          let (gt_expr, cfn_expr, ffn_expr) = boxed_copy_free_c_exprs(
+            cur_pkg, protos, c_proto_buf, c_body_buf, gt, cfn, ffn,
+          )
           conv_lines.push(
             "  void *a_\{i} = linux_wrap_boxed(p_\{i}, \{gt_expr}, \{cfn_expr}, \{ffn_expr}, 0);",
           )
@@ -2612,18 +3088,26 @@ fn emit_signal_trampoline_c(
       TString(_) => {
         ffi_cb_params.push("moonbit_string_t")
         if p.nullable {
-          conv_lines.push("  moonbit_string_t a_\{i} = linux_utf8_to_string(p_\{i}, 0);")
+          conv_lines.push(
+            "  moonbit_string_t a_\{i} = linux_utf8_to_string(p_\{i}, 0);",
+          )
         } else {
-          conv_lines.push("  moonbit_string_t a_\{i} = linux_utf8_to_string_nonnull(p_\{i}, 0);")
+          conv_lines.push(
+            "  moonbit_string_t a_\{i} = linux_utf8_to_string_nonnull(p_\{i}, 0);",
+          )
         }
         ffi_cb_args.push("a_\{i}")
       }
       TStrv => {
         ffi_cb_params.push("void *")
         if p.nullable {
-          conv_lines.push("  void *a_\{i} = linux_strv_to_mbt((char **)p_\{i}, 0);")
+          conv_lines.push(
+            "  void *a_\{i} = linux_strv_to_mbt((char **)p_\{i}, 0);",
+          )
         } else {
-          conv_lines.push("  void *a_\{i} = linux_strv_to_mbt_nonnull((char **)p_\{i}, 0);")
+          conv_lines.push(
+            "  void *a_\{i} = linux_strv_to_mbt_nonnull((char **)p_\{i}, 0);",
+          )
         }
         ffi_cb_args.push("a_\{i}")
       }
@@ -2640,7 +3124,9 @@ fn emit_signal_trampoline_c(
   }
   tramp_params.push("void *data")
 
-  c_body_buf.write_string("static \{c_ret} \{c_tramp}(\{comma(tramp_params)}) {\n")
+  c_body_buf.write_string(
+    "static \{c_ret} \{c_tramp}(\{comma(tramp_params)}) {\n",
+  )
   c_body_buf.write_string("  LINUX_GIL_HOLD_SCOPE;\n")
   c_body_buf.write_string("  void *closure = linux_cb_closure(data);\n")
   c_body_buf.write_string("  if (closure == NULL) { \{null_ret} }\n")
@@ -2674,14 +3160,21 @@ fn emit_signal_trampoline_c(
       for pl in post_lines {
         c_body_buf.write_string("\{pl}\n")
       }
-      c_body_buf.write_string("  void *ret_o = linux_ref_if_nonnull(linux_unwrap_gobject(r));\n")
+      c_body_buf.write_string(
+        "  void *ret_o = linux_ref_if_nonnull(linux_unwrap_gobject(r));\n",
+      )
       c_body_buf.write_string("  moonbit_decref(r);\n")
       c_body_buf.write_string("  return ret_o;\n")
     }
     TBoxed(_, _, gt, cfn, _) => {
       let copy_stmt = if !cfn.is_empty() {
         if cfn.has_prefix("__memcopy__:") {
-          let mfn = ensure_memcopy_helper(cur_pkg, protos, c_proto_buf, cfn[12:].to_owned())
+          let mfn = ensure_memcopy_helper(
+            cur_pkg,
+            protos,
+            c_proto_buf,
+            cfn[12:].to_owned(),
+          )
           "ret_b = \{mfn}(rp);"
         } else {
           emit_c_proto(protos, c_proto_buf, cfn, "void *", ["void *"])
@@ -2689,7 +3182,9 @@ fn emit_signal_trampoline_c(
         }
       } else if !gt.is_empty() {
         emit_c_proto(protos, c_proto_buf, gt, "size_t", [])
-        emit_c_proto(protos, c_proto_buf, "g_boxed_copy", "void *", ["size_t", "const void *"])
+        emit_c_proto(protos, c_proto_buf, "g_boxed_copy", "void *", [
+          "size_t", "const void *",
+        ])
         "ret_b = g_boxed_copy(\{gt}(), rp);"
       } else {
         "ret_b = rp;"
@@ -2741,7 +3236,9 @@ fn emit_signal_mbt(
   let cb_args_pub : Array[String] = ["@LinuxRuntime.GObjectHandle"]
   let cb_args_ffi : Array[String] = ["@LinuxRuntime.NullableHandle"]
   let invoke_params : Array[String] = ["g", "x_self"]
-  let invoke_call_args : Array[String] = ["@LinuxRuntime.adopt_gobject(x_self).unwrap()"]
+  let invoke_call_args : Array[String] = [
+    "@LinuxRuntime.adopt_gobject(x_self).unwrap()",
+  ]
   let wrap_params : Array[String] = ["w_self"]
   let wrap_call_args : Array[String] = ["\{owner_name}::from_gobject(w_self)"]
 
@@ -2753,29 +3250,35 @@ fn emit_signal_mbt(
     invoke_params.push(an)
     wrap_params.push("w_\{i}")
     match p.ty {
-      TGObject(rp, rn) => {
+      TGObject(rp, rn) =>
         if p.nullable {
           cb_args_pub.push("@LinuxRuntime.GObjectHandle?")
           invoke_call_args.push("@LinuxRuntime.adopt_gobject(\{an})")
-          wrap_call_args.push("w_\{i}.map(\{qual_pkg(cur_pkg, rp)}\{rn}::from_gobject)")
+          wrap_call_args.push(
+            "w_\{i}.map(\{qual_pkg(cur_pkg, rp)}\{rn}::from_gobject)",
+          )
         } else {
           cb_args_pub.push("@LinuxRuntime.GObjectHandle")
           invoke_call_args.push("@LinuxRuntime.adopt_gobject(\{an}).unwrap()")
-          wrap_call_args.push("\{qual_pkg(cur_pkg, rp)}\{rn}::from_gobject(w_\{i})")
+          wrap_call_args.push(
+            "\{qual_pkg(cur_pkg, rp)}\{rn}::from_gobject(w_\{i})",
+          )
         }
-      }
-      TBoxed(rp, rn, _, _, _) => {
+      TBoxed(rp, rn, _, _, _) =>
         if p.nullable {
           cb_args_pub.push("@LinuxRuntime.BoxedHandle?")
           invoke_call_args.push("@LinuxRuntime.adopt_boxed(\{an})")
-          wrap_call_args.push("w_\{i}.map(\{qual_pkg(cur_pkg, rp)}\{rn}::from_boxed)")
+          wrap_call_args.push(
+            "w_\{i}.map(\{qual_pkg(cur_pkg, rp)}\{rn}::from_boxed)",
+          )
         } else {
           cb_args_pub.push("@LinuxRuntime.BoxedHandle")
           invoke_call_args.push("@LinuxRuntime.adopt_boxed(\{an}).unwrap()")
-          wrap_call_args.push("\{qual_pkg(cur_pkg, rp)}\{rn}::from_boxed(w_\{i})")
+          wrap_call_args.push(
+            "\{qual_pkg(cur_pkg, rp)}\{rn}::from_boxed(w_\{i})",
+          )
         }
-      }
-      TString(_) => {
+      TString(_) =>
         if p.nullable {
           cb_args_pub.push("String?")
           invoke_call_args.push("@LinuxRuntime.string_or_none(\{an})")
@@ -2785,8 +3288,7 @@ fn emit_signal_mbt(
           invoke_call_args.push(an)
           wrap_call_args.push("w_\{i}")
         }
-      }
-      TStrv => {
+      TStrv =>
         if p.nullable {
           cb_args_pub.push("Array[String]?")
           invoke_call_args.push("@LinuxRuntime.strv_or_none(\{an})")
@@ -2796,7 +3298,6 @@ fn emit_signal_mbt(
           invoke_call_args.push("@LinuxRuntime.strv_to_array(\{an})")
           wrap_call_args.push("w_\{i}")
         }
-      }
       TEnum(rp, rn) => {
         cb_args_pub.push("Int")
         invoke_call_args.push(an)
@@ -2855,7 +3356,9 @@ fn emit_signal_mbt(
     )
     mbt_buf.write_string("  let sig = \"\{sig.gir_name}\"\n")
   }
-  mbt_buf.write_string("  let h = self.\{trait_conv_name(cur_pkg, owner_name)}().0\n")
+  mbt_buf.write_string(
+    "  let h = self.\{trait_conv_name(cur_pkg, owner_name)}().0\n",
+  )
   mbt_buf.write_string(
     "  let aft = match after {\n    Some(v) => v\n    None => false\n  }\n",
   )
@@ -2889,8 +3392,8 @@ fn emit_signal_mbt(
 pub fn emit_package_sources(
   resolved : ResolvedPackage,
   trait_methods : Map[String, Array[String]],
-  trait_signals? : Map[String, Array[(ResolvedSignal, String)]] = Map([]),
-  extra_imports? : Map[String, Bool] = Map([]),
+  trait_signals~ : Map[String, Array[(ResolvedSignal, String)]] = Map([]),
+  extra_imports~ : Map[String, Bool] = Map([]),
 ) -> (String, String) {
   let pkg = resolved.cfg.pkg
   let c_proto = StringBuilder()
@@ -2939,19 +3442,33 @@ pub fn emit_package_sources(
   c_proto.write_string(
     "char *linux_string_to_utf8_buf(moonbit_string_t s, char *stack_buf, size_t stack_cap);\n",
   )
-  c_proto.write_string("typedef struct { char buf[256]; char *ptr; } mbt_str_tmp_t;\n")
-  c_proto.write_string("static inline void mbt_str_drop(mbt_str_tmp_t *t) { if (t->ptr != NULL && t->ptr != t->buf) { free(t->ptr); } }\n")
-  c_proto.write_string("#define MBT_STR_TMP(name, s) mbt_str_tmp_t name##_tmp __attribute__((cleanup(mbt_str_drop), unused)); name##_tmp.ptr = linux_string_to_utf8_buf((s), name##_tmp.buf, sizeof(name##_tmp.buf)); char *name = name##_tmp.ptr\n")
+  c_proto.write_string(
+    "typedef struct { char buf[256]; char *ptr; } mbt_str_tmp_t;\n",
+  )
+  c_proto.write_string(
+    "static inline void mbt_str_drop(mbt_str_tmp_t *t) { if (t->ptr != NULL && t->ptr != t->buf) { free(t->ptr); } }\n",
+  )
+  c_proto.write_string(
+    "#define MBT_STR_TMP(name, s) mbt_str_tmp_t name##_tmp __attribute__((cleanup(mbt_str_drop), unused)); name##_tmp.ptr = linux_string_to_utf8_buf((s), name##_tmp.buf, sizeof(name##_tmp.buf)); char *name = name##_tmp.ptr\n",
+  )
   c_proto.write_string("char *linux_string_to_utf8(moonbit_string_t s);\n")
-  c_proto.write_string("moonbit_string_t linux_utf8_to_string(const char *p, int32_t free_after);\n")
-  c_proto.write_string("moonbit_string_t linux_utf8_to_string_nonnull(const char *p, int32_t free_after);\n")
+  c_proto.write_string(
+    "moonbit_string_t linux_utf8_to_string(const char *p, int32_t free_after);\n",
+  )
+  c_proto.write_string(
+    "moonbit_string_t linux_utf8_to_string_nonnull(const char *p, int32_t free_after);\n",
+  )
   c_proto.write_string("const void *linux_bytes_ptr(moonbit_bytes_t b);\n")
   c_proto.write_string("size_t linux_bytes_len(moonbit_bytes_t b);\n")
   c_proto.write_string("void *linux_null_strv(void);\n")
   c_proto.write_string("char **linux_strv_from_mbt(void *arr);\n")
   c_proto.write_string("void linux_strv_free_temp(char **strv);\n")
-  c_proto.write_string("void *linux_strv_to_mbt(char **strv, int32_t transfer_mode);\n")
-  c_proto.write_string("void *linux_strv_to_mbt_nonnull(char **strv, int32_t transfer_mode);\n")
+  c_proto.write_string(
+    "void *linux_strv_to_mbt(char **strv, int32_t transfer_mode);\n",
+  )
+  c_proto.write_string(
+    "void *linux_strv_to_mbt_nonnull(char **strv, int32_t transfer_mode);\n",
+  )
   c_proto.write_string(
     "void *linux_glist_to_gobject_array(void *list, int32_t is_slist, int32_t elem_transfer_full, int32_t free_list);\n",
   )
@@ -2959,21 +3476,35 @@ pub fn emit_package_sources(
     "void *linux_glist_to_string_array(void *list, int32_t is_slist, int32_t elem_transfer_full, int32_t free_list);\n",
   )
   c_proto.write_string("void linux_stash_gerror(void *gerror);\n")
-  c_proto.write_string("typedef struct linux_cb { void *invoke; void *closure; } linux_cb;\n")
+  c_proto.write_string(
+    "typedef struct linux_cb { void *invoke; void *closure; } linux_cb;\n",
+  )
   c_proto.write_string("linux_cb *linux_cb_new(void *invoke, void *closure);\n")
   c_proto.write_string("void linux_cb_destroy_notify(void *data);\n")
   c_proto.write_string("void *linux_cb_closure(void *data);\n")
   c_proto.write_string("void *linux_cb_invoke(void *data);\n")
-  c_proto.write_string("void *linux_wrap_boxed_addr(uint64_t addr, size_t gtype, void *copy_fn, void *free_fn, int32_t transfer_full);\n")
+  c_proto.write_string(
+    "void *linux_wrap_boxed_addr(uint64_t addr, size_t gtype, void *copy_fn, void *free_fn, int32_t transfer_full);\n",
+  )
   c_proto.write_string("void *linux_boxed_alloc0(size_t size);\n")
   c_proto.write_string("void linux_boxed_free_gfree(void *ptr);\n")
   c_proto.write_string("void linux_disarm_borrowed_boxed(void *wrapped);\n")
   c_proto.write_string("char *linux_string_to_gstrdup(moonbit_string_t s);\n")
-  c_proto.write_string("void **linux_pack_gobject_array(void *arr, int32_t transfer_full, size_t *out_len);\n")
-  c_proto.write_string("void *linux_pack_boxed_array(void *arr, size_t elem_size, size_t fixed_count, size_t *out_len);\n")
-  c_proto.write_string("void *linux_f32_array_to_mbt(const float *p, size_t n, int32_t transfer_full);\n")
-  c_proto.write_string("void *linux_gtype_array_to_mbt(const size_t *p, size_t n, int32_t transfer_full);\n")
-  c_proto.write_string("void *linux_strv_n_to_mbt(const char *const *p, size_t n, int32_t transfer_mode);\n")
+  c_proto.write_string(
+    "void **linux_pack_gobject_array(void *arr, int32_t transfer_full, size_t *out_len);\n",
+  )
+  c_proto.write_string(
+    "void *linux_pack_boxed_array(void *arr, size_t elem_size, size_t fixed_count, size_t *out_len);\n",
+  )
+  c_proto.write_string(
+    "void *linux_f32_array_to_mbt(const float *p, size_t n, int32_t transfer_full);\n",
+  )
+  c_proto.write_string(
+    "void *linux_gtype_array_to_mbt(const size_t *p, size_t n, int32_t transfer_full);\n",
+  )
+  c_proto.write_string(
+    "void *linux_strv_n_to_mbt(const char *const *p, size_t n, int32_t transfer_mode);\n",
+  )
   c_proto.write_string("void *linux_fixed_bytes_ptr(void *arr);\n")
   c_proto.write_string(
     "uint64_t linux_signal_connect(void *wrapped, moonbit_string_t detailed, void *tramp, void *invoke, void *closure, int32_t after);\n\n",
@@ -2984,36 +3515,56 @@ pub fn emit_package_sources(
       .replace(old="\\", new="\\\\")
       .replace(old="\"", new="\\\"")
     c_proto.write_string("static void *mbt_dl_handle = NULL;\n")
-    c_proto.write_string("static pthread_once_t mbt_dl_once = PTHREAD_ONCE_INIT;\n")
+    c_proto.write_string(
+      "static pthread_once_t mbt_dl_once = PTHREAD_ONCE_INIT;\n",
+    )
     c_proto.write_string("static void mbt_dl_init(void) {\n")
     c_proto.write_string("  (void)dlerror();\n")
-    c_proto.write_string("  void *h = dlopen(\"\{esc_soname}\", RTLD_LAZY | RTLD_LOCAL);\n")
-    c_proto.write_string("  __atomic_store_n(&mbt_dl_handle, h, __ATOMIC_RELEASE);\n")
+    c_proto.write_string(
+      "  void *h = dlopen(\"\{esc_soname}\", RTLD_LAZY | RTLD_LOCAL);\n",
+    )
+    c_proto.write_string(
+      "  __atomic_store_n(&mbt_dl_handle, h, __ATOMIC_RELEASE);\n",
+    )
     c_proto.write_string("}\n")
     c_proto.write_string("static inline int32_t mbt_dl_ensure(void) {\n")
     c_proto.write_string("  pthread_once(&mbt_dl_once, mbt_dl_init);\n")
-    c_proto.write_string("  return __atomic_load_n(&mbt_dl_handle, __ATOMIC_ACQUIRE) != NULL ? 1 : 0;\n")
+    c_proto.write_string(
+      "  return __atomic_load_n(&mbt_dl_handle, __ATOMIC_ACQUIRE) != NULL ? 1 : 0;\n",
+    )
     c_proto.write_string("}\n")
-    let stem = if resolved.cfg.stem.is_empty() { pkg.to_lower() } else { resolved.cfg.stem }
-    c_proto.write_string("MOONBIT_FFI_EXPORT int32_t mbt_\{stem}_is_available(void) {\n")
+    let stem = if resolved.cfg.stem.is_empty() {
+      pkg.to_lower()
+    } else {
+      resolved.cfg.stem
+    }
+    c_proto.write_string(
+      "MOONBIT_FFI_EXPORT int32_t mbt_\{stem}_is_available(void) {\n",
+    )
     c_proto.write_string("  return mbt_dl_ensure();\n")
     c_proto.write_string("}\n\n")
     let mark_lazy = fn(sym : String) {
       if !sym.is_empty() &&
-          sym != "intern" &&
-          sym != "g_object_ref" &&
-          sym != "g_boxed_copy" &&
-          sym != "g_boxed_free" &&
-          sym != "g_free" &&
-          !sym.has_prefix("__memcopy__:") {
+        sym != "intern" &&
+        sym != "g_object_ref" &&
+        sym != "g_boxed_copy" &&
+        sym != "g_boxed_free" &&
+        sym != "g_free" &&
+        !sym.has_prefix("__memcopy__:") {
         protos.set("__lazy__:" + sym, true)
       }
     }
     for cl in resolved.classes {
       mark_lazy(cl.get_type_fn)
-      for c in cl.constructors { mark_lazy(c.c_identifier) }
-      for m in cl.methods { mark_lazy(m.c_identifier) }
-      for f in cl.functions { mark_lazy(f.c_identifier) }
+      for c in cl.constructors {
+        mark_lazy(c.c_identifier)
+      }
+      for m in cl.methods {
+        mark_lazy(m.c_identifier)
+      }
+      for f in cl.functions {
+        mark_lazy(f.c_identifier)
+      }
       for am in cl.async_methods {
         mark_lazy(am.start_c_id)
         mark_lazy(am.finish_c_id)
@@ -3023,12 +3574,20 @@ pub fn emit_package_sources(
       mark_lazy(rec.get_type_fn)
       mark_lazy(rec.copy_fn)
       mark_lazy(rec.free_fn)
-      for c in rec.constructors { mark_lazy(c.c_identifier) }
-      for m in rec.methods { mark_lazy(m.c_identifier) }
-      for f in rec.functions { mark_lazy(f.c_identifier) }
+      for c in rec.constructors {
+        mark_lazy(c.c_identifier)
+      }
+      for m in rec.methods {
+        mark_lazy(m.c_identifier)
+      }
+      for f in rec.functions {
+        mark_lazy(f.c_identifier)
+      }
     }
     for en in resolved.enums {
-      for f in en.functions { mark_lazy(f.c_identifier) }
+      for f in en.functions {
+        mark_lazy(f.c_identifier)
+      }
     }
     for f in resolved.functions {
       mark_lazy(f.c_identifier)
@@ -3036,7 +3595,9 @@ pub fn emit_package_sources(
   }
 
   let mbt = StringBuilder()
-  mbt.write_string("// Generated by LinuxTools from \{resolved.cfg.gir}. Do not edit.\n\n")
+  mbt.write_string(
+    "// Generated by LinuxTools from \{resolved.cfg.gir}. Do not edit.\n\n",
+  )
 
   // Constants
   for cn in resolved.constants {
@@ -3058,47 +3619,94 @@ pub fn emit_package_sources(
           .replace(old="\n", new="\\n")
         mbt.write_string("pub const \{cn.mbt_name} : String = \"\{esc}\"\n\n")
       }
-      TI32 => mbt.write_string("pub const \{cn.mbt_name} : Int = \{cn.raw_value}\n\n")
-      TU32 => mbt.write_string("pub const \{cn.mbt_name} : UInt = \{cn.raw_value}U\n\n")
-      TI64 => mbt.write_string("pub const \{cn.mbt_name} : Int64 = \{cn.raw_value}L\n\n")
-      TBool => mbt.write_string("pub const \{cn.mbt_name} : Bool = \{cn.raw_value}\n\n")
+      TI32 =>
+        mbt.write_string("pub const \{cn.mbt_name} : Int = \{cn.raw_value}\n\n")
+      TU32 =>
+        mbt.write_string(
+          "pub const \{cn.mbt_name} : UInt = \{cn.raw_value}U\n\n",
+        )
+      TI64 =>
+        mbt.write_string(
+          "pub const \{cn.mbt_name} : Int64 = \{cn.raw_value}L\n\n",
+        )
+      TBool =>
+        mbt.write_string(
+          "pub const \{cn.mbt_name} : Bool = \{cn.raw_value}\n\n",
+        )
       _ => ()
     }
   }
 
   // Enums and Bitfields
   for en in resolved.enums {
-    let docs_url = docs_url_for(resolved.cfg, "enum", en.name, en.c_type, "", "")
+    let docs_url = docs_url_for(
+      resolved.cfg,
+      "enum",
+      en.name,
+      en.c_type,
+      "",
+      "",
+    )
     if en.is_bitfield {
-      let bf_url = docs_url_for(resolved.cfg, "flags", en.name, en.c_type, "", "")
+      let bf_url = docs_url_for(
+        resolved.cfg,
+        "flags",
+        en.name,
+        en.c_type,
+        "",
+        "",
+      )
       write_doc_comment(mbt, en.doc, bf_url, "")
       mbt.write_string("pub(all) struct \{en.name} {\n  raw : UInt\n}\n\n")
       write_doc1(mbt, "Wrap raw `\{en.c_type}` bits.")
-      mbt.write_string("pub fn \{en.name}::from_raw(raw : UInt) -> \{en.name} {\n  { raw, }\n}\n\n")
+      mbt.write_string(
+        "pub fn \{en.name}::from_raw(raw : UInt) -> \{en.name} {\n  { raw, }\n}\n\n",
+      )
       write_doc1(mbt, "No flags set.")
-      mbt.write_string("pub fn \{en.name}::empty() -> \{en.name} {\n  { raw: 0U }\n}\n\n")
+      mbt.write_string(
+        "pub fn \{en.name}::empty() -> \{en.name} {\n  { raw: 0U }\n}\n\n",
+      )
       write_doc1(mbt, "`true` when every bit of `flag` is set.")
-      mbt.write_string("pub fn \{en.name}::contains(self : \{en.name}, flag : \{en.name}) -> Bool {\n  (self.raw & flag.raw) == flag.raw\n}\n\n")
+      mbt.write_string(
+        "pub fn \{en.name}::contains(self : \{en.name}, flag : \{en.name}) -> Bool {\n  (self.raw & flag.raw) == flag.raw\n}\n\n",
+      )
       write_doc1(mbt, "`true` when any bit of `flag` is set.")
-      mbt.write_string("pub fn \{en.name}::intersects(self : \{en.name}, flag : \{en.name}) -> Bool {\n  (self.raw & flag.raw) != 0U\n}\n\n")
+      mbt.write_string(
+        "pub fn \{en.name}::intersects(self : \{en.name}, flag : \{en.name}) -> Bool {\n  (self.raw & flag.raw) != 0U\n}\n\n",
+      )
       write_doc1(mbt, "`true` when no flag is set.")
-      mbt.write_string("pub fn \{en.name}::is_empty(self : \{en.name}) -> Bool {\n  self.raw == 0U\n}\n\n")
+      mbt.write_string(
+        "pub fn \{en.name}::is_empty(self : \{en.name}) -> Bool {\n  self.raw == 0U\n}\n\n",
+      )
       write_doc1(mbt, "Return `self` with every bit in `flag` cleared.")
-      mbt.write_string("pub fn \{en.name}::without(self : \{en.name}, flag : \{en.name}) -> \{en.name} {\n  { raw: self.raw & flag.raw.lnot() }\n}\n\n")
+      mbt.write_string(
+        "pub fn \{en.name}::without(self : \{en.name}, flag : \{en.name}) -> \{en.name} {\n  { raw: self.raw & flag.raw.lnot() }\n}\n\n",
+      )
       mbt.write_string("///|\n")
-      mbt.write_string("pub impl BitOr for \{en.name} with lor(self, other) {\n  { raw: self.raw | other.raw }\n}\n\n")
+      mbt.write_string(
+        "pub impl BitOr for \{en.name} with lor(self, other) {\n  { raw: self.raw | other.raw }\n}\n\n",
+      )
       mbt.write_string("///|\n")
       mbt.write_string("pub extend \{en.name} with BitOr::{lor}\n\n")
       mbt.write_string("///|\n")
-      mbt.write_string("pub impl BitAnd for \{en.name} with land(self, other) {\n  { raw: self.raw & other.raw }\n}\n\n")
+      mbt.write_string(
+        "pub impl BitAnd for \{en.name} with land(self, other) {\n  { raw: self.raw & other.raw }\n}\n\n",
+      )
       mbt.write_string("///|\n")
       mbt.write_string("pub extend \{en.name} with BitAnd::{land}\n\n")
       mbt.write_string("///|\n")
-      mbt.write_string("pub impl BitXOr for \{en.name} with lxor(self, other) {\n  { raw: self.raw ^ other.raw }\n}\n\n")
+      mbt.write_string(
+        "pub impl BitXOr for \{en.name} with lxor(self, other) {\n  { raw: self.raw ^ other.raw }\n}\n\n",
+      )
       mbt.write_string("///|\n")
       mbt.write_string("pub extend \{en.name} with BitXOr::{lxor}\n\n")
       let seen_bf_fn : Map[String, Bool] = Map([])
-      for k in ["from_raw", "empty", "lor", "land", "lxor", "without", "contains", "intersects", "is_empty", "equal", "not_equal", "hash_combine", "hash", "output", "to_string", "to_repr"] {
+      for
+        k in [
+          "from_raw", "empty", "lor", "land", "lxor", "without", "contains", "intersects",
+          "is_empty", "equal", "not_equal", "hash_combine", "hash", "output", "to_string",
+          "to_repr",
+        ] {
         seen_bf_fn.set(k, true)
       }
       for m in en.members {
@@ -3115,7 +3723,9 @@ pub fn emit_package_sources(
             "",
             "",
           )
-          mbt.write_string("pub fn \{en.name}::\{fn_n}() -> \{en.name} {\n  { raw: \{m.value}U }\n}\n\n")
+          mbt.write_string(
+            "pub fn \{en.name}::\{fn_n}() -> \{en.name} {\n  { raw: \{m.value}U }\n}\n\n",
+          )
         }
         write_doc_comment(
           mbt,
@@ -3130,19 +3740,31 @@ pub fn emit_package_sources(
         mbt.write_string("pub const \{m.const_name} : UInt = \{m.value}U\n\n")
       }
       mbt.write_string("///|\n")
-      mbt.write_string("pub impl Eq for \{en.name} with equal(self, other) {\n  self.raw == other.raw\n}\n\n")
+      mbt.write_string(
+        "pub impl Eq for \{en.name} with equal(self, other) {\n  self.raw == other.raw\n}\n\n",
+      )
       mbt.write_string("///|\n")
       mbt.write_string("pub extend \{en.name} with Eq::{equal, not_equal}\n\n")
       mbt.write_string("///|\n")
-      mbt.write_string("pub impl Hash for \{en.name} with hash_combine(self, hasher) {\n  hasher.combine(self.raw)\n}\n\n")
+      mbt.write_string(
+        "pub impl Hash for \{en.name} with hash_combine(self, hasher) {\n  hasher.combine(self.raw)\n}\n\n",
+      )
       mbt.write_string("///|\n")
-      mbt.write_string("pub extend \{en.name} with Hash::{hash_combine, hash}\n\n")
+      mbt.write_string(
+        "pub extend \{en.name} with Hash::{hash_combine, hash}\n\n",
+      )
       mbt.write_string("///|\n")
-      mbt.write_string("pub impl Show for \{en.name} with output(self, logger) {\n  logger.write_string(\"\{en.name}(0x\\{self.raw.to_string(radix=16)})\")\n}\n\n")
+      mbt.write_string(
+        "pub impl Show for \{en.name} with output(self, logger) {\n  logger.write_string(\"\{en.name}(0x\\{self.raw.to_string(radix=16)})\")\n}\n\n",
+      )
       mbt.write_string("///|\n")
-      mbt.write_string("pub extend \{en.name} with Show::{output, to_string}\n\n")
+      mbt.write_string(
+        "pub extend \{en.name} with Show::{output, to_string}\n\n",
+      )
       mbt.write_string("///|\n")
-      mbt.write_string("pub impl @debug.Debug for \{en.name} with to_repr(self) {\n  @debug.Repr::literal(self.to_string())\n}\n\n")
+      mbt.write_string(
+        "pub impl @debug.Debug for \{en.name} with to_repr(self) {\n  @debug.Repr::literal(self.to_string())\n}\n\n",
+      )
       mbt.write_string("///|\n")
       mbt.write_string("pub extend \{en.name} with @debug.Debug::{to_repr}\n\n")
     } else {
@@ -3153,13 +3775,20 @@ pub fn emit_package_sources(
       }
       mbt.write_string("  Unknown(Int)\n}\n\n")
       write_doc1(mbt, "The C `\{en.c_type}` value.")
-      mbt.write_string("pub fn \{en.name}::to_raw(self : \{en.name}) -> Int {\n  match self {\n")
+      mbt.write_string(
+        "pub fn \{en.name}::to_raw(self : \{en.name}) -> Int {\n  match self {\n",
+      )
       for m in en.members {
         mbt.write_string("    \{m.mbt_name} => \{m.value}\n")
       }
       mbt.write_string("    Unknown(v) => v\n  }\n}\n\n")
-      write_doc1(mbt, "Map a C `\{en.c_type}` value; unknown values become `Unknown(raw)`.")
-      mbt.write_string("pub fn \{en.name}::from_raw(raw : Int) -> \{en.name} {\n  match raw {\n")
+      write_doc1(
+        mbt,
+        "Map a C `\{en.c_type}` value; unknown values become `Unknown(raw)`.",
+      )
+      mbt.write_string(
+        "pub fn \{en.name}::from_raw(raw : Int) -> \{en.name} {\n  match raw {\n",
+      )
       let seen_vals : Map[Int64, Bool] = Map([])
       for m in en.members {
         if !seen_vals.contains(m.value) {
@@ -3169,29 +3798,63 @@ pub fn emit_package_sources(
       }
       mbt.write_string("    v => Unknown(v)\n  }\n}\n\n")
       mbt.write_string("///|\n")
-      mbt.write_string("pub impl Eq for \{en.name} with equal(self, other) {\n  self.to_raw() == other.to_raw()\n}\n\n")
+      mbt.write_string(
+        "pub impl Eq for \{en.name} with equal(self, other) {\n  self.to_raw() == other.to_raw()\n}\n\n",
+      )
       mbt.write_string("///|\n")
       mbt.write_string("pub extend \{en.name} with Eq::{equal, not_equal}\n\n")
       mbt.write_string("///|\n")
-      mbt.write_string("pub impl Hash for \{en.name} with hash_combine(self, hasher) {\n  hasher.combine(self.to_raw())\n}\n\n")
+      mbt.write_string(
+        "pub impl Hash for \{en.name} with hash_combine(self, hasher) {\n  hasher.combine(self.to_raw())\n}\n\n",
+      )
       mbt.write_string("///|\n")
-      mbt.write_string("pub extend \{en.name} with Hash::{hash_combine, hash}\n\n")
+      mbt.write_string(
+        "pub extend \{en.name} with Hash::{hash_combine, hash}\n\n",
+      )
       mbt.write_string("///|\n")
-      mbt.write_string("pub impl Show for \{en.name} with output(self, logger) {\n  let name = match self {\n")
+      mbt.write_string(
+        "pub impl Show for \{en.name} with output(self, logger) {\n  let name = match self {\n",
+      )
       for m in en.members {
         mbt.write_string("    \{m.mbt_name} => \"\{en.name}::\{m.mbt_name}\"\n")
       }
-      mbt.write_string("    Unknown(v) => \"\{en.name}::Unknown(\\{v})\"\n  }\n  logger.write_string(name)\n}\n\n")
+      mbt.write_string(
+        "    Unknown(v) => \"\{en.name}::Unknown(\\{v})\"\n  }\n  logger.write_string(name)\n}\n\n",
+      )
       mbt.write_string("///|\n")
-      mbt.write_string("pub extend \{en.name} with Show::{output, to_string}\n\n")
+      mbt.write_string(
+        "pub extend \{en.name} with Show::{output, to_string}\n\n",
+      )
       mbt.write_string("///|\n")
-      mbt.write_string("pub impl @debug.Debug for \{en.name} with to_repr(self) {\n  @debug.Repr::literal(self.to_string())\n}\n\n")
+      mbt.write_string(
+        "pub impl @debug.Debug for \{en.name} with to_repr(self) {\n  @debug.Repr::literal(self.to_string())\n}\n\n",
+      )
       mbt.write_string("///|\n")
       mbt.write_string("pub extend \{en.name} with @debug.Debug::{to_repr}\n\n")
     }
     for f in en.functions {
-      let f_url = docs_url_for(resolved.cfg, "enum_func", en.name, en.c_type, f.gir_name, f.c_identifier)
-      emit_callable_full(pkg, c_proto, c_body, protos, emitted_c_syms, emitted_cbs, mbt, f, None, Some(en.name), None, f_url)
+      let f_url = docs_url_for(
+        resolved.cfg,
+        "enum_func",
+        en.name,
+        en.c_type,
+        f.gir_name,
+        f.c_identifier,
+      )
+      emit_callable_full(
+        pkg,
+        c_proto,
+        c_body,
+        protos,
+        emitted_c_syms,
+        emitted_cbs,
+        mbt,
+        f,
+        None,
+        Some(en.name),
+        None,
+        f_url,
+      )
     }
   }
 
@@ -3199,73 +3862,124 @@ pub fn emit_package_sources(
   for rec in resolved.records {
     let docs_url = docs_url_for(
       resolved.cfg,
-      if rec.is_fundamental { "class" } else { "struct" },
+      if rec.is_fundamental {
+        "class"
+      } else {
+        "struct"
+      },
       rec.name,
       rec.c_type,
       "",
       "",
     )
     let member_url = fn(kind : String, c : ResolvedCallable) {
-      docs_url_for(resolved.cfg, kind, rec.name, rec.c_type, c.gir_name, c.c_identifier)
+      docs_url_for(
+        resolved.cfg,
+        kind,
+        rec.name,
+        rec.c_type,
+        c.gir_name,
+        c.c_identifier,
+      )
     }
     write_doc_comment(mbt, rec.doc, docs_url, "")
     mbt.write_string("pub struct \{rec.name}(@LinuxRuntime.BoxedHandle)\n\n")
     write_doc1(mbt, "Wrap an owned `\{rec.c_type}` handle.")
-    mbt.write_string("pub fn \{rec.name}::from_boxed(handle : @LinuxRuntime.BoxedHandle) -> \{rec.name} {\n  \{rec.name}(handle)\n}\n\n")
+    mbt.write_string(
+      "pub fn \{rec.name}::from_boxed(handle : @LinuxRuntime.BoxedHandle) -> \{rec.name} {\n  \{rec.name}(handle)\n}\n\n",
+    )
     write_doc1(mbt, "The underlying `\{rec.c_type}` handle.")
-    mbt.write_string("pub fn \{rec.name}::as_boxed(self : \{rec.name}) -> @LinuxRuntime.BoxedHandle {\n  self.0\n}\n\n")
+    mbt.write_string(
+      "pub fn \{rec.name}::as_boxed(self : \{rec.name}) -> @LinuxRuntime.BoxedHandle {\n  self.0\n}\n\n",
+    )
     mbt.write_string("///|\n")
-    mbt.write_string("pub impl @LinuxRuntime.IsBoxed for \{rec.name} with as_boxed(self) {\n  self.0\n}\n\n")
+    mbt.write_string(
+      "pub impl @LinuxRuntime.IsBoxed for \{rec.name} with as_boxed(self) {\n  self.0\n}\n\n",
+    )
     mbt.write_string("///|\n")
-    mbt.write_string("pub impl Eq for \{rec.name} with equal(self, other) {\n  self.0 == other.0\n}\n\n")
+    mbt.write_string(
+      "pub impl Eq for \{rec.name} with equal(self, other) {\n  self.0 == other.0\n}\n\n",
+    )
     mbt.write_string("///|\n")
     mbt.write_string("pub extend \{rec.name} with Eq::{equal, not_equal}\n\n")
     mbt.write_string("///|\n")
-    mbt.write_string("pub impl Hash for \{rec.name} with hash_combine(self, hasher) {\n  hasher.combine(self.0)\n}\n\n")
+    mbt.write_string(
+      "pub impl Hash for \{rec.name} with hash_combine(self, hasher) {\n  hasher.combine(self.0)\n}\n\n",
+    )
     mbt.write_string("///|\n")
-    mbt.write_string("pub extend \{rec.name} with Hash::{hash_combine, hash}\n\n")
+    mbt.write_string(
+      "pub extend \{rec.name} with Hash::{hash_combine, hash}\n\n",
+    )
     mbt.write_string("///|\n")
-    mbt.write_string("pub impl Show for \{rec.name} with output(self, logger) {\n  logger.write_string(\"\{rec.name}@0x\\{self.0.addr().to_string(radix=16)}\")\n}\n\n")
+    mbt.write_string(
+      "pub impl Show for \{rec.name} with output(self, logger) {\n  logger.write_string(\"\{rec.name}@0x\\{self.0.addr().to_string(radix=16)}\")\n}\n\n",
+    )
     mbt.write_string("///|\n")
-    mbt.write_string("pub extend \{rec.name} with Show::{output, to_string}\n\n")
+    mbt.write_string(
+      "pub extend \{rec.name} with Show::{output, to_string}\n\n",
+    )
     mbt.write_string("///|\n")
-    mbt.write_string("pub impl @debug.Debug for \{rec.name} with to_repr(self) {\n  @debug.Repr::literal(self.to_string())\n}\n\n")
+    mbt.write_string(
+      "pub impl @debug.Debug for \{rec.name} with to_repr(self) {\n  @debug.Repr::literal(self.to_string())\n}\n\n",
+    )
     mbt.write_string("///|\n")
     mbt.write_string("pub extend \{rec.name} with @debug.Debug::{to_repr}\n\n")
 
-    let has_rec_gtype = !rec.get_type_fn.is_empty() && rec.get_type_fn != "intern"
+    let has_rec_gtype = !rec.get_type_fn.is_empty() &&
+      rec.get_type_fn != "intern"
     if has_rec_gtype {
       let c_gt = "mbt_\{pkg.to_lower()}_\{to_snake_case(rec.name)}_get_type"
       emit_c_proto(protos, c_proto, rec.get_type_fn, "size_t", [])
-      c_body.write_string("MOONBIT_FFI_EXPORT uint64_t \{c_gt}(void) {\n  return (uint64_t)\{rec.get_type_fn}();\n}\n\n")
+      c_body.write_string(
+        "MOONBIT_FFI_EXPORT uint64_t \{c_gt}(void) {\n  return (uint64_t)\{rec.get_type_fn}();\n}\n\n",
+      )
       mbt.write_string("///|\n")
-      mbt.write_string("extern \"C\" fn c_\{rec.name}_get_type() -> UInt64 = \"\{c_gt}\"\n\n")
+      mbt.write_string(
+        "extern \"C\" fn c_\{rec.name}_get_type() -> UInt64 = \"\{c_gt}\"\n\n",
+      )
       write_doc1(mbt, "The runtime GType of `\{rec.name}`.")
-      mbt.write_string("pub fn \{rec.name}::static_gtype() -> @LinuxRuntime.GType {\n  @LinuxRuntime.GType::from_raw(c_\{rec.name}_get_type())\n}\n\n")
+      mbt.write_string(
+        "pub fn \{rec.name}::static_gtype() -> @LinuxRuntime.GType {\n  @LinuxRuntime.GType::from_raw(c_\{rec.name}_get_type())\n}\n\n",
+      )
       mbt.write_string("///|\n")
-      mbt.write_string("pub impl @LinuxRuntime.BoxedClass for \{rec.name} with from_boxed(h) {\n  \{rec.name}(h)\n}\n\n")
+      mbt.write_string(
+        "pub impl @LinuxRuntime.BoxedClass for \{rec.name} with from_boxed(h) {\n  \{rec.name}(h)\n}\n\n",
+      )
       mbt.write_string("///|\n")
-      mbt.write_string("pub impl @LinuxRuntime.BoxedClass for \{rec.name} with static_gtype() {\n  @LinuxRuntime.GType::from_raw(c_\{rec.name}_get_type())\n}\n\n")
+      mbt.write_string(
+        "pub impl @LinuxRuntime.BoxedClass for \{rec.name} with static_gtype() {\n  @LinuxRuntime.GType::from_raw(c_\{rec.name}_get_type())\n}\n\n",
+      )
     }
 
-    if rec.is_fundamental && (rec.has_subtypes || rec.parent_fundamental is Some(_)) {
+    if rec.is_fundamental &&
+      (rec.has_subtypes || rec.parent_fundamental is Some(_)) {
       let conv = trait_conv_name(pkg, rec.name)
       match rec.parent_fundamental {
         Some((ppkg, pname)) =>
-          mbt.write_string("pub(open) trait Is\{rec.name}: \{qual_pkg(pkg, ppkg)}Is\{pname} {\n  \{conv}(Self) -> \{rec.name}\n}\n\n")
+          mbt.write_string(
+            "pub(open) trait Is\{rec.name}: \{qual_pkg(pkg, ppkg)}Is\{pname} {\n  \{conv}(Self) -> \{rec.name}\n}\n\n",
+          )
         None =>
-          mbt.write_string("pub(open) trait Is\{rec.name} {\n  \{conv}(Self) -> \{rec.name}\n}\n\n")
+          mbt.write_string(
+            "pub(open) trait Is\{rec.name} {\n  \{conv}(Self) -> \{rec.name}\n}\n\n",
+          )
       }
       mbt.write_string("///|\n")
-      mbt.write_string("pub impl Is\{rec.name} for \{rec.name} with \{conv}(self) {\n  self\n}\n\n")
+      mbt.write_string(
+        "pub impl Is\{rec.name} for \{rec.name} with \{conv}(self) {\n  self\n}\n\n",
+      )
       mbt.write_string("///|\n")
-      mbt.write_string("pub extend \{rec.name} with Is\{rec.name}::{\{conv}}\n\n")
+      mbt.write_string(
+        "pub extend \{rec.name} with Is\{rec.name}::{\{conv}}\n\n",
+      )
       for anc in rec.ancestors {
         let (apkg, aname) = anc
         let atr = "\{qual_pkg(pkg, apkg)}Is\{aname}"
         let aconv = trait_conv_name(apkg, aname)
         mbt.write_string("///|\n")
-        mbt.write_string("pub impl \{atr} for \{rec.name} with \{aconv}(self) {\n  \{qual_pkg(pkg, apkg)}\{aname}::from_boxed(self.0)\n}\n\n")
+        mbt.write_string(
+          "pub impl \{atr} for \{rec.name} with \{aconv}(self) {\n  \{qual_pkg(pkg, apkg)}\{aname}::from_boxed(self.0)\n}\n\n",
+        )
         mbt.write_string("///|\n")
         mbt.write_string("pub extend \{rec.name} with \{atr}::{\{aconv}}\n\n")
       }
@@ -3278,9 +3992,13 @@ pub fn emit_package_sources(
         let rtr = "\{qual_pkg(pkg, rpkg)}Is\{rname}"
         let rconv = trait_conv_name(rpkg, rname)
         write_doc1(mbt, "Checked downcast to `\{rec.name}`.")
-        mbt.write_string("pub fn[S : \{rtr}] \{rec.name}::cast(obj : S) -> \{rec.name}? {\n")
+        mbt.write_string(
+          "pub fn[S : \{rtr}] \{rec.name}::cast(obj : S) -> \{rec.name}? {\n",
+        )
         mbt.write_string("  let h = obj.\{rconv}().as_boxed()\n")
-        mbt.write_string("  if @LinuxRuntime.boxed_is_a(h, \{rec.name}::static_gtype()) {\n")
+        mbt.write_string(
+          "  if @LinuxRuntime.boxed_is_a(h, \{rec.name}::static_gtype()) {\n",
+        )
         mbt.write_string("    Some(\{rec.name}::from_boxed(h))\n")
         mbt.write_string("  } else {\n")
         mbt.write_string("    None\n  }\n}\n\n")
@@ -3304,10 +4022,13 @@ pub fn emit_package_sources(
       }
     }
 
-    let can_memcopy_fields = rec.copy_fn.has_prefix("__memcopy__:") && rec.struct_size > 0
+    let can_memcopy_fields = rec.copy_fn.has_prefix("__memcopy__:") &&
+      rec.struct_size > 0
     let mut all_writable = !rec.fields.is_empty()
     // If plain primitive fields + (GType or memcopy layout) exist (e.g. Gdk.RGBA, Gdk.Rectangle, Pango.Rectangle, Gsk.Shadow), emit `new` and field getters/setters
-    if !rec.fields.is_empty() && !rec.c_type.is_empty() && (has_rec_gtype || can_memcopy_fields) {
+    if !rec.fields.is_empty() &&
+      !rec.c_type.is_empty() &&
+      (has_rec_gtype || can_memcopy_fields) {
       for fld in rec.fields {
         if !fld.writable {
           all_writable = false
@@ -3321,8 +4042,12 @@ pub fn emit_package_sources(
       c_body.write_string("} \{c_rec_ty};\n\n")
       if has_rec_gtype {
         emit_c_proto(protos, c_proto, rec.get_type_fn, "size_t", [])
-        emit_c_proto(protos, c_proto, "g_boxed_copy", "void *", ["size_t", "const void *"])
-        emit_c_proto(protos, c_proto, "g_boxed_free", "void", ["size_t", "void *"])
+        emit_c_proto(protos, c_proto, "g_boxed_copy", "void *", [
+          "size_t", "const void *",
+        ])
+        emit_c_proto(protos, c_proto, "g_boxed_free", "void", [
+          "size_t", "void *",
+        ])
       }
 
       if all_writable && !has_new_ctor {
@@ -3346,28 +4071,55 @@ pub fn emit_package_sources(
           call_args.push(fld.name)
         }
         let (gt_e, cfn_e, ffn_e) = boxed_copy_free_c_exprs(
-          pkg, protos, c_proto, c_body, rec.get_type_fn, rec.copy_fn, rec.free_fn,
+          pkg,
+          protos,
+          c_proto,
+          c_body,
+          rec.get_type_fn,
+          rec.copy_fn,
+          rec.free_fn,
         )
-        c_body.write_string("MOONBIT_FFI_EXPORT void *\{c_new_sym}(\{comma(c_params)}) {\n")
+        c_body.write_string(
+          "MOONBIT_FFI_EXPORT void *\{c_new_sym}(\{comma(c_params)}) {\n",
+        )
         c_body.write_string("  \{c_rec_ty} v;\n")
         c_body.write_string("  memset(&v, 0, sizeof(v));\n")
         for fld in rec.fields {
           c_body.write_string("  v.\{fld.name} = f_\{fld.name};\n")
         }
         if has_rec_gtype {
-          c_body.write_string("  void *copy = g_boxed_copy(\{rec.get_type_fn}(), &v);\n")
-          c_body.write_string("  return linux_wrap_boxed(copy, \{gt_e}, \{cfn_e}, \{ffn_e}, 1);\n")
+          c_body.write_string(
+            "  void *copy = g_boxed_copy(\{rec.get_type_fn}(), &v);\n",
+          )
+          c_body.write_string(
+            "  return linux_wrap_boxed(copy, \{gt_e}, \{cfn_e}, \{ffn_e}, 1);\n",
+          )
         } else {
-          c_body.write_string("  void *copy = linux_boxed_alloc0(\{rec.struct_size});\n")
-          c_body.write_string("  memcpy(copy, &v, sizeof(v) < \{rec.struct_size} ? sizeof(v) : \{rec.struct_size});\n")
-          c_body.write_string("  return linux_wrap_boxed(copy, 0, \{cfn_e}, \{ffn_e}, 1);\n")
+          c_body.write_string(
+            "  void *copy = linux_boxed_alloc0(\{rec.struct_size});\n",
+          )
+          c_body.write_string(
+            "  memcpy(copy, &v, sizeof(v) < \{rec.struct_size} ? sizeof(v) : \{rec.struct_size});\n",
+          )
+          c_body.write_string(
+            "  return linux_wrap_boxed(copy, 0, \{cfn_e}, \{ffn_e}, 1);\n",
+          )
         }
         c_body.write_string("}\n\n")
         mbt.write_string("///|\n")
-        mbt.write_string("extern \"C\" fn c_\{rec.name}_new_fields(\{comma(ext_params)}) -> @LinuxRuntime.BoxedHandle = \"\{c_new_sym}\"\n\n")
-        write_doc1(mbt, "A new `\{c_rec_ty}` from its fields (copied into a boxed value).")
-        mbt.write_string("pub fn \{rec.name}::new(\{comma(sig_params)}) -> \{rec.name} {\n")
-        mbt.write_string("  \{rec.name}(c_\{rec.name}_new_fields(\{comma(call_args)}))\n}\n\n")
+        mbt.write_string(
+          "extern \"C\" fn c_\{rec.name}_new_fields(\{comma(ext_params)}) -> @LinuxRuntime.BoxedHandle = \"\{c_new_sym}\"\n\n",
+        )
+        write_doc1(
+          mbt,
+          "A new `\{c_rec_ty}` from its fields (copied into a boxed value).",
+        )
+        mbt.write_string(
+          "pub fn \{rec.name}::new(\{comma(sig_params)}) -> \{rec.name} {\n",
+        )
+        mbt.write_string(
+          "  \{rec.name}(c_\{rec.name}_new_fields(\{comma(call_args)}))\n}\n\n",
+        )
         has_new_ctor = true
       }
 
@@ -3376,74 +4128,166 @@ pub fn emit_package_sources(
         let ft_m = mbt_type_str(pkg, fld.ty, false)
         let c_get = "mbt_\{pkg.to_lower()}_\{to_snake_case(rec.name)}_get_\{fld.name}"
         c_body.write_string("MOONBIT_FFI_EXPORT \{ft_c} \{c_get}(void *h) {\n")
-        c_body.write_string("  \{c_rec_ty} *p = (\{c_rec_ty} *)linux_unwrap_boxed(h);\n")
-        c_body.write_string("  return p != NULL ? (\{ft_c})p->\{fld.name} : 0;\n}\n\n")
+        c_body.write_string(
+          "  \{c_rec_ty} *p = (\{c_rec_ty} *)linux_unwrap_boxed(h);\n",
+        )
+        c_body.write_string(
+          "  return p != NULL ? (\{ft_c})p->\{fld.name} : 0;\n}\n\n",
+        )
         mbt.write_string("///|\n")
         mbt.write_string("#borrow(h)\n")
-        mbt.write_string("extern \"C\" fn c_\{rec.name}_get_\{fld.name}(h : @LinuxRuntime.BoxedHandle) -> \{ft_m} = \"\{c_get}\"\n\n")
+        mbt.write_string(
+          "extern \"C\" fn c_\{rec.name}_get_\{fld.name}(h : @LinuxRuntime.BoxedHandle) -> \{ft_m} = \"\{c_get}\"\n\n",
+        )
         write_doc1(mbt, "The `\{fld.name}` field of `\{c_rec_ty}`.")
-        mbt.write_string("pub fn \{rec.name}::\{fld.name}(self : \{rec.name}) -> \{ft_m} {\n")
-        mbt.write_string("  let v = c_\{rec.name}_get_\{fld.name}(self.0)\n  @LinuxRuntime.keep_alive_boxed(self.0)\n  v\n}\n\n")
+        mbt.write_string(
+          "pub fn \{rec.name}::\{fld.name}(self : \{rec.name}) -> \{ft_m} {\n",
+        )
+        mbt.write_string(
+          "  let v = c_\{rec.name}_get_\{fld.name}(self.0)\n  @LinuxRuntime.keep_alive_boxed(self.0)\n  v\n}\n\n",
+        )
         if fld.writable {
           let c_set = "mbt_\{pkg.to_lower()}_\{to_snake_case(rec.name)}_set_\{fld.name}"
-          c_body.write_string("MOONBIT_FFI_EXPORT void \{c_set}(void *h, \{ft_c} val) {\n")
-          c_body.write_string("  \{c_rec_ty} *p = (\{c_rec_ty} *)linux_unwrap_boxed(h);\n")
-          c_body.write_string("  if (p != NULL) { p->\{fld.name} = val; }\n}\n\n")
+          c_body.write_string(
+            "MOONBIT_FFI_EXPORT void \{c_set}(void *h, \{ft_c} val) {\n",
+          )
+          c_body.write_string(
+            "  \{c_rec_ty} *p = (\{c_rec_ty} *)linux_unwrap_boxed(h);\n",
+          )
+          c_body.write_string(
+            "  if (p != NULL) { p->\{fld.name} = val; }\n}\n\n",
+          )
           mbt.write_string("///|\n")
           mbt.write_string("#borrow(h)\n")
-          mbt.write_string("extern \"C\" fn c_\{rec.name}_set_\{fld.name}(h : @LinuxRuntime.BoxedHandle, val : \{ft_m}) -> Unit = \"\{c_set}\"\n\n")
+          mbt.write_string(
+            "extern \"C\" fn c_\{rec.name}_set_\{fld.name}(h : @LinuxRuntime.BoxedHandle, val : \{ft_m}) -> Unit = \"\{c_set}\"\n\n",
+          )
           write_doc1(mbt, "Set the `\{fld.name}` field of `\{c_rec_ty}`.")
-          mbt.write_string("pub fn \{rec.name}::set_\{fld.name}(self : \{rec.name}, val : \{ft_m}) -> Unit {\n")
-          mbt.write_string("  c_\{rec.name}_set_\{fld.name}(self.0, val)\n  @LinuxRuntime.keep_alive_boxed(self.0)\n}\n\n")
+          mbt.write_string(
+            "pub fn \{rec.name}::set_\{fld.name}(self : \{rec.name}, val : \{ft_m}) -> Unit {\n",
+          )
+          mbt.write_string(
+            "  c_\{rec.name}_set_\{fld.name}(self.0, val)\n  @LinuxRuntime.keep_alive_boxed(self.0)\n}\n\n",
+          )
         }
       }
     }
 
     if !has_new_ctor &&
-        !rec.is_fundamental &&
-        !rec.c_type.is_empty() &&
-        rec.struct_size > 0 &&
-        !resolved.cfg.skiplist.contains("\{rec.name}::new_zero") &&
-        (has_rec_gtype || rec.copy_fn.has_prefix("__memcopy__:")) {
+      !rec.is_fundamental &&
+      !rec.c_type.is_empty() &&
+      rec.struct_size > 0 &&
+      !resolved.cfg.skiplist.contains("\{rec.name}::new_zero") &&
+      (has_rec_gtype || rec.copy_fn.has_prefix("__memcopy__:")) {
       let c_zero_sym = "mbt_\{pkg.to_lower()}_\{to_snake_case(rec.name)}_new_zero"
       let (gt_e, cfn_e, ffn_e) = boxed_copy_free_c_exprs(
-        pkg, protos, c_proto, c_body, rec.get_type_fn, rec.copy_fn, rec.free_fn,
+        pkg,
+        protos,
+        c_proto,
+        c_body,
+        rec.get_type_fn,
+        rec.copy_fn,
+        rec.free_fn,
       )
       c_body.write_string("MOONBIT_FFI_EXPORT void *\{c_zero_sym}(void) {\n")
       if has_rec_gtype {
-        emit_c_proto(protos, c_proto, "g_boxed_copy", "void *", ["size_t", "const void *"])
+        emit_c_proto(protos, c_proto, "g_boxed_copy", "void *", [
+          "size_t", "const void *",
+        ])
         c_body.write_string("  uint8_t z[\{rec.struct_size}];\n")
         c_body.write_string("  memset(z, 0, sizeof(z));\n")
-        c_body.write_string("  void *copy = g_boxed_copy(\{rec.get_type_fn}(), z);\n")
-        c_body.write_string("  return linux_wrap_boxed(copy, \{gt_e}, \{cfn_e}, \{ffn_e}, 1);\n")
+        c_body.write_string(
+          "  void *copy = g_boxed_copy(\{rec.get_type_fn}(), z);\n",
+        )
+        c_body.write_string(
+          "  return linux_wrap_boxed(copy, \{gt_e}, \{cfn_e}, \{ffn_e}, 1);\n",
+        )
       } else {
-        c_body.write_string("  void *p = linux_boxed_alloc0(\{rec.struct_size});\n")
-        c_body.write_string("  return linux_wrap_boxed(p, 0, \{cfn_e}, \{ffn_e}, 1);\n")
+        c_body.write_string(
+          "  void *p = linux_boxed_alloc0(\{rec.struct_size});\n",
+        )
+        c_body.write_string(
+          "  return linux_wrap_boxed(p, 0, \{cfn_e}, \{ffn_e}, 1);\n",
+        )
       }
       c_body.write_string("}\n\n")
       mbt.write_string("///|\n")
-      mbt.write_string("extern \"C\" fn c_\{rec.name}_new_zero() -> @LinuxRuntime.BoxedHandle = \"\{c_zero_sym}\"\n\n")
+      mbt.write_string(
+        "extern \"C\" fn c_\{rec.name}_new_zero() -> @LinuxRuntime.BoxedHandle = \"\{c_zero_sym}\"\n\n",
+      )
       write_doc1(mbt, "Allocate a zero-initialized `\{rec.c_type}`.")
       mbt.write_string("pub fn \{rec.name}::new() -> \{rec.name} {\n")
       mbt.write_string("  \{rec.name}(c_\{rec.name}_new_zero())\n}\n\n")
     }
 
-    let boxed_self = TBoxed(pkg, rec.name, rec.get_type_fn, rec.copy_fn, rec.free_fn)
+    let boxed_self = TBoxed(
+      pkg,
+      rec.name,
+      rec.get_type_fn,
+      rec.copy_fn,
+      rec.free_fn,
+    )
     for c in rec.constructors {
-      emit_callable_full(pkg, c_proto, c_body, protos, emitted_c_syms, emitted_cbs, mbt, c, None, Some(rec.name), None, member_url("ctor", c))
+      emit_callable_full(
+        pkg,
+        c_proto,
+        c_body,
+        protos,
+        emitted_c_syms,
+        emitted_cbs,
+        mbt,
+        c,
+        None,
+        Some(rec.name),
+        None,
+        member_url("ctor", c),
+      )
     }
     for m in rec.methods {
-      emit_callable_full(pkg, c_proto, c_body, protos, emitted_c_syms, emitted_cbs, mbt, m, Some(boxed_self), Some(rec.name), None, member_url("method", m))
+      emit_callable_full(
+        pkg,
+        c_proto,
+        c_body,
+        protos,
+        emitted_c_syms,
+        emitted_cbs,
+        mbt,
+        m,
+        Some(boxed_self),
+        Some(rec.name),
+        None,
+        member_url("method", m),
+      )
     }
     for f in rec.functions {
-      emit_callable_full(pkg, c_proto, c_body, protos, emitted_c_syms, emitted_cbs, mbt, f, None, Some(rec.name), None, member_url("type_func", f))
+      emit_callable_full(
+        pkg,
+        c_proto,
+        c_body,
+        protos,
+        emitted_c_syms,
+        emitted_cbs,
+        mbt,
+        f,
+        None,
+        Some(rec.name),
+        None,
+        member_url("type_func", f),
+      )
     }
   }
 
   // GObject Classes & Interfaces
   for cl in resolved.classes {
     let kind_slug = if cl.is_interface { "iface" } else { "class" }
-    let docs_url = docs_url_for(resolved.cfg, kind_slug, cl.name, cl.c_type, "", "")
+    let docs_url = docs_url_for(
+      resolved.cfg,
+      kind_slug,
+      cl.name,
+      cl.c_type,
+      "",
+      "",
+    )
     let member_url = fn(kind : String, mem : String, c_id : String) {
       docs_url_for(resolved.cfg, kind, cl.name, cl.c_type, mem, c_id)
     }
@@ -3454,9 +4298,13 @@ pub fn emit_package_sources(
     if has_get_type {
       let c_gt = c_stub_sym(pkg, cl.get_type_fn)
       emit_c_proto(protos, c_proto, cl.get_type_fn, "size_t", [])
-      c_body.write_string("MOONBIT_FFI_EXPORT uint64_t \{c_gt}(void) {\n  return (uint64_t)\{cl.get_type_fn}();\n}\n\n")
+      c_body.write_string(
+        "MOONBIT_FFI_EXPORT uint64_t \{c_gt}(void) {\n  return (uint64_t)\{cl.get_type_fn}();\n}\n\n",
+      )
       mbt.write_string("///|\n")
-      mbt.write_string("extern \"C\" fn c_\{cl.name}_get_type() -> UInt64 = \"\{c_gt}\"\n\n")
+      mbt.write_string(
+        "extern \"C\" fn c_\{cl.name}_get_type() -> UInt64 = \"\{c_gt}\"\n\n",
+      )
     }
 
     // Trait Is<Class> (supertrait is parent trait or @LinuxRuntime.IsGObject)
@@ -3504,8 +4352,15 @@ pub fn emit_package_sources(
       }
       let ret_f = callable_ret_mbt_str(pkg, m)
       let raise_s = if m.throws { " raise @LinuxRuntime.GError" } else { "" }
-      write_doc_lines(mbt, m.doc, member_url("method", m.gir_name, m.c_identifier), "  ")
-      mbt.write_string("  \{m.mbt_name}(\{comma(tparams)}) -> \{ret_f}\{raise_s} = _\n")
+      write_doc_lines(
+        mbt,
+        m.doc,
+        member_url("method", m.gir_name, m.c_identifier),
+        "  ",
+      )
+      mbt.write_string(
+        "  \{m.mbt_name}(\{comma(tparams)}) -> \{ret_f}\{raise_s} = _\n",
+      )
     }
     for am in cl.async_methods {
       let styles = param_styles(am.mbt_name, am.params, false)
@@ -3529,8 +4384,15 @@ pub fn emit_package_sources(
       } else {
         am.mbt_name
       }
-      write_doc_lines(mbt, am.doc, member_url("method", am_gir, am.start_c_id), "  ")
-      mbt.write_string("  async \{am.mbt_name}(\{comma(tparams)}) -> \{ret_f}\{raise_s} = _\n")
+      write_doc_lines(
+        mbt,
+        am.doc,
+        member_url("method", am_gir, am.start_c_id),
+        "  ",
+      )
+      mbt.write_string(
+        "  async \{am.mbt_name}(\{comma(tparams)}) -> \{ret_f}\{raise_s} = _\n",
+      )
     }
     for s in cl.signals {
       let cb_ps : Array[String] = [cl.name]
@@ -3556,46 +4418,109 @@ pub fn emit_package_sources(
     // Default impls on Is<Class>
     let self_go = TGObject(pkg, cl.name)
     for m in cl.methods {
-      emit_callable_full(pkg, c_proto, c_body, protos, emitted_c_syms, emitted_cbs, mbt, m, Some(self_go), None, Some((pkg, cl.name)), "")
+      emit_callable_full(
+        pkg,
+        c_proto,
+        c_body,
+        protos,
+        emitted_c_syms,
+        emitted_cbs,
+        mbt,
+        m,
+        Some(self_go),
+        None,
+        Some((pkg, cl.name)),
+        "",
+      )
     }
     for am in cl.async_methods {
-      emit_async_method(pkg, c_proto, c_body, protos, emitted_c_syms, emitted_fin_ext, mbt, am, cl.name)
+      emit_async_method(
+        pkg,
+        c_proto,
+        c_body,
+        protos,
+        emitted_c_syms,
+        emitted_fin_ext,
+        mbt,
+        am,
+        cl.name,
+      )
     }
     for s in cl.signals {
-      let (skey, c_conn) = emit_signal_trampoline_c(pkg, c_proto, c_body, protos, emitted_sigs, s)
+      let (skey, c_conn) = emit_signal_trampoline_c(
+        pkg, c_proto, c_body, protos, emitted_sigs, s,
+      )
       emit_signal_mbt(pkg, mbt, emitted_sig_ext, s, c_conn, skey, cl.name)
     }
 
     // Inherent constructors & static functions
     for c in cl.constructors {
-      emit_callable_full(pkg, c_proto, c_body, protos, emitted_c_syms, emitted_cbs, mbt, c, None, Some(cl.name), None, member_url("ctor", c.gir_name, c.c_identifier))
+      emit_callable_full(
+        pkg,
+        c_proto,
+        c_body,
+        protos,
+        emitted_c_syms,
+        emitted_cbs,
+        mbt,
+        c,
+        None,
+        Some(cl.name),
+        None,
+        member_url("ctor", c.gir_name, c.c_identifier),
+      )
     }
     for f in cl.functions {
-      emit_callable_full(pkg, c_proto, c_body, protos, emitted_c_syms, emitted_cbs, mbt, f, None, Some(cl.name), None, member_url("type_func", f.gir_name, f.c_identifier))
+      emit_callable_full(
+        pkg,
+        c_proto,
+        c_body,
+        protos,
+        emitted_c_syms,
+        emitted_cbs,
+        mbt,
+        f,
+        None,
+        Some(cl.name),
+        None,
+        member_url("type_func", f.gir_name, f.c_identifier),
+      )
     }
 
     // Core trait impls + pub extend (collision-free across ancestor/interface hierarchy)
     let mut has_tap = false
     for m in cl.methods {
-      if m.mbt_name == "tap" { has_tap = true }
+      if m.mbt_name == "tap" {
+        has_tap = true
+      }
     }
     for am in cl.async_methods {
-      if am.mbt_name == "tap" { has_tap = true }
+      if am.mbt_name == "tap" {
+        has_tap = true
+      }
     }
     for c in cl.constructors {
-      if c.mbt_name == "tap" { has_tap = true }
+      if c.mbt_name == "tap" {
+        has_tap = true
+      }
     }
     for f in cl.functions {
-      if f.mbt_name == "tap" { has_tap = true }
+      if f.mbt_name == "tap" {
+        has_tap = true
+      }
     }
     for s in cl.signals {
-      if s.mbt_name == "tap" { has_tap = true }
+      if s.mbt_name == "tap" {
+        has_tap = true
+      }
     }
     for anc in cl.ancestors {
       match trait_methods.get("\{anc.0}.\{anc.1}") {
         Some(names) =>
           for mn in names {
-            if mn == "tap" { has_tap = true }
+            if mn == "tap" {
+              has_tap = true
+            }
           }
         None => ()
       }
@@ -3604,55 +4529,90 @@ pub fn emit_package_sources(
       match trait_methods.get("\{ifc.0}.\{ifc.1}") {
         Some(names) =>
           for mn in names {
-            if mn == "tap" { has_tap = true }
+            if mn == "tap" {
+              has_tap = true
+            }
           }
         None => ()
       }
     }
     mbt.write_string("///|\n")
-    mbt.write_string("pub impl @LinuxRuntime.IsGObject for \{cl.name} with as_gobject(self) {\n  self.0\n}\n\n")
+    mbt.write_string(
+      "pub impl @LinuxRuntime.IsGObject for \{cl.name} with as_gobject(self) {\n  self.0\n}\n\n",
+    )
     mbt.write_string("///|\n")
-    mbt.write_string("pub extend \{cl.name} with @LinuxRuntime.IsGObject::{as_gobject, type_name, is_a, ref_count, is_floating, addr}\n\n")
+    mbt.write_string(
+      "pub extend \{cl.name} with @LinuxRuntime.IsGObject::{as_gobject, type_name, is_a, ref_count, is_floating, addr}\n\n",
+    )
     if !has_tap {
       mbt.write_string("///|\n")
-      mbt.write_string("/// Run `f(self)` for side effects and return `self` for fluent chaining.\n")
-      mbt.write_string("pub fn \{cl.name}::tap(self : \{cl.name}, f : (\{cl.name}) -> Unit raise?) -> \{cl.name} raise? {\n  f(self)\n  self\n}\n\n")
+      mbt.write_string(
+        "/// Run `f(self)` for side effects and return `self` for fluent chaining.\n",
+      )
+      mbt.write_string(
+        "pub fn \{cl.name}::tap(self : \{cl.name}, f : (\{cl.name}) -> Unit raise?) -> \{cl.name} raise? {\n  f(self)\n  self\n}\n\n",
+      )
     }
     mbt.write_string("///|\n")
-    mbt.write_string("pub impl @LinuxRuntime.GObjectClass for \{cl.name} with from_gobject(h) {\n  \{cl.name}(h)\n}\n\n")
+    mbt.write_string(
+      "pub impl @LinuxRuntime.GObjectClass for \{cl.name} with from_gobject(h) {\n  \{cl.name}(h)\n}\n\n",
+    )
     mbt.write_string("///|\n")
     if has_get_type {
-      mbt.write_string("pub impl @LinuxRuntime.GObjectClass for \{cl.name} with static_gtype() {\n  @LinuxRuntime.GType::from_raw(c_\{cl.name}_get_type())\n}\n\n")
+      mbt.write_string(
+        "pub impl @LinuxRuntime.GObjectClass for \{cl.name} with static_gtype() {\n  @LinuxRuntime.GType::from_raw(c_\{cl.name}_get_type())\n}\n\n",
+      )
     } else {
-      mbt.write_string("pub impl @LinuxRuntime.GObjectClass for \{cl.name} with static_gtype() {\n  @LinuxRuntime.GType::invalid()\n}\n\n")
+      mbt.write_string(
+        "pub impl @LinuxRuntime.GObjectClass for \{cl.name} with static_gtype() {\n  @LinuxRuntime.GType::invalid()\n}\n\n",
+      )
     }
     mbt.write_string("///|\n")
-    mbt.write_string("pub extend \{cl.name} with @LinuxRuntime.GObjectClass::{from_gobject, static_gtype}\n\n")
+    mbt.write_string(
+      "pub extend \{cl.name} with @LinuxRuntime.GObjectClass::{from_gobject, static_gtype}\n\n",
+    )
     mbt.write_string("///|\n")
-    mbt.write_string("/// Checked downcast: `Some` when the runtime type of `obj` is `\{cl.name}` or a subtype (implements it, for interfaces).\n")
+    mbt.write_string(
+      "/// Checked downcast: `Some` when the runtime type of `obj` is `\{cl.name}` or a subtype (implements it, for interfaces).\n",
+    )
     mbt.write_string(
       "pub fn[S : @LinuxRuntime.IsGObject] \{cl.name}::cast(obj : S) -> \{cl.name}? {\n  @LinuxRuntime.cast(obj)\n}\n\n",
     )
     mbt.write_string("///|\n")
-    mbt.write_string("pub impl Eq for \{cl.name} with equal(self, other) {\n  self.0 == other.0\n}\n\n")
+    mbt.write_string(
+      "pub impl Eq for \{cl.name} with equal(self, other) {\n  self.0 == other.0\n}\n\n",
+    )
     mbt.write_string("///|\n")
     mbt.write_string("pub extend \{cl.name} with Eq::{equal, not_equal}\n\n")
     mbt.write_string("///|\n")
-    mbt.write_string("pub impl Hash for \{cl.name} with hash_combine(self, hasher) {\n  hasher.combine(self.0)\n}\n\n")
+    mbt.write_string(
+      "pub impl Hash for \{cl.name} with hash_combine(self, hasher) {\n  hasher.combine(self.0)\n}\n\n",
+    )
     mbt.write_string("///|\n")
-    mbt.write_string("pub extend \{cl.name} with Hash::{hash_combine, hash}\n\n")
+    mbt.write_string(
+      "pub extend \{cl.name} with Hash::{hash_combine, hash}\n\n",
+    )
     mbt.write_string("///|\n")
-    mbt.write_string("pub impl Show for \{cl.name} with output(self, logger) {\n  logger.write_string(self.0.to_string())\n}\n\n")
+    mbt.write_string(
+      "pub impl Show for \{cl.name} with output(self, logger) {\n  logger.write_string(self.0.to_string())\n}\n\n",
+    )
     mbt.write_string("///|\n")
     mbt.write_string("pub extend \{cl.name} with Show::{output, to_string}\n\n")
     mbt.write_string("///|\n")
-    mbt.write_string("pub impl @debug.Debug for \{cl.name} with to_repr(self) {\n  @debug.Repr::literal(self.to_string())\n}\n\n")
+    mbt.write_string(
+      "pub impl @debug.Debug for \{cl.name} with to_repr(self) {\n  @debug.Repr::literal(self.to_string())\n}\n\n",
+    )
     mbt.write_string("///|\n")
     mbt.write_string("pub extend \{cl.name} with @debug.Debug::{to_repr}\n\n")
 
     // Own Is<Class> impl & extend + ancestors + interfaces
     let promoted : Map[String, Bool] = Map([])
-    for r in ["as_gobject", "from_gobject", "static_gtype", "cast", "type_name", "is_a", "ref_count", "is_floating", "addr", "equal", "not_equal", "hash_combine", "hash", "output", "to_string", "to_repr"] {
+    for
+      r in [
+        "as_gobject", "from_gobject", "static_gtype", "cast", "type_name", "is_a",
+        "ref_count", "is_floating", "addr", "equal", "not_equal", "hash_combine",
+        "hash", "output", "to_string", "to_repr",
+      ] {
       promoted.set(r, true)
     }
     if !has_tap {
@@ -3667,7 +4627,9 @@ pub fn emit_package_sources(
 
     // Own trait first
     mbt.write_string("///|\n")
-    mbt.write_string("pub impl Is\{cl.name} for \{cl.name} with \{conv}(self) {\n  self\n}\n\n")
+    mbt.write_string(
+      "pub impl Is\{cl.name} for \{cl.name} with \{conv}(self) {\n  self\n}\n\n",
+    )
     let own_ext : Array[String] = []
     match trait_methods.get("\{pkg}.\{cl.name}") {
       Some(names) =>
@@ -3681,7 +4643,9 @@ pub fn emit_package_sources(
     }
     if !own_ext.is_empty() {
       mbt.write_string("///|\n")
-      mbt.write_string("pub extend \{cl.name} with Is\{cl.name}::{\{comma(own_ext)}}\n\n")
+      mbt.write_string(
+        "pub extend \{cl.name} with Is\{cl.name}::{\{comma(own_ext)}}\n\n",
+      )
     }
 
     // Ancestor classes nearest -> root
@@ -3691,11 +4655,16 @@ pub fn emit_package_sources(
       let aconv = trait_conv_name(apkg, aname)
       let afrom = "\{qual_pkg(pkg, apkg)}\{aname}::from_gobject(self.0)"
       mbt.write_string("///|\n")
-      mbt.write_string("pub impl \{tr} for \{cl.name} with \{aconv}(self) {\n  \{afrom}\n}\n\n")
+      mbt.write_string(
+        "pub impl \{tr} for \{cl.name} with \{aconv}(self) {\n  \{afrom}\n}\n\n",
+      )
       let exts : Array[String] = []
       let anc_sigs : Map[String, (ResolvedSignal, String)] = Map([])
       match trait_signals.get("\{apkg}.\{aname}") {
-        Some(ss) => for s in ss { anc_sigs.set(s.0.mbt_name, s) }
+        Some(ss) =>
+          for s in ss {
+            anc_sigs.set(s.0.mbt_name, s)
+          }
         None => ()
       }
       match trait_methods.get("\{apkg}.\{aname}") {
@@ -3705,7 +4674,16 @@ pub fn emit_package_sources(
               promoted.set(mn, true)
               match anc_sigs.get(mn) {
                 Some((s, url)) =>
-                  if !emit_typed_sender_connector(resolved.cfg, mbt, cl.name, apkg, aname, s, url, extra_imports) {
+                  if !emit_typed_sender_connector(
+                      resolved.cfg,
+                      mbt,
+                      cl.name,
+                      apkg,
+                      aname,
+                      s,
+                      url,
+                      extra_imports,
+                    ) {
                     exts.push(mn)
                   }
                 None => exts.push(mn)
@@ -3716,7 +4694,9 @@ pub fn emit_package_sources(
       }
       if !exts.is_empty() {
         mbt.write_string("///|\n")
-        mbt.write_string("pub extend \{cl.name} with \{tr}::{\{comma(exts)}}\n\n")
+        mbt.write_string(
+          "pub extend \{cl.name} with \{tr}::{\{comma(exts)}}\n\n",
+        )
       }
     }
 
@@ -3727,11 +4707,16 @@ pub fn emit_package_sources(
       let iconv = trait_conv_name(ipkg, iname)
       let ifrom = "\{qual_pkg(pkg, ipkg)}\{iname}::from_gobject(self.0)"
       mbt.write_string("///|\n")
-      mbt.write_string("pub impl \{tr} for \{cl.name} with \{iconv}(self) {\n  \{ifrom}\n}\n\n")
+      mbt.write_string(
+        "pub impl \{tr} for \{cl.name} with \{iconv}(self) {\n  \{ifrom}\n}\n\n",
+      )
       let exts : Array[String] = []
       let if_sigs : Map[String, (ResolvedSignal, String)] = Map([])
       match trait_signals.get("\{ipkg}.\{iname}") {
-        Some(ss) => for s in ss { if_sigs.set(s.0.mbt_name, s) }
+        Some(ss) =>
+          for s in ss {
+            if_sigs.set(s.0.mbt_name, s)
+          }
         None => ()
       }
       match trait_methods.get("\{ipkg}.\{iname}") {
@@ -3741,7 +4726,16 @@ pub fn emit_package_sources(
               promoted.set(mn, true)
               match if_sigs.get(mn) {
                 Some((s, url)) =>
-                  if !emit_typed_sender_connector(resolved.cfg, mbt, cl.name, ipkg, iname, s, url, extra_imports) {
+                  if !emit_typed_sender_connector(
+                      resolved.cfg,
+                      mbt,
+                      cl.name,
+                      ipkg,
+                      iname,
+                      s,
+                      url,
+                      extra_imports,
+                    ) {
                     exts.push(mn)
                   }
                 None => exts.push(mn)
@@ -3752,15 +4746,37 @@ pub fn emit_package_sources(
       }
       if !exts.is_empty() {
         mbt.write_string("///|\n")
-        mbt.write_string("pub extend \{cl.name} with \{tr}::{\{comma(exts)}}\n\n")
+        mbt.write_string(
+          "pub extend \{cl.name} with \{tr}::{\{comma(exts)}}\n\n",
+        )
       }
     }
   }
 
   // Top-level package functions
   for f in resolved.functions {
-    let docs_url = docs_url_for(resolved.cfg, "func", "", "", f.gir_name, f.c_identifier)
-    emit_callable_full(pkg, c_proto, c_body, protos, emitted_c_syms, emitted_cbs, mbt, f, None, None, None, docs_url)
+    let docs_url = docs_url_for(
+      resolved.cfg,
+      "func",
+      "",
+      "",
+      f.gir_name,
+      f.c_identifier,
+    )
+    emit_callable_full(
+      pkg,
+      c_proto,
+      c_body,
+      protos,
+      emitted_c_syms,
+      emitted_cbs,
+      mbt,
+      f,
+      None,
+      None,
+      None,
+      docs_url,
+    )
   }
 
   let all_skips : Array[String] = []
@@ -3834,8 +4850,12 @@ pub fn emit_moon_pkg(
   }
   all_imps.sort()
   let buf = StringBuilder()
-  buf.write_string("// Generated package manifest (`LinuxTools`). Do not add link flags here;\n")
-  buf.write_string("// `scripts/prebuild.py` reads `generated/\{cfg.pkg}/link.json`.\n\n")
+  buf.write_string(
+    "// Generated package manifest (`LinuxTools`). Do not add link flags here;\n",
+  )
+  buf.write_string(
+    "// `scripts/prebuild.py` reads `generated/\{cfg.pkg}/link.json`.\n\n",
+  )
   buf.write_string("import {\n")
   for p in all_imps {
     buf.write_string("  \"\{p}\",\n")

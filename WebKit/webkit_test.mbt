@@ -6,7 +6,9 @@ test "webkit: is_available() checks lazy dlopen without crashing" {
     assert_eq(@WebKit.WebView::static_gtype(), @LinuxRuntime.GType::invalid())
   } else {
     assert_true(@WebKit.get_major_version() >= 2U)
-    assert_true(@WebKit.WebView::static_gtype() != @LinuxRuntime.GType::invalid())
+    assert_true(
+      @WebKit.WebView::static_gtype() != @LinuxRuntime.GType::invalid(),
+    )
   }
 }
 
@@ -30,7 +32,9 @@ test "webkit: version, Settings, WebView::new & load_html, 0 closure leaks" {
     let view = @WebKit.WebView::new()
     view.set_settings(settings)
     assert_true(view.settings().enable_javascript())
-    view.load_html("<!doctype html><html><body><h1>MoonBit WebKit</h1></body></html>")
+    view.load_html(
+      "<!doctype html><html><body><h1>MoonBit WebKit</h1></body></html>",
+    )
   }
 
   scope()
@@ -85,7 +89,7 @@ test "webkit: LNX-11 UserContentManager::on_script_message + WebView::evaluate_j
     ])
 
     let loaded = @LinuxRuntime.AsyncCond::new()
-    let is_loaded : Ref[Bool] = { val: false }
+    let is_loaded : Ref[Bool] = { val: false, }
     let load_sid = view.connect_load_changed(fn(_wv, ev) {
       if ev == @WebKit.LoadEvent::Finished {
         is_loaded.val = true
@@ -98,7 +102,7 @@ test "webkit: LNX-11 UserContentManager::on_script_message + WebView::evaluate_j
       base_uri="https://opraying.org/",
     )
 
-    let eval_res : Ref[Int] = { val: 0 }
+    let eval_res : Ref[Int32] = { val: 0, }
     @LinuxRuntime.try_run_async(async fn() raise @LinuxRuntime.GError {
       let _ = @LinuxRuntime.with_timeout_ms(8000, async fn() {
         while !is_loaded.val {
@@ -155,7 +159,7 @@ test "webkit: Settings::new_app_defaults, new_with_settings, user script/style &
       user_content_manager=ucm,
     )
     let loaded = @LinuxRuntime.AsyncCond::new()
-    let is_loaded : Ref[Bool] = { val: false }
+    let is_loaded : Ref[Bool] = { val: false, }
     let sid = view.on_load_finished(fn(_wv) {
       is_loaded.val = true
       loaded.broadcast()
@@ -167,9 +171,9 @@ test "webkit: Settings::new_app_defaults, new_with_settings, user script/style &
       base_uri="https://opraying.org/",
     )
 
-    let str_res : Ref[String] = { val: "" }
-    let bool_res : Ref[Bool] = { val: false }
-    let int_res : Ref[Int] = { val: 0 }
+    let str_res : Ref[String] = { val: "", }
+    let bool_res : Ref[Bool] = { val: false, }
+    let int_res : Ref[Int32] = { val: 0, }
     @LinuxRuntime.try_run_async(async fn() raise @LinuxRuntime.GError {
       let _ = @LinuxRuntime.with_timeout_ms(8000, async fn() {
         while !is_loaded.val {

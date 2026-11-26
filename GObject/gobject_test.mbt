@@ -7,7 +7,9 @@ test "gobject: GType registration, ParamFlags, BindingFlags, leak check" {
   assert_eq(iu_ty.name(), "GInitiallyUnowned")
   assert_true(iu_ty.is_a(ty))
 
-  let f = @GObject.BindingFlags::bidirectional().lor(@GObject.BindingFlags::sync_create())
+  let f = @GObject.BindingFlags::bidirectional().lor(
+    @GObject.BindingFlags::sync_create(),
+  )
   assert_true(f.contains(@GObject.BindingFlags::bidirectional()))
   assert_true(f.contains(@GObject.BindingFlags::sync_create()))
   assert_true(!f.contains(@GObject.BindingFlags::invert_boolean()))
@@ -39,8 +41,8 @@ test "gobject: refcount returns to baseline" {
 ///|
 test "gobject: with_freeze_notify coalesces notifications with 0 leaks" {
   let before_obj = @LinuxRuntime.live_gobjects()
-  let state_title : Ref[String?] = { val: Some("init") }
-  let state_count : Ref[Int] = { val: 0 }
+  let state_title : Ref[String?] = { val: Some("init"), }
+  let state_count : Ref[Int32] = { val: 0, }
 
   let gtype = @LinuxRuntime.SubclassBuilder::new(
       "MbtTestFreezeNotifyObj",
@@ -68,11 +70,11 @@ test "gobject: with_freeze_notify coalesces notifications with 0 leaks" {
 
   let before_cls = @LinuxRuntime.live_closures()
   fn scope() -> Unit raise {
-    let obj = @GObject.Object::from_gobject(@LinuxRuntime.new_object(gtype).unwrap())
+    let obj = @GObject.Object::from_gobject(
+      @LinuxRuntime.new_object(gtype).unwrap(),
+    )
     let notified : Array[String] = []
-    let sid = obj.connect_notify(fn(_o, pspec) {
-      notified.push(pspec.name())
-    })
+    let sid = obj.connect_notify(fn(_o, pspec) { notified.push(pspec.name()) })
     @GObject.with_freeze_notify(obj, fn() raise {
       @LinuxRuntime.set_property_string(obj, "title", Some("first"))
       @LinuxRuntime.set_property_string(obj, "title", Some("second"))
@@ -110,7 +112,9 @@ test "gobject: LNX-04 Value::new/boxed/object/variant, Closure::new, static_gtyp
     assert_eq(vu.uint(), 9U)
     let v64 = @GObject.Value::from_int64(-99L)
     assert_eq(v64.int64(), -99L)
-    let vv = @GObject.Value::from_variant(Some(@GLib.Variant::new_string("abc")))
+    let vv = @GObject.Value::from_variant(
+      Some(@GLib.Variant::new_string("abc")),
+    )
     assert_eq(vv.get_variant().unwrap().as_string(), Some("abc"))
 
     let vboxed = @GObject.Value::new(@GLib.DateTime::static_gtype())
@@ -172,8 +176,12 @@ test "gobject: P2-4 bind_property, Binding::to_subscription, on_notify, 0 leaks"
   let before_cls = @LinuxRuntime.live_closures()
 
   fn scope() -> Unit raise {
-    let a = @GObject.Object::from_gobject(@LinuxRuntime.new_object(gtype).unwrap())
-    let b = @GObject.Object::from_gobject(@LinuxRuntime.new_object(gtype).unwrap())
+    let a = @GObject.Object::from_gobject(
+      @LinuxRuntime.new_object(gtype).unwrap(),
+    )
+    let b = @GObject.Object::from_gobject(
+      @LinuxRuntime.new_object(gtype).unwrap(),
+    )
     @LinuxRuntime.set_property_string(a, "label", Some("initial"))
 
     let sub = @GObject.bind_property_sub(
@@ -190,7 +198,7 @@ test "gobject: P2-4 bind_property, Binding::to_subscription, on_notify, 0 leaks"
     @LinuxRuntime.set_property_string(b, "label", Some("from-b"))
     assert_eq(@LinuxRuntime.get_property_string(a, "label"), Some("from-b"))
 
-    let notify_hits : Ref[Int] = { val: 0 }
+    let notify_hits : Ref[Int32] = { val: 0, }
     let notify_sub = @GObject.on_notify(b, property="enabled", fn(_o, pspec) {
       if pspec.name() == "enabled" {
         notify_hits.val += 1

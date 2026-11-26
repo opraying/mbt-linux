@@ -39,8 +39,10 @@ extern "C" fn linux_connect_void_ptr_ffi(
 extern "C" fn linux_connect_void_u32_u32_u32_ffi(
   obj : GObjectHandle,
   name : String,
-  invoke : FuncRef[((UInt, UInt, UInt) -> Unit, UInt, UInt, UInt) -> Unit],
-  closure : (UInt, UInt, UInt) -> Unit,
+  invoke : FuncRef[
+    ((UInt32, UInt32, UInt32) -> Unit, UInt32, UInt32, UInt32) -> Unit,
+  ],
+  closure : (UInt32, UInt32, UInt32) -> Unit,
   after : Bool,
 ) -> UInt64 = "linux_connect_void_u32_u32_u32"
 
@@ -49,14 +51,17 @@ extern "C" fn linux_connect_void_u32_u32_u32_ffi(
 extern "C" fn linux_connect_bool_ffi(
   obj : GObjectHandle,
   name : String,
-  invoke : FuncRef[(() -> Bool) -> Int],
+  invoke : FuncRef[(() -> Bool) -> Int32],
   closure : () -> Bool,
   after : Bool,
 ) -> UInt64 = "linux_connect_bool"
 
 ///|
 #borrow(obj, id)
-extern "C" fn linux_signal_disconnect_ffi(obj : GObjectHandle, id : UInt64) -> Unit = "linux_signal_disconnect"
+extern "C" fn linux_signal_disconnect_ffi(
+  obj : GObjectHandle,
+  id : UInt64,
+) -> Unit = "linux_signal_disconnect"
 
 ///|
 #borrow(obj, id)
@@ -64,15 +69,24 @@ extern "C" fn linux_signal_block_ffi(obj : GObjectHandle, id : UInt64) -> Unit =
 
 ///|
 #borrow(obj, id)
-extern "C" fn linux_signal_unblock_ffi(obj : GObjectHandle, id : UInt64) -> Unit = "linux_signal_unblock"
+extern "C" fn linux_signal_unblock_ffi(
+  obj : GObjectHandle,
+  id : UInt64,
+) -> Unit = "linux_signal_unblock"
 
 ///|
 #borrow(obj, id)
-extern "C" fn linux_signal_is_connected_ffi(obj : GObjectHandle, id : UInt64) -> Bool = "linux_signal_is_connected"
+extern "C" fn linux_signal_is_connected_ffi(
+  obj : GObjectHandle,
+  id : UInt64,
+) -> Bool = "linux_signal_is_connected"
 
 ///|
 #borrow(obj, name)
-extern "C" fn linux_signal_emit_void_ffi(obj : GObjectHandle, name : String) -> Unit = "linux_signal_emit_void"
+extern "C" fn linux_signal_emit_void_ffi(
+  obj : GObjectHandle,
+  name : String,
+) -> Unit = "linux_signal_emit_void"
 
 ///|
 #borrow(source, target)
@@ -112,7 +126,7 @@ pub fn SignalHandlerId::is_valid(self : SignalHandlerId) -> Bool {
 }
 
 ///|
-pub impl Eq for SignalHandlerId with equal(self, other) {
+pub impl Eq for SignalHandlerId with fn equal(self, other) {
   self.0 == other.0
 }
 
@@ -120,7 +134,7 @@ pub impl Eq for SignalHandlerId with equal(self, other) {
 pub extend SignalHandlerId with Eq::{equal, not_equal}
 
 ///|
-pub impl Hash for SignalHandlerId with hash_combine(self, hasher) {
+pub impl Hash for SignalHandlerId with fn hash_combine(self, hasher) {
   hasher.combine(self.0)
 }
 
@@ -128,7 +142,7 @@ pub impl Hash for SignalHandlerId with hash_combine(self, hasher) {
 pub extend SignalHandlerId with Hash::{hash_combine, hash}
 
 ///|
-pub impl Show for SignalHandlerId with output(self, logger) {
+pub impl Show for SignalHandlerId with fn output(self, logger) {
   logger.write_string("SignalHandlerId(\{self.0})")
 }
 
@@ -136,7 +150,7 @@ pub impl Show for SignalHandlerId with output(self, logger) {
 pub extend SignalHandlerId with Show::{output, to_string}
 
 ///|
-pub impl @debug.Debug for SignalHandlerId with to_repr(self) {
+pub impl @debug.Debug for SignalHandlerId with fn to_repr(self) {
   @debug.Repr::literal(self.to_string())
 }
 
@@ -152,7 +166,7 @@ pub fn[T : IsGObject] connect_void(
   obj : T,
   detailed_signal : String,
   f : () -> Unit,
-  after? : Bool = false,
+  after~ : Bool = false,
 ) -> SignalHandlerId {
   let h = obj.as_gobject()
   let id = linux_connect_void_ffi(h, detailed_signal, fn(g) { g() }, f, after)
@@ -168,7 +182,7 @@ pub fn[T : IsGObject] connect_object(
   obj : T,
   detailed_signal : String,
   f : (GObjectHandle?) -> Unit,
-  after? : Bool = false,
+  after~ : Bool = false,
 ) -> SignalHandlerId {
   let h = obj.as_gobject()
   let id = linux_connect_void_obj_ffi(
@@ -190,10 +204,16 @@ pub fn[T : IsGObject] connect_pointer(
   obj : T,
   detailed_signal : String,
   f : (UInt64) -> Unit,
-  after? : Bool = false,
+  after~ : Bool = false,
 ) -> SignalHandlerId {
   let h = obj.as_gobject()
-  let id = linux_connect_void_ptr_ffi(h, detailed_signal, fn(g, p) { g(p) }, f, after)
+  let id = linux_connect_void_ptr_ffi(
+    h,
+    detailed_signal,
+    fn(g, p) { g(p) },
+    f,
+    after,
+  )
   keep_alive_gobject(h)
   SignalHandlerId(id)
 }
@@ -204,8 +224,8 @@ pub fn[T : IsGObject] connect_pointer(
 pub fn[T : IsGObject] connect_u32_u32_u32(
   obj : T,
   detailed_signal : String,
-  f : (UInt, UInt, UInt) -> Unit,
-  after? : Bool = false,
+  f : (UInt32, UInt32, UInt32) -> Unit,
+  after~ : Bool = false,
 ) -> SignalHandlerId {
   let h = obj.as_gobject()
   let id = linux_connect_void_u32_u32_u32_ffi(
@@ -226,19 +246,13 @@ pub fn[T : IsGObject] connect_bool(
   obj : T,
   detailed_signal : String,
   f : () -> Bool,
-  after? : Bool = false,
+  after~ : Bool = false,
 ) -> SignalHandlerId {
   let h = obj.as_gobject()
   let id = linux_connect_bool_ffi(
     h,
     detailed_signal,
-    fn(g) {
-      if g() {
-        1
-      } else {
-        0
-      }
-    },
+    fn(g) { if g() { 1 } else { 0 } },
     f,
     after,
   )
@@ -313,7 +327,7 @@ pub fn[S : IsGObject, T : IsGObject + GObjectClass] connect_void_weak(
   detailed_signal : String,
   target : T,
   f : (T) -> Unit,
-  after? : Bool = false,
+  after~ : Bool = false,
 ) -> SignalHandlerId {
   let weak = WeakRef::new(target)
   connect_void(
@@ -346,7 +360,7 @@ pub fn[S : IsGObject, T : IsGObject + GObjectClass] connect_notify_weak(
   prop_name : String,
   target : T,
   f : (T) -> Unit,
-  after? : Bool = false,
+  after~ : Bool = false,
 ) -> SignalHandlerId {
   let weak = WeakRef::new(target)
   connect_pointer(
@@ -370,7 +384,7 @@ pub fn[S : IsGObject, T : IsGObject + GObjectClass] connect_object_weak(
   detailed_signal : String,
   target : T,
   f : (T, GObjectHandle?) -> Unit,
-  after? : Bool = false,
+  after~ : Bool = false,
 ) -> SignalHandlerId {
   let weak = WeakRef::new(target)
   connect_object(

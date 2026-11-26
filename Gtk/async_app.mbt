@@ -14,7 +14,7 @@ async fn Application::run_async_loop(
   self.hold()
   defer self.release()
   let quit_cond = @LinuxRuntime.AsyncCond::new()
-  let closed : Ref[Bool] = { val: false }
+  let closed : Ref[Bool] = { val: false, }
   let sid_rm = self.connect_window_removed(fn(app, _win) {
     if app.windows().is_empty() {
       closed.val = true
@@ -29,15 +29,13 @@ async fn Application::run_async_loop(
     @LinuxRuntime.disconnect(self, sid_rm)
     @LinuxRuntime.disconnect(self, sid_sd)
   }
-  try {
-    @LinuxRuntime.with_async_scope(async fn(scope) {
-      on_activate(self, scope)
-      while !closed.val && !self.windows().is_empty() {
-        quit_cond.wait()
-      }
-      scope.return_immediately()
-    })
-  } catch {
+  @LinuxRuntime.with_async_scope(async fn(scope) {
+    on_activate(self, scope)
+    while !closed.val && !self.windows().is_empty() {
+      quit_cond.wait()
+    }
+    scope.return_immediately()
+  }) catch {
     @LinuxRuntime.GError::Failed(_) as e => raise e
     e => abort("Gtk.Application::run_async unexpected error: \{e}")
   }
@@ -82,9 +80,7 @@ pub fn Button::on_clicked_async(
   scope : @LinuxRuntime.AsyncScope,
   f : async (Button) -> Unit,
 ) -> @LinuxRuntime.SignalHandlerId {
-  self.connect_clicked(fn(btn) {
-    scope.spawn_bg(async fn() { f(btn) })
-  })
+  self.connect_clicked(fn(btn) { scope.spawn_bg(async fn() { f(btn) }) })
 }
 
 ///|
@@ -94,14 +90,14 @@ pub fn Button::on_clicked_async(
 /// automatically closes the queue when `self` is disposed.
 pub fn Button::clicks_stream(
   self : Button,
-  capacity? : Int,
+  capacity? : Int32,
 ) -> (@LinuxRuntime.AsyncQueue[Button], @LinuxRuntime.SignalHandlerId) {
   let q : @LinuxRuntime.AsyncQueue[Button] = match capacity {
     Some(cap) => @LinuxRuntime.AsyncQueue::discard_oldest(cap)
     None => @LinuxRuntime.AsyncQueue::unbounded()
   }
   let sid = self.connect_clicked(fn(btn) {
-    ignore(try { q.try_put(btn) } catch { _ => false })
+    ignore(q.try_put(btn) catch { _ => false })
   })
   @LinuxRuntime.on_dispose_weak(self, fn() { q.close() })
   (q, sid)

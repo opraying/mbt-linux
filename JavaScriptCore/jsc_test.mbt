@@ -50,9 +50,9 @@ test "jsc: Context::eval, try_eval, Value::view and typed extractors" {
     assert_eq(obj.to_json_compact(), "{\"a\":1}")
     assert_true(obj.view() is @JavaScriptCore.ValueView::Object(_))
 
-    let threw : Result[@JavaScriptCore.Value, @LinuxRuntime.GError] = try
-      Ok(ctx.try_eval("throw new Error('boom')"))
-    catch {
+    let threw : Result[@JavaScriptCore.Value, @LinuxRuntime.GError] = Ok(
+      ctx.try_eval("throw new Error('boom')"),
+    ) catch {
       e => Err(e)
     }
     assert_true(threw is Err(_))

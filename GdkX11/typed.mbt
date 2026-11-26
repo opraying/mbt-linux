@@ -5,19 +5,27 @@
 
 ///|
 #borrow(d)
-extern "C" fn c_x11_display_get_xdisplay(d : @LinuxRuntime.GObjectHandle) -> UInt64 = "mbt_gdk_x11_display_get_xdisplay"
+extern "C" fn c_x11_display_get_xdisplay(
+  d : @LinuxRuntime.GObjectHandle,
+) -> UInt64 = "mbt_gdk_x11_display_get_xdisplay"
 
 ///|
 #borrow(d)
-extern "C" fn c_x11_display_get_egl_display(d : @LinuxRuntime.GObjectHandle) -> UInt64 = "mbt_gdk_x11_display_get_egl_display"
+extern "C" fn c_x11_display_get_egl_display(
+  d : @LinuxRuntime.GObjectHandle,
+) -> UInt64 = "mbt_gdk_x11_display_get_egl_display"
 
 ///|
 #borrow(d)
-extern "C" fn c_x11_display_get_xscreen(d : @LinuxRuntime.GObjectHandle) -> UInt64 = "mbt_gdk_x11_display_get_xscreen"
+extern "C" fn c_x11_display_get_xscreen(
+  d : @LinuxRuntime.GObjectHandle,
+) -> UInt64 = "mbt_gdk_x11_display_get_xscreen"
 
 ///|
 #borrow(d)
-extern "C" fn c_x11_display_get_xrootwindow(d : @LinuxRuntime.GObjectHandle) -> UInt64 = "mbt_gdk_x11_display_get_xrootwindow"
+extern "C" fn c_x11_display_get_xrootwindow(
+  d : @LinuxRuntime.GObjectHandle,
+) -> UInt64 = "mbt_gdk_x11_display_get_xrootwindow"
 
 ///|
 #borrow(s)
@@ -25,7 +33,9 @@ extern "C" fn c_x11_surface_get_xid(s : @LinuxRuntime.GObjectHandle) -> UInt64 =
 
 ///|
 #borrow(sc)
-extern "C" fn c_x11_screen_get_screen_number(sc : @LinuxRuntime.GObjectHandle) -> Int = "mbt_gdk_x11_screen_get_screen_number"
+extern "C" fn c_x11_screen_get_screen_number(
+  sc : @LinuxRuntime.GObjectHandle,
+) -> Int32 = "mbt_gdk_x11_screen_get_screen_number"
 
 ///|
 /// Return the underlying Xlib `Display *` pointer as an opaque `UInt64`.
@@ -86,7 +96,7 @@ pub fn X11Surface::xid(self : X11Surface) -> UInt64 {
 }
 
 ///|
-pub fn X11Screen::x11_screen_number(self : X11Screen) -> Int {
+pub fn X11Screen::x11_screen_number(self : X11Screen) -> Int32 {
   let h = self.as_gobject()
   let r = c_x11_screen_get_screen_number(h)
   @LinuxRuntime.keep_alive_gobject(h)

@@ -36,9 +36,9 @@ pub async fn Session::get_bytes_async(
   self : Session,
   url : String,
   headers? : Array[(String, String)],
-  priority? : Int = 0,
+  priority~ : Int32 = 0,
   cancellable? : &@Gio.IsCancellable,
-) -> (UInt, Bytes) raise @LinuxRuntime.GError {
+) -> (UInt32, Bytes) raise @LinuxRuntime.GError {
   let msg = make_message("GET", url, headers?)
   let gbytes = self.send_and_read_async(msg, io_priority=priority, cancellable?)
   let status = msg.status().to_raw().reinterpret_as_uint()
@@ -51,9 +51,9 @@ pub async fn Session::get_text_async(
   self : Session,
   url : String,
   headers? : Array[(String, String)],
-  priority? : Int = 0,
+  priority~ : Int32 = 0,
   cancellable? : &@Gio.IsCancellable,
-) -> (UInt, String) raise @LinuxRuntime.GError {
+) -> (UInt32, String) raise @LinuxRuntime.GError {
   let (status, bytes) = self.get_bytes_async(
     url,
     headers?,
@@ -71,9 +71,9 @@ pub async fn Session::post_bytes_async(
   content_type : String,
   body : &@GLib.ToBytes,
   headers? : Array[(String, String)],
-  priority? : Int = 0,
+  priority~ : Int32 = 0,
   cancellable? : &@Gio.IsCancellable,
-) -> (UInt, Bytes) raise @LinuxRuntime.GError {
+) -> (UInt32, Bytes) raise @LinuxRuntime.GError {
   let msg = make_message("POST", url, headers?)
   msg.set_request_body_from_bytes(Some(content_type), bytes=body.to_bytes())
   let gbytes = self.send_and_read_async(msg, io_priority=priority, cancellable?)
@@ -85,12 +85,12 @@ pub async fn Session::post_bytes_async(
 /// Perform an async HTTP request returning `(status_code, response_headers, body_bytes)`.
 pub async fn fetch_bytes_async(
   url : String,
-  method_? : String = "GET",
-  headers? : Array[(String, String)] = [],
-  body? : Bytes? = None,
+  method_~ : String = "GET",
+  headers~ : Array[(String, String)] = [],
+  body~ : Bytes? = None,
   session? : Session,
   cancellable? : &@Gio.IsCancellable,
-) -> (Int, Array[(String, String)], Bytes) raise @LinuxRuntime.GError {
+) -> (Int32, Array[(String, String)], Bytes) raise @LinuxRuntime.GError {
   let sess = match session {
     Some(s) => s
     None => Session::new()
@@ -112,8 +112,8 @@ pub async fn fetch_bytes_async(
 /// Connect a WebSocket client to `url` (`ws://` or `wss://`).
 pub async fn connect_websocket_async(
   url : String,
-  protocols? : Array[String] = [],
-  headers? : Array[(String, String)] = [],
+  protocols~ : Array[String] = [],
+  headers~ : Array[(String, String)] = [],
   origin? : String,
   session? : Session,
   cancellable? : &@Gio.IsCancellable,
@@ -177,12 +177,12 @@ pub fn WebsocketConnection::on_closed(
 /// `@Gio.InputStream::read_bytes_async` (e.g. SSE).
 pub async fn open_http_stream_async(
   url : String,
-  method_? : String = "GET",
-  headers? : Array[(String, String)] = [],
-  body? : Bytes? = None,
+  method_~ : String = "GET",
+  headers~ : Array[(String, String)] = [],
+  body~ : Bytes? = None,
   session? : Session,
   cancellable? : &@Gio.IsCancellable,
-) -> (Int, String?, Array[(String, String)], @Gio.InputStream) raise @LinuxRuntime.GError {
+) -> (Int32, String?, Array[(String, String)], @Gio.InputStream) raise @LinuxRuntime.GError {
   let sess = match session {
     Some(s) => s
     None => Session::new()
@@ -225,7 +225,7 @@ pub fn WebsocketConnection::send_bytes(
 }
 
 ///|
-fn truncate_utf8_bytes(s : String, max_bytes : Int) -> String {
+fn truncate_utf8_bytes(s : String, max_bytes : Int32) -> String {
   if max_bytes <= 0 || s.is_empty() {
     return ""
   }
@@ -259,8 +259,8 @@ fn truncate_utf8_bytes(s : String, max_bytes : Int) -> String {
 /// and clamping UTF-8 `reason` to `<= 123` bytes before calling `close`.
 pub fn WebsocketConnection::close_checked(
   self : WebsocketConnection,
-  code? : Int = 1000,
-  reason? : String = "",
+  code~ : Int32 = 1000,
+  reason~ : String = "",
 ) -> Unit {
   let effective_code = if code == 1005 || code < 0 || code > 65535 {
     WebsocketCloseCode::Normal.to_raw()

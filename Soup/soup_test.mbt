@@ -15,7 +15,9 @@ test "soup: Session, Message, URI & MessageHeaders roundtrip, 0 leaks" {
     req_hdrs.append("X-MoonBit-Stack", "opraying/linux")
     assert_eq(req_hdrs.get_one("X-MoonBit-Stack"), Some("opraying/linux"))
 
-    let standalone = @Soup.MessageHeaders::new(@Soup.MessageHeadersType::Request)
+    let standalone = @Soup.MessageHeaders::new(
+      @Soup.MessageHeadersType::Request,
+    )
     standalone.append("Accept", "application/json")
     assert_eq(standalone.get_one("Accept"), Some("application/json"))
   }
@@ -29,9 +31,9 @@ test "soup: Session, Message, URI & MessageHeaders roundtrip, 0 leaks" {
 test "soup: Server + Session get_text_async / post_bytes_async loopback, 0 leaks" {
   let before_obj = @LinuxRuntime.live_gobjects()
   let before_cls = @LinuxRuntime.live_closures()
-  let seen_header : Ref[String?] = { val: None }
-  let get_res : Ref[(UInt, String)] = { val: (0U, "") }
-  let post_res : Ref[(UInt, String)] = { val: (0U, "") }
+  let seen_header : Ref[String?] = { val: None, }
+  let get_res : Ref[(UInt32, String)] = { val: (0U, ""), }
+  let post_res : Ref[(UInt32, String)] = { val: (0U, ""), }
 
   @LinuxRuntime.run_async_with_glib(async fn() {
     let server = @Soup.Server::from_gobject(
@@ -49,9 +51,7 @@ test "soup: Server + Session get_text_async / post_bytes_async loopback, 0 leaks
       } else if method_ == "POST" && path == "/echo" {
         let req_bytes = smsg.request_body().flatten()
         smsg.response_headers().set_content_type("application/octet-stream")
-        smsg
-        .response_body()
-        .append_bytes(req_bytes)
+        smsg.response_body().append_bytes(req_bytes)
         smsg.set_status(200U)
       } else {
         smsg.set_status(404U)
@@ -70,10 +70,9 @@ test "soup: Server + Session get_text_async / post_bytes_async loopback, 0 leaks
     let base = "http://127.0.0.1:\{port}"
 
     let session = @Soup.Session::new()
-    get_res.val = session.get_text_async(
-      "\{base}/hello",
-      headers=[("X-Test-Header", "mbt-soup-3")],
-    )
+    get_res.val = session.get_text_async("\{base}/hello", headers=[
+      ("X-Test-Header", "mbt-soup-3"),
+    ])
     let (p_status, p_bytes) = session.post_bytes_async(
       "\{base}/echo",
       "text/plain",
@@ -94,15 +93,15 @@ test "soup: Server + Session get_text_async / post_bytes_async loopback, 0 leaks
 test "soup: fetch_bytes_async + WebSocket loopback (text, bytes, closed), 0 leaks" {
   let before_obj = @LinuxRuntime.live_gobjects()
   let before_cls = @LinuxRuntime.live_closures()
-  let fetch_get_status : Ref[Int] = { val: 0 }
-  let fetch_get_body : Ref[String] = { val: "" }
-  let fetch_get_hdr : Ref[String?] = { val: None }
-  let fetch_post_status : Ref[Int] = { val: 0 }
-  let fetch_post_body : Ref[Bytes] = { val: b"" }
-  let invalid_url_failed : Ref[Bool] = { val: false }
+  let fetch_get_status : Ref[Int32] = { val: 0, }
+  let fetch_get_body : Ref[String] = { val: "", }
+  let fetch_get_hdr : Ref[String?] = { val: None, }
+  let fetch_post_status : Ref[Int32] = { val: 0, }
+  let fetch_post_body : Ref[Bytes] = { val: b"", }
+  let invalid_url_failed : Ref[Bool] = { val: false, }
   let ws_texts : Array[String] = []
   let ws_bins : Array[Bytes] = []
-  let ws_closed : Ref[Bool] = { val: false }
+  let ws_closed : Ref[Bool] = { val: false, }
 
   @LinuxRuntime.run_async_with_glib(async fn() {
     let server = @Soup.Server::from_gobject(
@@ -144,9 +143,7 @@ test "soup: fetch_bytes_async + WebSocket loopback (text, bytes, closed), 0 leak
       server_subs.push(
         sconn.on_bytes_message(fn(data) { sconn.send_bytes(data) }),
       )
-      server_subs.push(
-        sconn.on_closed(fn() { () }),
-      )
+      server_subs.push(sconn.on_closed(fn() { () }))
     })
     defer {
       for sub in server_subs {
@@ -166,10 +163,9 @@ test "soup: fetch_bytes_async + WebSocket loopback (text, bytes, closed), 0 leak
     let base = "http://127.0.0.1:\{port}"
 
     // 1. fetch_bytes_async GET + POST + invalid URL error
-    let (st1, hdrs1, body1) = @Soup.fetch_bytes_async(
-      "\{base}/fetch",
-      headers=[("X-Wave", "12")],
-    )
+    let (st1, hdrs1, body1) = @Soup.fetch_bytes_async("\{base}/fetch", headers=[
+      ("X-Wave", "12"),
+    ])
     fetch_get_status.val = st1
     fetch_get_body.val = @LinuxRuntime.string_from_utf8(body1)
     for pair in hdrs1 {
@@ -188,9 +184,7 @@ test "soup: fetch_bytes_async + WebSocket loopback (text, bytes, closed), 0 leak
     fetch_post_status.val = st2
     fetch_post_body.val = body2
 
-    try {
-      ignore(@Soup.fetch_bytes_async("://invalid-url"))
-    } catch {
+    ignore(@Soup.fetch_bytes_async("://invalid-url")) catch {
       _ => invalid_url_failed.val = true
     }
 
@@ -237,13 +231,13 @@ test "soup: fetch_bytes_async + WebSocket loopback (text, bytes, closed), 0 leak
 test "soup: open_http_stream_async (SSE stream + missing Content-Type) & close_checked, 0 leaks" {
   let before_obj = @LinuxRuntime.live_gobjects()
   let before_cls = @LinuxRuntime.live_closures()
-  let sse_status : Ref[Int] = { val: 0 }
-  let sse_ct : Ref[String?] = { val: None }
-  let sse_hdr : Ref[String?] = { val: None }
-  let sse_body : Ref[String] = { val: "" }
-  let no_ct_status : Ref[Int] = { val: 0 }
-  let no_ct_val : Ref[String?] = { val: Some("unexpected") }
-  let server_close_codes : Array[Int] = []
+  let sse_status : Ref[Int32] = { val: 0, }
+  let sse_ct : Ref[String?] = { val: None, }
+  let sse_hdr : Ref[String?] = { val: None, }
+  let sse_body : Ref[String] = { val: "", }
+  let no_ct_status : Ref[Int32] = { val: 0, }
+  let no_ct_val : Ref[String?] = { val: Some("unexpected"), }
+  let server_close_codes : Array[Int32] = []
   let server_close_reasons : Array[String] = []
 
   @LinuxRuntime.run_async_with_glib(async fn() {
@@ -252,10 +246,14 @@ test "soup: open_http_stream_async (SSE stream + missing Content-Type) & close_c
     )
     server.add_handler(None, fn(_srv, smsg, path, _query) {
       if path == "/sse" {
-        smsg.response_headers().append("Content-Type", "Text/Event-Stream; charset=utf-8")
+        smsg
+        .response_headers()
+        .append("Content-Type", "Text/Event-Stream; charset=utf-8")
         smsg.response_headers().append("X-Stream", "yes")
         let body = smsg.response_body()
-        body.append_bytes(@LinuxRuntime.utf8_bytes("event: ping\ndata: one\n\n"))
+        body.append_bytes(
+          @LinuxRuntime.utf8_bytes("event: ping\ndata: one\n\n"),
+        )
         body.append_bytes(@LinuxRuntime.utf8_bytes("data: two\n\n"))
         smsg.set_status(200U)
       } else if path == "/no-ct" {
@@ -328,7 +326,7 @@ test "soup: open_http_stream_async (SSE stream + missing Content-Type) & close_c
 
     // 3. WebsocketConnection::close_checked maps 1005 -> 1000
     let ws1 = @Soup.connect_websocket_async("ws://127.0.0.1:\{port}/ws")
-    let ws1_closed : Ref[Bool] = { val: false }
+    let ws1_closed : Ref[Bool] = { val: false, }
     let sub1 = ws1.on_closed(fn() { ws1_closed.val = true })
     ws1.close_checked(code=1005)
     let mut t1 = 0
@@ -341,7 +339,7 @@ test "soup: open_http_stream_async (SSE stream + missing Content-Type) & close_c
 
     // 4. WebsocketConnection::close_checked clamps UTF-8 reason <= 123 bytes
     let ws2 = @Soup.connect_websocket_async("ws://127.0.0.1:\{port}/ws")
-    let ws2_closed : Ref[Bool] = { val: false }
+    let ws2_closed : Ref[Bool] = { val: false, }
     let sub2 = ws2.on_closed(fn() { ws2_closed.val = true })
     let long_reason = String::make(121, 'a') + "🚀extra"
     ws2.close_checked(code=1000, reason=long_reason)

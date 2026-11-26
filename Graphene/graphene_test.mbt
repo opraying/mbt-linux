@@ -17,10 +17,8 @@ test "graphene: Point and Size fields" {
   assert_eq(r.height(), 50.0F)
 
   let m = @Graphene.Matrix::new().init_from_float([
-    1.0F, 0.0F, 0.0F, 0.0F,
-    0.0F, 1.0F, 0.0F, 0.0F,
-    0.0F, 0.0F, 1.0F, 0.0F,
-    5.0F, 6.0F, 0.0F, 1.0F,
+    1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F, 0.0F, 5.0F,
+    6.0F, 0.0F, 1.0F,
   ])
   assert_true(m.is_2d())
 }

@@ -7,7 +7,7 @@
 /// Up to six "key types" of a resolved package: the non-interface classes and
 /// records with the most methods, listed alphabetically.
 pub fn readme_key_types(res : ResolvedPackage) -> Array[String] {
-  let scored : Array[(Int, String)] = []
+  let scored : Array[(Int32, String)] = []
   for cl in res.classes {
     if !cl.is_interface {
       scored.push((cl.methods.length() + cl.constructors.length(), cl.name))

@@ -75,13 +75,14 @@ fn build_html(dark : Bool, gst_ver : String, gst_ok : Bool) -> String {
 
 ///|
 fn probe_gst() -> (String, Bool) {
-  let ok_ref : Ref[Bool] = { val: false }
+  let ok_ref : Ref[Bool] = { val: false, }
   try {
     ignore(@Gst.init_check())
     let pipe = @Gst.parse_launch("fakesrc num-buffers=2 ! fakesink")
     let bus = pipe.bus().unwrap()
     if pipe.set_state(@Gst.State::Playing) != @Gst.StateChangeReturn::Failure {
-      match bus.timed_pop_filtered(2_000_000_000UL, types=@Gst.MessageType::eos()) {
+      match
+        bus.timed_pop_filtered(2_000_000_000UL, types=@Gst.MessageType::eos()) {
         Some(_) => ok_ref.val = true
         None => ()
       }
@@ -113,10 +114,9 @@ fn main {
   }
 
   let (gst_ver, gst_ok) = probe_gst()
-  let jsc_sum : Ref[Int] = { val: 0 }
-  let loaded : Ref[Bool] = { val: false }
-  let smoke_ok : Ref[Bool] = { val: false }
-
+  let jsc_sum : Ref[Int32] = { val: 0, }
+  let loaded : Ref[Bool] = { val: false, }
+  let smoke_ok : Ref[Bool] = { val: false, }
 
   @Adw.run_app_async("org.opraying.linux.web_studio", fn(a, scope) {
     @Adw.StyleManager::get_default().set_prefer_dark(initial_dark)
@@ -128,12 +128,15 @@ fn main {
     let toolbar_view = @Adw.ToolbarView::new()
     let header = @Adw.HeaderBar::new()
     let title = @Adw.WindowTitle::new(
-      "MoonBit Web & Media Studio",
-      "Wave 3B • WebKitGTK 6.0 • JavaScriptCore • GStreamer 1.24",
+      "MoonBit Web & Media Studio", "Wave 3B • WebKitGTK 6.0 • JavaScriptCore • GStreamer 1.24",
     )
     header.set_title_widget(title)
     let badge = @Gtk.Label::new(
-      if initial_dark { "WebKit 6 • Dark" } else { "WebKit 6 • Light" },
+      if initial_dark {
+        "WebKit 6 • Dark"
+      } else {
+        "WebKit 6 • Light"
+      },
     )
     badge.set_css_classes(["caption", "dim-label"])
     header.pack_end(badge)
@@ -234,7 +237,9 @@ fn main {
               )
             }
             None =>
-              println("web_studio screenshot error: snapshot produced no RenderNode")
+              println(
+                "web_studio screenshot error: snapshot produced no RenderNode",
+              )
           }
           web.terminate_web_process()
           win.close()
@@ -245,8 +250,12 @@ fn main {
 
   if smoke {
     if !smoke_ok.val {
-      abort("web_studio smoke failed (loaded=\{loaded.val}, jsc=\{jsc_sum.val}, gst=\{gst_ok})")
+      abort(
+        "web_studio smoke failed (loaded=\{loaded.val}, jsc=\{jsc_sum.val}, gst=\{gst_ok})",
+      )
     }
-    println("web_studio smoke ok (loaded=\{loaded.val}, jsc=\{jsc_sum.val}, gst_ok=\{gst_ok})")
+    println(
+      "web_studio smoke ok (loaded=\{loaded.val}, jsc=\{jsc_sum.val}, gst_ok=\{gst_ok})",
+    )
   }
 }

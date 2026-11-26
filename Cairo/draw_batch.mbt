@@ -9,32 +9,32 @@
 extern "C" fn c_cairo_surface_upload_rgba8(
   surface : @LinuxRuntime.BoxedHandle,
   pixels : Bytes,
-  width : Int,
-  height : Int,
-  src_stride : Int,
-  premultiplied : Int,
-) -> Int = "mbt_cairo_surface_upload_rgba8"
+  width : Int32,
+  height : Int32,
+  src_stride : Int32,
+  premultiplied : Int32,
+) -> Int32 = "mbt_cairo_surface_upload_rgba8"
 
 ///|
 #borrow(surface, pixels)
 extern "C" fn c_cairo_surface_upload_bgra8(
   surface : @LinuxRuntime.BoxedHandle,
   pixels : Bytes,
-  width : Int,
-  height : Int,
-  src_stride : Int,
-  premultiplied : Int,
-) -> Int = "mbt_cairo_surface_upload_bgra8"
+  width : Int32,
+  height : Int32,
+  src_stride : Int32,
+  premultiplied : Int32,
+) -> Int32 = "mbt_cairo_surface_upload_bgra8"
 
 ///|
 #borrow(pixels)
 extern "C" fn c_cairo_surface_from_pixels(
   pixels : Bytes,
-  width : Int,
-  height : Int,
-  src_stride : Int,
-  is_bgra : Int,
-  premultiplied : Int,
+  width : Int32,
+  height : Int32,
+  src_stride : Int32,
+  is_bgra : Int32,
+  premultiplied : Int32,
 ) -> @LinuxRuntime.BoxedHandle = "mbt_cairo_surface_from_pixels"
 
 ///|
@@ -42,7 +42,7 @@ extern "C" fn c_cairo_surface_from_pixels(
 extern "C" fn c_cairo_replay_draw_commands(
   cr : @LinuxRuntime.BoxedHandle,
   cmds : Bytes,
-) -> Int = "mbt_cairo_replay_draw_commands"
+) -> Int32 = "mbt_cairo_replay_draw_commands"
 
 ///|
 /// Upload straight or premultiplied `RGBA8` (`[R, G, B, A]`) pixel bytes
@@ -51,11 +51,11 @@ extern "C" fn c_cairo_replay_draw_commands(
 pub fn Surface::upload_rgba8(
   self : Surface,
   rgba : Bytes,
-  width : Int,
-  height : Int,
-  src_stride? : Int = 0,
-  premultiplied? : Bool = false,
-) -> Int {
+  width : Int32,
+  height : Int32,
+  src_stride~ : Int32 = 0,
+  premultiplied~ : Bool = false,
+) -> Int32 {
   let h = self.as_boxed()
   let n = c_cairo_surface_upload_rgba8(
     h,
@@ -81,11 +81,11 @@ pub fn Surface::upload_rgba8(
 pub fn Surface::upload_bgra8(
   self : Surface,
   bgra : Bytes,
-  width : Int,
-  height : Int,
-  src_stride? : Int = 0,
-  premultiplied? : Bool = true,
-) -> Int {
+  width : Int32,
+  height : Int32,
+  src_stride~ : Int32 = 0,
+  premultiplied~ : Bool = true,
+) -> Int32 {
   let h = self.as_boxed()
   let n = c_cairo_surface_upload_bgra8(
     h,
@@ -109,10 +109,10 @@ pub fn Surface::upload_bgra8(
 /// in 1 FFI call (converting straight RGBA8 -> premultiplied native ARGB32 in C).
 pub fn Surface::from_rgba8(
   rgba : Bytes,
-  width : Int,
-  height : Int,
-  src_stride? : Int = 0,
-  premultiplied? : Bool = false,
+  width : Int32,
+  height : Int32,
+  src_stride~ : Int32 = 0,
+  premultiplied~ : Bool = false,
 ) -> Surface {
   let h = c_cairo_surface_from_pixels(
     rgba,
@@ -135,10 +135,10 @@ pub fn Surface::from_rgba8(
 /// in 1 FFI call.
 pub fn Surface::from_bgra8(
   bgra : Bytes,
-  width : Int,
-  height : Int,
-  src_stride? : Int = 0,
-  premultiplied? : Bool = true,
+  width : Int32,
+  height : Int32,
+  src_stride~ : Int32 = 0,
+  premultiplied~ : Bool = true,
 ) -> Surface {
   let h = c_cairo_surface_from_pixels(
     bgra,
@@ -180,9 +180,9 @@ pub fn GradientStop::new(
   r : Double,
   g : Double,
   b : Double,
-  a? : Double = 1.0,
+  a~ : Double = 1.0,
 ) -> GradientStop {
-  { offset, r, g, b, a }
+  { offset, r, g, b, a, }
 }
 
 ///|
@@ -190,7 +190,7 @@ pub fn GradientStop::new(
 /// `Context::replay_draw_commands` / `Context::replay_batch`.
 pub struct DrawCommandList {
   priv buf : Array[Byte]
-  priv mut count : Int
+  priv mut count : Int32
 }
 
 ///|
@@ -257,7 +257,7 @@ const OP_SET_LINE_CAP_JOIN : Byte = b'\x1C'
 const TWO_PI : Double = 6.283185307179586
 
 ///|
-fn push_u32_le(buf : Array[Byte], v : UInt) -> Unit {
+fn push_u32_le(buf : Array[Byte], v : UInt32) -> Unit {
   buf.push((v & 0xFFU).to_byte())
   buf.push(((v >> 8) & 0xFFU).to_byte())
   buf.push(((v >> 16) & 0xFFU).to_byte())
@@ -265,7 +265,7 @@ fn push_u32_le(buf : Array[Byte], v : UInt) -> Unit {
 }
 
 ///|
-fn push_i32_le(buf : Array[Byte], v : Int) -> Unit {
+fn push_i32_le(buf : Array[Byte], v : Int32) -> Unit {
   push_u32_le(buf, v.reinterpret_as_uint())
 }
 
@@ -284,9 +284,9 @@ fn push_f64_le(buf : Array[Byte], v : Double) -> Unit {
 
 ///|
 /// Create an empty `DrawCommandList` with optional initial byte capacity.
-pub fn DrawCommandList::new(capacity? : Int = 256) -> DrawCommandList {
+pub fn DrawCommandList::new(capacity~ : Int32 = 256) -> DrawCommandList {
   let cap = if capacity > 0 { capacity } else { 0 }
-  { buf: Array(capacity=cap), count: 0 }
+  { buf: Array(capacity=cap), count: 0, }
 }
 
 ///|
@@ -298,13 +298,13 @@ pub fn DrawCommandList::clear(self : DrawCommandList) -> Unit {
 
 ///|
 /// Current encoded byte length.
-pub fn DrawCommandList::byte_length(self : DrawCommandList) -> Int {
+pub fn DrawCommandList::byte_length(self : DrawCommandList) -> Int32 {
   self.buf.length()
 }
 
 ///|
 /// Number of draw commands encoded into `self`.
-pub fn DrawCommandList::command_count(self : DrawCommandList) -> Int {
+pub fn DrawCommandList::command_count(self : DrawCommandList) -> Int32 {
   self.count
 }
 
@@ -421,7 +421,7 @@ pub fn DrawCommandList::fill_rect(
   r : Double,
   g : Double,
   b : Double,
-  a? : Double = 1.0,
+  a~ : Double = 1.0,
 ) -> Unit {
   self.buf.push(OP_FILL_RECT)
   push_f64_le(self.buf, x)
@@ -447,7 +447,7 @@ pub fn DrawCommandList::stroke_rect(
   r : Double,
   g : Double,
   b : Double,
-  a? : Double = 1.0,
+  a~ : Double = 1.0,
 ) -> Unit {
   self.buf.push(OP_STROKE_RECT)
   push_f64_le(self.buf, x)
@@ -474,7 +474,7 @@ pub fn DrawCommandList::fill_rounded_rect(
   r : Double,
   g : Double,
   b : Double,
-  a? : Double = 1.0,
+  a~ : Double = 1.0,
 ) -> Unit {
   self.buf.push(OP_FILL_ROUNDED_RECT)
   push_f64_le(self.buf, x)
@@ -502,7 +502,7 @@ pub fn DrawCommandList::stroke_rounded_rect(
   r : Double,
   g : Double,
   b : Double,
-  a? : Double = 1.0,
+  a~ : Double = 1.0,
 ) -> Unit {
   self.buf.push(OP_STROKE_ROUNDED_RECT)
   push_f64_le(self.buf, x)
@@ -530,7 +530,7 @@ pub fn DrawCommandList::line(
   r : Double,
   g : Double,
   b : Double,
-  a? : Double = 1.0,
+  a~ : Double = 1.0,
 ) -> Unit {
   self.buf.push(OP_LINE)
   push_f64_le(self.buf, x1)
@@ -557,7 +557,7 @@ pub fn DrawCommandList::fill_arc(
   r : Double,
   g : Double,
   b : Double,
-  a? : Double = 1.0,
+  a~ : Double = 1.0,
 ) -> Unit {
   self.buf.push(OP_FILL_ARC)
   push_f64_le(self.buf, cx)
@@ -585,7 +585,7 @@ pub fn DrawCommandList::stroke_arc(
   r : Double,
   g : Double,
   b : Double,
-  a? : Double = 1.0,
+  a~ : Double = 1.0,
 ) -> Unit {
   self.buf.push(OP_STROKE_ARC)
   push_f64_le(self.buf, cx)
@@ -611,7 +611,7 @@ pub fn DrawCommandList::fill_circle(
   r : Double,
   g : Double,
   b : Double,
-  a? : Double = 1.0,
+  a~ : Double = 1.0,
 ) -> Unit {
   self.fill_arc(cx, cy, radius, 0.0, TWO_PI, r, g, b, a~)
 }
@@ -627,7 +627,7 @@ pub fn DrawCommandList::stroke_circle(
   r : Double,
   g : Double,
   b : Double,
-  a? : Double = 1.0,
+  a~ : Double = 1.0,
 ) -> Unit {
   self.stroke_arc(cx, cy, radius, 0.0, TWO_PI, line_width, r, g, b, a~)
 }
@@ -665,7 +665,7 @@ pub fn DrawCommandList::fill_linear_gradient_rect(
   gx1 : Double,
   gy1 : Double,
   stops : ArrayView[GradientStop],
-  radius? : Double = 0.0,
+  radius~ : Double = 0.0,
 ) -> Unit {
   self.buf.push(OP_FILL_LINEAR_GRADIENT_RECT)
   push_f64_le(self.buf, x)
@@ -695,10 +695,10 @@ fn DrawCommandList::push_blit_pixels(
   dy : Double,
   dw : Double,
   dh : Double,
-  src_width : Int,
-  src_height : Int,
+  src_width : Int32,
+  src_height : Int32,
   pixels : Bytes,
-  src_stride : Int,
+  src_stride : Int32,
   alpha : Double,
   is_bgra : Bool,
   premultiplied : Bool,
@@ -736,25 +736,15 @@ pub fn DrawCommandList::blit_rgba8(
   dy : Double,
   dw : Double,
   dh : Double,
-  src_width : Int,
-  src_height : Int,
+  src_width : Int32,
+  src_height : Int32,
   rgba : Bytes,
-  src_stride? : Int = 0,
-  alpha? : Double = 1.0,
-  premultiplied? : Bool = false,
+  src_stride~ : Int32 = 0,
+  alpha~ : Double = 1.0,
+  premultiplied~ : Bool = false,
 ) -> Unit {
   self.push_blit_pixels(
-    dx,
-    dy,
-    dw,
-    dh,
-    src_width,
-    src_height,
-    rgba,
-    src_stride,
-    alpha,
-    false,
-    premultiplied,
+    dx, dy, dw, dh, src_width, src_height, rgba, src_stride, alpha, false, premultiplied,
   )
 }
 
@@ -766,25 +756,15 @@ pub fn DrawCommandList::blit_bgra8(
   dy : Double,
   dw : Double,
   dh : Double,
-  src_width : Int,
-  src_height : Int,
+  src_width : Int32,
+  src_height : Int32,
   bgra : Bytes,
-  src_stride? : Int = 0,
-  alpha? : Double = 1.0,
-  premultiplied? : Bool = true,
+  src_stride~ : Int32 = 0,
+  alpha~ : Double = 1.0,
+  premultiplied~ : Bool = true,
 ) -> Unit {
   self.push_blit_pixels(
-    dx,
-    dy,
-    dw,
-    dh,
-    src_width,
-    src_height,
-    bgra,
-    src_stride,
-    alpha,
-    true,
-    premultiplied,
+    dx, dy, dw, dh, src_width, src_height, bgra, src_stride, alpha, true, premultiplied,
   )
 }
 
@@ -792,7 +772,7 @@ pub fn DrawCommandList::blit_bgra8(
 /// Replay a flat binary `Bytes` draw command list encoded by `DrawCommandList`
 /// in **1 FFI call**. Returns the number of commands executed, or `-1` on an
 /// invalid or truncated buffer.
-pub fn Context::replay_draw_commands(self : Context, data : Bytes) -> Int {
+pub fn Context::replay_draw_commands(self : Context, data : Bytes) -> Int32 {
   let h = self.as_boxed()
   let executed = c_cairo_replay_draw_commands(h, data)
   @LinuxRuntime.keep_alive_boxed(h)
@@ -802,6 +782,6 @@ pub fn Context::replay_draw_commands(self : Context, data : Bytes) -> Int {
 
 ///|
 /// Replay a `DrawCommandList` onto `self` in 1 FFI call.
-pub fn Context::replay_batch(self : Context, batch : DrawCommandList) -> Int {
+pub fn Context::replay_batch(self : Context, batch : DrawCommandList) -> Int32 {
   self.replay_draw_commands(batch.to_bytes())
 }

@@ -31,16 +31,18 @@ pub fn UserContentManager::on_script_message(
   world_name? : String,
   name : String,
   f : (@JavaScriptCore.Value) -> Unit,
-  after? : Bool = false,
+  after~ : Bool = false,
 ) -> UInt64 {
   if !self.register_script_message_handler(name, world_name?) {
     return 0UL
   }
-  self.connect_script_message_received(
+  self
+  .connect_script_message_received(
     fn(_mgr, val) { f(val) },
     detail=name,
     after~,
-  ).raw()
+  )
+  .raw()
 }
 
 ///|
@@ -86,7 +88,7 @@ pub fn WebView::new_with_settings(
 pub fn WebView::load_html_with_base(
   self : WebView,
   content : String,
-  base_uri? : String = "about:blank",
+  base_uri~ : String = "about:blank",
 ) -> Unit {
   self.load_html(content, base_uri~)
 }
@@ -135,7 +137,7 @@ pub async fn WebView::eval_js_int_async(
   world_name? : String,
   source_uri? : String,
   cancellable? : &@Gio.IsCancellable,
-) -> Int raise @LinuxRuntime.GError {
+) -> Int32 raise @LinuxRuntime.GError {
   let val = self.evaluate_js_async(
     script,
     world_name?,
@@ -148,10 +150,10 @@ pub async fn WebView::eval_js_int_async(
 ///|
 /// Construct a `WebKit.Settings` with common embedded app defaults.
 pub fn Settings::new_app_defaults(
-  javascript? : Bool = true,
-  developer_extras? : Bool = false,
-  smooth_scrolling? : Bool = true,
-  hardware_acceleration? : HardwareAccelerationPolicy = HardwareAccelerationPolicy::Always,
+  javascript~ : Bool = true,
+  developer_extras~ : Bool = false,
+  smooth_scrolling~ : Bool = true,
+  hardware_acceleration~ : HardwareAccelerationPolicy = HardwareAccelerationPolicy::Always,
 ) -> Settings {
   let settings = Settings::new()
   settings.set_enable_javascript(javascript)
@@ -167,8 +169,8 @@ pub fn Settings::new_app_defaults(
 pub fn UserContentManager::add_user_script(
   self : UserContentManager,
   source : String,
-  injected_frames? : UserContentInjectedFrames = UserContentInjectedFrames::TopFrame,
-  injection_time? : UserScriptInjectionTime = UserScriptInjectionTime::End,
+  injected_frames~ : UserContentInjectedFrames = UserContentInjectedFrames::TopFrame,
+  injection_time~ : UserScriptInjectionTime = UserScriptInjectionTime::End,
   world_name? : String,
   allow_list? : ArrayView[String],
   block_list? : ArrayView[String],
@@ -202,8 +204,8 @@ pub fn UserContentManager::add_user_script(
 pub fn UserContentManager::add_user_style_sheet(
   self : UserContentManager,
   source : String,
-  injected_frames? : UserContentInjectedFrames = UserContentInjectedFrames::AllFrames,
-  level? : UserStyleLevel = UserStyleLevel::User,
+  injected_frames~ : UserContentInjectedFrames = UserContentInjectedFrames::AllFrames,
+  level~ : UserStyleLevel = UserStyleLevel::User,
   world_name? : String,
   allow_list? : ArrayView[String],
   block_list? : ArrayView[String],
@@ -236,8 +238,8 @@ pub fn UserContentManager::add_user_style_sheet(
 pub fn CookieManager::configure_storage(
   self : CookieManager,
   filename : String,
-  storage? : CookiePersistentStorage = CookiePersistentStorage::Sqlite,
-  accept_policy? : CookieAcceptPolicy = CookieAcceptPolicy::NoThirdParty,
+  storage~ : CookiePersistentStorage = CookiePersistentStorage::Sqlite,
+  accept_policy~ : CookieAcceptPolicy = CookieAcceptPolicy::NoThirdParty,
 ) -> Unit {
   self.set_persistent_storage(filename, storage)
   self.set_accept_policy(accept_policy)
@@ -248,7 +250,7 @@ pub fn CookieManager::configure_storage(
 pub fn WebView::on_load_finished(
   self : WebView,
   f : (WebView) -> Unit,
-  after? : Bool = false,
+  after~ : Bool = false,
 ) -> @LinuxRuntime.SignalHandlerId {
   self.connect_load_changed(
     fn(wv, ev) { if ev == LoadEvent::Finished { f(wv) } },
@@ -261,7 +263,7 @@ pub fn WebView::on_load_finished(
 pub fn WebView::on_title_changed(
   self : WebView,
   f : (WebView, String) -> Unit,
-  after? : Bool = false,
+  after~ : Bool = false,
 ) -> @LinuxRuntime.SignalHandlerId {
   self.connect_notify(
     fn(wv, _pspec) { f(wv, wv.title()) },

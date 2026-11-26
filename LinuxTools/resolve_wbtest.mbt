@@ -51,7 +51,10 @@ test "resolve: GObject class inheritance, boxed records, max_version filter" {
     aliases: Map([]),
     classes: Map([
       ("GObject", Map([("Object", gobj_ns.classes[0])])),
-      ("Gtk", Map([("Widget", gtk_ns.classes[0]), ("Button", gtk_ns.classes[1])])),
+      (
+        "Gtk",
+        Map([("Widget", gtk_ns.classes[0]), ("Button", gtk_ns.classes[1])]),
+      ),
     ]),
     interfaces: Map([]),
     records: Map([("GLib", Map([("Bytes", glib_ns.records[0])]))]),
@@ -141,7 +144,13 @@ test "resolve: transfer-full params allow GObject and copyable Boxed, reject oth
     ]),
     interfaces: Map([]),
     records: Map([
-      ("GLib", Map([("Bytes", glib_ns.records[0]), ("OpaqueNoCopy", glib_ns.records[1])])),
+      (
+        "GLib",
+        Map([
+          ("Bytes", glib_ns.records[0]),
+          ("OpaqueNoCopy", glib_ns.records[1]),
+        ]),
+      ),
     ]),
     enums: Map([]),
     callbacks: Map([]),
@@ -310,6 +319,16 @@ test "resolve: async open_async naming, nullable finish out param, and 6-param c
     Some(cb) => assert_eq(cb.params.length(), 6)
     None => abort("expected 6-param callback to resolve")
   }
+}
+
+///|
+test "parse_int64_str uses strconv" {
+  assert_eq(parse_int64_str("  -12 "), Some(-12L))
+  assert_eq(parse_int64_str("0xff"), Some(255L))
+  assert_eq(parse_int64_str("0X10"), Some(16L))
+  assert_eq(parse_int64_str(""), None)
+  assert_eq(parse_int64_str("12x"), None)
+  assert_eq(parse_int64_str("999999999999999999999"), None)
 }
 
 ///|

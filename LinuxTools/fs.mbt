@@ -1,6 +1,6 @@
 ///|
 #borrow(path)
-extern "C" fn gtools_file_exists_ffi(path : String) -> Int = "gtools_file_exists"
+extern "C" fn gtools_file_exists_ffi(path : String) -> Int32 = "gtools_file_exists"
 
 ///|
 #borrow(path)
@@ -10,9 +10,9 @@ extern "C" fn gtools_read_bytes_ffi(path : String) -> Bytes = "gtools_read_bytes
 #borrow(b)
 extern "C" fn gtools_slice_to_string_ffi(
   b : Bytes,
-  start : Int,
-  end : Int,
-  unescape : Int,
+  start : Int32,
+  end : Int32,
+  unescape : Int32,
 ) -> String = "gtools_slice_to_string"
 
 ///|
@@ -21,19 +21,25 @@ extern "C" fn gtools_read_utf8_file_ffi(path : String) -> String = "gtools_read_
 
 ///|
 #borrow(path, contents)
-extern "C" fn gtools_write_utf8_file_ffi(path : String, contents : String) -> Int = "gtools_write_utf8_file"
+extern "C" fn gtools_write_utf8_file_ffi(
+  path : String,
+  contents : String,
+) -> Int32 = "gtools_write_utf8_file"
 
 ///|
 #borrow(path)
-extern "C" fn gtools_mkdir_p_ffi(path : String) -> Int = "gtools_mkdir_p"
+extern "C" fn gtools_mkdir_p_ffi(path : String) -> Int32 = "gtools_mkdir_p"
 
 ///|
 #borrow(link_path, target_rel)
-extern "C" fn gtools_symlink_ffi(link_path : String, target_rel : String) -> Int = "gtools_symlink"
+extern "C" fn gtools_symlink_ffi(
+  link_path : String,
+  target_rel : String,
+) -> Int32 = "gtools_symlink"
 
 ///|
 #borrow(path)
-extern "C" fn gtools_unlink_ffi(path : String) -> Int = "gtools_unlink"
+extern "C" fn gtools_unlink_ffi(path : String) -> Int32 = "gtools_unlink"
 
 ///|
 #borrow(path)
@@ -58,7 +64,12 @@ pub fn read_bytes(path : String) -> Bytes {
 
 ///|
 /// Decode `b[start:end]` as UTF-8, optionally decoding XML entities.
-pub fn bytes_slice(b : Bytes, start : Int, end : Int, unescape : Bool) -> String {
+pub fn bytes_slice(
+  b : Bytes,
+  start : Int32,
+  end : Int32,
+  unescape : Bool,
+) -> String {
   gtools_slice_to_string_ffi(b, start, end, if unescape { 1 } else { 0 })
 }
 
@@ -72,7 +83,10 @@ pub fn read_utf8_file(path : String) -> Result[String, String] {
 }
 
 ///|
-pub fn write_utf8_file(path : String, contents : String) -> Result[Unit, String] {
+pub fn write_utf8_file(
+  path : String,
+  contents : String,
+) -> Result[Unit, String] {
   let rc = gtools_write_utf8_file_ffi(path, contents)
   if rc == 0 {
     Ok(())

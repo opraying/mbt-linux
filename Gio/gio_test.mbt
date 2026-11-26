@@ -20,7 +20,7 @@ test "gio: File paths, Menu, ListStore, SimpleAction, Application" {
 
     // ListStore implements ListModel (trait method promotion + GObject upcast).
     let store = @Gio.ListStore::new(@GObject.Object::static_gtype())
-    let changed : Ref[Int] = { val: 0 }
+    let changed : Ref[Int32] = { val: 0, }
     let sig_id = store.connect_items_changed(fn(_m, _pos, _rm, added) {
       changed.val += added.reinterpret_as_int()
     })
@@ -54,7 +54,7 @@ test "gio: File paths, Menu, ListStore, SimpleAction, Application" {
     @LinuxRuntime.disconnect(store, sig_id)
 
     // SimpleAction activate signal
-    let activated : Ref[Int] = { val: 0 }
+    let activated : Ref[Int32] = { val: 0, }
     let sid2 = item1.connect_activate(fn(_a, _v) { activated.val += 1 })
     item1.activate(None)
     assert_eq(activated.val, 1)
@@ -66,7 +66,9 @@ test "gio: File paths, Menu, ListStore, SimpleAction, Application" {
     let combined = @Gio.ApplicationFlags::handles_open() |
       @Gio.ApplicationFlags::handles_command_line()
     assert_true(combined.contains(@Gio.ApplicationFlags::handles_open()))
-    assert_true(combined.contains(@Gio.ApplicationFlags::handles_command_line()))
+    assert_true(
+      combined.contains(@Gio.ApplicationFlags::handles_command_line()),
+    )
     let app = @Gio.Application::new("org.opraying.linux.test")
     assert_eq(app.application_id(), Some("org.opraying.linux.test"))
   }
@@ -97,7 +99,11 @@ test "gio: ListStoreOf[T], lazy Iter, InputStream::read_into (zero-copy FixedArr
     // 2. InputStream::read_into zero-copy FixedArray[Byte]
     let tmp = "/tmp/mbt-linux-gio-read-into.bin"
     let f = @Gio.File::new_for_path(tmp)
-    let out = f.replace(None, false, flags=@Gio.FileCreateFlags::replace_destination())
+    let out = f.replace(
+      None,
+      false,
+      flags=@Gio.FileCreateFlags::replace_destination(),
+    )
     let payload : Bytes = b"HelloZeroCopy!"
     let written = out.as_gio_output_stream().write(payload)
     assert_eq(written, payload.length().to_int64())
@@ -145,7 +151,11 @@ test "gio: custom SubclassBuilder implementing GListModel + lazy iter + items-ch
           Some(xs) => {
             let i = pos.reinterpret_as_int()
             if i >= 0 && i < xs.length() {
-              Some(@LinuxRuntime.IsGObject::as_gobject(@Gio.SimpleAction::new(xs[i])))
+              Some(
+                @LinuxRuntime.IsGObject::as_gobject(
+                  @Gio.SimpleAction::new(xs[i]),
+                ),
+              )
             } else {
               None
             }
@@ -165,15 +175,19 @@ test "gio: custom SubclassBuilder implementing GListModel + lazy iter + items-ch
     let model : @Gio.ListModel = @LinuxRuntime.cast(raw).unwrap()
     assert_eq(model.length(), 3)
 
-    let changed : Ref[(UInt, UInt, UInt)] = { val: (0U, 0U, 0U) }
+    let changed : Ref[(UInt32, UInt32, UInt32)] = { val: (0U, 0U, 0U), }
     let sid = model.connect_items_changed(fn(_m, pos, rm, add) {
       changed.val = (pos, rm, add)
     })
 
-    let names = model.iter().take(2).map(fn(o) {
-      let a : @Gio.SimpleAction = @LinuxRuntime.cast(o).unwrap()
-      a.name()
-    }).collect()
+    let names = model
+      .iter()
+      .take(2)
+      .map(fn(o) {
+        let a : @Gio.SimpleAction = @LinuxRuntime.cast(o).unwrap()
+        a.name()
+      })
+      .collect()
     assert_eq(names, ["act-0", "act-1"])
 
     backing.get(raw.addr()).unwrap().push("act-3")
@@ -192,7 +206,7 @@ test "gio: custom SubclassBuilder implementing GListModel + lazy iter + items-ch
 test "gio async: with_timeout_ms auto-cancels InputStream::read_bytes_async via implicit GCancellable" {
   let before_obj = @LinuxRuntime.live_gobjects()
   let before_cls = @LinuxRuntime.live_closures()
-  let timed_out : Ref[Bool] = { val: false }
+  let timed_out : Ref[Bool] = { val: false, }
 
   @LinuxRuntime.run_async_with_glib(async fn() {
     let listener = @Gio.SocketListener::new()
@@ -330,15 +344,23 @@ test "gio: P2-4 Settings::{subscribe_changed, get_bool, set_bool, get_view, set_
             settings.bind_prop("show-hidden", target, "show-hidden")
             assert_true(settings.set_bool("show-hidden", true))
             assert_true(settings.get_bool("show-hidden"))
-            assert_eq(@LinuxRuntime.get_property_bool(target, "show-hidden"), true)
-            assert_true(settings.get_view("show-hidden") is @GLib.VariantView::Bool(true))
+            assert_eq(
+              @LinuxRuntime.get_property_bool(target, "show-hidden"),
+              true,
+            )
+            assert_true(
+              settings.get_view("show-hidden") is @GLib.VariantView::Bool(true),
+            )
             assert_true(
               settings.get_user_view("show-hidden")
               is Some(@GLib.VariantView::Bool(true)),
             )
             assert_true(settings.set_variant("show-hidden", false))
             assert_false(settings.get_bool("show-hidden"))
-            assert_eq(@LinuxRuntime.get_property_bool(target, "show-hidden"), false)
+            assert_eq(
+              @LinuxRuntime.get_property_bool(target, "show-hidden"),
+              false,
+            )
             assert_true(hits.length() >= 2)
             @Gio.Settings::unbind(target, "show-hidden")
             sub.cancel()
@@ -364,14 +386,20 @@ test "gio: P4-2 StatusNotifierItem XML, TrayPixmap RGBA8->ARGB32_BE, dbusmenu la
   fn scope() -> Unit raise {
     // 1. Both D-Bus introspection XMLs parse cleanly via GDBusNodeInfo
     let sni_node = @Gio.DBusNodeInfo::new_for_xml(@Gio.sni_introspection_xml)
-    let sni_iface = sni_node.lookup_interface("org.kde.StatusNotifierItem").unwrap()
+    let sni_iface = sni_node
+      .lookup_interface("org.kde.StatusNotifierItem")
+      .unwrap()
     assert_true(sni_iface.lookup_method("Activate") is Some(_))
     assert_true(sni_iface.lookup_method("ContextMenu") is Some(_))
     assert_true(sni_iface.lookup_property("IconName") is Some(_))
     assert_true(sni_iface.lookup_property("Menu") is Some(_))
 
-    let menu_node = @Gio.DBusNodeInfo::new_for_xml(@Gio.dbusmenu_introspection_xml)
-    let menu_iface = menu_node.lookup_interface("com.canonical.dbusmenu").unwrap()
+    let menu_node = @Gio.DBusNodeInfo::new_for_xml(
+      @Gio.dbusmenu_introspection_xml,
+    )
+    let menu_iface = menu_node
+      .lookup_interface("com.canonical.dbusmenu")
+      .unwrap()
     assert_true(menu_iface.lookup_method("GetLayout") is Some(_))
     assert_true(menu_iface.lookup_method("Event") is Some(_))
     assert_true(menu_iface.lookup_property("Version") is Some(_))
@@ -394,11 +422,9 @@ test "gio: P4-2 StatusNotifierItem XML, TrayPixmap RGBA8->ARGB32_BE, dbusmenu la
       @Gio.TrayMenuItem::new(1, "Show Window"),
       @Gio.TrayMenuItem::checkbox(2, "Mute", true),
       @Gio.TrayMenuItem::separator(3),
-      @Gio.TrayMenuItem::new(
-        4,
-        "More",
-        children=[@Gio.TrayMenuItem::new(5, "About")],
-      ),
+      @Gio.TrayMenuItem::new(4, "More", children=[
+        @Gio.TrayMenuItem::new(5, "About"),
+      ]),
     ]
     let layout = @Gio.build_dbusmenu_layout_variant(items)
     assert_eq(layout.type_string(), "(ia{sv}av)")
@@ -419,16 +445,16 @@ test "gio: P4-2 StatusNotifierItem live session D-Bus export & dbusmenu round-tr
   let before_box = @LinuxRuntime.live_boxed()
   let before_cls = @LinuxRuntime.live_closures()
 
-  let activated_xy : Ref[(Int, Int)?] = { val: None }
-  let scrolled : Ref[(Int, String)?] = { val: None }
-  let clicked_id : Ref[Int] = { val: -1 }
-  let got_title : Ref[String] = { val: "" }
-  let got_menu_rev : Ref[UInt] = { val: 0U }
-  let got_menu_children : Ref[Int] = { val: 0 }
-  let watcher_ok : Ref[Bool] = { val: true }
+  let activated_xy : Ref[(Int32, Int32)?] = { val: None, }
+  let scrolled : Ref[(Int32, String)?] = { val: None, }
+  let clicked_id : Ref[Int32] = { val: -1, }
+  let got_title : Ref[String] = { val: "", }
+  let got_menu_rev : Ref[UInt32] = { val: 0U, }
+  let got_menu_children : Ref[Int32] = { val: 0, }
+  let watcher_ok : Ref[Bool] = { val: true, }
 
-  let exported_before : Ref[Bool] = { val: false }
-  let exported_after : Ref[Bool] = { val: true }
+  let exported_before : Ref[Bool] = { val: false, }
+  let exported_after : Ref[Bool] = { val: true, }
 
   @LinuxRuntime.try_run_async(async fn() raise @LinuxRuntime.GError {
     let conn = @Gio.bus_get_async(@Gio.BusType::Session)
@@ -462,10 +488,7 @@ test "gio: P4-2 StatusNotifierItem live session D-Bus export & dbusmenu round-tr
       tray.object_path(),
       "org.freedesktop.DBus.Properties",
       "Get",
-      parameters=@GLib.Variant::tuple_of([
-        "org.kde.StatusNotifierItem",
-        "Title",
-      ]),
+      parameters=@GLib.Variant::tuple_of(["org.kde.StatusNotifierItem", "Title"]),
       reply_type=@GLib.VariantType::new("(v)"),
     )
     got_title.val = prop_reply
@@ -513,7 +536,10 @@ test "gio: P4-2 StatusNotifierItem live session D-Bus export & dbusmenu round-tr
       ]),
       reply_type=@GLib.VariantType::new("(u(ia{sv}av))"),
     )
-    got_menu_rev.val = layout_reply.get_child_value(0UL).as_uint32().unwrap_or(0U)
+    got_menu_rev.val = layout_reply
+      .get_child_value(0UL)
+      .as_uint32()
+      .unwrap_or(0U)
     got_menu_children.val = layout_reply
       .get_child_value(1UL)
       .get_child_value(2UL)

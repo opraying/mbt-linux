@@ -62,8 +62,8 @@ pub fn TrayCategory::to_dbus_string(self : TrayCategory) -> String {
 /// `org.kde.StatusNotifierItem` (`IconPixmap : a(iiay)`).
 #derive(Eq, Debug)
 pub(all) struct TrayPixmap {
-  width : Int
-  height : Int
+  width : Int32
+  height : Int32
   argb32_be : Bytes
 }
 
@@ -77,16 +77,16 @@ pub extend TrayPixmap with @debug.Debug::{to_repr}
 /// Convert straight `RGBA8` (`[R, G, B, A]`, `width * height * 4` bytes) into a
 /// `TrayPixmap` in network byte order (`[A, R, G, B]`).
 pub fn TrayPixmap::from_rgba8(
-  width : Int,
-  height : Int,
+  width : Int32,
+  height : Int32,
   rgba : Bytes,
 ) -> TrayPixmap {
   if width <= 0 || height <= 0 {
-    return { width: 0, height: 0, argb32_be: Bytes::make(0, b'\x00') }
+    return { width: 0, height: 0, argb32_be: Bytes::make(0, b'\x00'), }
   }
   let expected = width * height * 4
   if rgba.length() < expected {
-    return { width: 0, height: 0, argb32_be: Bytes::make(0, b'\x00') }
+    return { width: 0, height: 0, argb32_be: Bytes::make(0, b'\x00'), }
   }
   let out = FixedArray::make(expected, b'\x00')
   let mut i = 0
@@ -97,19 +97,19 @@ pub fn TrayPixmap::from_rgba8(
     out[i + 3] = rgba[i + 2] // B
     i += 4
   }
-  { width, height, argb32_be: Bytes::from_array(out) }
+  { width, height, argb32_be: Bytes::from_array(out), }
 }
 
 ///|
 /// Menu entry for `com.canonical.dbusmenu`.
 pub(all) struct TrayMenuItem {
-  id : Int
+  id : Int32
   label : String
   enabled : Bool
   visible : Bool
   is_separator : Bool
   toggle_type : String
-  toggle_state : Int
+  toggle_state : Int32
   icon_name : String
   children : Array[TrayMenuItem]
 }
@@ -117,12 +117,12 @@ pub(all) struct TrayMenuItem {
 ///|
 /// Construct a standard clickable `TrayMenuItem`.
 pub fn TrayMenuItem::new(
-  id : Int,
+  id : Int32,
   label : String,
-  enabled? : Bool = true,
-  visible? : Bool = true,
-  icon_name? : String = "",
-  children? : Array[TrayMenuItem] = [],
+  enabled~ : Bool = true,
+  visible~ : Bool = true,
+  icon_name~ : String = "",
+  children~ : Array[TrayMenuItem] = [],
 ) -> TrayMenuItem {
   {
     id,
@@ -140,11 +140,11 @@ pub fn TrayMenuItem::new(
 ///|
 /// Construct a checkmark toggle `TrayMenuItem`.
 pub fn TrayMenuItem::checkbox(
-  id : Int,
+  id : Int32,
   label : String,
   checked : Bool,
-  enabled? : Bool = true,
-  visible? : Bool = true,
+  enabled~ : Bool = true,
+  visible~ : Bool = true,
 ) -> TrayMenuItem {
   {
     id,
@@ -165,7 +165,7 @@ pub fn TrayMenuItem::checkbox(
 
 ///|
 /// Construct a menu separator `TrayMenuItem`.
-pub fn TrayMenuItem::separator(id : Int) -> TrayMenuItem {
+pub fn TrayMenuItem::separator(id : Int32) -> TrayMenuItem {
   {
     id,
     label: "",
@@ -291,7 +291,9 @@ pub fn build_sni_pixmap_variant(pixmap : TrayPixmap?) -> @GLib.Variant {
   let b = @GLib.VariantBuilder::new(@GLib.VariantType::new("a(iiay)"))
   match pixmap {
     Some(p) =>
-      if p.width > 0 && p.height > 0 && p.argb32_be.length() >= p.width * p.height * 4 {
+      if p.width > 0 &&
+        p.height > 0 &&
+        p.argb32_be.length() >= p.width * p.height * 4 {
         b.add_value(
           @GLib.Variant::from_tuple([
             @GLib.Variant::new_int32(p.width),
@@ -333,7 +335,10 @@ fn build_dbusmenu_item_props(item : TrayMenuItem) -> @GLib.Variant {
 }
 
 ///|
-fn find_menu_item(items : Array[TrayMenuItem], target_id : Int) -> TrayMenuItem? {
+fn find_menu_item(
+  items : Array[TrayMenuItem],
+  target_id : Int32,
+) -> TrayMenuItem? {
   for item in items {
     if item.id == target_id {
       return Some(item)
@@ -350,10 +355,10 @@ fn find_menu_item(items : Array[TrayMenuItem], target_id : Int) -> TrayMenuItem?
 
 ///|
 fn build_dbusmenu_node_variant(
-  id : Int,
+  id : Int32,
   props : @GLib.Variant,
   children : Array[TrayMenuItem],
-  depth : Int,
+  depth : Int32,
 ) -> @GLib.Variant {
   let cb = @GLib.VariantBuilder::new(@GLib.VariantType::new("av"))
   if depth != 0 {
@@ -376,8 +381,8 @@ fn build_dbusmenu_node_variant(
 /// `parent_id` (`0` = root menu).
 pub fn build_dbusmenu_layout_variant(
   items : Array[TrayMenuItem],
-  parent_id? : Int = 0,
-  recursion_depth? : Int = -1,
+  parent_id~ : Int32 = 0,
+  recursion_depth~ : Int32 = -1,
 ) -> @GLib.Variant {
   if parent_id == 0 {
     let root_props = @GLib.Variant::from_dict([
@@ -416,7 +421,7 @@ priv struct SniState {
   item_is_menu : Bool
   menu_path : String
   mut menu_items : Array[TrayMenuItem]
-  mut revision : UInt
+  mut revision : UInt32
 }
 
 ///|
@@ -427,8 +432,8 @@ pub struct StatusNotifierItem {
   priv object_path : String
   priv menu_path : String
   priv state : SniState
-  priv mut sni_reg_id : UInt
-  priv mut menu_reg_id : UInt
+  priv mut sni_reg_id : UInt32
+  priv mut menu_reg_id : UInt32
 }
 
 ///|
@@ -437,22 +442,22 @@ pub struct StatusNotifierItem {
 pub fn StatusNotifierItem::export_on(
   conn : DBusConnection,
   id~ : String,
-  title? : String = "",
-  icon_name? : String = "",
+  title~ : String = "",
+  icon_name~ : String = "",
   icon_pixmap? : TrayPixmap,
-  category? : TrayCategory = TrayCategory::ApplicationStatus,
-  status? : TrayStatus = TrayStatus::Active,
-  tooltip_title? : String = "",
-  tooltip_body? : String = "",
-  item_is_menu? : Bool = false,
-  object_path? : String = "/StatusNotifierItem",
-  menu_path? : String = "/MenuBar",
-  menu_items? : Array[TrayMenuItem] = [],
-  on_activate? : (Int, Int) -> Unit,
-  on_secondary_activate? : (Int, Int) -> Unit,
-  on_context_menu? : (Int, Int) -> Unit,
-  on_scroll? : (Int, String) -> Unit,
-  on_menu_click? : (Int) -> Unit,
+  category~ : TrayCategory = TrayCategory::ApplicationStatus,
+  status~ : TrayStatus = TrayStatus::Active,
+  tooltip_title~ : String = "",
+  tooltip_body~ : String = "",
+  item_is_menu~ : Bool = false,
+  object_path~ : String = "/StatusNotifierItem",
+  menu_path~ : String = "/MenuBar",
+  menu_items~ : Array[TrayMenuItem] = [],
+  on_activate? : (Int32, Int32) -> Unit,
+  on_secondary_activate? : (Int32, Int32) -> Unit,
+  on_context_menu? : (Int32, Int32) -> Unit,
+  on_scroll? : (Int32, String) -> Unit,
+  on_menu_click? : (Int32) -> Unit,
 ) -> StatusNotifierItem raise @LinuxRuntime.GError {
   let state : SniState = {
     id,
@@ -555,10 +560,12 @@ pub fn StatusNotifierItem::export_on(
     },
     on_get_property=fn(_c, _sender, _path, _iface, prop_name) {
       match prop_name {
-        "Category" => Some(@GLib.Variant::new_string(state.category.to_dbus_string()))
+        "Category" =>
+          Some(@GLib.Variant::new_string(state.category.to_dbus_string()))
         "Id" => Some(@GLib.Variant::new_string(state.id))
         "Title" => Some(@GLib.Variant::new_string(state.title))
-        "Status" => Some(@GLib.Variant::new_string(state.status.to_dbus_string()))
+        "Status" =>
+          Some(@GLib.Variant::new_string(state.status.to_dbus_string()))
         "WindowId" => Some(@GLib.Variant::new_uint32(0U))
         "IconName" => Some(@GLib.Variant::new_string(state.icon_name))
         "IconPixmap" => Some(build_sni_pixmap_variant(state.icon_pixmap))
@@ -623,7 +630,10 @@ pub fn StatusNotifierItem::export_on(
               let ids_v = params.get_child_value(0UL)
               let n = ids_v.n_children().to_int()
               for i in 0..<n {
-                let mid = ids_v.get_child_value(i.to_uint64()).as_int32().unwrap_or(0)
+                let mid = ids_v
+                  .get_child_value(i.to_uint64())
+                  .as_int32()
+                  .unwrap_or(0)
                 if mid == 0 {
                   let rp = @GLib.Variant::from_dict([
                     ("children-display", @GLib.Variant::new_string("submenu")),
@@ -658,7 +668,8 @@ pub fn StatusNotifierItem::export_on(
             } else {
               ""
             }
-            let val : @GLib.Variant = match find_menu_item(state.menu_items, mid) {
+            let val : @GLib.Variant = match
+              find_menu_item(state.menu_items, mid) {
               Some(item) =>
                 match prop {
                   "label" => @GLib.Variant::new_string(item.label)
@@ -720,12 +731,16 @@ pub fn StatusNotifierItem::export_on(
                 }
               }
             }
-            let empty_ai = @GLib.VariantBuilder::new(@GLib.VariantType::new("ai")).end()
+            let empty_ai = @GLib.VariantBuilder::new(
+              @GLib.VariantType::new("ai"),
+            ).end()
             inv.return_value(Some(@GLib.Variant::from_tuple([empty_ai])))
           }
           "AboutToShow" =>
             inv.return_value(
-              Some(@GLib.Variant::from_tuple([@GLib.Variant::new_boolean(false)])),
+              Some(
+                @GLib.Variant::from_tuple([@GLib.Variant::new_boolean(false)]),
+              ),
             )
           "AboutToShowGroup" => {
             let empty1 = @GLib.VariantBuilder::new(@GLib.VariantType::new("ai")).end()
@@ -751,7 +766,7 @@ pub fn StatusNotifierItem::export_on(
     )
   }
 
-  { conn, object_path, menu_path, state, sni_reg_id, menu_reg_id }
+  { conn, object_path, menu_path, state, sni_reg_id, menu_reg_id, }
 }
 
 ///|
@@ -880,7 +895,7 @@ pub fn StatusNotifierItem::set_status(
 pub fn StatusNotifierItem::set_tooltip(
   self : StatusNotifierItem,
   title : String,
-  body? : String = "",
+  body~ : String = "",
 ) -> Unit {
   self.state.tooltip_title = title
   self.state.tooltip_body = body
@@ -927,7 +942,7 @@ pub fn StatusNotifierItem::set_menu_items(
 
 ///|
 /// Current `com.canonical.dbusmenu` layout revision.
-pub fn StatusNotifierItem::revision(self : StatusNotifierItem) -> UInt {
+pub fn StatusNotifierItem::revision(self : StatusNotifierItem) -> UInt32 {
   self.state.revision
 }
 

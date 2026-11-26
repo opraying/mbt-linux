@@ -59,8 +59,8 @@ test "adw: version, StyleManager, ToolbarView, Clamp, PreferencesGroup, ActionRo
 test "adw: Application::run_async + ApplicationWindow + SwitchRow signal, 0 leaks" {
   let before_obj = @LinuxRuntime.live_gobjects()
   let before_cls = @LinuxRuntime.live_closures()
-  let toggled : Ref[Int] = { val: 0 }
-  let seen_dark : Ref[Bool] = { val: false }
+  let toggled : Ref[Int32] = { val: 0, }
+  let seen_dark : Ref[Bool] = { val: false, }
   fn run_case() -> Unit {
     let app = @Adw.Application::new("org.opraying.linux.adwtest")
 

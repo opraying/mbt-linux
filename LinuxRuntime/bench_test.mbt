@@ -15,13 +15,16 @@ extern "C" fn bench_now_ns() -> Int64 = "g_get_monotonic_time"
 extern "C" fn bench_action_new(name : Bytes, pt : UInt64) -> UInt64 = "g_simple_action_new"
 
 ///|
-extern "C" fn bench_action_activate_raw(action : UInt64, param : UInt64) -> Unit = "g_action_activate"
+extern "C" fn bench_action_activate_raw(
+  action : UInt64,
+  param : UInt64,
+) -> Unit = "g_action_activate"
 
 ///|
 extern "C" fn bench_wrap_full(raw : UInt64) -> @LinuxRuntime.NullableHandle = "linux_wrap_gobject_full"
 
 ///|
-fn bench_iters(large : Int) -> Int {
+fn bench_iters(large : Int32) -> Int32 {
   if bench_getenv(b"LINUX_BENCH\x00") != 0UL {
     large
   } else {
@@ -30,10 +33,12 @@ fn bench_iters(large : Int) -> Int {
 }
 
 ///|
-fn report_bench(label : String, iters : Int, elapsed_us : Int64) -> Unit {
+fn report_bench(label : String, iters : Int32, elapsed_us : Int64) -> Unit {
   if bench_getenv(b"LINUX_BENCH\x00") != 0UL {
     let ns_op = elapsed_us.to_double() * 1000.0 / iters.to_double()
-    println("  bench \{label}: \{iters} iters in \{elapsed_us} us (\{ns_op} ns/op)")
+    println(
+      "  bench \{label}: \{iters} iters in \{elapsed_us} us (\{ns_op} ns/op)",
+    )
   }
 }
 
@@ -43,7 +48,9 @@ test "bench: utf8 round-trip, GObject lifecycle, property, signal emit, GError c
   let t0 = bench_now_ns()
   let mut acc = 0
   for i in 0..<n_str {
-    let s = @LinuxRuntime.string_from_utf8(@LinuxRuntime.utf8_bytes("org.opraying.linux.Widget"))
+    let s = @LinuxRuntime.string_from_utf8(
+      @LinuxRuntime.utf8_bytes("org.opraying.linux.Widget"),
+    )
     acc += s.length() + (i & 1)
   }
   let t1 = bench_now_ns()
@@ -54,7 +61,9 @@ test "bench: utf8 round-trip, GObject lifecycle, property, signal emit, GError c
   let u0 = bench_now_ns()
   let mut uacc = 0
   for i in 0..<n_uni {
-    let s = @LinuxRuntime.string_from_utf8(@LinuxRuntime.utf8_bytes("MoonBit GTK 4 你好 🚀"))
+    let s = @LinuxRuntime.string_from_utf8(
+      @LinuxRuntime.utf8_bytes("MoonBit GTK 4 你好 🚀"),
+    )
     uacc += s.length() + (i & 1)
   }
   let u1 = bench_now_ns()
@@ -79,7 +88,7 @@ test "bench: utf8 round-trip, GObject lifecycle, property, signal emit, GError c
 
   @LinuxRuntime.set_property_bool(obj, "enabled", true)
   let n_sig = bench_iters(200000)
-  let fired : Ref[Int] = { val: 0 }
+  let fired : Ref[Int32] = { val: 0, }
   let sid = @LinuxRuntime.connect_pointer(obj, "activate", fn(_p) {
     fired.val += 1
   })
@@ -138,17 +147,17 @@ fn bench_void_signal_source_type() -> @LinuxRuntime.GType {
 priv struct BenchObj(@LinuxRuntime.GObjectHandle)
 
 ///|
-impl @LinuxRuntime.IsGObject for BenchObj with as_gobject(self) {
+impl @LinuxRuntime.IsGObject for BenchObj with fn as_gobject(self) {
   self.0
 }
 
 ///|
-impl @LinuxRuntime.GObjectClass for BenchObj with from_gobject(h) {
+impl @LinuxRuntime.GObjectClass for BenchObj with fn from_gobject(h) {
   BenchObj(h)
 }
 
 ///|
-impl @LinuxRuntime.GObjectClass for BenchObj with static_gtype() {
+impl @LinuxRuntime.GObjectClass for BenchObj with fn static_gtype() {
   bench_gobject_type()
 }
 
@@ -156,7 +165,7 @@ impl @LinuxRuntime.GObjectClass for BenchObj with static_gtype() {
 fn bench_weak_step(
   src : @LinuxRuntime.GObjectHandle,
   gobj_ty : @LinuxRuntime.GType,
-  fired : Ref[Int],
+  fired : Ref[Int32],
 ) -> Unit {
   let target = BenchObj(@LinuxRuntime.new_object(gobj_ty).unwrap())
   let id = @LinuxRuntime.connect_void_weak(src, "ping", target, fn(_t) {
@@ -172,7 +181,7 @@ test "bench: shared trampoline void emit" {
   let src = @LinuxRuntime.new_object(bench_void_signal_source_type()).unwrap()
   let n_emit = bench_iters(200000)
 
-  let fired_shared : Ref[Int] = { val: 0 }
+  let fired_shared : Ref[Int32] = { val: 0, }
   let raw_id = bench_sig_connect_void_ffi(
     src,
     "ping",
@@ -191,7 +200,7 @@ test "bench: shared trampoline void emit" {
   assert_eq(fired_shared.val, n_emit)
   report_bench("shared_sig_void_emit", n_emit, t1 - t0)
 
-  let fired_void : Ref[Int] = { val: 0 }
+  let fired_void : Ref[Int32] = { val: 0, }
   let void_id = @LinuxRuntime.connect_void(src, "ping", fn() {
     fired_void.val += 1
   })
@@ -212,7 +221,7 @@ test "bench: weak connect lifecycle" {
   let gobj_ty = bench_gobject_type()
   let src = @LinuxRuntime.new_object(bench_void_signal_source_type()).unwrap()
   let n_weak = bench_iters(20000)
-  let fired : Ref[Int] = { val: 0 }
+  let fired : Ref[Int32] = { val: 0, }
   let t0 = bench_now_ns()
   for _ in 0..<n_weak {
     bench_weak_step(src, gobj_ty, fired)

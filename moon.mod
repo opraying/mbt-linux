@@ -13,7 +13,18 @@ readme = "README.md"
 
 license = "Apache-2.0"
 
-keywords = [ "gtk", "gtk4", "libadwaita", "adw", "webkit", "gstreamer", "glib", "portal", "linux", "moonbit" ]
+keywords = [
+  "gtk",
+  "gtk4",
+  "libadwaita",
+  "adw",
+  "webkit",
+  "gstreamer",
+  "glib",
+  "portal",
+  "linux",
+  "moonbit",
+]
 
 preferred_target = "native"
 

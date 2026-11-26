@@ -49,16 +49,18 @@ test "gdk: LNX-02/04/11/12 Texture download, ContentProvider::new_union, KeyEven
     assert_eq(downloaded[0], b'\xff')
 
     let cp1 = @Gdk.ContentProvider::new_for_bytes("text/plain", b"hi")
-    let cp2 = @Gdk.ContentProvider::new_for_bytes("application/octet-stream", b"\x01\x02")
+    let cp2 = @Gdk.ContentProvider::new_for_bytes(
+      "application/octet-stream", b"\x01\x02",
+    )
     let union_cp = @Gdk.ContentProvider::new_union(Some([cp1, cp2]))
     assert_true(union_cp.ref_formats().contain_mime_type("text/plain"))
 
     let _builder = @Gdk.DmabufTextureBuilder::new()
-    let _ret_key : Int = @Gdk.KEY_RETURN
+    let _ret_key : Int32 = @Gdk.KEY_RETURN
     match @Gdk.Display::get_default() {
       Some(d) => {
         let cb = d.clipboard()
-        let hits : Ref[Int] = { val: 0 }
+        let hits : Ref[Int32] = { val: 0, }
         let sub = cb.on_changed(fn(_c) { hits.val += 1 })
         assert_true(sub.is_active())
         cb.set_text("moonbit-clipboard")
@@ -100,7 +102,9 @@ test "gdk: LNX-02/04/11/12 Texture download, ContentProvider::new_union, KeyEven
 
 ///|
 test "gdk: LNX-06 EventSequence::addr symbol & null sequence pointer identity" {
-  let ev = @Gdk.Event::from_boxed(@LinuxRuntime.gvalue_new(@Gdk.EventSequence::static_gtype()))
+  let ev = @Gdk.Event::from_boxed(
+    @LinuxRuntime.gvalue_new(@Gdk.EventSequence::static_gtype()),
+  )
   ignore(ev)
   let _addr_fn : (@Gdk.EventSequence) -> UInt64 = fn(s) { s.addr() }
   assert_true(@Gdk.EventSequence::static_gtype().raw() != 0UL)
@@ -113,8 +117,8 @@ test "gdk: Texture::from_rgba_bytes default and explicit stride, 0 leaks" {
   fn scope() -> Unit raise {
     // 2x2 RGBA pixels with default stride (0 -> width * 4 = 8)
     let rgba = Bytes::from_array([
-      b'\x10', b'\x20', b'\x30', b'\xff', b'\x40', b'\x50', b'\x60', b'\xff',
-      b'\x70', b'\x80', b'\x90', b'\xff', b'\xa0', b'\xb0', b'\xc0', b'\xff',
+      b'\x10', b'\x20', b'\x30', b'\xff', b'\x40', b'\x50', b'\x60', b'\xff', b'\x70',
+      b'\x80', b'\x90', b'\xff', b'\xa0', b'\xb0', b'\xc0', b'\xff',
     ])
     let tex = @Gdk.Texture::from_rgba_bytes(2, 2, rgba)
     assert_eq(tex.width(), 2)
@@ -131,9 +135,9 @@ test "gdk: Texture::from_rgba_bytes default and explicit stride, 0 leaks" {
 
     // 2x2 RGBA pixels with padded stride = 12 (4 padding bytes per row)
     let padded = Bytes::from_array([
-      b'\x01', b'\x02', b'\x03', b'\xff', b'\x04', b'\x05', b'\x06', b'\xff',
-      b'\x00', b'\x00', b'\x00', b'\x00', b'\x07', b'\x08', b'\x09', b'\xff',
-      b'\x0a', b'\x0b', b'\x0c', b'\xff', b'\x00', b'\x00', b'\x00', b'\x00',
+      b'\x01', b'\x02', b'\x03', b'\xff', b'\x04', b'\x05', b'\x06', b'\xff', b'\x00',
+      b'\x00', b'\x00', b'\x00', b'\x07', b'\x08', b'\x09', b'\xff', b'\x0a', b'\x0b',
+      b'\x0c', b'\xff', b'\x00', b'\x00', b'\x00', b'\x00',
     ])
     let ptex = @Gdk.Texture::from_rgba_bytes(2, 2, padded, stride=12)
     assert_eq(ptex.width(), 2)

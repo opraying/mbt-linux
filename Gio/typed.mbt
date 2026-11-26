@@ -5,13 +5,13 @@
 
 ///|
 /// Run the application's main loop (`g_application_run(app, 0, NULL)`).
-pub fn Application::run(self : Application) -> Int {
+pub fn Application::run(self : Application) -> Int32 {
   @LinuxRuntime.application_run(self)
 }
 
 ///|
 /// Number of items in `self`.
-pub fn ListModel::length(self : ListModel) -> Int {
+pub fn ListModel::length(self : ListModel) -> Int32 {
   self.n_items().reinterpret_as_int()
 }
 
@@ -24,7 +24,7 @@ pub fn ListModel::is_empty(self : ListModel) -> Bool {
 ///|
 /// Index an item (`model[i]`) safely; returns `None` when out of bounds.
 #alias("_[_]")
-pub fn ListModel::at(self : ListModel, index : Int) -> @GObject.Object? {
+pub fn ListModel::at(self : ListModel, index : Int32) -> @GObject.Object? {
   if index < 0 {
     None
   } else {
@@ -71,15 +71,13 @@ pub struct ListModelOf[T] {
 ///|
 /// Wrap an existing `Gio.ListModel` as a typed `ListModelOf[T]`.
 pub fn[T] ListModelOf::new(model : ListModel) -> ListModelOf[T] {
-  { model, _phantom: None }
+  { model, _phantom: None, }
 }
 
 ///|
 /// Wrap any `IsListModel` implementor as a typed `ListModelOf[T]`.
-pub fn[T, M : IsListModel] ListModelOf::from_model(
-  model : M,
-) -> ListModelOf[T] {
-  { model: model.as_gio_list_model(), _phantom: None }
+pub fn[T, M : IsListModel] ListModelOf::from_model(model : M) -> ListModelOf[T] {
+  { model: model.as_gio_list_model(), _phantom: None, }
 }
 
 ///|
@@ -91,7 +89,7 @@ pub fn[T] ListModelOf::as_model(self : ListModelOf[T]) -> ListModel {
 
 ///|
 /// Number of items in `self`.
-pub fn[T] ListModelOf::length(self : ListModelOf[T]) -> Int {
+pub fn[T] ListModelOf::length(self : ListModelOf[T]) -> Int32 {
   self.model.length()
 }
 
@@ -106,7 +104,7 @@ pub fn[T] ListModelOf::is_empty(self : ListModelOf[T]) -> Bool {
 #alias("_[_]")
 pub fn[T : @LinuxRuntime.GObjectClass] ListModelOf::at(
   self : ListModelOf[T],
-  index : Int,
+  index : Int32,
 ) -> T? {
   match self.model.at(index) {
     Some(obj) => @LinuxRuntime.cast(obj)
@@ -151,13 +149,13 @@ pub struct ListStoreOf[T] {
 ///|
 /// Create an empty `ListStoreOf[T]` using `T::static_gtype()`.
 pub fn[T : @LinuxRuntime.GObjectClass] ListStoreOf::new() -> ListStoreOf[T] {
-  { store: ListStore::new(T::static_gtype()), _phantom: None }
+  { store: ListStore::new(T::static_gtype()), _phantom: None, }
 }
 
 ///|
 /// Wrap an existing `Gio.ListStore` as a typed `ListStoreOf[T]`.
 pub fn[T] ListStoreOf::from_store(store : ListStore) -> ListStoreOf[T] {
-  { store, _phantom: None }
+  { store, _phantom: None, }
 }
 
 ///|
@@ -186,7 +184,7 @@ pub fn[T : @GObject.IsObject] ListStoreOf::append(
 /// Insert `item` at `position`.
 pub fn[T : @GObject.IsObject] ListStoreOf::insert(
   self : ListStoreOf[T],
-  position : UInt,
+  position : UInt32,
   item : T,
 ) -> Unit {
   self.store.insert(position, item)
@@ -194,10 +192,7 @@ pub fn[T : @GObject.IsObject] ListStoreOf::insert(
 
 ///|
 /// Remove the item at `position`.
-pub fn[T] ListStoreOf::remove(
-  self : ListStoreOf[T],
-  position : UInt,
-) -> Unit {
+pub fn[T] ListStoreOf::remove(self : ListStoreOf[T], position : UInt32) -> Unit {
   self.store.remove(position)
 }
 
@@ -209,7 +204,7 @@ pub fn[T] ListStoreOf::remove_all(self : ListStoreOf[T]) -> Unit {
 
 ///|
 /// Number of items in `self`.
-pub fn[T] ListStoreOf::length(self : ListStoreOf[T]) -> Int {
+pub fn[T] ListStoreOf::length(self : ListStoreOf[T]) -> Int32 {
   self.store.length()
 }
 
@@ -224,7 +219,7 @@ pub fn[T] ListStoreOf::is_empty(self : ListStoreOf[T]) -> Bool {
 #alias("_[_]")
 pub fn[T : @LinuxRuntime.GObjectClass] ListStoreOf::at(
   self : ListStoreOf[T],
-  index : Int,
+  index : Int32,
 ) -> T? {
   self.as_model().at(index)
 }
@@ -242,8 +237,8 @@ pub fn[T : @LinuxRuntime.GObjectClass] ListStoreOf::iter(
 extern "C" fn c_gio_input_stream_read_into(
   stream_h : @LinuxRuntime.GObjectHandle,
   buf : FixedArray[Byte],
-  offset : Int,
-  max_len : Int,
+  offset : Int32,
+  max_len : Int32,
   cancel_h : @LinuxRuntime.GObjectHandle,
 ) -> Int64 = "mbt_gio_input_stream_read_into"
 
@@ -253,10 +248,10 @@ extern "C" fn c_gio_input_stream_read_into(
 pub fn read_into_fixed(
   stream : &IsInputStream,
   buf : FixedArray[Byte],
-  offset? : Int = 0,
-  max_len? : Int,
+  offset~ : Int32 = 0,
+  max_len? : Int32,
   cancellable? : &IsCancellable,
-) -> Int raise @LinuxRuntime.GError {
+) -> Int32 raise @LinuxRuntime.GError {
   if offset < 0 || offset >= buf.length() {
     return 0
   }
@@ -271,13 +266,7 @@ pub fn read_into_fixed(
   let cancel_h = @LinuxRuntime.gobject_or_none(
     cancellable.map(fn(c) { @LinuxRuntime.IsGObject::as_gobject(c) }),
   )
-  let n = c_gio_input_stream_read_into(
-    stream_h,
-    buf,
-    offset,
-    eff_len,
-    cancel_h,
-  )
+  let n = c_gio_input_stream_read_into(stream_h, buf, offset, eff_len, cancel_h)
   @LinuxRuntime.keep_alive_gobject(stream_h)
   @LinuxRuntime.keep_alive_fixed_bytes(buf)
   @LinuxRuntime.keep_alive_gobject(cancel_h)
@@ -291,10 +280,10 @@ pub fn read_into_fixed(
 pub fn InputStream::read_into(
   self : InputStream,
   buf : FixedArray[Byte],
-  offset? : Int = 0,
-  max_len? : Int,
+  offset~ : Int32 = 0,
+  max_len? : Int32,
   cancellable? : &IsCancellable,
-) -> Int raise @LinuxRuntime.GError {
+) -> Int32 raise @LinuxRuntime.GError {
   read_into_fixed(self, buf, offset~, max_len?, cancellable?)
 }
 
@@ -304,16 +293,16 @@ pub fn InputStream::read_into(
 pub fn FileInputStream::read_into(
   self : FileInputStream,
   buf : FixedArray[Byte],
-  offset? : Int = 0,
-  max_len? : Int,
+  offset~ : Int32 = 0,
+  max_len? : Int32,
   cancellable? : &IsCancellable,
-) -> Int raise @LinuxRuntime.GError {
+) -> Int32 raise @LinuxRuntime.GError {
   read_into_fixed(self, buf, offset~, max_len?, cancellable?)
 }
 
 ///|
 /// Number of items in `self`.
-pub fn ListStore::length(self : ListStore) -> Int {
+pub fn ListStore::length(self : ListStore) -> Int32 {
   self.as_gio_list_model().length()
 }
 
@@ -326,7 +315,7 @@ pub fn ListStore::is_empty(self : ListStore) -> Bool {
 ///|
 /// Index an item (`store[i]`) safely; returns `None` when out of bounds.
 #alias("_[_]")
-pub fn ListStore::at(self : ListStore, index : Int) -> @GObject.Object? {
+pub fn ListStore::at(self : ListStore, index : Int32) -> @GObject.Object? {
   self.as_gio_list_model().at(index)
 }
 
@@ -343,7 +332,7 @@ pub fn Settings::on_changed(
   self : Settings,
   key? : String,
   f : (Settings, String) -> Unit,
-  after? : Bool = false,
+  after~ : Bool = false,
 ) -> UInt64 {
   self.connect_changed(f, detail?=key, after~).raw()
 }
@@ -355,7 +344,7 @@ pub fn Settings::subscribe_changed(
   self : Settings,
   key? : String,
   f : (Settings, String) -> Unit,
-  after? : Bool = false,
+  after~ : Bool = false,
 ) -> @LinuxRuntime.Subscription {
   self.connect_changed(f, detail?=key, after~).to_subscription(self)
 }
@@ -405,10 +394,10 @@ pub fn Settings::bind_prop(
   key : String,
   target : &@GObject.IsObject,
   property : String,
-  get_only? : Bool = false,
-  set_only? : Bool = false,
-  no_sensitivity? : Bool = false,
-  invert_boolean? : Bool = false,
+  get_only~ : Bool = false,
+  set_only~ : Bool = false,
+  no_sensitivity~ : Bool = false,
+  invert_boolean~ : Bool = false,
 ) -> Unit {
   let mut flags = SettingsBindFlags::default()
   if get_only {
@@ -436,7 +425,7 @@ pub struct GioStreamReader {
 ///|
 /// Wrap any `Gio.IsInputStream` implementor as an `@io.BinaryReader`.
 pub fn[S : IsInputStream] GioStreamReader::new(stream : S) -> GioStreamReader {
-  { stream: stream.as_gio_input_stream(), ctrl: @io.BinaryReaderController() }
+  { stream: stream.as_gio_input_stream(), ctrl: @io.BinaryReaderController(), }
 }
 
 ///|
@@ -449,17 +438,17 @@ pub fn GioStreamReader::stream(self : GioStreamReader) -> InputStream {
 pub impl @io.BinaryReader for GioStreamReader
 
 ///|
-impl @io.BinaryReaderImpl for GioStreamReader with name(_self) {
+impl @io.BinaryReaderImpl for GioStreamReader with fn name(_self) {
   "@Gio.GioStreamReader"
 }
 
 ///|
-impl @io.BinaryReaderImpl for GioStreamReader with get_controller(self) {
+impl @io.BinaryReaderImpl for GioStreamReader with fn get_controller(self) {
   self.ctrl
 }
 
 ///|
-impl @io.BinaryReaderImpl for GioStreamReader with raw_read_impl(
+impl @io.BinaryReaderImpl for GioStreamReader with fn raw_read_impl(
   self,
   buf,
   offset~,
@@ -502,10 +491,7 @@ pub struct GioStreamWriter {
 ///|
 /// Wrap any `Gio.IsOutputStream` implementor as an `@io.BinaryWriter`.
 pub fn[S : IsOutputStream] GioStreamWriter::new(stream : S) -> GioStreamWriter {
-  {
-    stream: stream.as_gio_output_stream(),
-    ctrl: @io.BinaryWriterController(),
-  }
+  { stream: stream.as_gio_output_stream(), ctrl: @io.BinaryWriterController(), }
 }
 
 ///|
@@ -518,17 +504,17 @@ pub fn GioStreamWriter::stream(self : GioStreamWriter) -> OutputStream {
 pub impl @io.BinaryWriter for GioStreamWriter
 
 ///|
-impl @io.BinaryWriterImpl for GioStreamWriter with name(_self) {
+impl @io.BinaryWriterImpl for GioStreamWriter with fn name(_self) {
   "@Gio.GioStreamWriter"
 }
 
 ///|
-impl @io.BinaryWriterImpl for GioStreamWriter with get_controller(self) {
+impl @io.BinaryWriterImpl for GioStreamWriter with fn get_controller(self) {
   self.ctrl
 }
 
 ///|
-impl @io.BinaryWriterImpl for GioStreamWriter with raw_write_impl(
+impl @io.BinaryWriterImpl for GioStreamWriter with fn raw_write_impl(
   self,
   buf,
   offset~,
@@ -547,7 +533,7 @@ impl @io.BinaryWriterImpl for GioStreamWriter with raw_write_impl(
 }
 
 ///|
-impl @io.BinaryWriterImpl for GioStreamWriter with flush_partial_data(self) {
+impl @io.BinaryWriterImpl for GioStreamWriter with fn flush_partial_data(self) {
   ignore(self.stream.flush_async())
 }
 

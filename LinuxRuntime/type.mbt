@@ -125,7 +125,7 @@ pub fn GType::variant() -> GType {
 }
 
 ///|
-pub impl Eq for GType with equal(self, other) {
+pub impl Eq for GType with fn equal(self, other) {
   self.0 == other.0
 }
 
@@ -133,7 +133,7 @@ pub impl Eq for GType with equal(self, other) {
 pub extend GType with Eq::{equal, not_equal}
 
 ///|
-pub impl Hash for GType with hash_combine(self, hasher) {
+pub impl Hash for GType with fn hash_combine(self, hasher) {
   hasher.combine(self.0)
 }
 
@@ -141,7 +141,7 @@ pub impl Hash for GType with hash_combine(self, hasher) {
 pub extend GType with Hash::{hash_combine, hash}
 
 ///|
-pub impl Show for GType with output(self, logger) {
+pub impl Show for GType with fn output(self, logger) {
   if self.0 == 0UL {
     logger.write_string("GType(invalid)")
   } else {
@@ -153,7 +153,7 @@ pub impl Show for GType with output(self, logger) {
 pub extend GType with Show::{output, to_string}
 
 ///|
-pub impl @debug.Debug for GType with to_repr(self) {
+pub impl @debug.Debug for GType with fn to_repr(self) {
   @debug.Repr::literal(self.to_string())
 }
 

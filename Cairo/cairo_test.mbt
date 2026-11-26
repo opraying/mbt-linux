@@ -85,7 +85,9 @@ test "cairo: Surface::write_pixels, mark_dirty, write_png under active GIL sourc
     assert_eq(surf.write_pixels(partial), 8)
 
     // Oversized pixel upload (clamped to stride * height, never overflows)
-    let oversized = Bytes::makei(total + 64, fn(i) { ((i * 7 + 3) & 0xff).to_byte() })
+    let oversized = Bytes::makei(total + 64, fn(i) {
+      ((i * 7 + 3) & 0xff).to_byte()
+    })
     let written = surf.write_pixels(oversized)
     assert_eq(written, total)
     surf.mark_dirty()
@@ -97,7 +99,7 @@ test "cairo: Surface::write_pixels, mark_dirty, write_png under active GIL sourc
     }
 
     // Exercise write_png with an active GIL source (linux_gil_sources > 0)
-    let fired : Ref[Bool] = { val: false }
+    let fired : Ref[Bool] = { val: false, }
     let sub = @LinuxRuntime.on_timeout(50, fn() { fired.val = true }, once=true)
     let st = surf.write_png("/tmp/mbt-cairo-write-pixels.png")
     assert_eq(st, @Cairo.Status::Success)
@@ -116,7 +118,9 @@ test "cairo: Surface::create_for_data (default stride, padded stride, bounds, GC
     let w = 4
     let h = 3
     let stride = w * 4
-    let pixels = Bytes::makei(stride * h, fn(i) { ((i * 13 + 5) & 0xff).to_byte() })
+    let pixels = Bytes::makei(stride * h, fn(i) {
+      ((i * 13 + 5) & 0xff).to_byte()
+    })
     let surf = @Cairo.Surface::create_for_data(
       pixels,
       @Cairo.Format::Argb32.to_raw(),
@@ -147,7 +151,9 @@ test "cairo: Surface::create_for_data (default stride, padded stride, bounds, GC
 
     // 2. Custom padded stride (width=3, height=2, stride=16 > 12)
     let padded_stride = 16
-    let padded = Bytes::makei(padded_stride * 2, fn(i) { ((i + 0x20) & 0xff).to_byte() })
+    let padded = Bytes::makei(padded_stride * 2, fn(i) {
+      ((i + 0x20) & 0xff).to_byte()
+    })
     let psurf = @Cairo.Surface::create_for_data(
       padded,
       @Cairo.Format::Argb32.to_raw(),
@@ -196,8 +202,7 @@ test "cairo: P4-1 direct RGBA8/BGRA8 upload and batched 2D draw command-list rep
     // Pixel 0: opaque red [255, 0, 0, 255] -> LE ARGB32 bytes [0, 0, 255, 255]
     // Pixel 1: 50% green [0, 200, 0, 128] -> premul g ~= 100 -> [0, 100, 0, 128]
     let rgba = Bytes::from_array([
-      b'\xff', b'\x00', b'\x00', b'\xff',
-      b'\x00', b'\xc8', b'\x00', b'\x80',
+      b'\xff', b'\x00', b'\x00', b'\xff', b'\x00', b'\xc8', b'\x00', b'\x80',
     ])
     let s1 = @Cairo.Surface::from_rgba8(rgba, 2, 1)
     assert_eq(s1.width(), 2)
@@ -214,8 +219,7 @@ test "cairo: P4-1 direct RGBA8/BGRA8 upload and batched 2D draw command-list rep
 
     // 2. Direct premultiplied BGRA8 upload into existing surface (memcpy fast path)
     let bgra = Bytes::from_array([
-      b'\x11', b'\x22', b'\x33', b'\xff',
-      b'\x44', b'\x55', b'\x66', b'\xff',
+      b'\x11', b'\x22', b'\x33', b'\xff', b'\x44', b'\x55', b'\x66', b'\xff',
     ])
     let s2 = @Cairo.Surface::create_image(@Cairo.Format::Argb32, 2, 1)
     let written = s2.upload_bgra8(bgra, 2, 1)
@@ -315,7 +319,7 @@ test "cairo: Stage 3 Context::with_save & Context::with_group RAII, 0 leaks" {
     let surf = @Cairo.Surface::create_image(@Cairo.Format::Argb32, 16, 16)
     let cr = @Cairo.Context::from_surface(surf)
     cr.set_line_width(3.0)
-    let inner : Int = cr.with_save(fn(c) {
+    let inner : Int32 = cr.with_save(fn(c) {
       c.set_line_width(9.0)
       c.translate(2.0, 4.0)
       99
@@ -332,9 +336,7 @@ test "cairo: Stage 3 Context::with_save & Context::with_group RAII, 0 leaks" {
 
     // Error propagation still pops save & group cleanly
     let err : String? = try {
-      let _ : @Cairo.Pattern = cr.with_group(fn(_c) raise {
-        fail("boom")
-      })
+      let _ : @Cairo.Pattern = cr.with_group(fn(_c) raise { fail("boom") })
       None
     } catch {
       e => Some(e.to_string())

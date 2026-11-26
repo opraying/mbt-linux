@@ -2,11 +2,14 @@
 test "subclass: register custom GObject with typed properties, signals, 0 leaks" {
   let base_obj = live_gobjects()
   let base_cls = live_closures()
-  let state_title : Ref[String?] = { val: Some("init") }
-  let state_count : Ref[Int] = { val: 10 }
-  let state_enabled : Ref[Bool] = { val: true }
+  let state_title : Ref[String?] = { val: Some("init"), }
+  let state_count : Ref[Int32] = { val: 10, }
+  let state_enabled : Ref[Bool] = { val: true, }
 
-  let gtype = SubclassBuilder::new("MbtTestWidgetModel", GType::from_name("GObject").unwrap())
+  let gtype = SubclassBuilder::new(
+      "MbtTestWidgetModel",
+      GType::from_name("GObject").unwrap(),
+    )
     .add_string_property("title", default="init")
     .add_int_property("count", 0, 1000, default=10)
     .add_bool_property("enabled", default=true)
@@ -44,7 +47,7 @@ test "subclass: register custom GObject with typed properties, signals, 0 leaks"
     set_property_bool(inst, "enabled", false)
     assert_true(!get_property_bool(inst, "enabled"))
 
-    let fired : Ref[Int] = { val: 0 }
+    let fired : Ref[Int32] = { val: 0, }
     let sid = connect_void(inst, "updated", fn() { fired.val += 1 })
     assert_true(sid.is_valid())
     emit_void(inst, "updated")
@@ -61,23 +64,26 @@ test "subclass: register custom GObject with typed properties, signals, 0 leaks"
 test "subclass: LNX-01 extended prop types, typed signals, InstanceStateKey, add_interface, new_object_with_properties" {
   let base_obj = live_gobjects()
   let base_box = live_boxed()
-  let state_key : InstanceStateKey[String] = InstanceStateKey::new("mbt-test-state")
-  let cleaned_on_dispose : Ref[Int] = { val: 0 }
+  let state_key : InstanceStateKey[String] = InstanceStateKey::new(
+    "mbt-test-state",
+  )
+  let cleaned_on_dispose : Ref[Int32] = { val: 0, }
 
-  let s_i64 : Ref[Int64] = { val: 0L }
-  let s_u32 : Ref[UInt] = { val: 0U }
-  let s_f32 : Ref[Float] = { val: 0.0F }
-  let s_var : Ref[BoxedHandle?] = { val: None }
+  let s_i64 : Ref[Int64] = { val: 0L, }
+  let s_u32 : Ref[UInt32] = { val: 0U, }
+  let s_f32 : Ref[Float] = { val: 0.0F, }
+  let s_var : Ref[BoxedHandle?] = { val: None, }
 
-  let gtype = SubclassBuilder::new(
-      "MbtTestExtendedPropsObj",
-      GType::object(),
-    )
+  let gtype = SubclassBuilder::new("MbtTestExtendedPropsObj", GType::object())
     .add_int64_property("big", -1000000L, 1000000L, default=42L)
     .add_uint_property("uval", 0U, 999U, default=7U)
     .add_float_property("ratio", 0.0F, 10.0F, default=1.5F)
     .add_variant_property("payload")
-    .add_signal("compute", param_types=[GType::int(), GType::string()], return_type=GType::int())
+    .add_signal(
+      "compute",
+      param_types=[GType::int(), GType::string()],
+      return_type=GType::int(),
+    )
     .on_get_property(fn(_obj, name) {
       match name {
         "big" => Some(PInt64(s_i64.val))
@@ -100,14 +106,11 @@ test "subclass: LNX-01 extended prop types, typed signals, InstanceStateKey, add
     .register()
 
   fn scope() -> Unit raise {
-    let inst = new_object_with_properties(
-      gtype,
-      [
-        ("big", PInt64(123456L)),
-        ("uval", PUInt(88U)),
-        ("ratio", PFloat(3.25F)),
-      ],
-    ).unwrap()
+    let inst = new_object_with_properties(gtype, [
+      ("big", PInt64(123456L)),
+      ("uval", PUInt(88U)),
+      ("ratio", PFloat(3.25F)),
+    ]).unwrap()
     assert_eq(get_property_int64(inst, "big"), 123456L)
     assert_eq(get_property_uint(inst, "uval"), 88U)
     assert_true(get_property_float(inst, "ratio") > 3.2F)

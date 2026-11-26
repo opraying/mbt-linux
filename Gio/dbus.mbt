@@ -13,8 +13,8 @@ extern "C" fn c_gio_dbus_call_with_unix_fd_list_start(
   method_name : String,
   params_h : @LinuxRuntime.BoxedHandle,
   reply_type_h : @LinuxRuntime.BoxedHandle,
-  flags : UInt,
-  timeout_msec : Int,
+  flags : UInt32,
+  timeout_msec : Int32,
   fd_list_h : @LinuxRuntime.GObjectHandle,
   cancel_h : @LinuxRuntime.GObjectHandle,
   cb_addr : UInt64,
@@ -32,7 +32,7 @@ extern "C" fn c_gio_dbus_call_with_unix_fd_list_finish(
 ///|
 #borrow(cancel)
 extern "C" fn c_gio_bus_get_start(
-  bus_type : Int,
+  bus_type : Int32,
   cancel : @LinuxRuntime.GObjectHandle,
   cb_addr : UInt64,
   user_data : UInt64,
@@ -73,8 +73,8 @@ pub async fn DBusConnection::call_method_async(
   method_name : String,
   parameters? : @GLib.Variant,
   reply_type? : @GLib.VariantType,
-  flags? : DBusCallFlags = DBusCallFlags::none(),
-  timeout_msec? : Int = -1,
+  flags~ : DBusCallFlags = DBusCallFlags::none(),
+  timeout_msec~ : Int32 = -1,
   cancellable? : &IsCancellable,
 ) -> @GLib.Variant raise @LinuxRuntime.GError {
   self.call_async(
@@ -101,8 +101,8 @@ pub async fn DBusConnection::call_with_unix_fd_list_async(
   method_name : String,
   parameters? : @GLib.Variant,
   reply_type? : @GLib.VariantType,
-  flags? : DBusCallFlags = DBusCallFlags::none(),
-  timeout_msec? : Int = -1,
+  flags~ : DBusCallFlags = DBusCallFlags::none(),
+  timeout_msec~ : Int32 = -1,
   fd_list? : UnixFDList,
   cancellable? : &IsCancellable,
 ) -> (@GLib.Variant, UnixFDList?) raise @LinuxRuntime.GError {
@@ -151,9 +151,7 @@ pub async fn DBusConnection::call_with_unix_fd_list_async(
   }
   let out_fd_list_raw : FixedArray[UInt64] = [0UL]
   let raw_variant = c_gio_dbus_call_with_unix_fd_list_finish(
-    conn_h,
-    res,
-    out_fd_list_raw,
+    conn_h, res, out_fd_list_raw,
   )
   @LinuxRuntime.keep_alive_gobject(conn_h)
   @LinuxRuntime.keep_alive_gobject(res)
@@ -163,7 +161,10 @@ pub async fn DBusConnection::call_with_unix_fd_list_async(
   @LinuxRuntime.check_gerror()
   let variant = match @LinuxRuntime.adopt_boxed(raw_variant) {
     Some(h) => @GLib.Variant::from_boxed(h)
-    None => abort("unexpected NULL from g_dbus_connection_call_with_unix_fd_list_finish")
+    None =>
+      abort(
+        "unexpected NULL from g_dbus_connection_call_with_unix_fd_list_finish",
+      )
   }
   (variant, out_fd_list)
 }
@@ -193,7 +194,7 @@ pub fn DBusConnection::export_interface(
     String,
     @GLib.Variant,
   ) -> Bool,
-) -> UInt raise @LinuxRuntime.GError {
+) -> UInt32 raise @LinuxRuntime.GError {
   let method_closure = @GObject.Closure::new(fn(args) {
     if args.length() >= 7 {
       match (args[0].object(), args[5].variant(), args[6].object()) {
@@ -299,7 +300,7 @@ pub fn DBusConnection::export_xml_interface(
     String,
     @GLib.Variant,
   ) -> Bool,
-) -> UInt raise @LinuxRuntime.GError {
+) -> UInt32 raise @LinuxRuntime.GError {
   let node = DBusNodeInfo::new_for_xml(introspection_xml)
   match node.lookup_interface(interface_name) {
     Some(iface) =>

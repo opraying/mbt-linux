@@ -83,11 +83,11 @@ test "sqlite3: open_memory, exec, prepared statements, all column types & reset"
 }
 
 ///|
-extern "C" fn test_getpid() -> Int = "getpid"
+extern "C" fn test_getpid() -> Int32 = "getpid"
 
 ///|
 #borrow(path)
-extern "C" fn test_unlink(path : Bytes) -> Int = "unlink"
+extern "C" fn test_unlink(path : Bytes) -> Int32 = "unlink"
 
 ///|
 fn cstr_bytes(s : String) -> Bytes {

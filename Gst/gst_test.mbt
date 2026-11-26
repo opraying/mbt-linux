@@ -12,7 +12,8 @@ test "gst: init_check, version_string, parse_launch fakesrc->fakesink EOS, 0 lea
     let bus = pipe.bus().unwrap()
     let ret = pipe.set_state(@Gst.State::Playing)
     assert_true(ret != @Gst.StateChangeReturn::Failure)
-    match bus.timed_pop_filtered(2_000_000_000UL, types=@Gst.MessageType::eos()) {
+    match
+      bus.timed_pop_filtered(2_000_000_000UL, types=@Gst.MessageType::eos()) {
       Some(_msg) => ()
       None => abort("timed out waiting for GStreamer EOS on fakesrc pipeline")
     }

@@ -5,7 +5,7 @@
 
 ///|
 /// Run the `Adw.Application` main loop (`g_application_run`).
-pub fn Application::run(self : Application) -> Int {
+pub fn Application::run(self : Application) -> Int32 {
   @LinuxRuntime.application_run(self)
 }
 
@@ -15,7 +15,7 @@ pub fn Application::run(self : Application) -> Int {
 pub fn run_app(
   app_id : String,
   on_activate~ : (Application) -> Unit,
-  flags? : @Gio.ApplicationFlags = @Gio.ApplicationFlags::empty(),
+  flags~ : @Gio.ApplicationFlags = @Gio.ApplicationFlags::empty(),
 ) -> Unit {
   let app = Application::new(app_id, flags~)
   let sub = app.connect_activate(on_activate).to_subscription(app)
@@ -31,7 +31,7 @@ pub fn run_app(
 pub fn run_app_async(
   app_id : String,
   on_activate : async (Application, @LinuxRuntime.AsyncScope) -> Unit,
-  flags? : @Gio.ApplicationFlags = @Gio.ApplicationFlags::empty(),
+  flags~ : @Gio.ApplicationFlags = @Gio.ApplicationFlags::empty(),
 ) -> Unit {
   Application::new(app_id, flags~).run_async(on_activate)
 }
@@ -45,30 +45,32 @@ async fn Application::run_async_loop(
   self.as_gio_application().hold()
   defer self.as_gio_application().release()
   let quit_cond = @LinuxRuntime.AsyncCond::new()
-  let closed : Ref[Bool] = { val: false }
-  let sid_rm = self.as_gtk_application().connect_window_removed(fn(app, _win) {
-    if app.windows().is_empty() {
+  let closed : Ref[Bool] = { val: false, }
+  let sid_rm = self
+    .as_gtk_application()
+    .connect_window_removed(fn(app, _win) {
+      if app.windows().is_empty() {
+        closed.val = true
+        quit_cond.broadcast()
+      }
+    })
+  let sid_sd = self
+    .as_gio_application()
+    .connect_shutdown(fn(_app) {
       closed.val = true
       quit_cond.broadcast()
-    }
-  })
-  let sid_sd = self.as_gio_application().connect_shutdown(fn(_app) {
-    closed.val = true
-    quit_cond.broadcast()
-  })
+    })
   defer {
     @LinuxRuntime.disconnect(self, sid_rm)
     @LinuxRuntime.disconnect(self, sid_sd)
   }
-  try {
-    @LinuxRuntime.with_async_scope(async fn(scope) {
-      on_activate(self, scope)
-      while !closed.val && !self.as_gtk_application().windows().is_empty() {
-        quit_cond.wait()
-      }
-      scope.return_immediately()
-    })
-  } catch {
+  @LinuxRuntime.with_async_scope(async fn(scope) {
+    on_activate(self, scope)
+    while !closed.val && !self.as_gtk_application().windows().is_empty() {
+      quit_cond.wait()
+    }
+    scope.return_immediately()
+  }) catch {
     @LinuxRuntime.GError::Failed(_) as e => raise e
     e => abort("Adw.Application::run_async unexpected error: \{e}")
   }

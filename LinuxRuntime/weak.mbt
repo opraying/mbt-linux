@@ -36,12 +36,12 @@ pub fn[T] WeakRef::get(self : WeakRef[T]) -> T? {
 ///|
 /// A bare `GObjectHandle` is the untyped `GObject` class, so it works with
 /// every typed helper (`WeakRef[GObjectHandle]`, `cast`, …).
-pub impl GObjectClass for GObjectHandle with from_gobject(h) {
+pub impl GObjectClass for GObjectHandle with fn from_gobject(h) {
   h
 }
 
 ///|
-pub impl GObjectClass for GObjectHandle with static_gtype() {
+pub impl GObjectClass for GObjectHandle with fn static_gtype() {
   GType::from_name("GObject").unwrap_or(GType::invalid())
 }
 

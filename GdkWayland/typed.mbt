@@ -5,19 +5,27 @@
 
 ///|
 #borrow(d)
-extern "C" fn c_wl_display_get_wl_display(d : @LinuxRuntime.GObjectHandle) -> UInt64 = "mbt_gdk_wayland_display_get_wl_display"
+extern "C" fn c_wl_display_get_wl_display(
+  d : @LinuxRuntime.GObjectHandle,
+) -> UInt64 = "mbt_gdk_wayland_display_get_wl_display"
 
 ///|
 #borrow(d)
-extern "C" fn c_wl_display_get_egl_display(d : @LinuxRuntime.GObjectHandle) -> UInt64 = "mbt_gdk_wayland_display_get_egl_display"
+extern "C" fn c_wl_display_get_egl_display(
+  d : @LinuxRuntime.GObjectHandle,
+) -> UInt64 = "mbt_gdk_wayland_display_get_egl_display"
 
 ///|
 #borrow(d)
-extern "C" fn c_wl_display_get_wl_compositor(d : @LinuxRuntime.GObjectHandle) -> UInt64 = "mbt_gdk_wayland_display_get_wl_compositor"
+extern "C" fn c_wl_display_get_wl_compositor(
+  d : @LinuxRuntime.GObjectHandle,
+) -> UInt64 = "mbt_gdk_wayland_display_get_wl_compositor"
 
 ///|
 #borrow(s)
-extern "C" fn c_wl_surface_get_wl_surface(s : @LinuxRuntime.GObjectHandle) -> UInt64 = "mbt_gdk_wayland_surface_get_wl_surface"
+extern "C" fn c_wl_surface_get_wl_surface(
+  s : @LinuxRuntime.GObjectHandle,
+) -> UInt64 = "mbt_gdk_wayland_surface_get_wl_surface"
 
 ///|
 /// Return the underlying `struct wl_display *` pointer as an opaque `UInt64`.

@@ -16,18 +16,20 @@ fn hello_window() -> Unit {
 ///|
 /// §3.2 HTTP GET (bytes).
 async fn fetch(url : String) -> Bytes raise @LinuxRuntime.GError {
-  @Soup.Session::new().send_and_read_async(@Soup.Message::new("GET", url).unwrap())
+  @Soup.Session::new().send_and_read_async(
+    @Soup.Message::new("GET", url).unwrap(),
+  )
 }
 
 ///|
 /// §3.3 Async with a timeout: raises a GError with `is_timeout()`.
-async fn fetch_with_timeout(url : String) -> Bytes raise {
+async fn fetch_with_timeout(url : String) -> Bytes {
   @LinuxRuntime.with_timeout(5000, async fn() { fetch(url) })
 }
 
 ///|
 /// §3.4 Handle a button click.
-fn counter_row(count : Ref[Int]) -> @Gtk.Box {
+fn counter_row(count : Ref[Int32]) -> @Gtk.Box {
   let row = @Gtk.Box::new(@Gtk.Orientation::Horizontal, 8)
   let label = @Gtk.Label::new("Count: 0")
   let button = @Gtk.Button::new_with_label("Increment")
@@ -76,7 +78,7 @@ fn describe(e : @LinuxRuntime.GError) -> String {
 fn main {
   if @env.args().contains("--run") {
     let _ = register_counter_type()
-    let _ = counter_row({ val: 0 })
+    let _ = counter_row({ val: 0, })
     hello_window()
   }
   ignore(describe)

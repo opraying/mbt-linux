@@ -7,7 +7,7 @@
 #borrow(name, attr_names)
 extern "C" fn c_secret_schema_for_attributes(
   name : String,
-  flags : UInt,
+  flags : UInt32,
   attr_names : FixedArray[String],
 ) -> @LinuxRuntime.NullableHandle = "mbt_secret_schema_for_attributes"
 
@@ -45,9 +45,7 @@ extern "C" fn c_secret_password_clear_attrs_sync(
 fn unavailable_service_error() -> @LinuxRuntime.GError {
   // G_DBUS_ERROR_SERVICE_UNKNOWN = 2 -> GError::is_unavailable() == true
   @LinuxRuntime.GError::new(
-    "g-dbus-error-quark",
-    2,
-    "Secret Service (org.freedesktop.secrets) is not available",
+    "g-dbus-error-quark", 2, "Secret Service (org.freedesktop.secrets) is not available",
   )
 }
 
@@ -92,7 +90,7 @@ pub fn is_service_available() -> Bool {
 pub fn Schema::for_attributes(
   name : String,
   attribute_names : ArrayView[String],
-  flags? : SchemaFlags = SchemaFlags::none(),
+  flags~ : SchemaFlags = SchemaFlags::none(),
 ) -> Schema {
   let attrs = FixedArray::makei(attribute_names.length(), fn(i) {
     attribute_names[i]
@@ -129,8 +127,8 @@ pub fn try_password_store(
   label : String,
   password : String,
   schema? : Schema,
-  schema_name? : String = "org.opraying.linux.secret",
-  collection? : String = COLLECTION_DEFAULT,
+  schema_name~ : String = "org.opraying.linux.secret",
+  collection~ : String = COLLECTION_DEFAULT,
   cancellable? : &@Gio.IsCancellable,
 ) -> Bool raise @LinuxRuntime.GError {
   if !is_service_available() {
@@ -143,13 +141,7 @@ pub fn try_password_store(
     cancellable.map(fn(c) { @LinuxRuntime.IsGObject::as_gobject(c) }),
   )
   let ok = c_secret_password_store_attrs_sync(
-    sh,
-    keys,
-    vals,
-    collection,
-    label,
-    password,
-    cancel_h,
+    sh, keys, vals, collection, label, password, cancel_h,
   )
   @LinuxRuntime.keep_alive_boxed(sh)
   @LinuxRuntime.keep_alive_strv(keys)
@@ -168,7 +160,7 @@ pub fn try_password_store(
 pub fn try_password_lookup(
   attributes : ArrayView[(String, String)],
   schema? : Schema,
-  schema_name? : String = "org.opraying.linux.secret",
+  schema_name~ : String = "org.opraying.linux.secret",
   cancellable? : &@Gio.IsCancellable,
 ) -> String? raise @LinuxRuntime.GError {
   if !is_service_available() {
@@ -195,7 +187,7 @@ pub fn try_password_lookup(
 pub fn try_password_clear(
   attributes : ArrayView[(String, String)],
   schema? : Schema,
-  schema_name? : String = "org.opraying.linux.secret",
+  schema_name~ : String = "org.opraying.linux.secret",
   cancellable? : &@Gio.IsCancellable,
 ) -> Bool raise @LinuxRuntime.GError {
   if !is_service_available() {
@@ -220,7 +212,7 @@ pub fn try_password_clear(
 /// Build a `Secret.Schema` with the standard `("service", "account")` string attributes.
 pub fn Schema::for_service_account(
   name : String,
-  flags? : SchemaFlags = SchemaFlags::none(),
+  flags~ : SchemaFlags = SchemaFlags::none(),
 ) -> Schema {
   Schema::for_attributes(name, ["service", "account"], flags~)
 }
@@ -229,7 +221,7 @@ pub fn Schema::for_service_account(
 /// Build a `Secret.Schema` with `("protocol", "server", "user")` string attributes.
 pub fn Schema::for_host_user(
   name : String,
-  flags? : SchemaFlags = SchemaFlags::none(),
+  flags~ : SchemaFlags = SchemaFlags::none(),
 ) -> Schema {
   Schema::for_attributes(name, ["protocol", "server", "user"], flags~)
 }
@@ -280,7 +272,7 @@ pub fn SchemaAttributeType::is_boolean(self : SchemaAttributeType) -> Bool {
 /// Create a `Secret.Value` from a UTF-8 `secret` string (default `content_type="text/plain"`).
 pub fn Value::from_text(
   secret : String,
-  content_type? : String = "text/plain",
+  content_type~ : String = "text/plain",
 ) -> Value {
   Value::new(secret, -1L, content_type)
 }
@@ -299,8 +291,8 @@ pub fn try_password_store_account(
   account : String,
   password : String,
   label? : String,
-  schema_name? : String = "org.opraying.linux.secret",
-  collection? : String = COLLECTION_DEFAULT,
+  schema_name~ : String = "org.opraying.linux.secret",
+  collection~ : String = COLLECTION_DEFAULT,
   cancellable? : &@Gio.IsCancellable,
 ) -> Bool raise @LinuxRuntime.GError {
   let eff_label = label.unwrap_or("\{service} (\{account})")
@@ -320,7 +312,7 @@ pub fn try_password_store_account(
 pub fn try_password_lookup_account(
   service : String,
   account : String,
-  schema_name? : String = "org.opraying.linux.secret",
+  schema_name~ : String = "org.opraying.linux.secret",
   cancellable? : &@Gio.IsCancellable,
 ) -> String? raise @LinuxRuntime.GError {
   try_password_lookup(
@@ -336,7 +328,7 @@ pub fn try_password_lookup_account(
 pub fn try_password_clear_account(
   service : String,
   account : String,
-  schema_name? : String = "org.opraying.linux.secret",
+  schema_name~ : String = "org.opraying.linux.secret",
   cancellable? : &@Gio.IsCancellable,
 ) -> Bool raise @LinuxRuntime.GError {
   try_password_clear(
@@ -354,7 +346,7 @@ pub fn try_password_store_session(
   label : String,
   password : String,
   schema? : Schema,
-  schema_name? : String = "org.opraying.linux.secret",
+  schema_name~ : String = "org.opraying.linux.secret",
   cancellable? : &@Gio.IsCancellable,
 ) -> Bool raise @LinuxRuntime.GError {
   try_password_store(
@@ -372,7 +364,7 @@ pub fn try_password_store_session(
 /// Connect to the default `Secret.Service` synchronously, raising `GError`
 /// immediately if no D-Bus Secret Service is running.
 pub fn try_service_get(
-  flags? : ServiceFlags = ServiceFlags::none(),
+  flags~ : ServiceFlags = ServiceFlags::none(),
   cancellable? : &@Gio.IsCancellable,
 ) -> Service raise @LinuxRuntime.GError {
   if !is_service_available() {

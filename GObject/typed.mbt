@@ -62,14 +62,14 @@ pub fn Value::from_bool(v : Bool) -> Value {
 }
 
 ///|
-pub fn Value::from_int(v : Int) -> Value {
+pub fn Value::from_int(v : Int32) -> Value {
   let val = Value::new(@LinuxRuntime.GType::int())
   val.set_int(v)
   val
 }
 
 ///|
-pub fn Value::from_uint(v : UInt) -> Value {
+pub fn Value::from_uint(v : UInt32) -> Value {
   let val = Value::new(@LinuxRuntime.GType::uint())
   val.set_uint(v)
   val
@@ -132,14 +132,14 @@ pub fn[T : @LinuxRuntime.BoxedClass] Value::of_boxed(boxed : T) -> Value {
 }
 
 ///|
-pub fn Value::from_enum(gtype : @LinuxRuntime.GType, raw : Int) -> Value {
+pub fn Value::from_enum(gtype : @LinuxRuntime.GType, raw : Int32) -> Value {
   let val = Value::new(gtype)
   val.set_enum(raw)
   val
 }
 
 ///|
-pub fn Value::from_flags(gtype : @LinuxRuntime.GType, raw : UInt) -> Value {
+pub fn Value::from_flags(gtype : @LinuxRuntime.GType, raw : UInt32) -> Value {
   let val = Value::new(gtype)
   val.set_flags(raw)
   val
@@ -185,7 +185,7 @@ pub fn Value::get_object(self : Value) -> Object? {
 }
 
 ///|
-pub fn Value::get_flags(self : Value) -> UInt {
+pub fn Value::get_flags(self : Value) -> UInt32 {
   self.flags()
 }
 
@@ -204,7 +204,9 @@ pub fn Closure::new(f : (Array[Value]) -> Value?) -> Closure {
       None => None
     }
   }
-  Closure::from_boxed(@LinuxRuntime.closure_new(Closure::static_gtype(), raw_cb))
+  Closure::from_boxed(
+    @LinuxRuntime.closure_new(Closure::static_gtype(), raw_cb),
+  )
 }
 
 ///|
@@ -215,9 +217,9 @@ pub fn bind_property(
   source_property : String,
   target : &IsObject,
   target_property : String,
-  bidirectional? : Bool = false,
-  sync_create? : Bool = true,
-  invert_boolean? : Bool = false,
+  bidirectional~ : Bool = false,
+  sync_create~ : Bool = true,
+  invert_boolean~ : Bool = false,
 ) -> Binding {
   let mut flags = BindingFlags::default()
   if bidirectional {
@@ -237,7 +239,7 @@ pub fn bind_property(
 /// whose `cancel()` calls `unbind()`. Holds `self` weakly so cycles never form.
 pub fn Binding::to_subscription(self : Binding) -> @LinuxRuntime.Subscription {
   let weak = @LinuxRuntime.WeakRef::new(self)
-  let unbound : Ref[Bool] = { val: false }
+  let unbound : Ref[Bool] = { val: false, }
   @LinuxRuntime.Subscription::new(
     fn() {
       if !unbound.val {
@@ -260,9 +262,9 @@ pub fn bind_property_sub(
   source_property : String,
   target : &IsObject,
   target_property : String,
-  bidirectional? : Bool = false,
-  sync_create? : Bool = true,
-  invert_boolean? : Bool = false,
+  bidirectional~ : Bool = false,
+  sync_create~ : Bool = true,
+  invert_boolean~ : Bool = false,
 ) -> @LinuxRuntime.Subscription {
   bind_property(
     source,
@@ -282,7 +284,7 @@ pub fn on_notify(
   obj : &IsObject,
   property? : String,
   f : (Object, ParamSpec) -> Unit,
-  after? : Bool = false,
+  after~ : Bool = false,
 ) -> @LinuxRuntime.Subscription {
   obj
   .as_gobject_object()

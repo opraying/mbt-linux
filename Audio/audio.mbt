@@ -20,7 +20,7 @@ pub extend AudioError with Eq::{equal, not_equal}
 pub extend AudioError with @debug.Debug::{to_repr}
 
 ///|
-pub impl Show for AudioError with output(self, logger) {
+pub impl Show for AudioError with fn output(self, logger) {
   match self {
     AudioError(message~) => logger.write_string("AudioError: \{message}")
   }
@@ -61,7 +61,7 @@ pub extend AudioBackend with Eq::{equal, not_equal}
 pub extend AudioBackend with @debug.Debug::{to_repr}
 
 ///|
-fn AudioBackend::to_raw(self : AudioBackend) -> Int {
+fn AudioBackend::to_raw(self : AudioBackend) -> Int32 {
   match self {
     Auto => 0
     PulseAudio => 1
@@ -71,7 +71,7 @@ fn AudioBackend::to_raw(self : AudioBackend) -> Int {
 }
 
 ///|
-fn AudioBackend::from_raw(raw : Int) -> AudioBackend {
+fn AudioBackend::from_raw(raw : Int32) -> AudioBackend {
   match raw {
     1 => PulseAudio
     2 => Alsa
@@ -81,7 +81,7 @@ fn AudioBackend::from_raw(raw : Int) -> AudioBackend {
 }
 
 ///|
-fn AudioState::from_raw(raw : Int) -> AudioState {
+fn AudioState::from_raw(raw : Int32) -> AudioState {
   match raw {
     0 => Suspended
     1 => Running
@@ -95,12 +95,12 @@ fn AudioState::from_raw(raw : Int) -> AudioState {
 pub(all) struct AudioClock {
   state : AudioState
   backend : AudioBackend
-  sample_rate : Int
-  channels : Int
+  sample_rate : Int32
+  channels : Int32
   played_frames : UInt64
   written_frames : UInt64
-  buffered_frames : Int
-  capacity_frames : Int
+  buffered_frames : Int32
+  capacity_frames : Int32
   underrun_count : UInt64
   latency_us : UInt64
 }
@@ -133,14 +133,14 @@ priv type NullableStreamHandle
 /// finalization or explicitly via `AudioOutputStream::close`.
 pub struct AudioOutputStream {
   priv handle : StreamHandle
-  priv sample_rate : Int
-  priv channels : Int
+  priv sample_rate : Int32
+  priv channels : Int32
   priv backend : AudioBackend
 }
 
 ///|
 #borrow(p)
-extern "C" fn c_audio_is_null(p : NullableStreamHandle) -> Int = "mbt_audio_is_null"
+extern "C" fn c_audio_is_null(p : NullableStreamHandle) -> Int32 = "mbt_audio_is_null"
 
 ///|
 #borrow(p)
@@ -151,10 +151,10 @@ extern "C" fn c_audio_assume_stream(p : NullableStreamHandle) -> StreamHandle = 
 extern "C" fn c_audio_keep_alive(h : StreamHandle) -> Unit = "mbt_audio_keep_alive_stream"
 
 ///|
-extern "C" fn c_audio_is_pulse_available() -> Int = "mbt_audio_is_pulse_available"
+extern "C" fn c_audio_is_pulse_available() -> Int32 = "mbt_audio_is_pulse_available"
 
 ///|
-extern "C" fn c_audio_is_alsa_available() -> Int = "mbt_audio_is_alsa_available"
+extern "C" fn c_audio_is_alsa_available() -> Int32 = "mbt_audio_is_alsa_available"
 
 ///|
 extern "C" fn c_audio_take_last_err() -> String = "mbt_audio_take_last_err"
@@ -162,11 +162,11 @@ extern "C" fn c_audio_take_last_err() -> String = "mbt_audio_take_last_err"
 ///|
 #borrow(app_name, stream_name)
 extern "C" fn c_audio_stream_open(
-  sample_rate : Int,
-  channels : Int,
-  buffer_frames : Int,
-  prefer_backend : Int,
-  allow_null_fallback : Int,
+  sample_rate : Int32,
+  channels : Int32,
+  buffer_frames : Int32,
+  prefer_backend : Int32,
+  allow_null_fallback : Int32,
   app_name : String,
   stream_name : String,
 ) -> NullableStreamHandle = "mbt_audio_stream_open"
@@ -176,19 +176,22 @@ extern "C" fn c_audio_stream_open(
 extern "C" fn c_audio_stream_push_f32(
   h : StreamHandle,
   samples : FixedArray[Float],
-  sample_count : Int,
-) -> Int = "mbt_audio_stream_push_f32"
+  sample_count : Int32,
+) -> Int32 = "mbt_audio_stream_push_f32"
 
 ///|
 #borrow(h, pcm_bytes)
 extern "C" fn c_audio_stream_push_f32_bytes(
   h : StreamHandle,
   pcm_bytes : Bytes,
-) -> Int = "mbt_audio_stream_push_f32_bytes"
+) -> Int32 = "mbt_audio_stream_push_f32_bytes"
 
 ///|
 #borrow(h)
-extern "C" fn c_audio_stream_set_state(h : StreamHandle, state : Int) -> Int = "mbt_audio_stream_set_state"
+extern "C" fn c_audio_stream_set_state(
+  h : StreamHandle,
+  state : Int32,
+) -> Int32 = "mbt_audio_stream_set_state"
 
 ///|
 #borrow(h)
@@ -202,7 +205,7 @@ extern "C" fn c_audio_stream_close(h : StreamHandle) -> Unit = "mbt_audio_stream
 #borrow(h, out_i32, out_u64)
 extern "C" fn c_audio_stream_stats(
   h : StreamHandle,
-  out_i32 : FixedArray[Int],
+  out_i32 : FixedArray[Int32],
   out_u64 : FixedArray[UInt64],
 ) -> Unit = "mbt_audio_stream_stats"
 
@@ -223,13 +226,13 @@ pub fn is_alsa_available() -> Bool {
 /// Open a new native float32 interleaved PCM audio output stream in the
 /// `Suspended` state. Call `start()` (or `resume()`) to begin playback.
 pub fn AudioOutputStream::open(
-  sample_rate? : Int = 48000,
-  channels? : Int = 2,
-  buffer_frames? : Int = 4096,
-  prefer_backend? : AudioBackend = AudioBackend::Auto,
-  allow_null_fallback? : Bool = true,
-  app_name? : String = "mbt-linux",
-  stream_name? : String = "AudioContext",
+  sample_rate~ : Int32 = 48000,
+  channels~ : Int32 = 2,
+  buffer_frames~ : Int32 = 4096,
+  prefer_backend~ : AudioBackend = AudioBackend::Auto,
+  allow_null_fallback~ : Bool = true,
+  app_name~ : String = "mbt-linux",
+  stream_name~ : String = "AudioContext",
 ) -> AudioOutputStream raise AudioError {
   let raw = c_audio_stream_open(
     sample_rate,
@@ -257,22 +260,22 @@ pub fn AudioOutputStream::open(
     )
   }
   let handle = c_audio_assume_stream(raw)
-  let i32s : FixedArray[Int] = [0, 0, 0, 0]
+  let i32s : FixedArray[Int32] = [0, 0, 0, 0]
   let u64s : FixedArray[UInt64] = [0UL, 0UL, 0UL, 0UL]
   c_audio_stream_stats(handle, i32s, u64s)
   c_audio_keep_alive(handle)
-  { handle, sample_rate, channels, backend: AudioBackend::from_raw(i32s[1]) }
+  { handle, sample_rate, channels, backend: AudioBackend::from_raw(i32s[1]), }
 }
 
 ///|
 /// Configured sample rate in Hz.
-pub fn AudioOutputStream::sample_rate(self : AudioOutputStream) -> Int {
+pub fn AudioOutputStream::sample_rate(self : AudioOutputStream) -> Int32 {
   self.sample_rate
 }
 
 ///|
 /// Configured interleaved channel count (`1..8`).
-pub fn AudioOutputStream::channels(self : AudioOutputStream) -> Int {
+pub fn AudioOutputStream::channels(self : AudioOutputStream) -> Int32 {
   self.channels
 }
 
@@ -286,7 +289,7 @@ pub fn AudioOutputStream::backend(self : AudioOutputStream) -> AudioBackend {
 /// Snapshot the stream's state, sample-frame clock, latency, and buffer usage
 /// in 1 FFI call.
 pub fn AudioOutputStream::clock(self : AudioOutputStream) -> AudioClock {
-  let i32s : FixedArray[Int] = [0, 0, 0, 0]
+  let i32s : FixedArray[Int32] = [0, 0, 0, 0]
   let u64s : FixedArray[UInt64] = [0UL, 0UL, 0UL, 0UL]
   c_audio_stream_stats(self.handle, i32s, u64s)
   c_audio_keep_alive(self.handle)
@@ -329,13 +332,13 @@ pub fn AudioOutputStream::written_frames(self : AudioOutputStream) -> UInt64 {
 
 ///|
 /// Frames currently queued in the ring buffer waiting to be played.
-pub fn AudioOutputStream::buffered_frames(self : AudioOutputStream) -> Int {
+pub fn AudioOutputStream::buffered_frames(self : AudioOutputStream) -> Int32 {
   self.clock().buffered_frames
 }
 
 ///|
 /// Free frame slots currently available in the ring buffer.
-pub fn AudioOutputStream::available_frames(self : AudioOutputStream) -> Int {
+pub fn AudioOutputStream::available_frames(self : AudioOutputStream) -> Int32 {
   let c = self.clock()
   let avail = c.capacity_frames - c.buffered_frames
   if avail > 0 {
@@ -358,8 +361,8 @@ pub fn AudioOutputStream::current_time_sec(self : AudioOutputStream) -> Double {
 pub fn AudioOutputStream::push_f32_samples(
   self : AudioOutputStream,
   samples : FixedArray[Float],
-  sample_count? : Int = -1,
-) -> Int {
+  sample_count~ : Int32 = -1,
+) -> Int32 {
   let n = if sample_count < 0 || sample_count > samples.length() {
     samples.length()
   } else {
@@ -379,7 +382,7 @@ pub fn AudioOutputStream::push_f32_samples(
 pub fn AudioOutputStream::push_f32_array(
   self : AudioOutputStream,
   samples : ArrayView[Float],
-) -> Int {
+) -> Int32 {
   if samples.is_empty() {
     return 0
   }
@@ -393,7 +396,7 @@ pub fn AudioOutputStream::push_f32_array(
 pub fn AudioOutputStream::push_f32_bytes(
   self : AudioOutputStream,
   pcm_bytes : Bytes,
-) -> Int {
+) -> Int32 {
   if pcm_bytes.length() == 0 {
     return 0
   }

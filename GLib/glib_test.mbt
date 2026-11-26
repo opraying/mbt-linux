@@ -22,7 +22,10 @@ test "glib: version, program name, path utilities, format_size" {
 test "glib: DateTime and TimeZone" {
   let tz = @GLib.TimeZone::new_utc()
   assert_eq(tz.identifier(), "UTC")
-  let dt = @GLib.DateTime::new_from_iso8601("2026-11-21T12:30:45Z", default_tz=tz).unwrap()
+  let dt = @GLib.DateTime::new_from_iso8601(
+    "2026-11-21T12:30:45Z",
+    default_tz=tz,
+  ).unwrap()
   assert_eq(dt.year(), 2026)
   assert_eq(dt.month(), 11)
   assert_eq(dt.day_of_month(), 21)
@@ -37,9 +40,7 @@ test "glib: DateTime and TimeZone" {
 test "glib: KeyFile success and GError raise on invalid data" {
   let kf = @GLib.KeyFile::new()
   let data = "[app]\nname=MoonBit\ncount=42\nflag=true\n"
-  assert_true(
-    kf.load_from_data(data, data.length().to_uint64()),
-  )
+  assert_true(kf.load_from_data(data, data.length().to_uint64()))
   assert_true(kf.has_group("app"))
   assert_eq(kf.get_string("app", "name"), "MoonBit")
   assert_eq(kf.get_integer("app", "count"), 42)
@@ -63,27 +64,15 @@ test "glib: KeyFile success and GError raise on invalid data" {
 
 ///|
 test "glib: Regex matching and MainLoop quit via timeout" {
-  assert_true(
-    @GLib.Regex::match_simple(
-      "[0-9]+",
-      "abc123def",
-    ),
-  )
-  assert_true(
-    !@GLib.Regex::match_simple(
-      "[0-9]+",
-      "abcdef",
-    ),
-  )
-  let rx = @GLib.Regex::new(
-    "[0-9]+",
-  )
+  assert_true(@GLib.Regex::match_simple("[0-9]+", "abc123def"))
+  assert_true(!@GLib.Regex::match_simple("[0-9]+", "abcdef"))
+  let rx = @GLib.Regex::new("[0-9]+")
   assert_eq(rx.pattern(), "[0-9]+")
   let replaced = rx.replace("a12b", 4L, 0, "X")
   assert_eq(replaced, "aXb")
 
   let ml = @GLib.MainLoop::new(None, false)
-  let ran : Ref[Bool] = { val: false }
+  let ran : Ref[Bool] = { val: false, }
   let _ = @LinuxRuntime.timeout_add_once(5U, fn() {
     ran.val = true
     ml.quit()
@@ -130,13 +119,8 @@ test "glib: GBytes, Variant, Regex::split, KeyFile::load_from_string, GError::ma
     assert_eq(vd.as_double(), Some(3.5))
 
     // Array[String] (GStrv) via Regex::split
-    let rx = @GLib.Regex::new(
-      "[,;]+",
-    )
-    assert_eq(
-      rx.split("alpha,beta;gamma"),
-      ["alpha", "beta", "gamma"],
-    )
+    let rx = @GLib.Regex::new("[,;]+")
+    assert_eq(rx.split("alpha,beta;gamma"), ["alpha", "beta", "gamma"])
 
     // KeyFile::load_from_string + GError::matches
     let kf = @GLib.KeyFile::new()
@@ -189,11 +173,9 @@ test "glib: Variant containers (strv, a{sv} dict, tuple, print) and Regex::repla
     assert_eq(tup.print_text(), "('ping', 7)")
 
     // 4. Regex::replace_eval (scope="call" callback) + MatchInfo::fetch_pos (2-out tuple)
-    let rx = @GLib.Regex::new(
-      "[0-9]+",
-    )
+    let rx = @GLib.Regex::new("[0-9]+")
     let mut hits = 0
-    let mut first_pos : (Int, Int)? = None
+    let mut first_pos : (Int32, Int32)? = None
     let replaced = rx.replace_eval(
       "a12b34",
       6L,
@@ -231,7 +213,7 @@ test "glib: ToVariant (dict_of, tuple_of) and ToBytes, 0 leaks" {
   fn scope() -> Unit raise {
     let dict = @GLib.Variant::dict_of([
       ("s", ("k" : String)),
-      ("i", (42 : Int)),
+      ("i", (42 : Int32)),
       ("b", (true : Bool)),
       ("d", (1.5 : Double)),
       ("arr", (["a", "b"] : Array[String])),
@@ -247,9 +229,9 @@ test "glib: ToVariant (dict_of, tuple_of) and ToBytes, 0 leaks" {
 
     let tup = @GLib.Variant::tuple_of([
       ("hello" : String),
-      (7 : Int),
+      (7 : Int32),
       (99L : Int64),
-      (12U : UInt),
+      (12U : UInt32),
       (34UL : UInt64),
       (false : Bool),
       @GLib.Variant::new_string("raw"),
@@ -267,8 +249,14 @@ test "glib: ToVariant (dict_of, tuple_of) and ToBytes, 0 leaks" {
     let unit_tup = @GLib.Variant::tuple_of([])
     assert_eq(unit_tup.type_string(), "()")
 
-    assert_eq(glib_test_gbytes_roundtrip(("MoonBit 你好" : String)), @LinuxRuntime.utf8_bytes("MoonBit 你好"))
-    assert_eq(glib_test_gbytes_roundtrip((b"\x01\x02\xff" : Bytes)), b"\x01\x02\xff")
+    assert_eq(
+      glib_test_gbytes_roundtrip(("MoonBit 你好" : String)),
+      @LinuxRuntime.utf8_bytes("MoonBit 你好"),
+    )
+    assert_eq(
+      glib_test_gbytes_roundtrip((b"\x01\x02\xff" : Bytes)),
+      b"\x01\x02\xff",
+    )
     let gb = @GLib.GBytes::from_bytes(b"direct")
     assert_eq(glib_test_gbytes_roundtrip(gb), b"direct")
     let raw_slice : Bytes = b"\x00\x11\x22\x33\x44"
@@ -276,7 +264,10 @@ test "glib: ToVariant (dict_of, tuple_of) and ToBytes, 0 leaks" {
     assert_eq(glib_test_gbytes_roundtrip(bv_slice), b"\x11\x22\x33")
 
     // ToBytes::to_bytes directly without intermediate GBytes roundtrip
-    assert_eq(glib_test_to_bytes(("MoonBit 你好" : String)), @LinuxRuntime.utf8_bytes("MoonBit 你好"))
+    assert_eq(
+      glib_test_to_bytes(("MoonBit 你好" : String)),
+      @LinuxRuntime.utf8_bytes("MoonBit 你好"),
+    )
     assert_eq(glib_test_to_bytes((b"\x01\x02\xff" : Bytes)), b"\x01\x02\xff")
     assert_eq(glib_test_to_bytes(gb), b"direct")
     assert_eq(glib_test_to_bytes(bv_slice), b"\x11\x22\x33")
@@ -295,16 +286,21 @@ test "glib: ToVariant (dict_of, tuple_of) and ToBytes, 0 leaks" {
     assert_eq(@GLib.Variant::from_uint32(77U).as_uint32(), Some(77U))
     assert_eq(@GLib.Variant::from_uint64(88UL).as_uint64(), Some(88UL))
 
-    let tup2 = @GLib.Variant::tuple_of([
-      ("k" : String),
-      (b"\x01\x02" : Bytes),
-    ])
+    let tup2 = @GLib.Variant::tuple_of([("k" : String), (b"\x01\x02" : Bytes)])
     let items = tup2.as_tuple().unwrap()
     assert_eq(items.length(), 2)
     assert_eq(items[1].as_bytes(), Some(b"\x01\x02"))
 
     let nested = @GLib.Variant::from_nested_dict([
-      ("/obj/1", [("iface.A", @GLib.Variant::from_dict([("count", @GLib.Variant::from_int32(5))]))]),
+      (
+        "/obj/1",
+        [
+          (
+            "iface.A",
+            @GLib.Variant::from_dict([("count", @GLib.Variant::from_int32(5))]),
+          ),
+        ],
+      ),
     ])
     let m = nested.as_nested_dict().unwrap()
     assert_true(m.contains("/obj/1"))
@@ -427,14 +423,12 @@ test "glib: sha256, sha512, hmac_sha256, random_bytes, user_locale" {
     saved.push((k, @GLib.getenv(k)))
     @GLib.unsetenv(k)
   }
-  defer {
-    for pair in saved {
-      match pair.1 {
-        Some(v) => ignore(@GLib.setenv(pair.0, v, true))
-        None => @GLib.unsetenv(pair.0)
-      }
+  defer (for pair in saved {
+    match pair.1 {
+      Some(v) => ignore(@GLib.setenv(pair.0, v, true))
+      None => @GLib.unsetenv(pair.0)
     }
-  }
+  })
   ignore(@GLib.setenv("LANG", "ja_JP.UTF-8", true))
   assert_eq(@GLib.user_locale(), "ja-JP")
   ignore(@GLib.setenv("LC_ALL", "C.UTF-8", true))
@@ -464,9 +458,7 @@ test "glib: AppPrefs persistent INI KV (get/set/remove/save/reload, 0 leaks)" {
     // 1. Default AppPrefs::open(app_id) resolves under get_user_config_dir()
     let app_id = "org.opraying.linux.wave12-test-\{nonce}"
     let default_prefs = @GLib.AppPrefs::open(app_id)
-    assert_true(
-      default_prefs.path().has_prefix(@GLib.get_user_config_dir()),
-    )
+    assert_true(default_prefs.path().has_prefix(@GLib.get_user_config_dir()))
     assert_eq(default_prefs.get_string("missing"), None)
     assert_eq(default_prefs.get_int("missing"), None)
     assert_eq(default_prefs.get_bool("missing"), None)
@@ -491,7 +483,10 @@ test "glib: AppPrefs persistent INI KV (get/set/remove/save/reload, 0 leaks)" {
 
     let reloaded = @GLib.AppPrefs::open("test.app", dir=tmp_dir)
     assert_eq(reloaded.get_string("theme"), Some("dark"))
-    assert_eq(reloaded.get_string("title"), Some("你好 MoonBit 🚀\nline2=ok"))
+    assert_eq(
+      reloaded.get_string("title"),
+      Some("你好 MoonBit 🚀\nline2=ok"),
+    )
     assert_eq(reloaded.get_int("count"), Some(-42))
     assert_eq(reloaded.get_int("port"), Some(8080))
     assert_eq(reloaded.get_bool("enabled"), Some(true))

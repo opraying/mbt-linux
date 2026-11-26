@@ -16,5 +16,9 @@ supported_targets = "native"
 
 options(
   "native-stub": [ "gdk.generated.c", "gdk_extras.c" ],
-  "link": { "native": { "stub-cc-flags": "-O2 -DNDEBUG -ffunction-sections -fdata-sections" } },
+  link: {
+    "native": {
+      "stub-cc-flags": "-O2 -DNDEBUG -ffunction-sections -fdata-sections",
+    },
+  },
 )

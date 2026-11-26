@@ -114,8 +114,8 @@ extern "C" fn linux_gbytes_new_from_bytes_ffi(b : Bytes) -> BoxedHandle = "linux
 #borrow(b)
 extern "C" fn linux_gbytes_new_from_bytes_slice_ffi(
   b : Bytes,
-  off : Int,
-  len : Int,
+  off : Int32,
+  len : Int32,
 ) -> BoxedHandle = "linux_gbytes_new_from_bytes_slice"
 
 ///|
@@ -138,7 +138,11 @@ pub fn gbytes_from_bytes(b : Bytes) -> BoxedHandle {
 pub fn gbytes_from_bytes_view(view : BytesView) -> BoxedHandle {
   let data = view.data()
   defer keep_alive_bytes_internal(data)
-  linux_gbytes_new_from_bytes_slice_ffi(data, view.start_offset(), view.length())
+  linux_gbytes_new_from_bytes_slice_ffi(
+    data,
+    view.start_offset(),
+    view.length(),
+  )
 }
 
 ///|

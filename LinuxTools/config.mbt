@@ -125,7 +125,10 @@ fn parse_str_array(raw : String) -> Array[String] {
 
 ///|
 /// Parse a package's `translation-config.toml`.
-pub fn parse_config(pkg : String, text : String) -> Result[TranslationConfig, String] {
+pub fn parse_config(
+  pkg : String,
+  text : String,
+) -> Result[TranslationConfig, String] {
   let cfg = empty_config(pkg)
   let lines = text.split("\n").to_array()
   let mut section = ""
@@ -141,7 +144,8 @@ pub fn parse_config(pkg : String, text : String) -> Result[TranslationConfig, St
       continue
     }
     match line.split_once("=") {
-      None => return Err("\{pkg}/translation-config.toml: invalid line: \{line}")
+      None =>
+        return Err("\{pkg}/translation-config.toml: invalid line: \{line}")
       Some((k_raw, v_raw)) => {
         let key = unquote(k_raw.to_owned())
         let mut val = v_raw.trim().to_owned()
@@ -178,7 +182,7 @@ pub fn parse_config(pkg : String, text : String) -> Result[TranslationConfig, St
           } else if key == "skip_deprecated" {
             cfg.skip_deprecated = val == "true"
           } else if key == "allow_experimental_packages" ||
-              key == "allow-experimental-packages" {
+            key == "allow-experimental-packages" {
             cfg.allow_experimental_packages = val == "true"
           } else if key == "pkg_config" {
             for item in parse_str_array(val) {
@@ -245,12 +249,16 @@ pub fn parse_config(pkg : String, text : String) -> Result[TranslationConfig, St
           // `{ copy = "fn", free = "fn" }` or `"copy_fn:free_fn"`
           let pair = parse_str_array(val)
           if pair.length() >= 2 {
-            cfg.boxed.set(key, { copy_fn: pair[0], free_fn: pair[1] })
+            cfg.boxed.set(key, { copy_fn: pair[0], free_fn: pair[1], })
           } else {
             let s = unquote(val)
             match s.split_once(":") {
-              Some((c, f)) => cfg.boxed.set(key, { copy_fn: c.to_owned(), free_fn: f.to_owned() })
-              None => cfg.boxed.set(key, { copy_fn: "", free_fn: s })
+              Some((c, f)) =>
+                cfg.boxed.set(key, {
+                  copy_fn: c.to_owned(),
+                  free_fn: f.to_owned(),
+                })
+              None => cfg.boxed.set(key, { copy_fn: "", free_fn: s, })
             }
           }
         }
@@ -268,9 +276,14 @@ pub fn parse_config(pkg : String, text : String) -> Result[TranslationConfig, St
 pub fn discover_configs() -> Array[TranslationConfig] {
   let out : Array[TranslationConfig] = []
   for entry in list_dir(".") {
-    if entry.has_prefix(".") || entry == "generated" || entry == "reference" ||
-       entry == "metadata" || entry == "scripts" || entry == "examples" ||
-       entry == "LinuxRuntime" || entry == "LinuxTools" {
+    if entry.has_prefix(".") ||
+      entry == "generated" ||
+      entry == "reference" ||
+      entry == "metadata" ||
+      entry == "scripts" ||
+      entry == "examples" ||
+      entry == "LinuxRuntime" ||
+      entry == "LinuxTools" {
       continue
     }
     let path = "\{entry}/translation-config.toml"

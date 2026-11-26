@@ -18,5 +18,9 @@ supported_targets = "native"
 
 options(
   "native-stub": [ "gtk.generated.c", "gtk_subclass.c" ],
-  "link": { "native": { "stub-cc-flags": "-O2 -DNDEBUG -ffunction-sections -fdata-sections" } },
+  link: {
+    "native": {
+      "stub-cc-flags": "-O2 -DNDEBUG -ffunction-sections -fdata-sections",
+    },
+  },
 )

@@ -6,49 +6,49 @@
 
 ///|
 /// OpenType `GSUB`/`OS/2` metric tag for cap height (`'cpht'`).
-pub let hb_tag_cap_height : UInt = 0x63706874U
+pub let hb_tag_cap_height : UInt32 = 0x63706874U
 
 ///|
 /// OpenType `OS/2` metric tag for x-height (`'xhgt'`).
-pub let hb_tag_x_height : UInt = 0x78686774U
+pub let hb_tag_x_height : UInt32 = 0x78686774U
 
 ///|
 /// OpenType horizontal ascender metric tag (`'hasc'`).
-pub let hb_tag_horizontal_ascender : UInt = 0x68617363U
+pub let hb_tag_horizontal_ascender : UInt32 = 0x68617363U
 
 ///|
 /// OpenType horizontal descender metric tag (`'hdsc'`).
-pub let hb_tag_horizontal_descender : UInt = 0x68647363U
+pub let hb_tag_horizontal_descender : UInt32 = 0x68647363U
 
 ///|
 #borrow(font, out_val)
 extern "C" fn c_pango_font_hb_metric(
   font : @LinuxRuntime.GObjectHandle,
-  tag : UInt,
-  out_val : FixedArray[Int],
-) -> Int = "mbt_pango_font_hb_metric"
+  tag : UInt32,
+  out_val : FixedArray[Int32],
+) -> Int32 = "mbt_pango_font_hb_metric"
 
 ///|
 #borrow(font, out_xy)
 extern "C" fn c_pango_font_hb_scale(
   font : @LinuxRuntime.GObjectHandle,
-  out_xy : FixedArray[Int],
+  out_xy : FixedArray[Int32],
 ) -> Unit = "mbt_pango_font_hb_scale"
 
 ///|
 #borrow(path)
-extern "C" fn c_pango_register_app_font_file(path : String) -> Int = "mbt_pango_register_app_font_file"
+extern "C" fn c_pango_register_app_font_file(path : String) -> Int32 = "mbt_pango_register_app_font_file"
 
 ///|
 #borrow(data)
-extern "C" fn c_pango_register_app_font_bytes(data : Bytes) -> Int = "mbt_pango_register_app_font_bytes"
+extern "C" fn c_pango_register_app_font_bytes(data : Bytes) -> Int32 = "mbt_pango_register_app_font_bytes"
 
 ///|
 #borrow(fm, path)
 extern "C" fn c_pango_font_map_add_app_font_file(
   fm : @LinuxRuntime.GObjectHandle,
   path : String,
-) -> Int = "mbt_pango_font_map_add_app_font_file"
+) -> Int32 = "mbt_pango_font_map_add_app_font_file"
 
 ///|
 extern "C" fn c_pango_ft2_font_map_new() -> @LinuxRuntime.NullableHandle = "mbt_pango_ft2_font_map_new"
@@ -57,42 +57,42 @@ extern "C" fn c_pango_ft2_font_map_new() -> @LinuxRuntime.NullableHandle = "mbt_
 #borrow(gs)
 extern "C" fn c_pango_glyph_string_num_glyphs(
   gs : @LinuxRuntime.BoxedHandle,
-) -> Int = "mbt_pango_glyph_string_num_glyphs"
+) -> Int32 = "mbt_pango_glyph_string_num_glyphs"
 
 ///|
 #borrow(gs, out5)
 extern "C" fn c_pango_glyph_string_glyph_at(
   gs : @LinuxRuntime.BoxedHandle,
-  index : Int,
-  out5 : FixedArray[Int],
-) -> Int = "mbt_pango_glyph_string_glyph_at"
+  index : Int32,
+  out5 : FixedArray[Int32],
+) -> Int32 = "mbt_pango_glyph_string_glyph_at"
 
 ///|
 #borrow(gs, out1)
 extern "C" fn c_pango_glyph_string_log_cluster_at(
   gs : @LinuxRuntime.BoxedHandle,
-  index : Int,
-  out1 : FixedArray[Int],
-) -> Int = "mbt_pango_glyph_string_log_cluster_at"
+  index : Int32,
+  out1 : FixedArray[Int32],
+) -> Int32 = "mbt_pango_glyph_string_log_cluster_at"
 
 ///|
 #borrow(gi, out5)
 extern "C" fn c_pango_glyph_info_fields(
   gi : @LinuxRuntime.BoxedHandle,
-  out5 : FixedArray[Int],
-) -> Int = "mbt_pango_glyph_info_fields"
+  out5 : FixedArray[Int32],
+) -> Int32 = "mbt_pango_glyph_info_fields"
 
 ///|
 #borrow(line)
 extern "C" fn c_pango_layout_line_run_count(
   line : @LinuxRuntime.BoxedHandle,
-) -> Int = "mbt_pango_layout_line_run_count"
+) -> Int32 = "mbt_pango_layout_line_run_count"
 
 ///|
 #borrow(line)
 extern "C" fn c_pango_layout_line_run_at(
   line : @LinuxRuntime.BoxedHandle,
-  index : Int,
+  index : Int32,
 ) -> @LinuxRuntime.NullableHandle = "mbt_pango_layout_line_run_at"
 
 ///|
@@ -123,8 +123,8 @@ extern "C" fn c_pango_glyph_item_item(
 #borrow(item, out3)
 extern "C" fn c_pango_item_metrics(
   item : @LinuxRuntime.BoxedHandle,
-  out3 : FixedArray[Int],
-) -> Int = "mbt_pango_item_metrics"
+  out3 : FixedArray[Int32],
+) -> Int32 = "mbt_pango_item_metrics"
 
 ///|
 #borrow(item)
@@ -137,8 +137,8 @@ extern "C" fn c_pango_item_font(
 extern "C" fn c_pango_layout_measure_metrics(
   layout : @LinuxRuntime.GObjectHandle,
   out4 : FixedArray[Double],
-  out_lines : FixedArray[Int],
-) -> Int = "mbt_pango_layout_measure_metrics"
+  out_lines : FixedArray[Int32],
+) -> Int32 = "mbt_pango_layout_measure_metrics"
 
 ///|
 #borrow(layout)
@@ -153,10 +153,10 @@ extern "C" fn c_pango_context_measure_text(
   text : String,
   font : @LinuxRuntime.BoxedHandle,
   max_width_px : Double,
-  wrap_mode : Int,
+  wrap_mode : Int32,
   out4 : FixedArray[Double],
-  out_lines : FixedArray[Int],
-) -> Int = "mbt_pango_context_measure_text"
+  out_lines : FixedArray[Int32],
+) -> Int32 = "mbt_pango_context_measure_text"
 
 ///|
 #borrow(ctx, texts, font, out4n, out_lines_n)
@@ -165,14 +165,14 @@ extern "C" fn c_pango_context_measure_text_batch(
   texts : FixedArray[String],
   font : @LinuxRuntime.BoxedHandle,
   max_width_px : Double,
-  wrap_mode : Int,
+  wrap_mode : Int32,
   out4n : FixedArray[Double],
-  out_lines_n : FixedArray[Int],
-  count : Int,
-) -> Int = "mbt_pango_context_measure_text_batch"
+  out_lines_n : FixedArray[Int32],
+  count : Int32,
+) -> Int32 = "mbt_pango_context_measure_text_batch"
 
 ///|
-extern "C" fn c_pango_parallel_thread_count() -> Int = "mbt_pango_parallel_thread_count"
+extern "C" fn c_pango_parallel_thread_count() -> Int32 = "mbt_pango_parallel_thread_count"
 
 ///|
 #borrow(ctx, texts, font, out4n, out_lines_n)
@@ -181,20 +181,20 @@ extern "C" fn c_pango_measure_text_batch_parallel(
   texts : FixedArray[String],
   font : @LinuxRuntime.BoxedHandle,
   max_width_px : Double,
-  wrap_mode : Int,
-  num_threads : Int,
+  wrap_mode : Int32,
+  num_threads : Int32,
   dpi : Double,
   out4n : FixedArray[Double],
-  out_lines_n : FixedArray[Int],
-  count : Int,
-) -> Int = "mbt_pango_measure_text_batch_parallel"
+  out_lines_n : FixedArray[Int32],
+  count : Int32,
+) -> Int32 = "mbt_pango_measure_text_batch_parallel"
 
 ///|
 /// Query an OpenType font metric via HarfBuzz (`pango_font_get_hb_font` +
 /// `hb_ot_metrics_get_position`). Returns `None` if the font or table lacks `tag`.
-pub fn Font::hb_metric(self : Font, tag : UInt) -> Int? {
+pub fn Font::hb_metric(self : Font, tag : UInt32) -> Int32? {
   let h = self.as_gobject()
-  let out : FixedArray[Int] = [0]
+  let out : FixedArray[Int32] = [0]
   let ok = c_pango_font_hb_metric(h, tag, out)
   @LinuxRuntime.keep_alive_gobject(h)
   if ok != 0 {
@@ -206,21 +206,21 @@ pub fn Font::hb_metric(self : Font, tag : UInt) -> Int? {
 
 ///|
 /// Query the font's OpenType cap height via HarfBuzz (`HB_OT_METRICS_TAG_CAP_HEIGHT`).
-pub fn Font::hb_cap_height(self : Font) -> Int? {
+pub fn Font::hb_cap_height(self : Font) -> Int32? {
   self.hb_metric(hb_tag_cap_height)
 }
 
 ///|
 /// Query the font's OpenType x-height via HarfBuzz (`HB_OT_METRICS_TAG_X_HEIGHT`).
-pub fn Font::hb_x_height(self : Font) -> Int? {
+pub fn Font::hb_x_height(self : Font) -> Int32? {
   self.hb_metric(hb_tag_x_height)
 }
 
 ///|
 /// Query the HarfBuzz `(x_scale, y_scale)` of `self` (`hb_font_get_scale`).
-pub fn Font::hb_scale(self : Font) -> (Int, Int) {
+pub fn Font::hb_scale(self : Font) -> (Int32, Int32) {
   let h = self.as_gobject()
-  let xy : FixedArray[Int] = [0, 0]
+  let xy : FixedArray[Int32] = [0, 0]
   c_pango_font_hb_scale(h, xy)
   @LinuxRuntime.keep_alive_gobject(h)
   (xy[0], xy[1])
@@ -258,12 +258,14 @@ pub fn FontMap::add_app_font_file(self : FontMap, path : String) -> Bool {
 ///|
 /// Create a `PangoFT2FontMap` (via `libpangoft2-1.0.so.0` when available).
 pub fn FontMap::new_ft2() -> FontMap? {
-  @LinuxRuntime.adopt_gobject(c_pango_ft2_font_map_new()).map(FontMap::from_gobject)
+  @LinuxRuntime.adopt_gobject(c_pango_ft2_font_map_new()).map(
+    FontMap::from_gobject,
+  )
 }
 
 ///|
 /// Number of glyphs in `self` (`PangoGlyphString.num_glyphs`).
-pub fn GlyphString::num_glyphs(self : GlyphString) -> Int {
+pub fn GlyphString::num_glyphs(self : GlyphString) -> Int32 {
   let h = self.as_boxed()
   let n = c_pango_glyph_string_num_glyphs(h)
   @LinuxRuntime.keep_alive_boxed(h)
@@ -275,20 +277,16 @@ pub fn GlyphString::num_glyphs(self : GlyphString) -> Int {
 /// Returns `None` if `index` is out of bounds.
 pub fn GlyphString::glyph_at(
   self : GlyphString,
-  index : Int,
-) -> (UInt, Int, Int, Int, Bool)? {
+  index : Int32,
+) -> (UInt32, Int32, Int32, Int32, Bool)? {
   let h = self.as_boxed()
-  let out5 : FixedArray[Int] = [0, 0, 0, 0, 0]
+  let out5 : FixedArray[Int32] = [0, 0, 0, 0, 0]
   let ok = c_pango_glyph_string_glyph_at(h, index, out5)
   @LinuxRuntime.keep_alive_boxed(h)
   if ok != 0 {
-    Some((
-      out5[0].reinterpret_as_uint(),
-      out5[1],
-      out5[2],
-      out5[3],
-      out5[4] != 0,
-    ))
+    Some(
+      (out5[0].reinterpret_as_uint(), out5[1], out5[2], out5[3], out5[4] != 0),
+    )
   } else {
     None
   }
@@ -298,9 +296,9 @@ pub fn GlyphString::glyph_at(
 /// Read all glyphs in `self` as `(glyph_id, width, x_offset, y_offset, is_cluster_start)`.
 pub fn GlyphString::glyphs(
   self : GlyphString,
-) -> Array[(UInt, Int, Int, Int, Bool)] {
+) -> Array[(UInt32, Int32, Int32, Int32, Bool)] {
   let n = self.num_glyphs()
-  let out : Array[(UInt, Int, Int, Int, Bool)] = Array(capacity=n)
+  let out : Array[(UInt32, Int32, Int32, Int32, Bool)] = Array(capacity=n)
   for i in 0..<n {
     match self.glyph_at(i) {
       Some(g) => out.push(g)
@@ -312,9 +310,9 @@ pub fn GlyphString::glyphs(
 
 ///|
 /// Read `log_clusters[index]` (byte offset into the item's text for glyph `index`).
-pub fn GlyphString::log_cluster_at(self : GlyphString, index : Int) -> Int? {
+pub fn GlyphString::log_cluster_at(self : GlyphString, index : Int32) -> Int32? {
   let h = self.as_boxed()
-  let out1 : FixedArray[Int] = [0]
+  let out1 : FixedArray[Int32] = [0]
   let ok = c_pango_glyph_string_log_cluster_at(h, index, out1)
   @LinuxRuntime.keep_alive_boxed(h)
   if ok != 0 {
@@ -326,18 +324,12 @@ pub fn GlyphString::log_cluster_at(self : GlyphString, index : Int) -> Int? {
 
 ///|
 /// Read `(glyph_id, width, x_offset, y_offset, is_cluster_start)` from a `GlyphInfo`.
-pub fn GlyphInfo::read(self : GlyphInfo) -> (UInt, Int, Int, Int, Bool) {
+pub fn GlyphInfo::read(self : GlyphInfo) -> (UInt32, Int32, Int32, Int32, Bool) {
   let h = self.as_boxed()
-  let out5 : FixedArray[Int] = [0, 0, 0, 0, 0]
+  let out5 : FixedArray[Int32] = [0, 0, 0, 0, 0]
   let _ = c_pango_glyph_info_fields(h, out5)
   @LinuxRuntime.keep_alive_boxed(h)
-  (
-    out5[0].reinterpret_as_uint(),
-    out5[1],
-    out5[2],
-    out5[3],
-    out5[4] != 0,
-  )
+  (out5[0].reinterpret_as_uint(), out5[1], out5[2], out5[3], out5[4] != 0)
 }
 
 ///|
@@ -417,9 +409,9 @@ pub fn GlyphItem::item(self : GlyphItem) -> Item? {
 
 ///|
 /// Byte offset of `self` in the layout's text (`PangoItem.offset`).
-pub fn Item::offset(self : Item) -> Int {
+pub fn Item::offset(self : Item) -> Int32 {
   let h = self.as_boxed()
-  let out3 : FixedArray[Int] = [0, 0, 0]
+  let out3 : FixedArray[Int32] = [0, 0, 0]
   let _ = c_pango_item_metrics(h, out3)
   @LinuxRuntime.keep_alive_boxed(h)
   out3[0]
@@ -427,9 +419,9 @@ pub fn Item::offset(self : Item) -> Int {
 
 ///|
 /// Byte length of `self` in the layout's text (`PangoItem.length`).
-pub fn Item::length(self : Item) -> Int {
+pub fn Item::length(self : Item) -> Int32 {
   let h = self.as_boxed()
-  let out3 : FixedArray[Int] = [0, 0, 0]
+  let out3 : FixedArray[Int32] = [0, 0, 0]
   let _ = c_pango_item_metrics(h, out3)
   @LinuxRuntime.keep_alive_boxed(h)
   out3[1]
@@ -437,9 +429,9 @@ pub fn Item::length(self : Item) -> Int {
 
 ///|
 /// Number of UTF-8 characters in `self` (`PangoItem.num_chars`).
-pub fn Item::num_chars(self : Item) -> Int {
+pub fn Item::num_chars(self : Item) -> Int32 {
   let h = self.as_boxed()
-  let out3 : FixedArray[Int] = [0, 0, 0]
+  let out3 : FixedArray[Int32] = [0, 0, 0]
   let _ = c_pango_item_metrics(h, out3)
   @LinuxRuntime.keep_alive_boxed(h)
   out3[2]
@@ -464,7 +456,7 @@ pub(all) struct TextMetrics {
   height : Double
   ascent : Double
   descent : Double
-  line_count : Int
+  line_count : Int32
 }
 
 ///|
@@ -482,8 +474,8 @@ pub(all) struct LineMetrics {
   height : Double
   ascent : Double
   descent : Double
-  start_index : Int
-  length : Int
+  start_index : Int32
+  length : Int32
 }
 
 ///|
@@ -493,7 +485,7 @@ pub extend LineMetrics with Eq::{equal, not_equal}
 pub extend LineMetrics with @debug.Debug::{to_repr}
 
 ///|
-fn read_u32_le(b : Bytes, off : Int) -> UInt {
+fn read_u32_le(b : Bytes, off : Int32) -> UInt32 {
   b[off].to_uint() |
   (b[off + 1].to_uint() << 8) |
   (b[off + 2].to_uint() << 16) |
@@ -501,7 +493,7 @@ fn read_u32_le(b : Bytes, off : Int) -> UInt {
 }
 
 ///|
-fn read_f64_le(b : Bytes, off : Int) -> Double {
+fn read_f64_le(b : Bytes, off : Int32) -> Double {
   let lo = read_u32_le(b, off).to_uint64()
   let hi = read_u32_le(b, off + 4).to_uint64()
   (lo | (hi << 32)).reinterpret_as_double()
@@ -515,7 +507,7 @@ pub fn Layout::measure_metrics(
 ) -> (Double, Double, Double, Double) {
   let h = self.as_gobject()
   let out4 : FixedArray[Double] = [0.0, 0.0, 0.0, 0.0]
-  let out_lines : FixedArray[Int] = [0]
+  let out_lines : FixedArray[Int32] = [0]
   let _ = c_pango_layout_measure_metrics(h, out4, out_lines)
   @LinuxRuntime.keep_alive_gobject(h)
   (out4[0], out4[1], out4[2], out4[3])
@@ -527,7 +519,7 @@ pub fn Layout::measure_metrics(
 pub fn Layout::measure_text_metrics(self : Layout) -> TextMetrics {
   let h = self.as_gobject()
   let out4 : FixedArray[Double] = [0.0, 0.0, 0.0, 0.0]
-  let out_lines : FixedArray[Int] = [0]
+  let out_lines : FixedArray[Int32] = [0]
   let _ = c_pango_layout_measure_metrics(h, out4, out_lines)
   @LinuxRuntime.keep_alive_gobject(h)
   {
@@ -569,8 +561,8 @@ pub fn Context::measure_text(
   self : Context,
   text : String,
   font? : FontDescription,
-  max_width? : Double = -1.0,
-  wrap? : WrapMode = WrapMode::WordChar,
+  max_width~ : Double = -1.0,
+  wrap~ : WrapMode = WrapMode::WordChar,
 ) -> (Double, Double, Double, Double) {
   let m = self.measure_text_metrics(text, font?, max_width~, wrap~)
   (m.width, m.height, m.ascent, m.descent)
@@ -582,13 +574,13 @@ pub fn Context::measure_text_metrics(
   self : Context,
   text : String,
   font? : FontDescription,
-  max_width? : Double = -1.0,
-  wrap? : WrapMode = WrapMode::WordChar,
+  max_width~ : Double = -1.0,
+  wrap~ : WrapMode = WrapMode::WordChar,
 ) -> TextMetrics {
   let ch = self.as_gobject()
   let fh = @LinuxRuntime.boxed_or_none(font.map(fn(f) { f.as_boxed() }))
   let out4 : FixedArray[Double] = [0.0, 0.0, 0.0, 0.0]
-  let out_lines : FixedArray[Int] = [0]
+  let out_lines : FixedArray[Int32] = [0]
   let _ = c_pango_context_measure_text(
     ch,
     text,
@@ -617,8 +609,8 @@ pub fn Context::measure_text_batch(
   self : Context,
   texts : ArrayView[String],
   font? : FontDescription,
-  max_width? : Double = -1.0,
-  wrap? : WrapMode = WrapMode::WordChar,
+  max_width~ : Double = -1.0,
+  wrap~ : WrapMode = WrapMode::WordChar,
 ) -> Array[TextMetrics] {
   let n = texts.length()
   if n == 0 {
@@ -658,7 +650,7 @@ pub fn Context::measure_text_batch(
 ///|
 /// Default worker thread count used by the Scoped-GIL parallel Pango shaper
 /// (`min(CPU cores, 8)`, at least `1`).
-pub fn parallel_shaper_thread_count() -> Int {
+pub fn parallel_shaper_thread_count() -> Int32 {
   c_pango_parallel_thread_count()
 }
 
@@ -671,10 +663,10 @@ pub fn parallel_shaper_thread_count() -> Int {
 pub fn pango_measure_text_batch_parallel(
   texts : ArrayView[String],
   font? : FontDescription,
-  max_width? : Double = -1.0,
-  wrap? : WrapMode = WrapMode::WordChar,
-  threads? : Int = 0,
-  dpi? : Double = 96.0,
+  max_width~ : Double = -1.0,
+  wrap~ : WrapMode = WrapMode::WordChar,
+  threads~ : Int32 = 0,
+  dpi~ : Double = 96.0,
 ) -> Array[TextMetrics] {
   let n = texts.length()
   if n == 0 {
@@ -722,9 +714,9 @@ pub fn Context::measure_text_batch_parallel(
   self : Context,
   texts : ArrayView[String],
   font? : FontDescription,
-  max_width? : Double = -1.0,
-  wrap? : WrapMode = WrapMode::WordChar,
-  threads? : Int = 0,
+  max_width~ : Double = -1.0,
+  wrap~ : WrapMode = WrapMode::WordChar,
+  threads~ : Int32 = 0,
 ) -> Array[TextMetrics] {
   let n = texts.length()
   if n == 0 {
