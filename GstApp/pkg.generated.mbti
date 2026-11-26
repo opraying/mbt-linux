@@ -1,0 +1,540 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/linux/GstApp"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/linux/GLib",
+  "opraying/linux/GObject",
+  "opraying/linux/Gst",
+  "opraying/linux/GstBase",
+  "opraying/linux/LinuxRuntime",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub(all) enum AppLeakyType {
+  None
+  Upstream
+  Downstream
+  Unknown(Int32)
+}
+pub fn AppLeakyType::equal(Self, Self) -> Bool
+pub fn AppLeakyType::from_raw(Int32) -> Self
+pub fn AppLeakyType::hash(Self) -> Int32
+pub fn AppLeakyType::hash_combine(Self, Hasher) -> Unit
+pub fn AppLeakyType::not_equal(Self, Self) -> Bool
+pub fn AppLeakyType::output(Self, &Logger) -> Unit
+pub fn AppLeakyType::to_raw(Self) -> Int32
+pub fn AppLeakyType::to_repr(Self) -> @debug.Repr
+pub fn AppLeakyType::to_string(Self) -> String
+pub impl Eq for AppLeakyType
+pub impl Hash for AppLeakyType
+pub impl Show for AppLeakyType
+pub impl @debug.Debug for AppLeakyType
+
+pub struct AppSink(@LinuxRuntime.GObjectHandle)
+pub fn AppSink::abort_state(Self) -> Unit
+pub fn AppSink::add_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn AppSink::add_pad(Self, &@Gst.IsPad) -> Bool
+pub fn AppSink::add_property_deep_notify_watch(Self, String?, Bool) -> UInt64
+pub fn AppSink::add_property_notify_watch(Self, String?, Bool) -> UInt64
+pub fn AppSink::addr(Self) -> UInt64
+pub fn AppSink::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn AppSink::as_gobject_initially_unowned(Self) -> @GObject.InitiallyUnowned
+pub fn AppSink::as_gobject_object(Self) -> @GObject.Object
+pub fn AppSink::as_gst_element(Self) -> @Gst.Element
+pub fn AppSink::as_gst_object(Self) -> @Gst.Object
+pub fn AppSink::as_gst_uri_handler(Self) -> @Gst.URIHandler
+pub fn AppSink::as_gstapp_app_sink(Self) -> Self
+pub fn AppSink::as_gstbase_base_sink(Self) -> @GstBase.BaseSink
+pub fn AppSink::base_time(Self) -> UInt64
+pub fn AppSink::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn AppSink::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn AppSink::blocksize(Self) -> UInt32
+pub fn AppSink::buffer_list_support(Self) -> Bool
+pub fn AppSink::bus(Self) -> @Gst.Bus?
+pub fn AppSink::call_async(Self, (@Gst.Element) -> Unit) -> Unit
+pub fn AppSink::caps(Self) -> @Gst.Caps?
+pub fn[S : @LinuxRuntime.IsGObject] AppSink::cast(S) -> Self?
+pub fn AppSink::change_state(Self, @Gst.StateChange) -> @Gst.StateChangeReturn
+pub fn AppSink::clock(Self) -> @Gst.Clock?
+pub fn AppSink::connect_deep_notify(Self, (Self, @Gst.Object, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AppSink::connect_eos(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AppSink::connect_new_preroll(Self, (Self) -> @Gst.FlowReturn, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AppSink::connect_new_sample(Self, (Self) -> @Gst.FlowReturn, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AppSink::connect_new_serialized_event(Self, (Self) -> Bool, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AppSink::connect_no_more_pads(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AppSink::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AppSink::connect_pad_added(Self, (Self, @Gst.Pad) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AppSink::connect_pad_removed(Self, (Self, @Gst.Pad) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AppSink::connect_propose_allocation(Self, (Self, @Gst.Query) -> Bool, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AppSink::connect_pull_preroll(Self, (Self) -> @Gst.Sample?, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AppSink::connect_pull_sample(Self, (Self) -> @Gst.Sample?, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AppSink::connect_try_pull_object(Self, (Self, UInt64) -> @Gst.MiniObject?, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AppSink::connect_try_pull_preroll(Self, (Self, UInt64) -> @Gst.Sample?, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AppSink::connect_try_pull_sample(Self, (Self, UInt64) -> @Gst.Sample?, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AppSink::continue_state(Self, @Gst.StateChangeReturn) -> @Gst.StateChangeReturn
+pub fn AppSink::control_rate(Self) -> UInt64
+pub fn AppSink::create_all_pads(Self) -> Unit
+pub fn AppSink::current_clock_time(Self) -> UInt64
+pub fn AppSink::current_running_time(Self) -> UInt64
+pub fn AppSink::decorate_stream_id(Self, String) -> String
+pub fn AppSink::default_error(Self, @GLib.GError, debug? : String) -> Unit
+pub fn AppSink::do_preroll(Self, @Gst.MiniObject) -> @Gst.FlowReturn
+pub fn AppSink::drop(Self) -> Bool
+pub fn AppSink::drop_out_of_segment(Self) -> Bool
+pub fn AppSink::emit_signals(Self) -> Bool
+pub fn AppSink::equal(Self, Self) -> Bool
+pub fn AppSink::factory(Self) -> @Gst.ElementFactory?
+pub fn AppSink::force_floating(Self) -> Unit
+pub fn AppSink::foreach_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn AppSink::foreach_sink_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn AppSink::foreach_src_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn AppSink::freeze_notify(Self) -> Unit
+pub fn AppSink::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn AppSink::get_compatible_pad(Self, &@Gst.IsPad, caps? : @Gst.Caps) -> @Gst.Pad?
+pub fn AppSink::get_compatible_pad_template(Self, &@Gst.IsPadTemplate) -> @Gst.PadTemplate?
+pub fn AppSink::get_context(Self, String) -> @Gst.Context?
+pub fn AppSink::get_context_unlocked(Self, String) -> @Gst.Context?
+pub fn AppSink::get_control_binding(Self, String) -> @Gst.ControlBinding?
+pub fn AppSink::get_metadata(Self, String) -> String
+pub fn AppSink::get_pad_template(Self, String) -> @Gst.PadTemplate?
+pub fn AppSink::get_property(Self, String, @GObject.Value) -> Unit
+pub fn AppSink::get_request_pad(Self, String) -> @Gst.Pad?
+pub fn AppSink::get_state(Self, UInt64) -> (@Gst.StateChangeReturn, @Gst.State, @Gst.State)
+pub fn AppSink::get_static_pad(Self, String) -> @Gst.Pad?
+pub fn AppSink::get_value(Self, String, UInt64) -> @GObject.Value?
+pub fn AppSink::gir_is_floating(Self) -> Bool
+pub fn AppSink::has_active_control_bindings(Self) -> Bool
+pub fn AppSink::has_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn AppSink::has_as_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn AppSink::has_as_parent(Self, &@Gst.IsObject) -> Bool
+pub fn AppSink::hash(Self) -> Int32
+pub fn AppSink::hash_combine(Self, Hasher) -> Unit
+pub fn AppSink::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn AppSink::is_async_enabled(Self) -> Bool
+pub fn AppSink::is_eos(Self) -> Bool
+pub fn AppSink::is_floating(Self) -> Bool
+pub fn AppSink::is_last_sample_enabled(Self) -> Bool
+pub fn AppSink::is_locked_state(Self) -> Bool
+pub fn AppSink::is_qos_enabled(Self) -> Bool
+pub fn AppSink::iterate_pads(Self) -> @Gst.Iterator
+pub fn AppSink::iterate_sink_pads(Self) -> @Gst.Iterator
+pub fn AppSink::iterate_src_pads(Self) -> @Gst.Iterator
+pub fn AppSink::last_sample(Self) -> @Gst.Sample?
+pub fn AppSink::latency(Self) -> UInt64
+pub fn AppSink::link(Self, &@Gst.IsElement) -> Bool
+pub fn AppSink::link_filtered(Self, &@Gst.IsElement, filter? : @Gst.Caps) -> Bool
+pub fn AppSink::link_pads(Self, String?, &@Gst.IsElement, destpadname? : String) -> Bool
+pub fn AppSink::link_pads_filtered(Self, String?, &@Gst.IsElement, destpadname? : String, filter? : @Gst.Caps) -> Bool
+pub fn AppSink::link_pads_full(Self, String?, &@Gst.IsElement, destpadname? : String, flags? : @Gst.PadLinkCheck) -> Bool
+pub fn AppSink::lost_state(Self) -> Unit
+pub fn AppSink::max_bitrate(Self) -> UInt64
+pub fn AppSink::max_buffers(Self) -> UInt32
+pub fn AppSink::max_bytes(Self) -> UInt64
+pub fn AppSink::max_lateness(Self) -> Int64
+pub fn AppSink::max_time(Self) -> UInt64
+pub fn AppSink::name(Self) -> String?
+pub fn AppSink::no_more_pads(Self) -> Unit
+pub fn AppSink::not_equal(Self, Self) -> Bool
+pub fn AppSink::notify(Self, String) -> Unit
+pub fn AppSink::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn AppSink::output(Self, &Logger) -> Unit
+pub fn AppSink::pad_template_list(Self) -> Array[@Gst.PadTemplate]
+pub fn AppSink::parent(Self) -> @Gst.Object?
+pub fn AppSink::path_string(Self) -> String
+pub fn AppSink::post_message(Self, @Gst.Message) -> Bool
+pub fn AppSink::processing_deadline(Self) -> UInt64
+pub fn AppSink::protocols(Self) -> Array[String]?
+pub fn AppSink::provide_clock(Self) -> @Gst.Clock?
+pub fn AppSink::pull_preroll(Self) -> @Gst.Sample?
+pub fn AppSink::pull_sample(Self) -> @Gst.Sample?
+pub fn AppSink::query(Self, @Gst.Query) -> Bool
+pub fn AppSink::query_convert(Self, @Gst.Format, Int64, @Gst.Format) -> Int64?
+pub fn AppSink::query_duration(Self, @Gst.Format) -> Int64?
+pub fn AppSink::query_latency(Self) -> (Bool, Bool, UInt64, UInt64)?
+pub fn AppSink::query_position(Self, @Gst.Format) -> Int64?
+pub fn AppSink::ref_(Self) -> @Gst.Object
+pub fn AppSink::ref_count(Self) -> Int32
+pub fn AppSink::ref_sink(Self) -> @GObject.Object
+pub fn AppSink::release_request_pad(Self, &@Gst.IsPad) -> Unit
+pub fn AppSink::remove_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn AppSink::remove_pad(Self, &@Gst.IsPad) -> Bool
+pub fn AppSink::remove_property_notify_watch(Self, UInt64) -> Unit
+pub fn AppSink::render_delay(Self) -> UInt64
+pub fn AppSink::request_pad(Self, &@Gst.IsPadTemplate, name? : String, caps? : @Gst.Caps) -> @Gst.Pad?
+pub fn AppSink::request_pad_simple(Self, String) -> @Gst.Pad?
+pub fn AppSink::run_dispose(Self) -> Unit
+pub fn AppSink::seek(Self, Double, @Gst.Format, @Gst.SeekFlags, @Gst.SeekType, Int64, @Gst.SeekType, Int64) -> Bool
+pub fn AppSink::seek_simple(Self, @Gst.Format, @Gst.SeekFlags, Int64) -> Bool
+pub fn AppSink::set_async_enabled(Self, Bool) -> Unit
+pub fn AppSink::set_base_time(Self, UInt64) -> Unit
+pub fn AppSink::set_blocksize(Self, UInt32) -> Unit
+pub fn AppSink::set_buffer_list_support(Self, Bool) -> Unit
+pub fn AppSink::set_bus(Self, &@Gst.IsBus?) -> Unit
+pub fn AppSink::set_caps(Self, @Gst.Caps?) -> Unit
+pub fn AppSink::set_clock(Self, &@Gst.IsClock?) -> Bool
+pub fn AppSink::set_context(Self, @Gst.Context) -> Unit
+pub fn AppSink::set_control_binding_disabled(Self, String, Bool) -> Unit
+pub fn AppSink::set_control_bindings_disabled(Self, Bool) -> Unit
+pub fn AppSink::set_control_rate(Self, UInt64) -> Unit
+pub fn AppSink::set_drop(Self, Bool) -> Unit
+pub fn AppSink::set_drop_out_of_segment(Self, Bool) -> Unit
+pub fn AppSink::set_emit_signals(Self, Bool) -> Unit
+pub fn AppSink::set_last_sample_enabled(Self, Bool) -> Unit
+pub fn AppSink::set_locked_state(Self, Bool) -> Bool
+pub fn AppSink::set_max_bitrate(Self, UInt64) -> Unit
+pub fn AppSink::set_max_buffers(Self, UInt32) -> Unit
+pub fn AppSink::set_max_bytes(Self, UInt64) -> Unit
+pub fn AppSink::set_max_lateness(Self, Int64) -> Unit
+pub fn AppSink::set_max_time(Self, UInt64) -> Unit
+pub fn AppSink::set_name(Self, String?) -> Bool
+pub fn AppSink::set_parent(Self, &@Gst.IsObject) -> Bool
+pub fn AppSink::set_processing_deadline(Self, UInt64) -> Unit
+pub fn AppSink::set_property(Self, String, @GObject.Value) -> Unit
+pub fn AppSink::set_qos_enabled(Self, Bool) -> Unit
+pub fn AppSink::set_render_delay(Self, UInt64) -> Unit
+pub fn AppSink::set_start_time(Self, UInt64) -> Unit
+pub fn AppSink::set_state(Self, @Gst.State) -> @Gst.StateChangeReturn
+pub fn AppSink::set_sync(Self, Bool) -> Unit
+pub fn AppSink::set_throttle_time(Self, UInt64) -> Unit
+pub fn AppSink::set_ts_offset(Self, Int64) -> Unit
+pub fn AppSink::set_uri(Self, String) -> Bool raise @LinuxRuntime.GError
+pub fn AppSink::set_wait_on_eos(Self, Bool) -> Unit
+pub fn AppSink::start_time(Self) -> UInt64
+pub fn AppSink::static_gtype() -> @LinuxRuntime.GType
+pub fn AppSink::stats(Self) -> @Gst.Structure
+pub fn AppSink::suggest_next_sync(Self) -> UInt64
+pub fn AppSink::sync(Self) -> Bool
+pub fn AppSink::sync_state_with_parent(Self) -> Bool
+pub fn AppSink::sync_values(Self, UInt64) -> Bool
+pub fn AppSink::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn AppSink::thaw_notify(Self) -> Unit
+pub fn AppSink::throttle_time(Self) -> UInt64
+pub fn AppSink::to_repr(Self) -> @debug.Repr
+pub fn AppSink::to_string(Self) -> String
+pub fn AppSink::try_pull_preroll(Self, UInt64) -> @Gst.Sample?
+pub fn AppSink::try_pull_sample(Self, UInt64) -> @Gst.Sample?
+pub fn AppSink::ts_offset(Self) -> Int64
+pub fn AppSink::type_name(Self) -> String
+pub fn AppSink::unlink(Self, &@Gst.IsElement) -> Unit
+pub fn AppSink::unlink_pads(Self, String, &@Gst.IsElement, String) -> Unit
+pub fn AppSink::unparent(Self) -> Unit
+pub fn AppSink::unref(Self) -> Unit
+pub fn AppSink::uri(Self) -> String?
+pub fn AppSink::uri_type(Self) -> @Gst.URIType
+pub fn AppSink::wait(Self, UInt64) -> (@Gst.FlowReturn, Int64)
+pub fn AppSink::wait_clock(Self, UInt64) -> (@Gst.ClockReturn, Int64)
+pub fn AppSink::wait_on_eos(Self) -> Bool
+pub fn AppSink::wait_preroll(Self) -> @Gst.FlowReturn
+pub fn AppSink::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for AppSink
+pub impl Hash for AppSink
+pub impl Show for AppSink
+pub impl @debug.Debug for AppSink
+pub impl @GObject.IsInitiallyUnowned for AppSink
+pub impl @GObject.IsObject for AppSink
+pub impl @Gst.IsElement for AppSink
+pub impl @Gst.IsObject for AppSink
+pub impl @Gst.IsURIHandler for AppSink
+pub impl IsAppSink for AppSink
+pub impl @GstBase.IsBaseSink for AppSink
+pub impl @LinuxRuntime.GObjectClass for AppSink
+pub impl @LinuxRuntime.IsGObject for AppSink
+
+pub struct AppSrc(@LinuxRuntime.GObjectHandle)
+pub fn AppSrc::abort_state(Self) -> Unit
+pub fn AppSrc::add_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn AppSrc::add_pad(Self, &@Gst.IsPad) -> Bool
+pub fn AppSrc::add_property_deep_notify_watch(Self, String?, Bool) -> UInt64
+pub fn AppSrc::add_property_notify_watch(Self, String?, Bool) -> UInt64
+pub fn AppSrc::addr(Self) -> UInt64
+pub fn AppSrc::allocator(Self) -> (@Gst.Allocator, @Gst.AllocationParams)
+pub fn AppSrc::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn AppSrc::as_gobject_initially_unowned(Self) -> @GObject.InitiallyUnowned
+pub fn AppSrc::as_gobject_object(Self) -> @GObject.Object
+pub fn AppSrc::as_gst_element(Self) -> @Gst.Element
+pub fn AppSrc::as_gst_object(Self) -> @Gst.Object
+pub fn AppSrc::as_gst_uri_handler(Self) -> @Gst.URIHandler
+pub fn AppSrc::as_gstapp_app_src(Self) -> Self
+pub fn AppSrc::as_gstbase_base_src(Self) -> @GstBase.BaseSrc
+pub fn AppSrc::base_time(Self) -> UInt64
+pub fn AppSrc::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn AppSrc::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn AppSrc::blocksize(Self) -> UInt32
+pub fn AppSrc::buffer_pool(Self) -> @Gst.BufferPool?
+pub fn AppSrc::bus(Self) -> @Gst.Bus?
+pub fn AppSrc::call_async(Self, (@Gst.Element) -> Unit) -> Unit
+pub fn AppSrc::caps(Self) -> @Gst.Caps?
+pub fn[S : @LinuxRuntime.IsGObject] AppSrc::cast(S) -> Self?
+pub fn AppSrc::change_state(Self, @Gst.StateChange) -> @Gst.StateChangeReturn
+pub fn AppSrc::clock(Self) -> @Gst.Clock?
+pub fn AppSrc::connect_deep_notify(Self, (Self, @Gst.Object, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AppSrc::connect_end_of_stream(Self, (Self) -> @Gst.FlowReturn, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AppSrc::connect_enough_data(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AppSrc::connect_need_data(Self, (Self, UInt32) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AppSrc::connect_no_more_pads(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AppSrc::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AppSrc::connect_pad_added(Self, (Self, @Gst.Pad) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AppSrc::connect_pad_removed(Self, (Self, @Gst.Pad) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AppSrc::connect_push_buffer(Self, (Self, @Gst.Buffer) -> @Gst.FlowReturn, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AppSrc::connect_push_buffer_list(Self, (Self, @Gst.BufferList) -> @Gst.FlowReturn, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AppSrc::connect_push_sample(Self, (Self, @Gst.Sample) -> @Gst.FlowReturn, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AppSrc::connect_seek_data(Self, (Self, UInt64) -> Bool, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AppSrc::continue_state(Self, @Gst.StateChangeReturn) -> @Gst.StateChangeReturn
+pub fn AppSrc::control_rate(Self) -> UInt64
+pub fn AppSrc::create_all_pads(Self) -> Unit
+pub fn AppSrc::current_clock_time(Self) -> UInt64
+pub fn AppSrc::current_level_buffers(Self) -> UInt64
+pub fn AppSrc::current_level_bytes(Self) -> UInt64
+pub fn AppSrc::current_level_time(Self) -> UInt64
+pub fn AppSrc::current_running_time(Self) -> UInt64
+pub fn AppSrc::decorate_stream_id(Self, String) -> String
+pub fn AppSrc::default_error(Self, @GLib.GError, debug? : String) -> Unit
+pub fn AppSrc::do_timestamp(Self) -> Bool
+pub fn AppSrc::duration(Self) -> UInt64
+pub fn AppSrc::emit_signals(Self) -> Bool
+pub fn AppSrc::end_of_stream(Self) -> @Gst.FlowReturn
+pub fn AppSrc::equal(Self, Self) -> Bool
+pub fn AppSrc::factory(Self) -> @Gst.ElementFactory?
+pub fn AppSrc::force_floating(Self) -> Unit
+pub fn AppSrc::foreach_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn AppSrc::foreach_sink_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn AppSrc::foreach_src_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn AppSrc::freeze_notify(Self) -> Unit
+pub fn AppSrc::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn AppSrc::get_compatible_pad(Self, &@Gst.IsPad, caps? : @Gst.Caps) -> @Gst.Pad?
+pub fn AppSrc::get_compatible_pad_template(Self, &@Gst.IsPadTemplate) -> @Gst.PadTemplate?
+pub fn AppSrc::get_context(Self, String) -> @Gst.Context?
+pub fn AppSrc::get_context_unlocked(Self, String) -> @Gst.Context?
+pub fn AppSrc::get_control_binding(Self, String) -> @Gst.ControlBinding?
+pub fn AppSrc::get_metadata(Self, String) -> String
+pub fn AppSrc::get_pad_template(Self, String) -> @Gst.PadTemplate?
+pub fn AppSrc::get_property(Self, String, @GObject.Value) -> Unit
+pub fn AppSrc::get_request_pad(Self, String) -> @Gst.Pad?
+pub fn AppSrc::get_state(Self, UInt64) -> (@Gst.StateChangeReturn, @Gst.State, @Gst.State)
+pub fn AppSrc::get_static_pad(Self, String) -> @Gst.Pad?
+pub fn AppSrc::get_value(Self, String, UInt64) -> @GObject.Value?
+pub fn AppSrc::gir_is_floating(Self) -> Bool
+pub fn AppSrc::has_active_control_bindings(Self) -> Bool
+pub fn AppSrc::has_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn AppSrc::has_as_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn AppSrc::has_as_parent(Self, &@Gst.IsObject) -> Bool
+pub fn AppSrc::hash(Self) -> Int32
+pub fn AppSrc::hash_combine(Self, Hasher) -> Unit
+pub fn AppSrc::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn AppSrc::is_async(Self) -> Bool
+pub fn AppSrc::is_floating(Self) -> Bool
+pub fn AppSrc::is_live(Self) -> Bool
+pub fn AppSrc::is_locked_state(Self) -> Bool
+pub fn AppSrc::iterate_pads(Self) -> @Gst.Iterator
+pub fn AppSrc::iterate_sink_pads(Self) -> @Gst.Iterator
+pub fn AppSrc::iterate_src_pads(Self) -> @Gst.Iterator
+pub fn AppSrc::latency(Self) -> (UInt64, UInt64)
+pub fn AppSrc::leaky_type(Self) -> AppLeakyType
+pub fn AppSrc::link(Self, &@Gst.IsElement) -> Bool
+pub fn AppSrc::link_filtered(Self, &@Gst.IsElement, filter? : @Gst.Caps) -> Bool
+pub fn AppSrc::link_pads(Self, String?, &@Gst.IsElement, destpadname? : String) -> Bool
+pub fn AppSrc::link_pads_filtered(Self, String?, &@Gst.IsElement, destpadname? : String, filter? : @Gst.Caps) -> Bool
+pub fn AppSrc::link_pads_full(Self, String?, &@Gst.IsElement, destpadname? : String, flags? : @Gst.PadLinkCheck) -> Bool
+pub fn AppSrc::lost_state(Self) -> Unit
+pub fn AppSrc::max_buffers(Self) -> UInt64
+pub fn AppSrc::max_bytes(Self) -> UInt64
+pub fn AppSrc::max_time(Self) -> UInt64
+pub fn AppSrc::name(Self) -> String?
+pub fn AppSrc::negotiate(Self) -> Bool
+pub fn AppSrc::new_seamless_segment(Self, Int64, Int64, Int64) -> Bool
+pub fn AppSrc::new_segment(Self, @Gst.Segment) -> Bool
+pub fn AppSrc::no_more_pads(Self) -> Unit
+pub fn AppSrc::not_equal(Self, Self) -> Bool
+pub fn AppSrc::notify(Self, String) -> Unit
+pub fn AppSrc::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn AppSrc::output(Self, &Logger) -> Unit
+pub fn AppSrc::pad_template_list(Self) -> Array[@Gst.PadTemplate]
+pub fn AppSrc::parent(Self) -> @Gst.Object?
+pub fn AppSrc::path_string(Self) -> String
+pub fn AppSrc::post_message(Self, @Gst.Message) -> Bool
+pub fn AppSrc::protocols(Self) -> Array[String]?
+pub fn AppSrc::provide_clock(Self) -> @Gst.Clock?
+pub fn AppSrc::push_sample(Self, @Gst.Sample) -> @Gst.FlowReturn
+pub fn AppSrc::push_segment(Self, @Gst.Segment) -> Bool
+pub fn AppSrc::query(Self, @Gst.Query) -> Bool
+pub fn AppSrc::query_convert(Self, @Gst.Format, Int64, @Gst.Format) -> Int64?
+pub fn AppSrc::query_duration(Self, @Gst.Format) -> Int64?
+pub fn AppSrc::query_latency(Self) -> (Bool, UInt64, UInt64)?
+pub fn AppSrc::query_position(Self, @Gst.Format) -> Int64?
+pub fn AppSrc::ref_(Self) -> @Gst.Object
+pub fn AppSrc::ref_count(Self) -> Int32
+pub fn AppSrc::ref_sink(Self) -> @GObject.Object
+pub fn AppSrc::release_request_pad(Self, &@Gst.IsPad) -> Unit
+pub fn AppSrc::remove_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn AppSrc::remove_pad(Self, &@Gst.IsPad) -> Bool
+pub fn AppSrc::remove_property_notify_watch(Self, UInt64) -> Unit
+pub fn AppSrc::request_pad(Self, &@Gst.IsPadTemplate, name? : String, caps? : @Gst.Caps) -> @Gst.Pad?
+pub fn AppSrc::request_pad_simple(Self, String) -> @Gst.Pad?
+pub fn AppSrc::run_dispose(Self) -> Unit
+pub fn AppSrc::seek(Self, Double, @Gst.Format, @Gst.SeekFlags, @Gst.SeekType, Int64, @Gst.SeekType, Int64) -> Bool
+pub fn AppSrc::seek_simple(Self, @Gst.Format, @Gst.SeekFlags, Int64) -> Bool
+pub fn AppSrc::set_async(Self, Bool) -> Unit
+pub fn AppSrc::set_automatic_eos(Self, Bool) -> Unit
+pub fn AppSrc::set_base_time(Self, UInt64) -> Unit
+pub fn AppSrc::set_blocksize(Self, UInt32) -> Unit
+pub fn AppSrc::set_bus(Self, &@Gst.IsBus?) -> Unit
+pub fn AppSrc::set_caps(Self, @Gst.Caps?) -> Unit
+pub fn AppSrc::set_clock(Self, &@Gst.IsClock?) -> Bool
+pub fn AppSrc::set_context(Self, @Gst.Context) -> Unit
+pub fn AppSrc::set_control_binding_disabled(Self, String, Bool) -> Unit
+pub fn AppSrc::set_control_bindings_disabled(Self, Bool) -> Unit
+pub fn AppSrc::set_control_rate(Self, UInt64) -> Unit
+pub fn AppSrc::set_do_timestamp(Self, Bool) -> Unit
+pub fn AppSrc::set_duration(Self, UInt64) -> Unit
+pub fn AppSrc::set_dynamic_size(Self, Bool) -> Unit
+pub fn AppSrc::set_emit_signals(Self, Bool) -> Unit
+pub fn AppSrc::set_format(Self, @Gst.Format) -> Unit
+pub fn AppSrc::set_latency(Self, UInt64, UInt64) -> Unit
+pub fn AppSrc::set_leaky_type(Self, AppLeakyType) -> Unit
+pub fn AppSrc::set_live(Self, Bool) -> Unit
+pub fn AppSrc::set_locked_state(Self, Bool) -> Bool
+pub fn AppSrc::set_max_buffers(Self, UInt64) -> Unit
+pub fn AppSrc::set_max_bytes(Self, UInt64) -> Unit
+pub fn AppSrc::set_max_time(Self, UInt64) -> Unit
+pub fn AppSrc::set_name(Self, String?) -> Bool
+pub fn AppSrc::set_parent(Self, &@Gst.IsObject) -> Bool
+pub fn AppSrc::set_property(Self, String, @GObject.Value) -> Unit
+pub fn AppSrc::set_size(Self, Int64) -> Unit
+pub fn AppSrc::set_start_time(Self, UInt64) -> Unit
+pub fn AppSrc::set_state(Self, @Gst.State) -> @Gst.StateChangeReturn
+pub fn AppSrc::set_stream_type(Self, AppStreamType) -> Unit
+pub fn AppSrc::set_uri(Self, String) -> Bool raise @LinuxRuntime.GError
+pub fn AppSrc::size(Self) -> Int64
+pub fn AppSrc::start_complete(Self, @Gst.FlowReturn) -> Unit
+pub fn AppSrc::start_time(Self) -> UInt64
+pub fn AppSrc::start_wait(Self) -> @Gst.FlowReturn
+pub fn AppSrc::static_gtype() -> @LinuxRuntime.GType
+pub fn AppSrc::stream_type(Self) -> AppStreamType
+pub fn AppSrc::suggest_next_sync(Self) -> UInt64
+pub fn AppSrc::sync_state_with_parent(Self) -> Bool
+pub fn AppSrc::sync_values(Self, UInt64) -> Bool
+pub fn AppSrc::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn AppSrc::thaw_notify(Self) -> Unit
+pub fn AppSrc::to_repr(Self) -> @debug.Repr
+pub fn AppSrc::to_string(Self) -> String
+pub fn AppSrc::type_name(Self) -> String
+pub fn AppSrc::unlink(Self, &@Gst.IsElement) -> Unit
+pub fn AppSrc::unlink_pads(Self, String, &@Gst.IsElement, String) -> Unit
+pub fn AppSrc::unparent(Self) -> Unit
+pub fn AppSrc::unref(Self) -> Unit
+pub fn AppSrc::uri(Self) -> String?
+pub fn AppSrc::uri_type(Self) -> @Gst.URIType
+pub fn AppSrc::wait_playing(Self) -> @Gst.FlowReturn
+pub fn AppSrc::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for AppSrc
+pub impl Hash for AppSrc
+pub impl Show for AppSrc
+pub impl @debug.Debug for AppSrc
+pub impl @GObject.IsInitiallyUnowned for AppSrc
+pub impl @GObject.IsObject for AppSrc
+pub impl @Gst.IsElement for AppSrc
+pub impl @Gst.IsObject for AppSrc
+pub impl @Gst.IsURIHandler for AppSrc
+pub impl IsAppSrc for AppSrc
+pub impl @GstBase.IsBaseSrc for AppSrc
+pub impl @LinuxRuntime.GObjectClass for AppSrc
+pub impl @LinuxRuntime.IsGObject for AppSrc
+
+pub(all) enum AppStreamType {
+  Stream
+  Seekable
+  RandomAccess
+  Unknown(Int32)
+}
+pub fn AppStreamType::equal(Self, Self) -> Bool
+pub fn AppStreamType::from_raw(Int32) -> Self
+pub fn AppStreamType::hash(Self) -> Int32
+pub fn AppStreamType::hash_combine(Self, Hasher) -> Unit
+pub fn AppStreamType::not_equal(Self, Self) -> Bool
+pub fn AppStreamType::output(Self, &Logger) -> Unit
+pub fn AppStreamType::to_raw(Self) -> Int32
+pub fn AppStreamType::to_repr(Self) -> @debug.Repr
+pub fn AppStreamType::to_string(Self) -> String
+pub impl Eq for AppStreamType
+pub impl Hash for AppStreamType
+pub impl Show for AppStreamType
+pub impl @debug.Debug for AppStreamType
+
+// Type aliases
+
+// Traits
+pub(open) trait IsAppSink : @GstBase.IsBaseSink {
+  fn as_gstapp_app_sink(Self) -> AppSink
+  fn buffer_list_support(Self) -> Bool = _
+  fn caps(Self) -> @Gst.Caps? = _
+  fn drop(Self) -> Bool = _
+  fn emit_signals(Self) -> Bool = _
+  fn max_buffers(Self) -> UInt32 = _
+  fn max_bytes(Self) -> UInt64 = _
+  fn max_time(Self) -> UInt64 = _
+  fn wait_on_eos(Self) -> Bool = _
+  fn is_eos(Self) -> Bool = _
+  fn pull_preroll(Self) -> @Gst.Sample? = _
+  fn pull_sample(Self) -> @Gst.Sample? = _
+  fn set_buffer_list_support(Self, Bool) -> Unit = _
+  fn set_caps(Self, @Gst.Caps?) -> Unit = _
+  fn set_drop(Self, Bool) -> Unit = _
+  fn set_emit_signals(Self, Bool) -> Unit = _
+  fn set_max_buffers(Self, UInt32) -> Unit = _
+  fn set_max_bytes(Self, UInt64) -> Unit = _
+  fn set_max_time(Self, UInt64) -> Unit = _
+  fn set_wait_on_eos(Self, Bool) -> Unit = _
+  fn try_pull_preroll(Self, UInt64) -> @Gst.Sample? = _
+  fn try_pull_sample(Self, UInt64) -> @Gst.Sample? = _
+  fn connect_eos(Self, (AppSink) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_new_preroll(Self, (AppSink) -> @Gst.FlowReturn, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_new_sample(Self, (AppSink) -> @Gst.FlowReturn, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_new_serialized_event(Self, (AppSink) -> Bool, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_propose_allocation(Self, (AppSink, @Gst.Query) -> Bool, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_pull_preroll(Self, (AppSink) -> @Gst.Sample?, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_pull_sample(Self, (AppSink) -> @Gst.Sample?, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_try_pull_object(Self, (AppSink, UInt64) -> @Gst.MiniObject?, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_try_pull_preroll(Self, (AppSink, UInt64) -> @Gst.Sample?, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_try_pull_sample(Self, (AppSink, UInt64) -> @Gst.Sample?, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+}
+
+pub(open) trait IsAppSrc : @GstBase.IsBaseSrc {
+  fn as_gstapp_app_src(Self) -> AppSrc
+  fn end_of_stream(Self) -> @Gst.FlowReturn = _
+  fn caps(Self) -> @Gst.Caps? = _
+  fn current_level_buffers(Self) -> UInt64 = _
+  fn current_level_bytes(Self) -> UInt64 = _
+  fn current_level_time(Self) -> UInt64 = _
+  fn duration(Self) -> UInt64 = _
+  fn emit_signals(Self) -> Bool = _
+  fn latency(Self) -> (UInt64, UInt64) = _
+  fn leaky_type(Self) -> AppLeakyType = _
+  fn max_buffers(Self) -> UInt64 = _
+  fn max_bytes(Self) -> UInt64 = _
+  fn max_time(Self) -> UInt64 = _
+  fn size(Self) -> Int64 = _
+  fn stream_type(Self) -> AppStreamType = _
+  fn push_sample(Self, @Gst.Sample) -> @Gst.FlowReturn = _
+  fn set_caps(Self, @Gst.Caps?) -> Unit = _
+  fn set_duration(Self, UInt64) -> Unit = _
+  fn set_emit_signals(Self, Bool) -> Unit = _
+  fn set_latency(Self, UInt64, UInt64) -> Unit = _
+  fn set_leaky_type(Self, AppLeakyType) -> Unit = _
+  fn set_max_buffers(Self, UInt64) -> Unit = _
+  fn set_max_bytes(Self, UInt64) -> Unit = _
+  fn set_max_time(Self, UInt64) -> Unit = _
+  fn set_size(Self, Int64) -> Unit = _
+  fn set_stream_type(Self, AppStreamType) -> Unit = _
+  fn connect_end_of_stream(Self, (AppSrc) -> @Gst.FlowReturn, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_enough_data(Self, (AppSrc) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_need_data(Self, (AppSrc, UInt32) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_push_buffer(Self, (AppSrc, @Gst.Buffer) -> @Gst.FlowReturn, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_push_buffer_list(Self, (AppSrc, @Gst.BufferList) -> @Gst.FlowReturn, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_push_sample(Self, (AppSrc, @Gst.Sample) -> @Gst.FlowReturn, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_seek_data(Self, (AppSrc, UInt64) -> Bool, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+}

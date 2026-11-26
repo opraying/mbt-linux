@@ -1,0 +1,177 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/linux/Notify"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/linux/GLib",
+  "opraying/linux/GObject",
+  "opraying/linux/GdkPixbuf",
+  "opraying/linux/LinuxRuntime",
+}
+
+// Values
+pub const EXPIRES_DEFAULT : Int32 = -1
+
+pub const EXPIRES_NEVER : Int32 = 0
+
+pub const VERSION_MAJOR : Int32 = 0
+
+pub const VERSION_MICRO : Int32 = 3
+
+pub const VERSION_MINOR : Int32 = 8
+
+pub fn get_app_name() -> String
+
+pub fn get_server_caps() -> Array[String]
+
+pub fn get_server_info() -> (String, String, String, String)?
+
+pub fn init_(String) -> Bool
+
+pub fn is_initted() -> Bool
+
+pub fn set_app_name(String) -> Unit
+
+pub fn uninit() -> Unit
+
+// Errors
+
+// Types and methods
+pub(all) enum ClosedReason {
+  Unset
+  Expired
+  Dismissed
+  ApiRequest
+  Undefiend
+  Unknown(Int32)
+}
+pub fn ClosedReason::equal(Self, Self) -> Bool
+pub fn ClosedReason::from_raw(Int32) -> Self
+pub fn ClosedReason::hash(Self) -> Int32
+pub fn ClosedReason::hash_combine(Self, Hasher) -> Unit
+pub fn ClosedReason::not_equal(Self, Self) -> Bool
+pub fn ClosedReason::output(Self, &Logger) -> Unit
+pub fn ClosedReason::to_raw(Self) -> Int32
+pub fn ClosedReason::to_repr(Self) -> @debug.Repr
+pub fn ClosedReason::to_string(Self) -> String
+pub impl Eq for ClosedReason
+pub impl Hash for ClosedReason
+pub impl Show for ClosedReason
+pub impl @debug.Debug for ClosedReason
+
+pub struct Notification(@LinuxRuntime.GObjectHandle)
+pub fn Notification::activation_token(Self) -> String?
+pub fn Notification::add_action(Self, String, String, (Self, String) -> Unit) -> Unit
+pub fn Notification::addr(Self) -> UInt64
+pub fn Notification::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn Notification::as_gobject_object(Self) -> @GObject.Object
+pub fn Notification::as_notify_notification(Self) -> Self
+pub fn Notification::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn Notification::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] Notification::cast(S) -> Self?
+pub fn Notification::clear_actions(Self) -> Unit
+pub fn Notification::clear_hints(Self) -> Unit
+pub fn Notification::close(Self) -> Bool raise @LinuxRuntime.GError
+pub fn Notification::closed_reason(Self) -> Int32
+pub fn Notification::connect_closed(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Notification::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Notification::equal(Self, Self) -> Bool
+pub fn Notification::force_floating(Self) -> Unit
+pub fn Notification::freeze_notify(Self) -> Unit
+pub fn Notification::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn Notification::get_property(Self, String, @GObject.Value) -> Unit
+pub fn Notification::gir_is_floating(Self) -> Bool
+pub fn Notification::hash(Self) -> Int32
+pub fn Notification::hash_combine(Self, Hasher) -> Unit
+pub fn Notification::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn Notification::is_floating(Self) -> Bool
+pub fn Notification::new(String, body? : String, icon? : String) -> Self
+pub fn Notification::not_equal(Self, Self) -> Bool
+pub fn Notification::notify(Self, String) -> Unit
+pub fn Notification::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn Notification::output(Self, &Logger) -> Unit
+pub fn Notification::ref_(Self) -> @GObject.Object
+pub fn Notification::ref_count(Self) -> Int32
+pub fn Notification::ref_sink(Self) -> @GObject.Object
+pub fn Notification::run_dispose(Self) -> Unit
+pub fn Notification::set_app_name(Self, String?) -> Unit
+pub fn Notification::set_category(Self, String) -> Unit
+pub fn Notification::set_hint(Self, String, value? : @GLib.Variant) -> Unit
+pub fn Notification::set_hint_byte(Self, String, Byte) -> Unit
+pub fn Notification::set_hint_byte_array(Self, String, Bytes) -> Unit
+pub fn Notification::set_hint_double(Self, String, Double) -> Unit
+pub fn Notification::set_hint_int32(Self, String, Int32) -> Unit
+pub fn Notification::set_hint_string(Self, String, String) -> Unit
+pub fn Notification::set_hint_uint32(Self, String, UInt32) -> Unit
+pub fn Notification::set_icon_from_pixbuf(Self, &@GdkPixbuf.IsPixbuf) -> Unit
+pub fn Notification::set_image_from_pixbuf(Self, &@GdkPixbuf.IsPixbuf) -> Unit
+pub fn Notification::set_property(Self, String, @GObject.Value) -> Unit
+pub fn Notification::set_timeout(Self, Int32) -> Unit
+pub fn Notification::set_urgency(Self, Urgency) -> Unit
+pub fn Notification::show(Self) -> Bool raise @LinuxRuntime.GError
+pub fn Notification::static_gtype() -> @LinuxRuntime.GType
+pub fn Notification::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn Notification::thaw_notify(Self) -> Unit
+pub fn Notification::to_repr(Self) -> @debug.Repr
+pub fn Notification::to_string(Self) -> String
+pub fn Notification::type_name(Self) -> String
+pub fn Notification::unref(Self) -> Unit
+pub fn Notification::update(Self, String, body? : String, icon? : String) -> Bool
+pub fn Notification::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for Notification
+pub impl Hash for Notification
+pub impl Show for Notification
+pub impl @debug.Debug for Notification
+pub impl @GObject.IsObject for Notification
+pub impl @LinuxRuntime.GObjectClass for Notification
+pub impl @LinuxRuntime.IsGObject for Notification
+pub impl IsNotification for Notification
+
+pub(all) enum Urgency {
+  Low
+  Normal
+  Critical
+  Unknown(Int32)
+}
+pub fn Urgency::equal(Self, Self) -> Bool
+pub fn Urgency::from_raw(Int32) -> Self
+pub fn Urgency::hash(Self) -> Int32
+pub fn Urgency::hash_combine(Self, Hasher) -> Unit
+pub fn Urgency::not_equal(Self, Self) -> Bool
+pub fn Urgency::output(Self, &Logger) -> Unit
+pub fn Urgency::to_raw(Self) -> Int32
+pub fn Urgency::to_repr(Self) -> @debug.Repr
+pub fn Urgency::to_string(Self) -> String
+pub impl Eq for Urgency
+pub impl Hash for Urgency
+pub impl Show for Urgency
+pub impl @debug.Debug for Urgency
+
+// Type aliases
+
+// Traits
+pub(open) trait IsNotification : @GObject.IsObject {
+  fn as_notify_notification(Self) -> Notification
+  fn add_action(Self, String, String, (Notification, String) -> Unit) -> Unit = _
+  fn clear_actions(Self) -> Unit = _
+  fn clear_hints(Self) -> Unit = _
+  fn close(Self) -> Bool raise @LinuxRuntime.GError = _
+  fn activation_token(Self) -> String? = _
+  fn closed_reason(Self) -> Int32 = _
+  fn set_app_name(Self, String?) -> Unit = _
+  fn set_category(Self, String) -> Unit = _
+  fn set_hint(Self, String, value? : @GLib.Variant) -> Unit = _
+  fn set_hint_byte(Self, String, Byte) -> Unit = _
+  fn set_hint_byte_array(Self, String, Bytes) -> Unit = _
+  fn set_hint_double(Self, String, Double) -> Unit = _
+  fn set_hint_int32(Self, String, Int32) -> Unit = _
+  fn set_hint_string(Self, String, String) -> Unit = _
+  fn set_hint_uint32(Self, String, UInt32) -> Unit = _
+  fn set_icon_from_pixbuf(Self, &@GdkPixbuf.IsPixbuf) -> Unit = _
+  fn set_image_from_pixbuf(Self, &@GdkPixbuf.IsPixbuf) -> Unit = _
+  fn set_timeout(Self, Int32) -> Unit = _
+  fn set_urgency(Self, Urgency) -> Unit = _
+  fn show(Self) -> Bool raise @LinuxRuntime.GError = _
+  fn update(Self, String, body? : String, icon? : String) -> Bool = _
+  fn connect_closed(Self, (Notification) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+}

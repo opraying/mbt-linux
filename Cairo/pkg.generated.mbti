@@ -1,0 +1,945 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/linux/Cairo"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/linux/LinuxRuntime",
+}
+
+// Values
+pub fn create_image_surface(Format, Int32, Int32) -> Surface
+
+// Errors
+
+// Types and methods
+pub(all) enum Antialias {
+  Default
+  None
+  Gray
+  Subpixel
+  Fast
+  Good
+  Best
+  Unknown(Int32)
+}
+pub fn Antialias::equal(Self, Self) -> Bool
+pub fn Antialias::from_raw(Int32) -> Self
+pub fn Antialias::hash(Self) -> Int32
+pub fn Antialias::hash_combine(Self, Hasher) -> Unit
+pub fn Antialias::not_equal(Self, Self) -> Bool
+pub fn Antialias::output(Self, &Logger) -> Unit
+pub fn Antialias::to_raw(Self) -> Int32
+pub fn Antialias::to_repr(Self) -> @debug.Repr
+pub fn Antialias::to_string(Self) -> String
+pub impl Eq for Antialias
+pub impl Hash for Antialias
+pub impl Show for Antialias
+pub impl @debug.Debug for Antialias
+
+pub(all) enum Content {
+  Color
+  Alpha
+  ColorAlpha
+  Unknown(Int32)
+}
+pub fn Content::equal(Self, Self) -> Bool
+pub fn Content::from_raw(Int32) -> Self
+pub fn Content::hash(Self) -> Int32
+pub fn Content::hash_combine(Self, Hasher) -> Unit
+pub fn Content::not_equal(Self, Self) -> Bool
+pub fn Content::output(Self, &Logger) -> Unit
+pub fn Content::to_raw(Self) -> Int32
+pub fn Content::to_repr(Self) -> @debug.Repr
+pub fn Content::to_string(Self) -> String
+pub impl Eq for Content
+pub impl Hash for Content
+pub impl Show for Content
+pub impl @debug.Debug for Content
+
+pub struct Context(@LinuxRuntime.BoxedHandle)
+pub fn Context::arc(Self, Double, Double, Double, Double, Double) -> Unit
+pub fn Context::arc_negative(Self, Double, Double, Double, Double, Double) -> Unit
+pub fn Context::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Context::clip(Self) -> Unit
+pub fn Context::clip_preserve(Self) -> Unit
+pub fn Context::close_path(Self) -> Unit
+pub fn Context::curve_to(Self, Double, Double, Double, Double, Double, Double) -> Unit
+pub fn Context::equal(Self, Self) -> Bool
+pub fn Context::fill(Self) -> Unit
+pub fn Context::fill_preserve(Self) -> Unit
+pub fn Context::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Context::from_surface(Surface) -> Self
+pub fn Context::get_matrix(Self) -> Matrix
+pub fn Context::hash(Self) -> Int32
+pub fn Context::hash_combine(Self, Hasher) -> Unit
+pub fn Context::identity_matrix(Self) -> Unit
+pub fn Context::line_to(Self, Double, Double) -> Unit
+pub fn Context::mask_surface(Self, Surface, x? : Double, y? : Double) -> Unit
+pub fn Context::move_to(Self, Double, Double) -> Unit
+pub fn Context::new_path(Self) -> Unit
+pub fn Context::new_sub_path(Self) -> Unit
+pub fn Context::not_equal(Self, Self) -> Bool
+pub fn Context::output(Self, &Logger) -> Unit
+pub fn Context::paint(Self) -> Unit
+pub fn Context::paint_with_alpha(Self, Double) -> Unit
+pub fn Context::pop_group(Self) -> Pattern
+pub fn Context::pop_group_to_source(Self) -> Unit
+pub fn Context::push_group(Self) -> Unit
+pub fn Context::rectangle(Self, Double, Double, Double, Double) -> Unit
+pub fn Context::rel_curve_to(Self, Double, Double, Double, Double, Double, Double) -> Unit
+pub fn Context::replay_batch(Self, DrawCommandList) -> Int32
+pub fn Context::replay_draw_commands(Self, Bytes) -> Int32
+pub fn Context::reset_clip(Self) -> Unit
+pub fn Context::restore(Self) -> Unit
+pub fn Context::rotate(Self, Double) -> Unit
+pub fn Context::rounded_rect(Self, Double, Double, Double, Double, Double) -> Unit
+pub fn Context::save(Self) -> Unit
+pub fn Context::scale(Self, Double, Double) -> Unit
+pub fn Context::set_dash(Self, ArrayView[Double], offset? : Double) -> Unit
+pub fn Context::set_fill_rule(Self, FillRule) -> Unit
+pub fn Context::set_line_cap(Self, LineCap) -> Unit
+pub fn Context::set_line_join(Self, LineJoin) -> Unit
+pub fn Context::set_line_width(Self, Double) -> Unit
+pub fn Context::set_matrix(Self, Matrix) -> Unit
+pub fn Context::set_operator(Self, Operator) -> Unit
+pub fn Context::set_source_pattern(Self, Pattern) -> Unit
+pub fn Context::set_source_rgb(Self, Double, Double, Double) -> Unit
+pub fn Context::set_source_rgba(Self, Double, Double, Double, Double) -> Unit
+pub fn Context::set_source_surface(Self, Surface, x? : Double, y? : Double) -> Unit
+pub fn Context::static_gtype() -> @LinuxRuntime.GType
+pub fn Context::stroke(Self) -> Unit
+pub fn Context::stroke_preserve(Self) -> Unit
+pub fn Context::to_repr(Self) -> @debug.Repr
+pub fn Context::to_string(Self) -> String
+pub fn Context::transform(Self, Matrix) -> Unit
+pub fn Context::translate(Self, Double, Double) -> Unit
+pub fn Context::with_group(Self, (Self) -> Unit raise?) -> Pattern raise?
+pub fn[R] Context::with_save(Self, (Self) -> R raise?) -> R raise?
+pub impl Eq for Context
+pub impl Hash for Context
+pub impl Show for Context
+pub impl @debug.Debug for Context
+pub impl @LinuxRuntime.BoxedClass for Context
+pub impl @LinuxRuntime.IsBoxed for Context
+
+pub struct Device(@LinuxRuntime.BoxedHandle)
+pub fn Device::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Device::equal(Self, Self) -> Bool
+pub fn Device::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Device::hash(Self) -> Int32
+pub fn Device::hash_combine(Self, Hasher) -> Unit
+pub fn Device::not_equal(Self, Self) -> Bool
+pub fn Device::output(Self, &Logger) -> Unit
+pub fn Device::static_gtype() -> @LinuxRuntime.GType
+pub fn Device::to_repr(Self) -> @debug.Repr
+pub fn Device::to_string(Self) -> String
+pub impl Eq for Device
+pub impl Hash for Device
+pub impl Show for Device
+pub impl @debug.Debug for Device
+pub impl @LinuxRuntime.BoxedClass for Device
+pub impl @LinuxRuntime.IsBoxed for Device
+
+pub(all) enum DeviceType {
+  Drm
+  Gl
+  Script
+  Xcb
+  Xlib
+  Xml
+  Cogl
+  Win32
+  Invalid
+  Unknown(Int32)
+}
+pub fn DeviceType::equal(Self, Self) -> Bool
+pub fn DeviceType::from_raw(Int32) -> Self
+pub fn DeviceType::hash(Self) -> Int32
+pub fn DeviceType::hash_combine(Self, Hasher) -> Unit
+pub fn DeviceType::not_equal(Self, Self) -> Bool
+pub fn DeviceType::output(Self, &Logger) -> Unit
+pub fn DeviceType::to_raw(Self) -> Int32
+pub fn DeviceType::to_repr(Self) -> @debug.Repr
+pub fn DeviceType::to_string(Self) -> String
+pub impl Eq for DeviceType
+pub impl Hash for DeviceType
+pub impl Show for DeviceType
+pub impl @debug.Debug for DeviceType
+
+pub struct DrawCommandList {
+  // private fields
+}
+pub fn DrawCommandList::blit_bgra8(Self, Double, Double, Double, Double, Int32, Int32, Bytes, src_stride? : Int32, alpha? : Double, premultiplied? : Bool) -> Unit
+pub fn DrawCommandList::blit_rgba8(Self, Double, Double, Double, Double, Int32, Int32, Bytes, src_stride? : Int32, alpha? : Double, premultiplied? : Bool) -> Unit
+pub fn DrawCommandList::byte_length(Self) -> Int32
+pub fn DrawCommandList::clear(Self) -> Unit
+pub fn DrawCommandList::clip_rect(Self, Double, Double, Double, Double) -> Unit
+pub fn DrawCommandList::command_count(Self) -> Int32
+pub fn DrawCommandList::fill_arc(Self, Double, Double, Double, Double, Double, Double, Double, Double, a? : Double) -> Unit
+pub fn DrawCommandList::fill_circle(Self, Double, Double, Double, Double, Double, Double, a? : Double) -> Unit
+pub fn DrawCommandList::fill_linear_gradient_rect(Self, Double, Double, Double, Double, Double, Double, Double, Double, ArrayView[GradientStop], radius? : Double) -> Unit
+pub fn DrawCommandList::fill_rect(Self, Double, Double, Double, Double, Double, Double, Double, a? : Double) -> Unit
+pub fn DrawCommandList::fill_rounded_rect(Self, Double, Double, Double, Double, Double, Double, Double, Double, a? : Double) -> Unit
+pub fn DrawCommandList::line(Self, Double, Double, Double, Double, Double, Double, Double, Double, a? : Double) -> Unit
+pub fn DrawCommandList::new(capacity? : Int32) -> Self
+pub fn DrawCommandList::pop_alpha_group(Self, Double) -> Unit
+pub fn DrawCommandList::push_alpha_group(Self) -> Unit
+pub fn DrawCommandList::reset_clip(Self) -> Unit
+pub fn DrawCommandList::restore(Self) -> Unit
+pub fn DrawCommandList::rotate(Self, Double) -> Unit
+pub fn DrawCommandList::save(Self) -> Unit
+pub fn DrawCommandList::scale(Self, Double, Double) -> Unit
+pub fn DrawCommandList::set_line_cap_join(Self, LineCap, LineJoin) -> Unit
+pub fn DrawCommandList::set_operator(Self, Operator) -> Unit
+pub fn DrawCommandList::stroke_arc(Self, Double, Double, Double, Double, Double, Double, Double, Double, Double, a? : Double) -> Unit
+pub fn DrawCommandList::stroke_circle(Self, Double, Double, Double, Double, Double, Double, Double, a? : Double) -> Unit
+pub fn DrawCommandList::stroke_rect(Self, Double, Double, Double, Double, Double, Double, Double, Double, a? : Double) -> Unit
+pub fn DrawCommandList::stroke_rounded_rect(Self, Double, Double, Double, Double, Double, Double, Double, Double, Double, a? : Double) -> Unit
+pub fn DrawCommandList::to_bytes(Self) -> Bytes
+pub fn DrawCommandList::translate(Self, Double, Double) -> Unit
+
+pub(all) enum Extend {
+  None
+  Repeat
+  Reflect
+  Pad
+  Unknown(Int32)
+}
+pub fn Extend::equal(Self, Self) -> Bool
+pub fn Extend::from_raw(Int32) -> Self
+pub fn Extend::hash(Self) -> Int32
+pub fn Extend::hash_combine(Self, Hasher) -> Unit
+pub fn Extend::not_equal(Self, Self) -> Bool
+pub fn Extend::output(Self, &Logger) -> Unit
+pub fn Extend::to_raw(Self) -> Int32
+pub fn Extend::to_repr(Self) -> @debug.Repr
+pub fn Extend::to_string(Self) -> String
+pub impl Eq for Extend
+pub impl Hash for Extend
+pub impl Show for Extend
+pub impl @debug.Debug for Extend
+
+pub(all) enum FillRule {
+  Winding
+  EvenOdd
+  Unknown(Int32)
+}
+pub fn FillRule::equal(Self, Self) -> Bool
+pub fn FillRule::from_raw(Int32) -> Self
+pub fn FillRule::hash(Self) -> Int32
+pub fn FillRule::hash_combine(Self, Hasher) -> Unit
+pub fn FillRule::not_equal(Self, Self) -> Bool
+pub fn FillRule::output(Self, &Logger) -> Unit
+pub fn FillRule::to_raw(Self) -> Int32
+pub fn FillRule::to_repr(Self) -> @debug.Repr
+pub fn FillRule::to_string(Self) -> String
+pub impl Eq for FillRule
+pub impl Hash for FillRule
+pub impl Show for FillRule
+pub impl @debug.Debug for FillRule
+
+pub(all) enum Filter {
+  Fast
+  Good
+  Best
+  Nearest
+  Bilinear
+  Gaussian
+  Unknown(Int32)
+}
+pub fn Filter::equal(Self, Self) -> Bool
+pub fn Filter::from_raw(Int32) -> Self
+pub fn Filter::hash(Self) -> Int32
+pub fn Filter::hash_combine(Self, Hasher) -> Unit
+pub fn Filter::not_equal(Self, Self) -> Bool
+pub fn Filter::output(Self, &Logger) -> Unit
+pub fn Filter::to_raw(Self) -> Int32
+pub fn Filter::to_repr(Self) -> @debug.Repr
+pub fn Filter::to_string(Self) -> String
+pub impl Eq for Filter
+pub impl Hash for Filter
+pub impl Show for Filter
+pub impl @debug.Debug for Filter
+
+pub struct FontFace(@LinuxRuntime.BoxedHandle)
+pub fn FontFace::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn FontFace::equal(Self, Self) -> Bool
+pub fn FontFace::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn FontFace::hash(Self) -> Int32
+pub fn FontFace::hash_combine(Self, Hasher) -> Unit
+pub fn FontFace::not_equal(Self, Self) -> Bool
+pub fn FontFace::output(Self, &Logger) -> Unit
+pub fn FontFace::static_gtype() -> @LinuxRuntime.GType
+pub fn FontFace::to_repr(Self) -> @debug.Repr
+pub fn FontFace::to_string(Self) -> String
+pub impl Eq for FontFace
+pub impl Hash for FontFace
+pub impl Show for FontFace
+pub impl @debug.Debug for FontFace
+pub impl @LinuxRuntime.BoxedClass for FontFace
+pub impl @LinuxRuntime.IsBoxed for FontFace
+
+pub struct FontOptions(@LinuxRuntime.BoxedHandle)
+pub fn FontOptions::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn FontOptions::equal(Self, Self) -> Bool
+pub fn FontOptions::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn FontOptions::hash(Self) -> Int32
+pub fn FontOptions::hash_combine(Self, Hasher) -> Unit
+pub fn FontOptions::not_equal(Self, Self) -> Bool
+pub fn FontOptions::output(Self, &Logger) -> Unit
+pub fn FontOptions::static_gtype() -> @LinuxRuntime.GType
+pub fn FontOptions::to_repr(Self) -> @debug.Repr
+pub fn FontOptions::to_string(Self) -> String
+pub impl Eq for FontOptions
+pub impl Hash for FontOptions
+pub impl Show for FontOptions
+pub impl @debug.Debug for FontOptions
+pub impl @LinuxRuntime.BoxedClass for FontOptions
+pub impl @LinuxRuntime.IsBoxed for FontOptions
+
+pub(all) enum FontSlant {
+  Normal
+  Italic
+  Oblique
+  Unknown(Int32)
+}
+pub fn FontSlant::equal(Self, Self) -> Bool
+pub fn FontSlant::from_raw(Int32) -> Self
+pub fn FontSlant::hash(Self) -> Int32
+pub fn FontSlant::hash_combine(Self, Hasher) -> Unit
+pub fn FontSlant::not_equal(Self, Self) -> Bool
+pub fn FontSlant::output(Self, &Logger) -> Unit
+pub fn FontSlant::to_raw(Self) -> Int32
+pub fn FontSlant::to_repr(Self) -> @debug.Repr
+pub fn FontSlant::to_string(Self) -> String
+pub impl Eq for FontSlant
+pub impl Hash for FontSlant
+pub impl Show for FontSlant
+pub impl @debug.Debug for FontSlant
+
+pub(all) enum FontType {
+  Toy
+  Ft
+  Win32
+  Quartz
+  User
+  Unknown(Int32)
+}
+pub fn FontType::equal(Self, Self) -> Bool
+pub fn FontType::from_raw(Int32) -> Self
+pub fn FontType::hash(Self) -> Int32
+pub fn FontType::hash_combine(Self, Hasher) -> Unit
+pub fn FontType::not_equal(Self, Self) -> Bool
+pub fn FontType::output(Self, &Logger) -> Unit
+pub fn FontType::to_raw(Self) -> Int32
+pub fn FontType::to_repr(Self) -> @debug.Repr
+pub fn FontType::to_string(Self) -> String
+pub impl Eq for FontType
+pub impl Hash for FontType
+pub impl Show for FontType
+pub impl @debug.Debug for FontType
+
+pub(all) enum FontWeight {
+  Normal
+  Bold
+  Unknown(Int32)
+}
+pub fn FontWeight::equal(Self, Self) -> Bool
+pub fn FontWeight::from_raw(Int32) -> Self
+pub fn FontWeight::hash(Self) -> Int32
+pub fn FontWeight::hash_combine(Self, Hasher) -> Unit
+pub fn FontWeight::not_equal(Self, Self) -> Bool
+pub fn FontWeight::output(Self, &Logger) -> Unit
+pub fn FontWeight::to_raw(Self) -> Int32
+pub fn FontWeight::to_repr(Self) -> @debug.Repr
+pub fn FontWeight::to_string(Self) -> String
+pub impl Eq for FontWeight
+pub impl Hash for FontWeight
+pub impl Show for FontWeight
+pub impl @debug.Debug for FontWeight
+
+pub(all) enum Format {
+  Invalid
+  Argb32
+  Rgb24
+  A8
+  A1
+  Rgb16565
+  Rgb30
+  Unknown(Int32)
+}
+pub fn Format::equal(Self, Self) -> Bool
+pub fn Format::from_raw(Int32) -> Self
+pub fn Format::hash(Self) -> Int32
+pub fn Format::hash_combine(Self, Hasher) -> Unit
+pub fn Format::not_equal(Self, Self) -> Bool
+pub fn Format::output(Self, &Logger) -> Unit
+pub fn Format::to_raw(Self) -> Int32
+pub fn Format::to_repr(Self) -> @debug.Repr
+pub fn Format::to_string(Self) -> String
+pub impl Eq for Format
+pub impl Hash for Format
+pub impl Show for Format
+pub impl @debug.Debug for Format
+
+pub struct Glyph(@LinuxRuntime.BoxedHandle)
+pub fn Glyph::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Glyph::equal(Self, Self) -> Bool
+pub fn Glyph::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Glyph::hash(Self) -> Int32
+pub fn Glyph::hash_combine(Self, Hasher) -> Unit
+pub fn Glyph::index(Self) -> UInt64
+pub fn Glyph::new(index? : UInt64, x? : Double, y? : Double) -> Self
+pub fn Glyph::not_equal(Self, Self) -> Bool
+pub fn Glyph::output(Self, &Logger) -> Unit
+pub fn Glyph::set_index(Self, UInt64) -> Unit
+pub fn Glyph::set_x(Self, Double) -> Unit
+pub fn Glyph::set_y(Self, Double) -> Unit
+pub fn Glyph::static_gtype() -> @LinuxRuntime.GType
+pub fn Glyph::to_repr(Self) -> @debug.Repr
+pub fn Glyph::to_string(Self) -> String
+pub fn Glyph::x(Self) -> Double
+pub fn Glyph::y(Self) -> Double
+pub impl Eq for Glyph
+pub impl Hash for Glyph
+pub impl Show for Glyph
+pub impl @debug.Debug for Glyph
+pub impl @LinuxRuntime.BoxedClass for Glyph
+pub impl @LinuxRuntime.IsBoxed for Glyph
+
+#derive(Eq, @debug.Debug)
+pub(all) struct GradientStop {
+  offset : Double
+  r : Double
+  g : Double
+  b : Double
+  a : Double
+}
+pub fn GradientStop::equal(Self, Self) -> Bool
+pub fn GradientStop::new(Double, Double, Double, Double, a? : Double) -> Self
+pub fn GradientStop::not_equal(Self, Self) -> Bool
+pub fn GradientStop::to_repr(Self) -> @debug.Repr
+
+pub(all) enum HintMetrics {
+  Default
+  Off
+  On
+  Unknown(Int32)
+}
+pub fn HintMetrics::equal(Self, Self) -> Bool
+pub fn HintMetrics::from_raw(Int32) -> Self
+pub fn HintMetrics::hash(Self) -> Int32
+pub fn HintMetrics::hash_combine(Self, Hasher) -> Unit
+pub fn HintMetrics::not_equal(Self, Self) -> Bool
+pub fn HintMetrics::output(Self, &Logger) -> Unit
+pub fn HintMetrics::to_raw(Self) -> Int32
+pub fn HintMetrics::to_repr(Self) -> @debug.Repr
+pub fn HintMetrics::to_string(Self) -> String
+pub impl Eq for HintMetrics
+pub impl Hash for HintMetrics
+pub impl Show for HintMetrics
+pub impl @debug.Debug for HintMetrics
+
+pub(all) enum HintStyle {
+  Default
+  None
+  Slight
+  Medium
+  Full
+  Unknown(Int32)
+}
+pub fn HintStyle::equal(Self, Self) -> Bool
+pub fn HintStyle::from_raw(Int32) -> Self
+pub fn HintStyle::hash(Self) -> Int32
+pub fn HintStyle::hash_combine(Self, Hasher) -> Unit
+pub fn HintStyle::not_equal(Self, Self) -> Bool
+pub fn HintStyle::output(Self, &Logger) -> Unit
+pub fn HintStyle::to_raw(Self) -> Int32
+pub fn HintStyle::to_repr(Self) -> @debug.Repr
+pub fn HintStyle::to_string(Self) -> String
+pub impl Eq for HintStyle
+pub impl Hash for HintStyle
+pub impl Show for HintStyle
+pub impl @debug.Debug for HintStyle
+
+pub(all) enum LineCap {
+  Butt
+  Round
+  Square
+  Unknown(Int32)
+}
+pub fn LineCap::equal(Self, Self) -> Bool
+pub fn LineCap::from_raw(Int32) -> Self
+pub fn LineCap::hash(Self) -> Int32
+pub fn LineCap::hash_combine(Self, Hasher) -> Unit
+pub fn LineCap::not_equal(Self, Self) -> Bool
+pub fn LineCap::output(Self, &Logger) -> Unit
+pub fn LineCap::to_raw(Self) -> Int32
+pub fn LineCap::to_repr(Self) -> @debug.Repr
+pub fn LineCap::to_string(Self) -> String
+pub impl Eq for LineCap
+pub impl Hash for LineCap
+pub impl Show for LineCap
+pub impl @debug.Debug for LineCap
+
+pub(all) enum LineJoin {
+  Miter
+  Round
+  Bevel
+  Unknown(Int32)
+}
+pub fn LineJoin::equal(Self, Self) -> Bool
+pub fn LineJoin::from_raw(Int32) -> Self
+pub fn LineJoin::hash(Self) -> Int32
+pub fn LineJoin::hash_combine(Self, Hasher) -> Unit
+pub fn LineJoin::not_equal(Self, Self) -> Bool
+pub fn LineJoin::output(Self, &Logger) -> Unit
+pub fn LineJoin::to_raw(Self) -> Int32
+pub fn LineJoin::to_repr(Self) -> @debug.Repr
+pub fn LineJoin::to_string(Self) -> String
+pub impl Eq for LineJoin
+pub impl Hash for LineJoin
+pub impl Show for LineJoin
+pub impl @debug.Debug for LineJoin
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Matrix {
+  mut xx : Double
+  mut yx : Double
+  mut xy : Double
+  mut yy : Double
+  mut x0 : Double
+  mut y0 : Double
+}
+pub fn Matrix::equal(Self, Self) -> Bool
+pub fn Matrix::identity() -> Self
+pub fn Matrix::multiply(Self, Self) -> Self
+pub fn Matrix::new(Double, Double, Double, Double, Double, Double) -> Self
+pub fn Matrix::not_equal(Self, Self) -> Bool
+pub fn Matrix::output(Self, &Logger) -> Unit
+pub fn Matrix::rotate(Double) -> Self
+pub fn Matrix::scale(Double, Double) -> Self
+pub fn Matrix::to_repr(Self) -> @debug.Repr
+pub fn Matrix::to_string(Self) -> String
+pub fn Matrix::translate(Double, Double) -> Self
+pub impl Show for Matrix
+
+pub(all) enum Operator {
+  Clear
+  Source
+  Over
+  In
+  Out
+  Atop
+  Dest
+  DestOver
+  DestIn
+  DestOut
+  DestAtop
+  Xor
+  Add
+  Saturate
+  Multiply
+  Screen
+  Overlay
+  Darken
+  Lighten
+  ColorDodge
+  ColorBurn
+  HardLight
+  SoftLight
+  Difference
+  Exclusion
+  HslHue
+  HslSaturation
+  HslColor
+  HslLuminosity
+  Unknown(Int32)
+}
+pub fn Operator::equal(Self, Self) -> Bool
+pub fn Operator::from_raw(Int32) -> Self
+pub fn Operator::hash(Self) -> Int32
+pub fn Operator::hash_combine(Self, Hasher) -> Unit
+pub fn Operator::not_equal(Self, Self) -> Bool
+pub fn Operator::output(Self, &Logger) -> Unit
+pub fn Operator::to_raw(Self) -> Int32
+pub fn Operator::to_repr(Self) -> @debug.Repr
+pub fn Operator::to_string(Self) -> String
+pub impl Eq for Operator
+pub impl Hash for Operator
+pub impl Show for Operator
+pub impl @debug.Debug for Operator
+
+pub(all) enum PathDataType {
+  MoveTo
+  LineTo
+  CurveTo
+  ClosePath
+  Unknown(Int32)
+}
+pub fn PathDataType::equal(Self, Self) -> Bool
+pub fn PathDataType::from_raw(Int32) -> Self
+pub fn PathDataType::hash(Self) -> Int32
+pub fn PathDataType::hash_combine(Self, Hasher) -> Unit
+pub fn PathDataType::not_equal(Self, Self) -> Bool
+pub fn PathDataType::output(Self, &Logger) -> Unit
+pub fn PathDataType::to_raw(Self) -> Int32
+pub fn PathDataType::to_repr(Self) -> @debug.Repr
+pub fn PathDataType::to_string(Self) -> String
+pub impl Eq for PathDataType
+pub impl Hash for PathDataType
+pub impl Show for PathDataType
+pub impl @debug.Debug for PathDataType
+
+pub struct Pattern(@LinuxRuntime.BoxedHandle)
+pub fn Pattern::add_color_stop_rgb(Self, Double, Double, Double, Double) -> Unit
+pub fn Pattern::add_color_stop_rgba(Self, Double, Double, Double, Double, Double) -> Unit
+pub fn Pattern::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Pattern::equal(Self, Self) -> Bool
+pub fn Pattern::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Pattern::hash(Self) -> Int32
+pub fn Pattern::hash_combine(Self, Hasher) -> Unit
+pub fn Pattern::linear_gradient(Double, Double, Double, Double) -> Self
+pub fn Pattern::not_equal(Self, Self) -> Bool
+pub fn Pattern::output(Self, &Logger) -> Unit
+pub fn Pattern::radial_gradient(Double, Double, Double, Double, Double, Double) -> Self
+pub fn Pattern::static_gtype() -> @LinuxRuntime.GType
+pub fn Pattern::to_repr(Self) -> @debug.Repr
+pub fn Pattern::to_string(Self) -> String
+pub impl Eq for Pattern
+pub impl Hash for Pattern
+pub impl Show for Pattern
+pub impl @debug.Debug for Pattern
+pub impl @LinuxRuntime.BoxedClass for Pattern
+pub impl @LinuxRuntime.IsBoxed for Pattern
+
+pub(all) enum PatternType {
+  Solid
+  Surface
+  Linear
+  Radial
+  Mesh
+  RasterSource
+  Unknown(Int32)
+}
+pub fn PatternType::equal(Self, Self) -> Bool
+pub fn PatternType::from_raw(Int32) -> Self
+pub fn PatternType::hash(Self) -> Int32
+pub fn PatternType::hash_combine(Self, Hasher) -> Unit
+pub fn PatternType::not_equal(Self, Self) -> Bool
+pub fn PatternType::output(Self, &Logger) -> Unit
+pub fn PatternType::to_raw(Self) -> Int32
+pub fn PatternType::to_repr(Self) -> @debug.Repr
+pub fn PatternType::to_string(Self) -> String
+pub impl Eq for PatternType
+pub impl Hash for PatternType
+pub impl Show for PatternType
+pub impl @debug.Debug for PatternType
+
+pub struct Rectangle(@LinuxRuntime.BoxedHandle)
+pub fn Rectangle::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Rectangle::equal(Self, Self) -> Bool
+pub fn Rectangle::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Rectangle::hash(Self) -> Int32
+pub fn Rectangle::hash_combine(Self, Hasher) -> Unit
+pub fn Rectangle::height(Self) -> Double
+pub fn Rectangle::new(x? : Double, y? : Double, width? : Double, height? : Double) -> Self
+pub fn Rectangle::not_equal(Self, Self) -> Bool
+pub fn Rectangle::output(Self, &Logger) -> Unit
+pub fn Rectangle::set_height(Self, Double) -> Unit
+pub fn Rectangle::set_width(Self, Double) -> Unit
+pub fn Rectangle::set_x(Self, Double) -> Unit
+pub fn Rectangle::set_y(Self, Double) -> Unit
+pub fn Rectangle::static_gtype() -> @LinuxRuntime.GType
+pub fn Rectangle::to_repr(Self) -> @debug.Repr
+pub fn Rectangle::to_string(Self) -> String
+pub fn Rectangle::width(Self) -> Double
+pub fn Rectangle::x(Self) -> Double
+pub fn Rectangle::y(Self) -> Double
+pub impl Eq for Rectangle
+pub impl Hash for Rectangle
+pub impl Show for Rectangle
+pub impl @debug.Debug for Rectangle
+pub impl @LinuxRuntime.BoxedClass for Rectangle
+pub impl @LinuxRuntime.IsBoxed for Rectangle
+
+pub struct RectangleInt(@LinuxRuntime.BoxedHandle)
+pub fn RectangleInt::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn RectangleInt::equal(Self, Self) -> Bool
+pub fn RectangleInt::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn RectangleInt::hash(Self) -> Int32
+pub fn RectangleInt::hash_combine(Self, Hasher) -> Unit
+pub fn RectangleInt::height(Self) -> Int32
+pub fn RectangleInt::new(x? : Int32, y? : Int32, width? : Int32, height? : Int32) -> Self
+pub fn RectangleInt::not_equal(Self, Self) -> Bool
+pub fn RectangleInt::output(Self, &Logger) -> Unit
+pub fn RectangleInt::set_height(Self, Int32) -> Unit
+pub fn RectangleInt::set_width(Self, Int32) -> Unit
+pub fn RectangleInt::set_x(Self, Int32) -> Unit
+pub fn RectangleInt::set_y(Self, Int32) -> Unit
+pub fn RectangleInt::static_gtype() -> @LinuxRuntime.GType
+pub fn RectangleInt::to_repr(Self) -> @debug.Repr
+pub fn RectangleInt::to_string(Self) -> String
+pub fn RectangleInt::width(Self) -> Int32
+pub fn RectangleInt::x(Self) -> Int32
+pub fn RectangleInt::y(Self) -> Int32
+pub impl Eq for RectangleInt
+pub impl Hash for RectangleInt
+pub impl Show for RectangleInt
+pub impl @debug.Debug for RectangleInt
+pub impl @LinuxRuntime.BoxedClass for RectangleInt
+pub impl @LinuxRuntime.IsBoxed for RectangleInt
+
+pub struct Region(@LinuxRuntime.BoxedHandle)
+pub fn Region::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Region::equal(Self, Self) -> Bool
+pub fn Region::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Region::hash(Self) -> Int32
+pub fn Region::hash_combine(Self, Hasher) -> Unit
+pub fn Region::not_equal(Self, Self) -> Bool
+pub fn Region::output(Self, &Logger) -> Unit
+pub fn Region::static_gtype() -> @LinuxRuntime.GType
+pub fn Region::to_repr(Self) -> @debug.Repr
+pub fn Region::to_string(Self) -> String
+pub impl Eq for Region
+pub impl Hash for Region
+pub impl Show for Region
+pub impl @debug.Debug for Region
+pub impl @LinuxRuntime.BoxedClass for Region
+pub impl @LinuxRuntime.IsBoxed for Region
+
+pub(all) enum RegionOverlap {
+  In
+  Out
+  Part
+  Unknown(Int32)
+}
+pub fn RegionOverlap::equal(Self, Self) -> Bool
+pub fn RegionOverlap::from_raw(Int32) -> Self
+pub fn RegionOverlap::hash(Self) -> Int32
+pub fn RegionOverlap::hash_combine(Self, Hasher) -> Unit
+pub fn RegionOverlap::not_equal(Self, Self) -> Bool
+pub fn RegionOverlap::output(Self, &Logger) -> Unit
+pub fn RegionOverlap::to_raw(Self) -> Int32
+pub fn RegionOverlap::to_repr(Self) -> @debug.Repr
+pub fn RegionOverlap::to_string(Self) -> String
+pub impl Eq for RegionOverlap
+pub impl Hash for RegionOverlap
+pub impl Show for RegionOverlap
+pub impl @debug.Debug for RegionOverlap
+
+pub struct ScaledFont(@LinuxRuntime.BoxedHandle)
+pub fn ScaledFont::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn ScaledFont::equal(Self, Self) -> Bool
+pub fn ScaledFont::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn ScaledFont::hash(Self) -> Int32
+pub fn ScaledFont::hash_combine(Self, Hasher) -> Unit
+pub fn ScaledFont::not_equal(Self, Self) -> Bool
+pub fn ScaledFont::output(Self, &Logger) -> Unit
+pub fn ScaledFont::static_gtype() -> @LinuxRuntime.GType
+pub fn ScaledFont::to_repr(Self) -> @debug.Repr
+pub fn ScaledFont::to_string(Self) -> String
+pub impl Eq for ScaledFont
+pub impl Hash for ScaledFont
+pub impl Show for ScaledFont
+pub impl @debug.Debug for ScaledFont
+pub impl @LinuxRuntime.BoxedClass for ScaledFont
+pub impl @LinuxRuntime.IsBoxed for ScaledFont
+
+pub(all) enum Status {
+  Success
+  NoMemory
+  InvalidRestore
+  InvalidPopGroup
+  NoCurrentPoint
+  InvalidMatrix
+  InvalidStatus
+  NullPointer
+  InvalidString
+  InvalidPathData
+  ReadError
+  WriteError
+  SurfaceFinished
+  SurfaceTypeMismatch
+  PatternTypeMismatch
+  InvalidContent
+  InvalidFormat
+  InvalidVisual
+  FileNotFound
+  InvalidDash
+  InvalidDscComment
+  InvalidIndex
+  ClipNotRepresentable
+  TempFileError
+  InvalidStride
+  FontTypeMismatch
+  UserFontImmutable
+  UserFontError
+  NegativeCount
+  InvalidClusters
+  InvalidSlant
+  InvalidWeight
+  InvalidSize
+  UserFontNotImplemented
+  DeviceTypeMismatch
+  DeviceError
+  InvalidMeshConstruction
+  DeviceFinished
+  Jbig2GlobalMissing
+  Unknown(Int32)
+}
+pub fn Status::equal(Self, Self) -> Bool
+pub fn Status::from_raw(Int32) -> Self
+pub fn Status::hash(Self) -> Int32
+pub fn Status::hash_combine(Self, Hasher) -> Unit
+pub fn Status::not_equal(Self, Self) -> Bool
+pub fn Status::output(Self, &Logger) -> Unit
+pub fn Status::to_raw(Self) -> Int32
+pub fn Status::to_repr(Self) -> @debug.Repr
+pub fn Status::to_string(Self) -> String
+pub impl Eq for Status
+pub impl Hash for Status
+pub impl Show for Status
+pub impl @debug.Debug for Status
+
+pub(all) enum SubpixelOrder {
+  Default
+  Rgb
+  Bgr
+  Vrgb
+  Vbgr
+  Unknown(Int32)
+}
+pub fn SubpixelOrder::equal(Self, Self) -> Bool
+pub fn SubpixelOrder::from_raw(Int32) -> Self
+pub fn SubpixelOrder::hash(Self) -> Int32
+pub fn SubpixelOrder::hash_combine(Self, Hasher) -> Unit
+pub fn SubpixelOrder::not_equal(Self, Self) -> Bool
+pub fn SubpixelOrder::output(Self, &Logger) -> Unit
+pub fn SubpixelOrder::to_raw(Self) -> Int32
+pub fn SubpixelOrder::to_repr(Self) -> @debug.Repr
+pub fn SubpixelOrder::to_string(Self) -> String
+pub impl Eq for SubpixelOrder
+pub impl Hash for SubpixelOrder
+pub impl Show for SubpixelOrder
+pub impl @debug.Debug for SubpixelOrder
+
+pub struct Surface(@LinuxRuntime.BoxedHandle)
+pub fn Surface::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Surface::copy_pixels_to(Self, FixedArray[Byte]) -> Int32
+pub fn Surface::create_for_data(Bytes, Int32, Int32, Int32, stride? : Int32) -> Self
+pub fn Surface::create_image(Format, Int32, Int32) -> Self
+pub fn Surface::data_bytes(Self) -> Bytes
+pub fn Surface::equal(Self, Self) -> Bool
+pub fn Surface::flush(Self) -> Unit
+pub fn Surface::from_bgra8(Bytes, Int32, Int32, src_stride? : Int32, premultiplied? : Bool) -> Self
+pub fn Surface::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Surface::from_rgba8(Bytes, Int32, Int32, src_stride? : Int32, premultiplied? : Bool) -> Self
+pub fn Surface::hash(Self) -> Int32
+pub fn Surface::hash_combine(Self, Hasher) -> Unit
+pub fn Surface::height(Self) -> Int32
+pub fn Surface::mark_dirty(Self) -> Unit
+pub fn Surface::not_equal(Self, Self) -> Bool
+pub fn Surface::output(Self, &Logger) -> Unit
+pub fn Surface::static_gtype() -> @LinuxRuntime.GType
+pub fn Surface::stride(Self) -> Int32
+pub fn Surface::to_repr(Self) -> @debug.Repr
+pub fn Surface::to_string(Self) -> String
+pub fn Surface::upload_bgra8(Self, Bytes, Int32, Int32, src_stride? : Int32, premultiplied? : Bool) -> Int32
+pub fn Surface::upload_rgba8(Self, Bytes, Int32, Int32, src_stride? : Int32, premultiplied? : Bool) -> Int32
+pub fn Surface::width(Self) -> Int32
+pub fn Surface::write_pixels(Self, Bytes) -> Int32
+pub fn Surface::write_png(Self, String) -> Status
+pub impl Eq for Surface
+pub impl Hash for Surface
+pub impl Show for Surface
+pub impl @debug.Debug for Surface
+pub impl @LinuxRuntime.BoxedClass for Surface
+pub impl @LinuxRuntime.IsBoxed for Surface
+
+pub(all) enum SurfaceType {
+  Image
+  Pdf
+  Ps
+  Xlib
+  Xcb
+  Glitz
+  Quartz
+  Win32
+  Beos
+  Directfb
+  Svg
+  Os2
+  Win32Printing
+  QuartzImage
+  Script
+  Qt
+  Recording
+  Vg
+  Gl
+  Drm
+  Tee
+  Xml
+  Skia
+  Subsurface
+  Cogl
+  Unknown(Int32)
+}
+pub fn SurfaceType::equal(Self, Self) -> Bool
+pub fn SurfaceType::from_raw(Int32) -> Self
+pub fn SurfaceType::hash(Self) -> Int32
+pub fn SurfaceType::hash_combine(Self, Hasher) -> Unit
+pub fn SurfaceType::not_equal(Self, Self) -> Bool
+pub fn SurfaceType::output(Self, &Logger) -> Unit
+pub fn SurfaceType::to_raw(Self) -> Int32
+pub fn SurfaceType::to_repr(Self) -> @debug.Repr
+pub fn SurfaceType::to_string(Self) -> String
+pub impl Eq for SurfaceType
+pub impl Hash for SurfaceType
+pub impl Show for SurfaceType
+pub impl @debug.Debug for SurfaceType
+
+pub struct TextCluster(@LinuxRuntime.BoxedHandle)
+pub fn TextCluster::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn TextCluster::equal(Self, Self) -> Bool
+pub fn TextCluster::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn TextCluster::hash(Self) -> Int32
+pub fn TextCluster::hash_combine(Self, Hasher) -> Unit
+pub fn TextCluster::new(num_bytes? : Int32, num_glyphs? : Int32) -> Self
+pub fn TextCluster::not_equal(Self, Self) -> Bool
+pub fn TextCluster::num_bytes(Self) -> Int32
+pub fn TextCluster::num_glyphs(Self) -> Int32
+pub fn TextCluster::output(Self, &Logger) -> Unit
+pub fn TextCluster::set_num_bytes(Self, Int32) -> Unit
+pub fn TextCluster::set_num_glyphs(Self, Int32) -> Unit
+pub fn TextCluster::static_gtype() -> @LinuxRuntime.GType
+pub fn TextCluster::to_repr(Self) -> @debug.Repr
+pub fn TextCluster::to_string(Self) -> String
+pub impl Eq for TextCluster
+pub impl Hash for TextCluster
+pub impl Show for TextCluster
+pub impl @debug.Debug for TextCluster
+pub impl @LinuxRuntime.BoxedClass for TextCluster
+pub impl @LinuxRuntime.IsBoxed for TextCluster
+
+pub(all) enum TextClusterFlags {
+  Backward
+  Unknown(Int32)
+}
+pub fn TextClusterFlags::equal(Self, Self) -> Bool
+pub fn TextClusterFlags::from_raw(Int32) -> Self
+pub fn TextClusterFlags::hash(Self) -> Int32
+pub fn TextClusterFlags::hash_combine(Self, Hasher) -> Unit
+pub fn TextClusterFlags::not_equal(Self, Self) -> Bool
+pub fn TextClusterFlags::output(Self, &Logger) -> Unit
+pub fn TextClusterFlags::to_raw(Self) -> Int32
+pub fn TextClusterFlags::to_repr(Self) -> @debug.Repr
+pub fn TextClusterFlags::to_string(Self) -> String
+pub impl Eq for TextClusterFlags
+pub impl Hash for TextClusterFlags
+pub impl Show for TextClusterFlags
+pub impl @debug.Debug for TextClusterFlags
+
+// Type aliases
+
+// Traits

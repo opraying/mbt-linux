@@ -1,0 +1,2547 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/linux/Pango"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/linux/GLib",
+  "opraying/linux/GObject",
+  "opraying/linux/Gio",
+  "opraying/linux/LinuxRuntime",
+}
+
+// Values
+pub const ANALYSIS_FLAG_CENTERED_BASELINE : Int32 = 1
+
+pub const ANALYSIS_FLAG_IS_ELLIPSIS : Int32 = 2
+
+pub const ANALYSIS_FLAG_NEED_HYPHEN : Int32 = 4
+
+pub const ATTR_INDEX_FROM_TEXT_BEGINNING : UInt32 = 0
+
+pub const ATTR_INDEX_TO_TEXT_END : UInt32 = 4294967295
+
+pub const FONTMASK_FAMILY : UInt32 = 1
+
+pub const FONTMASK_GRAVITY : UInt32 = 64
+
+pub const FONTMASK_SIZE : UInt32 = 32
+
+pub const FONTMASK_STRETCH : UInt32 = 16
+
+pub const FONTMASK_STYLE : UInt32 = 2
+
+pub const FONTMASK_VARIANT : UInt32 = 4
+
+pub const FONTMASK_VARIATIONS : UInt32 = 128
+
+pub const FONTMASK_WEIGHT : UInt32 = 8
+
+pub const FONTMASK_WIDTH : UInt32 = 16
+
+pub const GLYPH_EMPTY : UInt32 = 268435455
+
+pub const GLYPH_INVALID_INPUT : UInt32 = 4294967295
+
+pub const GLYPH_UNKNOWN_FLAG : UInt32 = 268435456
+
+pub const LAYOUTDESERIALIZEFLAGS_CONTEXT : UInt32 = 1
+
+pub const LAYOUTDESERIALIZEFLAGS_DEFAULT : UInt32 = 0
+
+pub const LAYOUTSERIALIZEFLAGS_CONTEXT : UInt32 = 1
+
+pub const LAYOUTSERIALIZEFLAGS_DEFAULT : UInt32 = 0
+
+pub const LAYOUTSERIALIZEFLAGS_OUTPUT : UInt32 = 2
+
+pub const RENDER_COMPONENT_ALL : Int32 = 63
+
+pub const SCALE : Int32 = 1024
+
+pub const SHAPEFLAGS_NONE : UInt32 = 0
+
+pub const SHAPEFLAGS_NOT_END_OF_PARAGRAPH : UInt32 = 8
+
+pub const SHAPEFLAGS_NOT_START_OF_PARAGRAPH : UInt32 = 4
+
+pub const SHAPEFLAGS_ROUND_POSITIONS : UInt32 = 1
+
+pub const SHOWFLAGS_IGNORABLES : UInt32 = 4
+
+pub const SHOWFLAGS_LINE_BREAKS : UInt32 = 2
+
+pub const SHOWFLAGS_NONE : UInt32 = 0
+
+pub const SHOWFLAGS_SPACES : UInt32 = 1
+
+pub const VERSION_MAJOR : Int32 = 1
+
+pub const VERSION_MICRO : Int32 = 0
+
+pub const VERSION_MINOR : Int32 = 59
+
+pub const VERSION_STRING : String = "1.59.0"
+
+pub fn attr_allow_breaks_new(Bool) -> Attribute
+
+pub fn attr_background_alpha_new(UInt16) -> Attribute
+
+pub fn attr_background_new(UInt16, UInt16, UInt16) -> Attribute
+
+pub fn attr_baseline_shift_new(Int32) -> Attribute
+
+pub fn attr_fallback_new(Bool) -> Attribute
+
+pub fn attr_family_new(String) -> Attribute
+
+pub fn attr_font_scale_new(FontScale) -> Attribute
+
+pub fn attr_foreground_alpha_new(UInt16) -> Attribute
+
+pub fn attr_foreground_new(UInt16, UInt16, UInt16) -> Attribute
+
+pub fn attr_gravity_hint_new(GravityHint) -> Attribute
+
+pub fn attr_gravity_new(Gravity) -> Attribute
+
+pub fn attr_insert_hyphens_new(Bool) -> Attribute
+
+pub fn attr_letter_spacing_new(Int32) -> Attribute
+
+pub fn attr_line_height_new(Double) -> Attribute
+
+pub fn attr_line_height_new_absolute(Int32) -> Attribute
+
+pub fn attr_overline_color_new(UInt16, UInt16, UInt16) -> Attribute
+
+pub fn attr_overline_new(Overline) -> Attribute
+
+pub fn attr_rise_new(Int32) -> Attribute
+
+pub fn attr_scale_new(Double) -> Attribute
+
+pub fn attr_sentence_new() -> Attribute
+
+pub fn attr_show_new(ShowFlags) -> Attribute
+
+pub fn attr_stretch_new(Stretch) -> Attribute
+
+pub fn attr_strikethrough_color_new(UInt16, UInt16, UInt16) -> Attribute
+
+pub fn attr_strikethrough_new(Bool) -> Attribute
+
+pub fn attr_style_new(Style) -> Attribute
+
+pub fn attr_text_transform_new(TextTransform) -> Attribute
+
+pub fn attr_underline_color_new(UInt16, UInt16, UInt16) -> Attribute
+
+pub fn attr_underline_new(Underline) -> Attribute
+
+pub fn attr_variant_new(Variant) -> Attribute
+
+pub fn attr_weight_new(Weight) -> Attribute
+
+pub fn attr_word_new() -> Attribute
+
+pub fn find_base_dir(String, Int32) -> Direction
+
+pub fn find_paragraph_boundary(String, Int32) -> (Int32, Int32)
+
+pub fn get_mirror_char(UInt32) -> UInt32?
+
+pub let hb_tag_cap_height : UInt32
+
+pub let hb_tag_horizontal_ascender : UInt32
+
+pub let hb_tag_horizontal_descender : UInt32
+
+pub let hb_tag_x_height : UInt32
+
+pub fn is_zero_width(UInt32) -> Bool
+
+pub fn markup_parser_new(UInt32) -> @GLib.MarkupParseContext
+
+pub fn pango_measure_text_batch_parallel(ArrayView[String], font? : FontDescription, max_width? : Double, wrap? : WrapMode, threads? : Int32, dpi? : Double) -> Array[TextMetrics]
+
+pub fn parallel_shaper_thread_count() -> Int32
+
+pub fn parse_enum(@LinuxRuntime.GType, String?, Bool) -> (Int32, String)?
+
+pub fn parse_stretch(String, Bool) -> Stretch?
+
+pub fn parse_style(String, Bool) -> Style?
+
+pub fn parse_variant(String, Bool) -> Variant?
+
+pub fn parse_weight(String, Bool) -> Weight?
+
+pub fn register_app_font_bytes(Bytes) -> Bool
+
+pub fn register_app_font_file(String) -> Bool
+
+pub fn shape(String, Int32, Analysis) -> GlyphString
+
+pub fn shape_full(String, Int32, String?, Int32, Analysis) -> GlyphString
+
+pub fn shape_with_flags(String, Int32, String?, Int32, Analysis, ShapeFlags) -> GlyphString
+
+pub fn split_file_list(String) -> Array[String]
+
+pub fn trim_string(String) -> String
+
+pub fn unichar_direction(UInt32) -> Direction
+
+pub fn units_from_double(Double) -> Int32
+
+pub fn units_to_double(Int32) -> Double
+
+pub fn version() -> Int32
+
+pub fn version_check(Int32, Int32, Int32) -> String?
+
+pub fn version_string() -> String
+
+// Errors
+
+// Types and methods
+pub(all) enum Alignment {
+  Left
+  Center
+  Right
+  Unknown(Int32)
+}
+pub fn Alignment::equal(Self, Self) -> Bool
+pub fn Alignment::from_raw(Int32) -> Self
+pub fn Alignment::hash(Self) -> Int32
+pub fn Alignment::hash_combine(Self, Hasher) -> Unit
+pub fn Alignment::not_equal(Self, Self) -> Bool
+pub fn Alignment::output(Self, &Logger) -> Unit
+pub fn Alignment::to_raw(Self) -> Int32
+pub fn Alignment::to_repr(Self) -> @debug.Repr
+pub fn Alignment::to_string(Self) -> String
+pub impl Eq for Alignment
+pub impl Hash for Alignment
+pub impl Show for Alignment
+pub impl @debug.Debug for Alignment
+
+pub struct Analysis(@LinuxRuntime.BoxedHandle)
+pub fn Analysis::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Analysis::equal(Self, Self) -> Bool
+pub fn Analysis::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Analysis::hash(Self) -> Int32
+pub fn Analysis::hash_combine(Self, Hasher) -> Unit
+pub fn Analysis::new() -> Self
+pub fn Analysis::not_equal(Self, Self) -> Bool
+pub fn Analysis::output(Self, &Logger) -> Unit
+pub fn Analysis::to_repr(Self) -> @debug.Repr
+pub fn Analysis::to_string(Self) -> String
+pub impl Eq for Analysis
+pub impl Hash for Analysis
+pub impl Show for Analysis
+pub impl @debug.Debug for Analysis
+pub impl @LinuxRuntime.IsBoxed for Analysis
+
+pub struct AttrColor(@LinuxRuntime.BoxedHandle)
+pub fn AttrColor::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn AttrColor::equal(Self, Self) -> Bool
+pub fn AttrColor::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn AttrColor::hash(Self) -> Int32
+pub fn AttrColor::hash_combine(Self, Hasher) -> Unit
+pub fn AttrColor::new() -> Self
+pub fn AttrColor::not_equal(Self, Self) -> Bool
+pub fn AttrColor::output(Self, &Logger) -> Unit
+pub fn AttrColor::to_repr(Self) -> @debug.Repr
+pub fn AttrColor::to_string(Self) -> String
+pub impl Eq for AttrColor
+pub impl Hash for AttrColor
+pub impl Show for AttrColor
+pub impl @debug.Debug for AttrColor
+pub impl @LinuxRuntime.IsBoxed for AttrColor
+
+pub struct AttrFloat(@LinuxRuntime.BoxedHandle)
+pub fn AttrFloat::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn AttrFloat::equal(Self, Self) -> Bool
+pub fn AttrFloat::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn AttrFloat::hash(Self) -> Int32
+pub fn AttrFloat::hash_combine(Self, Hasher) -> Unit
+pub fn AttrFloat::new() -> Self
+pub fn AttrFloat::not_equal(Self, Self) -> Bool
+pub fn AttrFloat::output(Self, &Logger) -> Unit
+pub fn AttrFloat::to_repr(Self) -> @debug.Repr
+pub fn AttrFloat::to_string(Self) -> String
+pub impl Eq for AttrFloat
+pub impl Hash for AttrFloat
+pub impl Show for AttrFloat
+pub impl @debug.Debug for AttrFloat
+pub impl @LinuxRuntime.IsBoxed for AttrFloat
+
+pub struct AttrFontDesc(@LinuxRuntime.BoxedHandle)
+pub fn AttrFontDesc::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn AttrFontDesc::equal(Self, Self) -> Bool
+pub fn AttrFontDesc::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn AttrFontDesc::hash(Self) -> Int32
+pub fn AttrFontDesc::hash_combine(Self, Hasher) -> Unit
+pub fn AttrFontDesc::new(FontDescription) -> Attribute
+pub fn AttrFontDesc::not_equal(Self, Self) -> Bool
+pub fn AttrFontDesc::output(Self, &Logger) -> Unit
+pub fn AttrFontDesc::to_repr(Self) -> @debug.Repr
+pub fn AttrFontDesc::to_string(Self) -> String
+pub impl Eq for AttrFontDesc
+pub impl Hash for AttrFontDesc
+pub impl Show for AttrFontDesc
+pub impl @debug.Debug for AttrFontDesc
+pub impl @LinuxRuntime.IsBoxed for AttrFontDesc
+
+pub struct AttrFontFeatures(@LinuxRuntime.BoxedHandle)
+pub fn AttrFontFeatures::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn AttrFontFeatures::equal(Self, Self) -> Bool
+pub fn AttrFontFeatures::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn AttrFontFeatures::hash(Self) -> Int32
+pub fn AttrFontFeatures::hash_combine(Self, Hasher) -> Unit
+pub fn AttrFontFeatures::new(String) -> Attribute
+pub fn AttrFontFeatures::not_equal(Self, Self) -> Bool
+pub fn AttrFontFeatures::output(Self, &Logger) -> Unit
+pub fn AttrFontFeatures::to_repr(Self) -> @debug.Repr
+pub fn AttrFontFeatures::to_string(Self) -> String
+pub impl Eq for AttrFontFeatures
+pub impl Hash for AttrFontFeatures
+pub impl Show for AttrFontFeatures
+pub impl @debug.Debug for AttrFontFeatures
+pub impl @LinuxRuntime.IsBoxed for AttrFontFeatures
+
+pub struct AttrInt(@LinuxRuntime.BoxedHandle)
+pub fn AttrInt::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn AttrInt::equal(Self, Self) -> Bool
+pub fn AttrInt::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn AttrInt::hash(Self) -> Int32
+pub fn AttrInt::hash_combine(Self, Hasher) -> Unit
+pub fn AttrInt::new() -> Self
+pub fn AttrInt::not_equal(Self, Self) -> Bool
+pub fn AttrInt::output(Self, &Logger) -> Unit
+pub fn AttrInt::to_repr(Self) -> @debug.Repr
+pub fn AttrInt::to_string(Self) -> String
+pub impl Eq for AttrInt
+pub impl Hash for AttrInt
+pub impl Show for AttrInt
+pub impl @debug.Debug for AttrInt
+pub impl @LinuxRuntime.IsBoxed for AttrInt
+
+pub struct AttrIterator(@LinuxRuntime.BoxedHandle)
+pub fn AttrIterator::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn AttrIterator::copy(Self) -> Self
+pub fn AttrIterator::destroy(Self) -> Unit
+pub fn AttrIterator::equal(Self, Self) -> Bool
+pub fn AttrIterator::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn AttrIterator::get(Self, AttrType) -> Attribute?
+pub fn AttrIterator::get_font(Self, FontDescription) -> (Language, @GLib.SList)
+pub fn AttrIterator::hash(Self) -> Int32
+pub fn AttrIterator::hash_combine(Self, Hasher) -> Unit
+pub fn AttrIterator::next(Self) -> Bool
+pub fn AttrIterator::not_equal(Self, Self) -> Bool
+pub fn AttrIterator::output(Self, &Logger) -> Unit
+pub fn AttrIterator::range(Self) -> (Int32, Int32)
+pub fn AttrIterator::static_gtype() -> @LinuxRuntime.GType
+pub fn AttrIterator::to_repr(Self) -> @debug.Repr
+pub fn AttrIterator::to_string(Self) -> String
+pub impl Eq for AttrIterator
+pub impl Hash for AttrIterator
+pub impl Show for AttrIterator
+pub impl @debug.Debug for AttrIterator
+pub impl @LinuxRuntime.BoxedClass for AttrIterator
+pub impl @LinuxRuntime.IsBoxed for AttrIterator
+
+pub struct AttrLanguage(@LinuxRuntime.BoxedHandle)
+pub fn AttrLanguage::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn AttrLanguage::equal(Self, Self) -> Bool
+pub fn AttrLanguage::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn AttrLanguage::hash(Self) -> Int32
+pub fn AttrLanguage::hash_combine(Self, Hasher) -> Unit
+pub fn AttrLanguage::new(Language) -> Attribute
+pub fn AttrLanguage::not_equal(Self, Self) -> Bool
+pub fn AttrLanguage::output(Self, &Logger) -> Unit
+pub fn AttrLanguage::to_repr(Self) -> @debug.Repr
+pub fn AttrLanguage::to_string(Self) -> String
+pub impl Eq for AttrLanguage
+pub impl Hash for AttrLanguage
+pub impl Show for AttrLanguage
+pub impl @debug.Debug for AttrLanguage
+pub impl @LinuxRuntime.IsBoxed for AttrLanguage
+
+pub struct AttrList(@LinuxRuntime.BoxedHandle)
+pub fn AttrList::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn AttrList::change(Self, Attribute) -> Unit
+pub fn AttrList::copy(Self) -> Self?
+pub fn AttrList::equal(Self, Self) -> Bool
+pub fn AttrList::equals(Self, Self) -> Bool
+pub fn AttrList::filter(Self, (Attribute) -> Bool) -> Self?
+pub fn AttrList::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn AttrList::from_string(String) -> Self?
+pub fn AttrList::hash(Self) -> Int32
+pub fn AttrList::hash_combine(Self, Hasher) -> Unit
+pub fn AttrList::insert(Self, Attribute) -> Unit
+pub fn AttrList::insert_before(Self, Attribute) -> Unit
+pub fn AttrList::iterator(Self) -> AttrIterator
+pub fn AttrList::new() -> Self
+pub fn AttrList::not_equal(Self, Self) -> Bool
+pub fn AttrList::output(Self, &Logger) -> Unit
+pub fn AttrList::splice(Self, Self, Int32, Int32) -> Unit
+pub fn AttrList::static_gtype() -> @LinuxRuntime.GType
+pub fn AttrList::to_repr(Self) -> @debug.Repr
+pub fn AttrList::to_str(Self) -> String
+pub fn AttrList::to_string(Self) -> String
+pub fn AttrList::update(Self, Int32, Int32, Int32) -> Unit
+pub impl Eq for AttrList
+pub impl Hash for AttrList
+pub impl Show for AttrList
+pub impl @debug.Debug for AttrList
+pub impl @LinuxRuntime.BoxedClass for AttrList
+pub impl @LinuxRuntime.IsBoxed for AttrList
+
+pub struct AttrString(@LinuxRuntime.BoxedHandle)
+pub fn AttrString::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn AttrString::equal(Self, Self) -> Bool
+pub fn AttrString::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn AttrString::hash(Self) -> Int32
+pub fn AttrString::hash_combine(Self, Hasher) -> Unit
+pub fn AttrString::new() -> Self
+pub fn AttrString::not_equal(Self, Self) -> Bool
+pub fn AttrString::output(Self, &Logger) -> Unit
+pub fn AttrString::to_repr(Self) -> @debug.Repr
+pub fn AttrString::to_string(Self) -> String
+pub impl Eq for AttrString
+pub impl Hash for AttrString
+pub impl Show for AttrString
+pub impl @debug.Debug for AttrString
+pub impl @LinuxRuntime.IsBoxed for AttrString
+
+pub(all) enum AttrType {
+  Invalid
+  Language
+  Family
+  Style
+  Weight
+  Variant
+  Stretch
+  Size
+  FontDesc
+  Foreground
+  Background
+  Underline
+  Strikethrough
+  Rise
+  Shape
+  Scale
+  Fallback
+  LetterSpacing
+  UnderlineColor
+  StrikethroughColor
+  AbsoluteSize
+  Gravity
+  GravityHint
+  FontFeatures
+  ForegroundAlpha
+  BackgroundAlpha
+  AllowBreaks
+  Show
+  InsertHyphens
+  Overline
+  OverlineColor
+  LineHeight
+  AbsoluteLineHeight
+  TextTransform
+  Word
+  Sentence
+  BaselineShift
+  FontScale
+  Width
+  Unknown(Int32)
+}
+pub fn AttrType::equal(Self, Self) -> Bool
+pub fn AttrType::from_raw(Int32) -> Self
+pub fn AttrType::get_name(Self) -> String?
+pub fn AttrType::hash(Self) -> Int32
+pub fn AttrType::hash_combine(Self, Hasher) -> Unit
+pub fn AttrType::not_equal(Self, Self) -> Bool
+pub fn AttrType::output(Self, &Logger) -> Unit
+pub fn AttrType::register(String) -> Self
+pub fn AttrType::to_raw(Self) -> Int32
+pub fn AttrType::to_repr(Self) -> @debug.Repr
+pub fn AttrType::to_string(Self) -> String
+pub impl Eq for AttrType
+pub impl Hash for AttrType
+pub impl Show for AttrType
+pub impl @debug.Debug for AttrType
+
+pub struct Attribute(@LinuxRuntime.BoxedHandle)
+pub fn Attribute::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Attribute::as_color(Self) -> AttrColor?
+pub fn Attribute::as_float(Self) -> AttrFloat?
+pub fn Attribute::as_font_desc(Self) -> AttrFontDesc?
+pub fn Attribute::as_font_features(Self) -> AttrFontFeatures?
+pub fn Attribute::as_int(Self) -> AttrInt?
+pub fn Attribute::as_language(Self) -> AttrLanguage?
+pub fn Attribute::as_string(Self) -> AttrString?
+pub fn Attribute::copy(Self) -> Self
+pub fn Attribute::destroy(Self) -> Unit
+pub fn Attribute::equal(Self, Self) -> Bool
+pub fn Attribute::equals(Self, Self) -> Bool
+pub fn Attribute::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Attribute::hash(Self) -> Int32
+pub fn Attribute::hash_combine(Self, Hasher) -> Unit
+pub fn Attribute::new() -> Self
+pub fn Attribute::not_equal(Self, Self) -> Bool
+pub fn Attribute::output(Self, &Logger) -> Unit
+pub fn Attribute::static_gtype() -> @LinuxRuntime.GType
+pub fn Attribute::to_repr(Self) -> @debug.Repr
+pub fn Attribute::to_string(Self) -> String
+pub impl Eq for Attribute
+pub impl Hash for Attribute
+pub impl Show for Attribute
+pub impl @debug.Debug for Attribute
+pub impl @LinuxRuntime.BoxedClass for Attribute
+pub impl @LinuxRuntime.IsBoxed for Attribute
+
+pub(all) enum BaselineShift {
+  None
+  Superscript
+  Subscript
+  Unknown(Int32)
+}
+pub fn BaselineShift::equal(Self, Self) -> Bool
+pub fn BaselineShift::from_raw(Int32) -> Self
+pub fn BaselineShift::hash(Self) -> Int32
+pub fn BaselineShift::hash_combine(Self, Hasher) -> Unit
+pub fn BaselineShift::not_equal(Self, Self) -> Bool
+pub fn BaselineShift::output(Self, &Logger) -> Unit
+pub fn BaselineShift::to_raw(Self) -> Int32
+pub fn BaselineShift::to_repr(Self) -> @debug.Repr
+pub fn BaselineShift::to_string(Self) -> String
+pub impl Eq for BaselineShift
+pub impl Hash for BaselineShift
+pub impl Show for BaselineShift
+pub impl @debug.Debug for BaselineShift
+
+pub(all) enum BidiType {
+  L
+  Lre
+  Lro
+  R
+  Al
+  Rle
+  Rlo
+  Pdf
+  En
+  Es
+  Et
+  An
+  Cs
+  Nsm
+  Bn
+  B
+  S
+  Ws
+  On
+  Lri
+  Rli
+  Fsi
+  Pdi
+  Unknown(Int32)
+}
+pub fn BidiType::equal(Self, Self) -> Bool
+pub fn BidiType::for_unichar(UInt32) -> Self
+pub fn BidiType::from_raw(Int32) -> Self
+pub fn BidiType::hash(Self) -> Int32
+pub fn BidiType::hash_combine(Self, Hasher) -> Unit
+pub fn BidiType::not_equal(Self, Self) -> Bool
+pub fn BidiType::output(Self, &Logger) -> Unit
+pub fn BidiType::to_raw(Self) -> Int32
+pub fn BidiType::to_repr(Self) -> @debug.Repr
+pub fn BidiType::to_string(Self) -> String
+pub impl Eq for BidiType
+pub impl Hash for BidiType
+pub impl Show for BidiType
+pub impl @debug.Debug for BidiType
+
+pub struct Color(@LinuxRuntime.BoxedHandle)
+pub fn Color::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Color::blue(Self) -> UInt16
+pub fn Color::copy(Self) -> Self?
+pub fn Color::equal(Self, Self) -> Bool
+pub fn Color::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Color::green(Self) -> UInt16
+pub fn Color::hash(Self) -> Int32
+pub fn Color::hash_combine(Self, Hasher) -> Unit
+pub fn Color::new(red? : UInt16, green? : UInt16, blue? : UInt16) -> Self
+pub fn Color::not_equal(Self, Self) -> Bool
+pub fn Color::output(Self, &Logger) -> Unit
+pub fn Color::parse(Self, String) -> Bool
+pub fn Color::parse_with_alpha(Self, String) -> UInt16?
+pub fn Color::red(Self) -> UInt16
+pub fn Color::set_blue(Self, UInt16) -> Unit
+pub fn Color::set_green(Self, UInt16) -> Unit
+pub fn Color::set_red(Self, UInt16) -> Unit
+pub fn Color::static_gtype() -> @LinuxRuntime.GType
+pub fn Color::to_repr(Self) -> @debug.Repr
+pub fn Color::to_str(Self) -> String
+pub fn Color::to_string(Self) -> String
+pub impl Eq for Color
+pub impl Hash for Color
+pub impl Show for Color
+pub impl @debug.Debug for Color
+pub impl @LinuxRuntime.BoxedClass for Color
+pub impl @LinuxRuntime.IsBoxed for Color
+
+pub struct Context(@LinuxRuntime.GObjectHandle)
+pub fn Context::addr(Self) -> UInt64
+pub fn Context::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn Context::as_gobject_object(Self) -> @GObject.Object
+pub fn Context::as_pango_context(Self) -> Self
+pub fn Context::base_dir(Self) -> Direction
+pub fn Context::base_gravity(Self) -> Gravity
+pub fn Context::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn Context::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] Context::cast(S) -> Self?
+pub fn Context::changed(Self) -> Unit
+pub fn Context::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Context::equal(Self, Self) -> Bool
+pub fn Context::font_description(Self) -> FontDescription?
+pub fn Context::font_map(Self) -> FontMap?
+pub fn Context::force_floating(Self) -> Unit
+pub fn Context::freeze_notify(Self) -> Unit
+pub fn Context::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn Context::get_metrics(Self, FontDescription?, language? : Language) -> FontMetrics
+pub fn Context::get_property(Self, String, @GObject.Value) -> Unit
+pub fn Context::gir_is_floating(Self) -> Bool
+pub fn Context::gravity(Self) -> Gravity
+pub fn Context::gravity_hint(Self) -> GravityHint
+pub fn Context::hash(Self) -> Int32
+pub fn Context::hash_combine(Self, Hasher) -> Unit
+pub fn Context::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn Context::is_floating(Self) -> Bool
+pub fn Context::language(Self) -> Language
+pub fn Context::load_font(Self, FontDescription) -> Font?
+pub fn Context::load_fontset(Self, FontDescription, Language) -> Fontset?
+pub fn Context::matrix(Self) -> Matrix?
+pub fn Context::measure_text(Self, String, font? : FontDescription, max_width? : Double, wrap? : WrapMode) -> (Double, Double, Double, Double)
+pub fn Context::measure_text_batch(Self, ArrayView[String], font? : FontDescription, max_width? : Double, wrap? : WrapMode) -> Array[TextMetrics]
+pub fn Context::measure_text_batch_parallel(Self, ArrayView[String], font? : FontDescription, max_width? : Double, wrap? : WrapMode, threads? : Int32) -> Array[TextMetrics]
+pub fn Context::measure_text_metrics(Self, String, font? : FontDescription, max_width? : Double, wrap? : WrapMode) -> TextMetrics
+pub fn Context::new() -> Self
+pub fn Context::not_equal(Self, Self) -> Bool
+pub fn Context::notify(Self, String) -> Unit
+pub fn Context::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn Context::output(Self, &Logger) -> Unit
+pub fn Context::ref_(Self) -> @GObject.Object
+pub fn Context::ref_count(Self) -> Int32
+pub fn Context::ref_sink(Self) -> @GObject.Object
+pub fn Context::round_glyph_positions(Self) -> Bool
+pub fn Context::run_dispose(Self) -> Unit
+pub fn Context::serial(Self) -> UInt32
+pub fn Context::set_base_dir(Self, Direction) -> Unit
+pub fn Context::set_base_gravity(Self, Gravity) -> Unit
+pub fn Context::set_font_description(Self, FontDescription) -> Unit
+pub fn Context::set_font_map(Self, &IsFontMap?) -> Unit
+pub fn Context::set_gravity_hint(Self, GravityHint) -> Unit
+pub fn Context::set_language(Self, Language?) -> Unit
+pub fn Context::set_matrix(Self, Matrix?) -> Unit
+pub fn Context::set_property(Self, String, @GObject.Value) -> Unit
+pub fn Context::set_round_glyph_positions(Self, Bool) -> Unit
+pub fn Context::static_gtype() -> @LinuxRuntime.GType
+pub fn Context::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn Context::thaw_notify(Self) -> Unit
+pub fn Context::to_repr(Self) -> @debug.Repr
+pub fn Context::to_string(Self) -> String
+pub fn Context::type_name(Self) -> String
+pub fn Context::unref(Self) -> Unit
+pub fn Context::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for Context
+pub impl Hash for Context
+pub impl Show for Context
+pub impl @debug.Debug for Context
+pub impl @GObject.IsObject for Context
+pub impl @LinuxRuntime.GObjectClass for Context
+pub impl @LinuxRuntime.IsGObject for Context
+pub impl IsContext for Context
+
+pub struct Coverage(@LinuxRuntime.GObjectHandle)
+pub fn Coverage::addr(Self) -> UInt64
+pub fn Coverage::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn Coverage::as_gobject_object(Self) -> @GObject.Object
+pub fn Coverage::as_pango_coverage(Self) -> Self
+pub fn Coverage::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn Coverage::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] Coverage::cast(S) -> Self?
+pub fn Coverage::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Coverage::copy(Self) -> Self
+pub fn Coverage::equal(Self, Self) -> Bool
+pub fn Coverage::force_floating(Self) -> Unit
+pub fn Coverage::freeze_notify(Self) -> Unit
+pub fn Coverage::from_bytes(Bytes) -> Self?
+pub fn Coverage::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn Coverage::get(Self, Int32) -> CoverageLevel
+pub fn Coverage::get_property(Self, String, @GObject.Value) -> Unit
+pub fn Coverage::gir_is_floating(Self) -> Bool
+pub fn Coverage::hash(Self) -> Int32
+pub fn Coverage::hash_combine(Self, Hasher) -> Unit
+pub fn Coverage::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn Coverage::is_floating(Self) -> Bool
+pub fn Coverage::max(Self, &IsCoverage) -> Unit
+pub fn Coverage::new() -> Self
+pub fn Coverage::not_equal(Self, Self) -> Bool
+pub fn Coverage::notify(Self, String) -> Unit
+pub fn Coverage::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn Coverage::output(Self, &Logger) -> Unit
+pub fn Coverage::ref_(Self) -> Self
+pub fn Coverage::ref_count(Self) -> Int32
+pub fn Coverage::ref_sink(Self) -> @GObject.Object
+pub fn Coverage::run_dispose(Self) -> Unit
+pub fn Coverage::set(Self, Int32, CoverageLevel) -> Unit
+pub fn Coverage::set_property(Self, String, @GObject.Value) -> Unit
+pub fn Coverage::static_gtype() -> @LinuxRuntime.GType
+pub fn Coverage::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn Coverage::thaw_notify(Self) -> Unit
+pub fn Coverage::to_repr(Self) -> @debug.Repr
+pub fn Coverage::to_string(Self) -> String
+pub fn Coverage::type_name(Self) -> String
+pub fn Coverage::unref(Self) -> Unit
+pub fn Coverage::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for Coverage
+pub impl Hash for Coverage
+pub impl Show for Coverage
+pub impl @debug.Debug for Coverage
+pub impl @GObject.IsObject for Coverage
+pub impl @LinuxRuntime.GObjectClass for Coverage
+pub impl @LinuxRuntime.IsGObject for Coverage
+pub impl IsCoverage for Coverage
+
+pub(all) enum CoverageLevel {
+  None
+  Fallback
+  Approximate
+  Exact
+  Unknown(Int32)
+}
+pub fn CoverageLevel::equal(Self, Self) -> Bool
+pub fn CoverageLevel::from_raw(Int32) -> Self
+pub fn CoverageLevel::hash(Self) -> Int32
+pub fn CoverageLevel::hash_combine(Self, Hasher) -> Unit
+pub fn CoverageLevel::not_equal(Self, Self) -> Bool
+pub fn CoverageLevel::output(Self, &Logger) -> Unit
+pub fn CoverageLevel::to_raw(Self) -> Int32
+pub fn CoverageLevel::to_repr(Self) -> @debug.Repr
+pub fn CoverageLevel::to_string(Self) -> String
+pub impl Eq for CoverageLevel
+pub impl Hash for CoverageLevel
+pub impl Show for CoverageLevel
+pub impl @debug.Debug for CoverageLevel
+
+pub(all) enum Direction {
+  Ltr
+  Rtl
+  TtbLtr
+  TtbRtl
+  WeakLtr
+  WeakRtl
+  Neutral
+  Unknown(Int32)
+}
+pub fn Direction::equal(Self, Self) -> Bool
+pub fn Direction::from_raw(Int32) -> Self
+pub fn Direction::hash(Self) -> Int32
+pub fn Direction::hash_combine(Self, Hasher) -> Unit
+pub fn Direction::not_equal(Self, Self) -> Bool
+pub fn Direction::output(Self, &Logger) -> Unit
+pub fn Direction::to_raw(Self) -> Int32
+pub fn Direction::to_repr(Self) -> @debug.Repr
+pub fn Direction::to_string(Self) -> String
+pub impl Eq for Direction
+pub impl Hash for Direction
+pub impl Show for Direction
+pub impl @debug.Debug for Direction
+
+pub(all) enum EllipsizeMode {
+  None
+  Start
+  Middle
+  End
+  Unknown(Int32)
+}
+pub fn EllipsizeMode::equal(Self, Self) -> Bool
+pub fn EllipsizeMode::from_raw(Int32) -> Self
+pub fn EllipsizeMode::hash(Self) -> Int32
+pub fn EllipsizeMode::hash_combine(Self, Hasher) -> Unit
+pub fn EllipsizeMode::not_equal(Self, Self) -> Bool
+pub fn EllipsizeMode::output(Self, &Logger) -> Unit
+pub fn EllipsizeMode::to_raw(Self) -> Int32
+pub fn EllipsizeMode::to_repr(Self) -> @debug.Repr
+pub fn EllipsizeMode::to_string(Self) -> String
+pub impl Eq for EllipsizeMode
+pub impl Hash for EllipsizeMode
+pub impl Show for EllipsizeMode
+pub impl @debug.Debug for EllipsizeMode
+
+pub struct Font(@LinuxRuntime.GObjectHandle)
+pub fn Font::addr(Self) -> UInt64
+pub fn Font::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn Font::as_gobject_object(Self) -> @GObject.Object
+pub fn Font::as_pango_font(Self) -> Self
+pub fn Font::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn Font::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] Font::cast(S) -> Self?
+pub fn Font::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Font::describe(Self) -> FontDescription
+pub fn Font::describe_with_absolute_size(Self) -> FontDescription
+pub fn Font::deserialize(&IsContext, Bytes) -> Self raise @LinuxRuntime.GError
+pub fn Font::equal(Self, Self) -> Bool
+pub fn Font::face(Self) -> FontFace?
+pub fn Font::font_map(Self) -> FontMap?
+pub fn Font::force_floating(Self) -> Unit
+pub fn Font::freeze_notify(Self) -> Unit
+pub fn Font::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn Font::get_coverage(Self, Language) -> Coverage
+pub fn Font::get_glyph_extents(Self, UInt32) -> (Rectangle, Rectangle)
+pub fn Font::get_metrics(Self, Language?) -> FontMetrics
+pub fn Font::get_property(Self, String, @GObject.Value) -> Unit
+pub fn Font::gir_is_floating(Self) -> Bool
+pub fn Font::has_char(Self, UInt32) -> Bool
+pub fn Font::hash(Self) -> Int32
+pub fn Font::hash_combine(Self, Hasher) -> Unit
+pub fn Font::hb_cap_height(Self) -> Int32?
+pub fn Font::hb_metric(Self, UInt32) -> Int32?
+pub fn Font::hb_scale(Self) -> (Int32, Int32)
+pub fn Font::hb_x_height(Self) -> Int32?
+pub fn Font::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn Font::is_floating(Self) -> Bool
+pub fn Font::not_equal(Self, Self) -> Bool
+pub fn Font::notify(Self, String) -> Unit
+pub fn Font::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn Font::output(Self, &Logger) -> Unit
+pub fn Font::ref_(Self) -> @GObject.Object
+pub fn Font::ref_count(Self) -> Int32
+pub fn Font::ref_sink(Self) -> @GObject.Object
+pub fn Font::run_dispose(Self) -> Unit
+pub fn Font::serialize(Self) -> Bytes
+pub fn Font::set_property(Self, String, @GObject.Value) -> Unit
+pub fn Font::static_gtype() -> @LinuxRuntime.GType
+pub fn Font::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn Font::thaw_notify(Self) -> Unit
+pub fn Font::to_repr(Self) -> @debug.Repr
+pub fn Font::to_string(Self) -> String
+pub fn Font::type_name(Self) -> String
+pub fn Font::unref(Self) -> Unit
+pub fn Font::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for Font
+pub impl Hash for Font
+pub impl Show for Font
+pub impl @debug.Debug for Font
+pub impl @GObject.IsObject for Font
+pub impl @LinuxRuntime.GObjectClass for Font
+pub impl @LinuxRuntime.IsGObject for Font
+pub impl IsFont for Font
+
+pub struct FontDescription(@LinuxRuntime.BoxedHandle)
+pub fn FontDescription::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn FontDescription::better_match(Self, Self?, Self) -> Bool
+pub fn FontDescription::copy(Self) -> Self?
+pub fn FontDescription::copy_static(Self) -> Self?
+pub fn FontDescription::equal(Self, Self) -> Bool
+pub fn FontDescription::equals(Self, Self) -> Bool
+pub fn FontDescription::family(Self) -> String?
+pub fn FontDescription::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn FontDescription::from_string(String) -> Self
+pub fn FontDescription::get_set_fields(Self) -> FontMask
+pub fn FontDescription::gravity(Self) -> Gravity
+pub fn FontDescription::hash(Self) -> Int32
+pub fn FontDescription::hash_code(Self) -> UInt32
+pub fn FontDescription::hash_combine(Self, Hasher) -> Unit
+pub fn FontDescription::merge(Self, Self?, Bool) -> Unit
+pub fn FontDescription::merge_static(Self, Self, Bool) -> Unit
+pub fn FontDescription::new() -> Self
+pub fn FontDescription::not_equal(Self, Self) -> Bool
+pub fn FontDescription::output(Self, &Logger) -> Unit
+pub fn FontDescription::set_absolute_size(Self, Double) -> Unit
+pub fn FontDescription::set_family(Self, String) -> Unit
+pub fn FontDescription::set_family_static(Self, String) -> Unit
+pub fn FontDescription::set_gravity(Self, Gravity) -> Unit
+pub fn FontDescription::set_size(Self, Int32) -> Unit
+pub fn FontDescription::set_stretch(Self, Stretch) -> Unit
+pub fn FontDescription::set_style(Self, Style) -> Unit
+pub fn FontDescription::set_variant(Self, Variant) -> Unit
+pub fn FontDescription::set_variations(Self, String?) -> Unit
+pub fn FontDescription::set_variations_static(Self, String) -> Unit
+pub fn FontDescription::set_weight(Self, Weight) -> Unit
+pub fn FontDescription::size(Self) -> Int32
+pub fn FontDescription::size_is_absolute(Self) -> Bool
+pub fn FontDescription::static_gtype() -> @LinuxRuntime.GType
+pub fn FontDescription::stretch(Self) -> Stretch
+pub fn FontDescription::style(Self) -> Style
+pub fn FontDescription::to_filename(Self) -> String?
+pub fn FontDescription::to_repr(Self) -> @debug.Repr
+pub fn FontDescription::to_str(Self) -> String
+pub fn FontDescription::to_string(Self) -> String
+pub fn FontDescription::unset_fields(Self, FontMask) -> Unit
+pub fn FontDescription::variant(Self) -> Variant
+pub fn FontDescription::variations(Self) -> String?
+pub fn FontDescription::weight(Self) -> Weight
+pub impl Eq for FontDescription
+pub impl Hash for FontDescription
+pub impl Show for FontDescription
+pub impl @debug.Debug for FontDescription
+pub impl @LinuxRuntime.BoxedClass for FontDescription
+pub impl @LinuxRuntime.IsBoxed for FontDescription
+
+pub struct FontFace(@LinuxRuntime.GObjectHandle)
+pub fn FontFace::addr(Self) -> UInt64
+pub fn FontFace::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn FontFace::as_gobject_object(Self) -> @GObject.Object
+pub fn FontFace::as_pango_font_face(Self) -> Self
+pub fn FontFace::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn FontFace::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] FontFace::cast(S) -> Self?
+pub fn FontFace::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn FontFace::describe(Self) -> FontDescription
+pub fn FontFace::equal(Self, Self) -> Bool
+pub fn FontFace::face_name(Self) -> String
+pub fn FontFace::family(Self) -> FontFamily
+pub fn FontFace::force_floating(Self) -> Unit
+pub fn FontFace::freeze_notify(Self) -> Unit
+pub fn FontFace::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn FontFace::get_property(Self, String, @GObject.Value) -> Unit
+pub fn FontFace::gir_is_floating(Self) -> Bool
+pub fn FontFace::hash(Self) -> Int32
+pub fn FontFace::hash_combine(Self, Hasher) -> Unit
+pub fn FontFace::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn FontFace::is_floating(Self) -> Bool
+pub fn FontFace::is_synthesized(Self) -> Bool
+pub fn FontFace::not_equal(Self, Self) -> Bool
+pub fn FontFace::notify(Self, String) -> Unit
+pub fn FontFace::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn FontFace::output(Self, &Logger) -> Unit
+pub fn FontFace::ref_(Self) -> @GObject.Object
+pub fn FontFace::ref_count(Self) -> Int32
+pub fn FontFace::ref_sink(Self) -> @GObject.Object
+pub fn FontFace::run_dispose(Self) -> Unit
+pub fn FontFace::set_property(Self, String, @GObject.Value) -> Unit
+pub fn FontFace::static_gtype() -> @LinuxRuntime.GType
+pub fn FontFace::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn FontFace::thaw_notify(Self) -> Unit
+pub fn FontFace::to_repr(Self) -> @debug.Repr
+pub fn FontFace::to_string(Self) -> String
+pub fn FontFace::type_name(Self) -> String
+pub fn FontFace::unref(Self) -> Unit
+pub fn FontFace::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for FontFace
+pub impl Hash for FontFace
+pub impl Show for FontFace
+pub impl @debug.Debug for FontFace
+pub impl @GObject.IsObject for FontFace
+pub impl @LinuxRuntime.GObjectClass for FontFace
+pub impl @LinuxRuntime.IsGObject for FontFace
+pub impl IsFontFace for FontFace
+
+pub struct FontFamily(@LinuxRuntime.GObjectHandle)
+pub fn FontFamily::addr(Self) -> UInt64
+pub fn FontFamily::as_gio_list_model(Self) -> @Gio.ListModel
+pub fn FontFamily::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn FontFamily::as_gobject_object(Self) -> @GObject.Object
+pub fn FontFamily::as_pango_font_family(Self) -> Self
+pub fn FontFamily::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn FontFamily::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] FontFamily::cast(S) -> Self?
+pub fn FontFamily::connect_items_changed(Self, (Self, UInt32, UInt32, UInt32) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn FontFamily::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn FontFamily::equal(Self, Self) -> Bool
+pub fn FontFamily::force_floating(Self) -> Unit
+pub fn FontFamily::freeze_notify(Self) -> Unit
+pub fn FontFamily::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn FontFamily::get_face(Self, String?) -> FontFace?
+pub fn FontFamily::get_object(Self, UInt32) -> @GObject.Object?
+pub fn FontFamily::get_property(Self, String, @GObject.Value) -> Unit
+pub fn FontFamily::gir_is_floating(Self) -> Bool
+pub fn FontFamily::hash(Self) -> Int32
+pub fn FontFamily::hash_combine(Self, Hasher) -> Unit
+pub fn FontFamily::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn FontFamily::is_floating(Self) -> Bool
+pub fn FontFamily::is_monospace(Self) -> Bool
+pub fn FontFamily::is_variable(Self) -> Bool
+pub fn FontFamily::item_type(Self) -> @LinuxRuntime.GType
+pub fn FontFamily::items_changed(Self, UInt32, UInt32, UInt32) -> Unit
+pub fn FontFamily::n_items(Self) -> UInt32
+pub fn FontFamily::name(Self) -> String
+pub fn FontFamily::not_equal(Self, Self) -> Bool
+pub fn FontFamily::notify(Self, String) -> Unit
+pub fn FontFamily::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn FontFamily::output(Self, &Logger) -> Unit
+pub fn FontFamily::ref_(Self) -> @GObject.Object
+pub fn FontFamily::ref_count(Self) -> Int32
+pub fn FontFamily::ref_sink(Self) -> @GObject.Object
+pub fn FontFamily::run_dispose(Self) -> Unit
+pub fn FontFamily::set_property(Self, String, @GObject.Value) -> Unit
+pub fn FontFamily::static_gtype() -> @LinuxRuntime.GType
+pub fn FontFamily::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn FontFamily::thaw_notify(Self) -> Unit
+pub fn FontFamily::to_repr(Self) -> @debug.Repr
+pub fn FontFamily::to_string(Self) -> String
+pub fn FontFamily::type_name(Self) -> String
+pub fn FontFamily::unref(Self) -> Unit
+pub fn FontFamily::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for FontFamily
+pub impl Hash for FontFamily
+pub impl Show for FontFamily
+pub impl @debug.Debug for FontFamily
+pub impl @GObject.IsObject for FontFamily
+pub impl @Gio.IsListModel for FontFamily
+pub impl @LinuxRuntime.GObjectClass for FontFamily
+pub impl @LinuxRuntime.IsGObject for FontFamily
+pub impl IsFontFamily for FontFamily
+
+pub struct FontMap(@LinuxRuntime.GObjectHandle)
+pub fn FontMap::add_app_font_file(Self, String) -> Bool
+pub fn FontMap::addr(Self) -> UInt64
+pub fn FontMap::as_gio_list_model(Self) -> @Gio.ListModel
+pub fn FontMap::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn FontMap::as_gobject_object(Self) -> @GObject.Object
+pub fn FontMap::as_pango_font_map(Self) -> Self
+pub fn FontMap::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn FontMap::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] FontMap::cast(S) -> Self?
+pub fn FontMap::changed(Self) -> Unit
+pub fn FontMap::connect_items_changed(Self, (Self, UInt32, UInt32, UInt32) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn FontMap::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn FontMap::create_context(Self) -> Context
+pub fn FontMap::equal(Self, Self) -> Bool
+pub fn FontMap::force_floating(Self) -> Unit
+pub fn FontMap::freeze_notify(Self) -> Unit
+pub fn FontMap::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn FontMap::get_family(Self, String) -> FontFamily?
+pub fn FontMap::get_object(Self, UInt32) -> @GObject.Object?
+pub fn FontMap::get_property(Self, String, @GObject.Value) -> Unit
+pub fn FontMap::gir_is_floating(Self) -> Bool
+pub fn FontMap::hash(Self) -> Int32
+pub fn FontMap::hash_combine(Self, Hasher) -> Unit
+pub fn FontMap::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn FontMap::is_floating(Self) -> Bool
+pub fn FontMap::item_type(Self) -> @LinuxRuntime.GType
+pub fn FontMap::items_changed(Self, UInt32, UInt32, UInt32) -> Unit
+pub fn FontMap::load_font(Self, &IsContext, FontDescription) -> Font?
+pub fn FontMap::load_fontset(Self, &IsContext, FontDescription, Language) -> Fontset?
+pub fn FontMap::n_items(Self) -> UInt32
+pub fn FontMap::new_ft2() -> Self?
+pub fn FontMap::not_equal(Self, Self) -> Bool
+pub fn FontMap::notify(Self, String) -> Unit
+pub fn FontMap::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn FontMap::output(Self, &Logger) -> Unit
+pub fn FontMap::ref_(Self) -> @GObject.Object
+pub fn FontMap::ref_count(Self) -> Int32
+pub fn FontMap::ref_sink(Self) -> @GObject.Object
+pub fn FontMap::reload_font(Self, &IsFont, Double, context? : &IsContext, variations? : String) -> Font
+pub fn FontMap::run_dispose(Self) -> Unit
+pub fn FontMap::serial(Self) -> UInt32
+pub fn FontMap::set_property(Self, String, @GObject.Value) -> Unit
+pub fn FontMap::static_gtype() -> @LinuxRuntime.GType
+pub fn FontMap::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn FontMap::thaw_notify(Self) -> Unit
+pub fn FontMap::to_repr(Self) -> @debug.Repr
+pub fn FontMap::to_string(Self) -> String
+pub fn FontMap::type_name(Self) -> String
+pub fn FontMap::unref(Self) -> Unit
+pub fn FontMap::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for FontMap
+pub impl Hash for FontMap
+pub impl Show for FontMap
+pub impl @debug.Debug for FontMap
+pub impl @GObject.IsObject for FontMap
+pub impl @Gio.IsListModel for FontMap
+pub impl @LinuxRuntime.GObjectClass for FontMap
+pub impl @LinuxRuntime.IsGObject for FontMap
+pub impl IsFontMap for FontMap
+
+pub(all) struct FontMask {
+  raw : UInt32
+}
+pub fn FontMask::contains(Self, Self) -> Bool
+pub fn FontMask::empty() -> Self
+pub fn FontMask::equal(Self, Self) -> Bool
+pub fn FontMask::family() -> Self
+pub fn FontMask::from_raw(UInt32) -> Self
+pub fn FontMask::gravity() -> Self
+pub fn FontMask::hash(Self) -> Int32
+pub fn FontMask::hash_combine(Self, Hasher) -> Unit
+pub fn FontMask::intersects(Self, Self) -> Bool
+pub fn FontMask::is_empty(Self) -> Bool
+pub fn FontMask::land(Self, Self) -> Self
+pub fn FontMask::lor(Self, Self) -> Self
+pub fn FontMask::lxor(Self, Self) -> Self
+pub fn FontMask::not_equal(Self, Self) -> Bool
+pub fn FontMask::output(Self, &Logger) -> Unit
+pub fn FontMask::size() -> Self
+pub fn FontMask::stretch() -> Self
+pub fn FontMask::style() -> Self
+pub fn FontMask::to_repr(Self) -> @debug.Repr
+pub fn FontMask::to_string(Self) -> String
+pub fn FontMask::variant() -> Self
+pub fn FontMask::variations() -> Self
+pub fn FontMask::weight() -> Self
+pub fn FontMask::width() -> Self
+pub fn FontMask::without(Self, Self) -> Self
+pub impl BitAnd for FontMask
+pub impl BitOr for FontMask
+pub impl BitXOr for FontMask
+pub impl Eq for FontMask
+pub impl Hash for FontMask
+pub impl Show for FontMask
+pub impl @debug.Debug for FontMask
+
+pub struct FontMetrics(@LinuxRuntime.BoxedHandle)
+pub fn FontMetrics::approximate_char_width(Self) -> Int32
+pub fn FontMetrics::approximate_digit_width(Self) -> Int32
+pub fn FontMetrics::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn FontMetrics::ascent(Self) -> Int32
+pub fn FontMetrics::descent(Self) -> Int32
+pub fn FontMetrics::equal(Self, Self) -> Bool
+pub fn FontMetrics::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn FontMetrics::hash(Self) -> Int32
+pub fn FontMetrics::hash_combine(Self, Hasher) -> Unit
+pub fn FontMetrics::height(Self) -> Int32
+pub fn FontMetrics::new() -> Self
+pub fn FontMetrics::not_equal(Self, Self) -> Bool
+pub fn FontMetrics::output(Self, &Logger) -> Unit
+pub fn FontMetrics::static_gtype() -> @LinuxRuntime.GType
+pub fn FontMetrics::strikethrough_position(Self) -> Int32
+pub fn FontMetrics::strikethrough_thickness(Self) -> Int32
+pub fn FontMetrics::to_repr(Self) -> @debug.Repr
+pub fn FontMetrics::to_string(Self) -> String
+pub fn FontMetrics::underline_position(Self) -> Int32
+pub fn FontMetrics::underline_thickness(Self) -> Int32
+pub impl Eq for FontMetrics
+pub impl Hash for FontMetrics
+pub impl Show for FontMetrics
+pub impl @debug.Debug for FontMetrics
+pub impl @LinuxRuntime.BoxedClass for FontMetrics
+pub impl @LinuxRuntime.IsBoxed for FontMetrics
+
+pub(all) enum FontScale {
+  None
+  Superscript
+  Subscript
+  SmallCaps
+  Unknown(Int32)
+}
+pub fn FontScale::equal(Self, Self) -> Bool
+pub fn FontScale::from_raw(Int32) -> Self
+pub fn FontScale::hash(Self) -> Int32
+pub fn FontScale::hash_combine(Self, Hasher) -> Unit
+pub fn FontScale::not_equal(Self, Self) -> Bool
+pub fn FontScale::output(Self, &Logger) -> Unit
+pub fn FontScale::to_raw(Self) -> Int32
+pub fn FontScale::to_repr(Self) -> @debug.Repr
+pub fn FontScale::to_string(Self) -> String
+pub impl Eq for FontScale
+pub impl Hash for FontScale
+pub impl Show for FontScale
+pub impl @debug.Debug for FontScale
+
+pub struct Fontset(@LinuxRuntime.GObjectHandle)
+pub fn Fontset::addr(Self) -> UInt64
+pub fn Fontset::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn Fontset::as_gobject_object(Self) -> @GObject.Object
+pub fn Fontset::as_pango_fontset(Self) -> Self
+pub fn Fontset::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn Fontset::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] Fontset::cast(S) -> Self?
+pub fn Fontset::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Fontset::equal(Self, Self) -> Bool
+pub fn Fontset::force_floating(Self) -> Unit
+pub fn Fontset::foreach(Self, (Self, Font) -> Bool) -> Unit
+pub fn Fontset::freeze_notify(Self) -> Unit
+pub fn Fontset::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn Fontset::get_font(Self, UInt32) -> Font
+pub fn Fontset::get_property(Self, String, @GObject.Value) -> Unit
+pub fn Fontset::gir_is_floating(Self) -> Bool
+pub fn Fontset::hash(Self) -> Int32
+pub fn Fontset::hash_combine(Self, Hasher) -> Unit
+pub fn Fontset::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn Fontset::is_floating(Self) -> Bool
+pub fn Fontset::metrics(Self) -> FontMetrics
+pub fn Fontset::not_equal(Self, Self) -> Bool
+pub fn Fontset::notify(Self, String) -> Unit
+pub fn Fontset::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn Fontset::output(Self, &Logger) -> Unit
+pub fn Fontset::ref_(Self) -> @GObject.Object
+pub fn Fontset::ref_count(Self) -> Int32
+pub fn Fontset::ref_sink(Self) -> @GObject.Object
+pub fn Fontset::run_dispose(Self) -> Unit
+pub fn Fontset::set_property(Self, String, @GObject.Value) -> Unit
+pub fn Fontset::static_gtype() -> @LinuxRuntime.GType
+pub fn Fontset::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn Fontset::thaw_notify(Self) -> Unit
+pub fn Fontset::to_repr(Self) -> @debug.Repr
+pub fn Fontset::to_string(Self) -> String
+pub fn Fontset::type_name(Self) -> String
+pub fn Fontset::unref(Self) -> Unit
+pub fn Fontset::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for Fontset
+pub impl Hash for Fontset
+pub impl Show for Fontset
+pub impl @debug.Debug for Fontset
+pub impl @GObject.IsObject for Fontset
+pub impl @LinuxRuntime.GObjectClass for Fontset
+pub impl @LinuxRuntime.IsGObject for Fontset
+pub impl IsFontset for Fontset
+
+pub struct FontsetSimple(@LinuxRuntime.GObjectHandle)
+pub fn FontsetSimple::addr(Self) -> UInt64
+pub fn FontsetSimple::append(Self, &IsFont) -> Unit
+pub fn FontsetSimple::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn FontsetSimple::as_gobject_object(Self) -> @GObject.Object
+pub fn FontsetSimple::as_pango_fontset(Self) -> Fontset
+pub fn FontsetSimple::as_pango_fontset_simple(Self) -> Self
+pub fn FontsetSimple::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn FontsetSimple::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] FontsetSimple::cast(S) -> Self?
+pub fn FontsetSimple::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn FontsetSimple::equal(Self, Self) -> Bool
+pub fn FontsetSimple::force_floating(Self) -> Unit
+pub fn FontsetSimple::foreach(Self, (Fontset, Font) -> Bool) -> Unit
+pub fn FontsetSimple::freeze_notify(Self) -> Unit
+pub fn FontsetSimple::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn FontsetSimple::get_font(Self, UInt32) -> Font
+pub fn FontsetSimple::get_property(Self, String, @GObject.Value) -> Unit
+pub fn FontsetSimple::gir_is_floating(Self) -> Bool
+pub fn FontsetSimple::hash(Self) -> Int32
+pub fn FontsetSimple::hash_combine(Self, Hasher) -> Unit
+pub fn FontsetSimple::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn FontsetSimple::is_floating(Self) -> Bool
+pub fn FontsetSimple::metrics(Self) -> FontMetrics
+pub fn FontsetSimple::new(Language) -> Self
+pub fn FontsetSimple::not_equal(Self, Self) -> Bool
+pub fn FontsetSimple::notify(Self, String) -> Unit
+pub fn FontsetSimple::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn FontsetSimple::output(Self, &Logger) -> Unit
+pub fn FontsetSimple::ref_(Self) -> @GObject.Object
+pub fn FontsetSimple::ref_count(Self) -> Int32
+pub fn FontsetSimple::ref_sink(Self) -> @GObject.Object
+pub fn FontsetSimple::run_dispose(Self) -> Unit
+pub fn FontsetSimple::set_property(Self, String, @GObject.Value) -> Unit
+pub fn FontsetSimple::size(Self) -> Int32
+pub fn FontsetSimple::static_gtype() -> @LinuxRuntime.GType
+pub fn FontsetSimple::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn FontsetSimple::thaw_notify(Self) -> Unit
+pub fn FontsetSimple::to_repr(Self) -> @debug.Repr
+pub fn FontsetSimple::to_string(Self) -> String
+pub fn FontsetSimple::type_name(Self) -> String
+pub fn FontsetSimple::unref(Self) -> Unit
+pub fn FontsetSimple::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for FontsetSimple
+pub impl Hash for FontsetSimple
+pub impl Show for FontsetSimple
+pub impl @debug.Debug for FontsetSimple
+pub impl @GObject.IsObject for FontsetSimple
+pub impl @LinuxRuntime.GObjectClass for FontsetSimple
+pub impl @LinuxRuntime.IsGObject for FontsetSimple
+pub impl IsFontset for FontsetSimple
+pub impl IsFontsetSimple for FontsetSimple
+
+pub struct GlyphGeometry(@LinuxRuntime.BoxedHandle)
+pub fn GlyphGeometry::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn GlyphGeometry::equal(Self, Self) -> Bool
+pub fn GlyphGeometry::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn GlyphGeometry::hash(Self) -> Int32
+pub fn GlyphGeometry::hash_combine(Self, Hasher) -> Unit
+pub fn GlyphGeometry::new(width? : Int32, x_offset? : Int32, y_offset? : Int32) -> Self
+pub fn GlyphGeometry::not_equal(Self, Self) -> Bool
+pub fn GlyphGeometry::output(Self, &Logger) -> Unit
+pub fn GlyphGeometry::set_width(Self, Int32) -> Unit
+pub fn GlyphGeometry::set_x_offset(Self, Int32) -> Unit
+pub fn GlyphGeometry::set_y_offset(Self, Int32) -> Unit
+pub fn GlyphGeometry::to_repr(Self) -> @debug.Repr
+pub fn GlyphGeometry::to_string(Self) -> String
+pub fn GlyphGeometry::width(Self) -> Int32
+pub fn GlyphGeometry::x_offset(Self) -> Int32
+pub fn GlyphGeometry::y_offset(Self) -> Int32
+pub impl Eq for GlyphGeometry
+pub impl Hash for GlyphGeometry
+pub impl Show for GlyphGeometry
+pub impl @debug.Debug for GlyphGeometry
+pub impl @LinuxRuntime.IsBoxed for GlyphGeometry
+
+pub struct GlyphInfo(@LinuxRuntime.BoxedHandle)
+pub fn GlyphInfo::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn GlyphInfo::equal(Self, Self) -> Bool
+pub fn GlyphInfo::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn GlyphInfo::hash(Self) -> Int32
+pub fn GlyphInfo::hash_combine(Self, Hasher) -> Unit
+pub fn GlyphInfo::new() -> Self
+pub fn GlyphInfo::not_equal(Self, Self) -> Bool
+pub fn GlyphInfo::output(Self, &Logger) -> Unit
+pub fn GlyphInfo::read(Self) -> (UInt32, Int32, Int32, Int32, Bool)
+pub fn GlyphInfo::to_repr(Self) -> @debug.Repr
+pub fn GlyphInfo::to_string(Self) -> String
+pub impl Eq for GlyphInfo
+pub impl Hash for GlyphInfo
+pub impl Show for GlyphInfo
+pub impl @debug.Debug for GlyphInfo
+pub impl @LinuxRuntime.IsBoxed for GlyphInfo
+
+pub struct GlyphItem(@LinuxRuntime.BoxedHandle)
+pub fn GlyphItem::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn GlyphItem::copy(Self) -> Self?
+pub fn GlyphItem::equal(Self, Self) -> Bool
+pub fn GlyphItem::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn GlyphItem::glyphs(Self) -> GlyphString?
+pub fn GlyphItem::hash(Self) -> Int32
+pub fn GlyphItem::hash_combine(Self, Hasher) -> Unit
+pub fn GlyphItem::item(Self) -> Item?
+pub fn GlyphItem::new() -> Self
+pub fn GlyphItem::not_equal(Self, Self) -> Bool
+pub fn GlyphItem::output(Self, &Logger) -> Unit
+pub fn GlyphItem::split(Self, String, Int32) -> Self?
+pub fn GlyphItem::static_gtype() -> @LinuxRuntime.GType
+pub fn GlyphItem::to_repr(Self) -> @debug.Repr
+pub fn GlyphItem::to_string(Self) -> String
+pub impl Eq for GlyphItem
+pub impl Hash for GlyphItem
+pub impl Show for GlyphItem
+pub impl @debug.Debug for GlyphItem
+pub impl @LinuxRuntime.BoxedClass for GlyphItem
+pub impl @LinuxRuntime.IsBoxed for GlyphItem
+
+pub struct GlyphItemIter(@LinuxRuntime.BoxedHandle)
+pub fn GlyphItemIter::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn GlyphItemIter::copy(Self) -> Self?
+pub fn GlyphItemIter::equal(Self, Self) -> Bool
+pub fn GlyphItemIter::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn GlyphItemIter::hash(Self) -> Int32
+pub fn GlyphItemIter::hash_combine(Self, Hasher) -> Unit
+pub fn GlyphItemIter::init_end(Self, GlyphItem, String) -> Bool
+pub fn GlyphItemIter::init_start(Self, GlyphItem, String) -> Bool
+pub fn GlyphItemIter::new() -> Self
+pub fn GlyphItemIter::next_cluster(Self) -> Bool
+pub fn GlyphItemIter::not_equal(Self, Self) -> Bool
+pub fn GlyphItemIter::output(Self, &Logger) -> Unit
+pub fn GlyphItemIter::prev_cluster(Self) -> Bool
+pub fn GlyphItemIter::static_gtype() -> @LinuxRuntime.GType
+pub fn GlyphItemIter::to_repr(Self) -> @debug.Repr
+pub fn GlyphItemIter::to_string(Self) -> String
+pub impl Eq for GlyphItemIter
+pub impl Hash for GlyphItemIter
+pub impl Show for GlyphItemIter
+pub impl @debug.Debug for GlyphItemIter
+pub impl @LinuxRuntime.BoxedClass for GlyphItemIter
+pub impl @LinuxRuntime.IsBoxed for GlyphItemIter
+
+pub struct GlyphString(@LinuxRuntime.BoxedHandle)
+pub fn GlyphString::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn GlyphString::copy(Self) -> Self?
+pub fn GlyphString::equal(Self, Self) -> Bool
+pub fn GlyphString::extents(Self, &IsFont) -> (Rectangle, Rectangle)
+pub fn GlyphString::extents_range(Self, Int32, Int32, &IsFont) -> (Rectangle, Rectangle)
+pub fn GlyphString::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn GlyphString::glyph_at(Self, Int32) -> (UInt32, Int32, Int32, Int32, Bool)?
+pub fn GlyphString::glyphs(Self) -> Array[(UInt32, Int32, Int32, Int32, Bool)]
+pub fn GlyphString::hash(Self) -> Int32
+pub fn GlyphString::hash_combine(Self, Hasher) -> Unit
+pub fn GlyphString::index_to_x(Self, String, Int32, Analysis, Int32, Bool) -> Int32
+pub fn GlyphString::log_cluster_at(Self, Int32) -> Int32?
+pub fn GlyphString::new() -> Self
+pub fn GlyphString::not_equal(Self, Self) -> Bool
+pub fn GlyphString::num_glyphs(Self) -> Int32
+pub fn GlyphString::output(Self, &Logger) -> Unit
+pub fn GlyphString::set_size(Self, Int32) -> Unit
+pub fn GlyphString::static_gtype() -> @LinuxRuntime.GType
+pub fn GlyphString::to_repr(Self) -> @debug.Repr
+pub fn GlyphString::to_string(Self) -> String
+pub fn GlyphString::width(Self) -> Int32
+pub fn GlyphString::x_to_index(Self, String, Int32, Analysis, Int32) -> (Int32, Int32)
+pub impl Eq for GlyphString
+pub impl Hash for GlyphString
+pub impl Show for GlyphString
+pub impl @debug.Debug for GlyphString
+pub impl @LinuxRuntime.BoxedClass for GlyphString
+pub impl @LinuxRuntime.IsBoxed for GlyphString
+
+pub struct GlyphVisAttr(@LinuxRuntime.BoxedHandle)
+pub fn GlyphVisAttr::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn GlyphVisAttr::equal(Self, Self) -> Bool
+pub fn GlyphVisAttr::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn GlyphVisAttr::hash(Self) -> Int32
+pub fn GlyphVisAttr::hash_combine(Self, Hasher) -> Unit
+pub fn GlyphVisAttr::is_cluster_start(Self) -> UInt32
+pub fn GlyphVisAttr::new(is_cluster_start? : UInt32, unsafe_to_break? : UInt32, unsafe_to_concat? : UInt32) -> Self
+pub fn GlyphVisAttr::not_equal(Self, Self) -> Bool
+pub fn GlyphVisAttr::output(Self, &Logger) -> Unit
+pub fn GlyphVisAttr::set_is_cluster_start(Self, UInt32) -> Unit
+pub fn GlyphVisAttr::set_unsafe_to_break(Self, UInt32) -> Unit
+pub fn GlyphVisAttr::set_unsafe_to_concat(Self, UInt32) -> Unit
+pub fn GlyphVisAttr::to_repr(Self) -> @debug.Repr
+pub fn GlyphVisAttr::to_string(Self) -> String
+pub fn GlyphVisAttr::unsafe_to_break(Self) -> UInt32
+pub fn GlyphVisAttr::unsafe_to_concat(Self) -> UInt32
+pub impl Eq for GlyphVisAttr
+pub impl Hash for GlyphVisAttr
+pub impl Show for GlyphVisAttr
+pub impl @debug.Debug for GlyphVisAttr
+pub impl @LinuxRuntime.IsBoxed for GlyphVisAttr
+
+pub(all) enum Gravity {
+  South
+  East
+  North
+  West
+  Auto
+  Unknown(Int32)
+}
+pub fn Gravity::equal(Self, Self) -> Bool
+pub fn Gravity::from_raw(Int32) -> Self
+pub fn Gravity::get_for_matrix(Matrix?) -> Self
+pub fn Gravity::get_for_script(Script, Self, GravityHint) -> Self
+pub fn Gravity::get_for_script_and_width(Script, Bool, Self, GravityHint) -> Self
+pub fn Gravity::hash(Self) -> Int32
+pub fn Gravity::hash_combine(Self, Hasher) -> Unit
+pub fn Gravity::not_equal(Self, Self) -> Bool
+pub fn Gravity::output(Self, &Logger) -> Unit
+pub fn Gravity::to_raw(Self) -> Int32
+pub fn Gravity::to_repr(Self) -> @debug.Repr
+pub fn Gravity::to_rotation(Self) -> Double
+pub fn Gravity::to_string(Self) -> String
+pub impl Eq for Gravity
+pub impl Hash for Gravity
+pub impl Show for Gravity
+pub impl @debug.Debug for Gravity
+
+pub(all) enum GravityHint {
+  Natural
+  Strong
+  Line
+  Unknown(Int32)
+}
+pub fn GravityHint::equal(Self, Self) -> Bool
+pub fn GravityHint::from_raw(Int32) -> Self
+pub fn GravityHint::hash(Self) -> Int32
+pub fn GravityHint::hash_combine(Self, Hasher) -> Unit
+pub fn GravityHint::not_equal(Self, Self) -> Bool
+pub fn GravityHint::output(Self, &Logger) -> Unit
+pub fn GravityHint::to_raw(Self) -> Int32
+pub fn GravityHint::to_repr(Self) -> @debug.Repr
+pub fn GravityHint::to_string(Self) -> String
+pub impl Eq for GravityHint
+pub impl Hash for GravityHint
+pub impl Show for GravityHint
+pub impl @debug.Debug for GravityHint
+
+pub struct Item(@LinuxRuntime.BoxedHandle)
+pub fn Item::apply_attrs(Self, AttrIterator) -> Unit
+pub fn Item::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Item::copy(Self) -> Self?
+pub fn Item::equal(Self, Self) -> Bool
+pub fn Item::font(Self) -> Font?
+pub fn Item::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Item::hash(Self) -> Int32
+pub fn Item::hash_combine(Self, Hasher) -> Unit
+pub fn Item::length(Self) -> Int32
+pub fn Item::new() -> Self
+pub fn Item::not_equal(Self, Self) -> Bool
+pub fn Item::num_chars(Self) -> Int32
+pub fn Item::offset(Self) -> Int32
+pub fn Item::output(Self, &Logger) -> Unit
+pub fn Item::split(Self, Int32, Int32) -> Self
+pub fn Item::static_gtype() -> @LinuxRuntime.GType
+pub fn Item::to_repr(Self) -> @debug.Repr
+pub fn Item::to_string(Self) -> String
+pub impl Eq for Item
+pub impl Hash for Item
+pub impl Show for Item
+pub impl @debug.Debug for Item
+pub impl @LinuxRuntime.BoxedClass for Item
+pub impl @LinuxRuntime.IsBoxed for Item
+
+pub struct Language(@LinuxRuntime.BoxedHandle)
+pub fn Language::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Language::equal(Self, Self) -> Bool
+pub fn Language::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Language::from_string(String?) -> Self?
+pub fn Language::get_default() -> Self
+pub fn Language::hash(Self) -> Int32
+pub fn Language::hash_combine(Self, Hasher) -> Unit
+pub fn Language::includes_script(Self, Script) -> Bool
+pub fn Language::matches(Self, String) -> Bool
+pub fn Language::not_equal(Self, Self) -> Bool
+pub fn Language::output(Self, &Logger) -> Unit
+pub fn Language::sample_string(Self) -> String
+pub fn Language::static_gtype() -> @LinuxRuntime.GType
+pub fn Language::to_repr(Self) -> @debug.Repr
+pub fn Language::to_str(Self) -> String
+pub fn Language::to_string(Self) -> String
+pub impl Eq for Language
+pub impl Hash for Language
+pub impl Show for Language
+pub impl @debug.Debug for Language
+pub impl @LinuxRuntime.BoxedClass for Language
+pub impl @LinuxRuntime.IsBoxed for Language
+
+pub struct Layout(@LinuxRuntime.GObjectHandle)
+pub fn Layout::addr(Self) -> UInt64
+pub fn Layout::alignment(Self) -> Alignment
+pub fn Layout::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn Layout::as_gobject_object(Self) -> @GObject.Object
+pub fn Layout::as_pango_layout(Self) -> Self
+pub fn Layout::attributes(Self) -> AttrList?
+pub fn Layout::auto_dir(Self) -> Bool
+pub fn Layout::baseline(Self) -> Int32
+pub fn Layout::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn Layout::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] Layout::cast(S) -> Self?
+pub fn Layout::character_count(Self) -> Int32
+pub fn Layout::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Layout::context(Self) -> Context
+pub fn Layout::context_changed(Self) -> Unit
+pub fn Layout::copy(Self) -> Self
+pub fn Layout::deserialize(&IsContext, Bytes, flags? : LayoutDeserializeFlags) -> Self raise @LinuxRuntime.GError
+pub fn Layout::ellipsize(Self) -> EllipsizeMode
+pub fn Layout::equal(Self, Self) -> Bool
+pub fn Layout::extents(Self) -> (Rectangle, Rectangle)
+pub fn Layout::font_description(Self) -> FontDescription?
+pub fn Layout::force_floating(Self) -> Unit
+pub fn Layout::freeze_notify(Self) -> Unit
+pub fn Layout::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn Layout::get_caret_pos(Self, Int32) -> (Rectangle, Rectangle)
+pub fn Layout::get_cursor_pos(Self, Int32) -> (Rectangle, Rectangle)
+pub fn Layout::get_direction(Self, Int32) -> Direction
+pub fn Layout::get_line(Self, Int32) -> LayoutLine?
+pub fn Layout::get_line_readonly(Self, Int32) -> LayoutLine?
+pub fn Layout::get_property(Self, String, @GObject.Value) -> Unit
+pub fn Layout::gir_is_floating(Self) -> Bool
+pub fn Layout::hash(Self) -> Int32
+pub fn Layout::hash_combine(Self, Hasher) -> Unit
+pub fn Layout::height(Self) -> Int32
+pub fn Layout::indent(Self) -> Int32
+pub fn Layout::index_to_line_x(Self, Int32, Bool) -> (Int32, Int32)
+pub fn Layout::index_to_pos(Self, Int32) -> Rectangle
+pub fn Layout::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn Layout::is_ellipsized(Self) -> Bool
+pub fn Layout::is_floating(Self) -> Bool
+pub fn Layout::is_wrapped(Self) -> Bool
+pub fn Layout::iter(Self) -> LayoutIter
+pub fn Layout::justify(Self) -> Bool
+pub fn Layout::justify_last_line(Self) -> Bool
+pub fn Layout::line_count(Self) -> Int32
+pub fn Layout::line_spacing(Self) -> Float
+pub fn Layout::lines(Self) -> Array[LayoutLine]
+pub fn Layout::measure_lines(Self) -> Array[LineMetrics]
+pub fn Layout::measure_metrics(Self) -> (Double, Double, Double, Double)
+pub fn Layout::measure_text_metrics(Self) -> TextMetrics
+pub fn Layout::move_cursor_visually(Self, Bool, Int32, Int32, Int32) -> (Int32, Int32)
+pub fn Layout::new(&IsContext) -> Self
+pub fn Layout::not_equal(Self, Self) -> Bool
+pub fn Layout::notify(Self, String) -> Unit
+pub fn Layout::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn Layout::output(Self, &Logger) -> Unit
+pub fn Layout::pixel_extents(Self) -> (Rectangle, Rectangle)
+pub fn Layout::pixel_size(Self) -> (Int32, Int32)
+pub fn Layout::ref_(Self) -> @GObject.Object
+pub fn Layout::ref_count(Self) -> Int32
+pub fn Layout::ref_sink(Self) -> @GObject.Object
+pub fn Layout::run_dispose(Self) -> Unit
+pub fn Layout::serial(Self) -> UInt32
+pub fn Layout::serialize(Self, LayoutSerializeFlags) -> Bytes
+pub fn Layout::set_alignment(Self, Alignment) -> Unit
+pub fn Layout::set_attributes(Self, AttrList?) -> Unit
+pub fn Layout::set_auto_dir(Self, Bool) -> Unit
+pub fn Layout::set_ellipsize(Self, EllipsizeMode) -> Unit
+pub fn Layout::set_font_description(Self, FontDescription?) -> Unit
+pub fn Layout::set_height(Self, Int32) -> Unit
+pub fn Layout::set_indent(Self, Int32) -> Unit
+pub fn Layout::set_justify(Self, Bool) -> Unit
+pub fn Layout::set_justify_last_line(Self, Bool) -> Unit
+pub fn Layout::set_line_spacing(Self, Float) -> Unit
+pub fn Layout::set_markup(Self, String, Int32) -> Unit
+pub fn Layout::set_markup_with_accel(Self, String, Int32, UInt32) -> UInt32
+pub fn Layout::set_property(Self, String, @GObject.Value) -> Unit
+pub fn Layout::set_single_paragraph_mode(Self, Bool) -> Unit
+pub fn Layout::set_spacing(Self, Int32) -> Unit
+pub fn Layout::set_tabs(Self, TabArray?) -> Unit
+pub fn Layout::set_text(Self, String, Int32) -> Unit
+pub fn Layout::set_width(Self, Int32) -> Unit
+pub fn Layout::set_wrap(Self, WrapMode) -> Unit
+pub fn Layout::single_paragraph_mode(Self) -> Bool
+pub fn Layout::size(Self) -> (Int32, Int32)
+pub fn Layout::spacing(Self) -> Int32
+pub fn Layout::static_gtype() -> @LinuxRuntime.GType
+pub fn Layout::tabs(Self) -> TabArray?
+pub fn Layout::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn Layout::text(Self) -> String
+pub fn Layout::thaw_notify(Self) -> Unit
+pub fn Layout::to_repr(Self) -> @debug.Repr
+pub fn Layout::to_string(Self) -> String
+pub fn Layout::type_name(Self) -> String
+pub fn Layout::unknown_glyphs_count(Self) -> Int32
+pub fn Layout::unref(Self) -> Unit
+pub fn Layout::watch_closure(Self, @GObject.Closure) -> Unit
+pub fn Layout::width(Self) -> Int32
+pub fn Layout::wrap(Self) -> WrapMode
+pub fn Layout::write_to_file(Self, LayoutSerializeFlags, String) -> Bool raise @LinuxRuntime.GError
+pub fn Layout::xy_to_index(Self, Int32, Int32) -> (Int32, Int32)?
+pub impl Eq for Layout
+pub impl Hash for Layout
+pub impl Show for Layout
+pub impl @debug.Debug for Layout
+pub impl @GObject.IsObject for Layout
+pub impl @LinuxRuntime.GObjectClass for Layout
+pub impl @LinuxRuntime.IsGObject for Layout
+pub impl IsLayout for Layout
+
+pub(all) enum LayoutDeserializeError {
+  Invalid
+  InvalidValue
+  MissingValue
+  Unknown(Int32)
+}
+pub fn LayoutDeserializeError::equal(Self, Self) -> Bool
+pub fn LayoutDeserializeError::from_raw(Int32) -> Self
+pub fn LayoutDeserializeError::hash(Self) -> Int32
+pub fn LayoutDeserializeError::hash_combine(Self, Hasher) -> Unit
+pub fn LayoutDeserializeError::not_equal(Self, Self) -> Bool
+pub fn LayoutDeserializeError::output(Self, &Logger) -> Unit
+pub fn LayoutDeserializeError::quark() -> UInt32
+pub fn LayoutDeserializeError::to_raw(Self) -> Int32
+pub fn LayoutDeserializeError::to_repr(Self) -> @debug.Repr
+pub fn LayoutDeserializeError::to_string(Self) -> String
+pub impl Eq for LayoutDeserializeError
+pub impl Hash for LayoutDeserializeError
+pub impl Show for LayoutDeserializeError
+pub impl @debug.Debug for LayoutDeserializeError
+
+pub(all) struct LayoutDeserializeFlags {
+  raw : UInt32
+}
+pub fn LayoutDeserializeFlags::contains(Self, Self) -> Bool
+pub fn LayoutDeserializeFlags::context() -> Self
+pub fn LayoutDeserializeFlags::default() -> Self
+pub fn LayoutDeserializeFlags::empty() -> Self
+pub fn LayoutDeserializeFlags::equal(Self, Self) -> Bool
+pub fn LayoutDeserializeFlags::from_raw(UInt32) -> Self
+pub fn LayoutDeserializeFlags::hash(Self) -> Int32
+pub fn LayoutDeserializeFlags::hash_combine(Self, Hasher) -> Unit
+pub fn LayoutDeserializeFlags::intersects(Self, Self) -> Bool
+pub fn LayoutDeserializeFlags::is_empty(Self) -> Bool
+pub fn LayoutDeserializeFlags::land(Self, Self) -> Self
+pub fn LayoutDeserializeFlags::lor(Self, Self) -> Self
+pub fn LayoutDeserializeFlags::lxor(Self, Self) -> Self
+pub fn LayoutDeserializeFlags::not_equal(Self, Self) -> Bool
+pub fn LayoutDeserializeFlags::output(Self, &Logger) -> Unit
+pub fn LayoutDeserializeFlags::to_repr(Self) -> @debug.Repr
+pub fn LayoutDeserializeFlags::to_string(Self) -> String
+pub fn LayoutDeserializeFlags::without(Self, Self) -> Self
+pub impl BitAnd for LayoutDeserializeFlags
+pub impl BitOr for LayoutDeserializeFlags
+pub impl BitXOr for LayoutDeserializeFlags
+pub impl Eq for LayoutDeserializeFlags
+pub impl Hash for LayoutDeserializeFlags
+pub impl Show for LayoutDeserializeFlags
+pub impl @debug.Debug for LayoutDeserializeFlags
+
+pub struct LayoutIter(@LinuxRuntime.BoxedHandle)
+pub fn LayoutIter::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn LayoutIter::at_last_line(Self) -> Bool
+pub fn LayoutIter::baseline(Self) -> Int32
+pub fn LayoutIter::char_extents(Self) -> Rectangle
+pub fn LayoutIter::cluster_extents(Self) -> (Rectangle, Rectangle)
+pub fn LayoutIter::copy(Self) -> Self?
+pub fn LayoutIter::equal(Self, Self) -> Bool
+pub fn LayoutIter::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn LayoutIter::hash(Self) -> Int32
+pub fn LayoutIter::hash_combine(Self, Hasher) -> Unit
+pub fn LayoutIter::index(Self) -> Int32
+pub fn LayoutIter::layout(Self) -> Layout?
+pub fn LayoutIter::layout_extents(Self) -> (Rectangle, Rectangle)
+pub fn LayoutIter::line(Self) -> LayoutLine?
+pub fn LayoutIter::line_extents(Self) -> (Rectangle, Rectangle)
+pub fn LayoutIter::line_readonly(Self) -> LayoutLine?
+pub fn LayoutIter::line_yrange(Self) -> (Int32, Int32)
+pub fn LayoutIter::next_char(Self) -> Bool
+pub fn LayoutIter::next_cluster(Self) -> Bool
+pub fn LayoutIter::next_line(Self) -> Bool
+pub fn LayoutIter::next_run(Self) -> Bool
+pub fn LayoutIter::not_equal(Self, Self) -> Bool
+pub fn LayoutIter::output(Self, &Logger) -> Unit
+pub fn LayoutIter::run(Self) -> GlyphItem?
+pub fn LayoutIter::run_baseline(Self) -> Int32
+pub fn LayoutIter::run_extents(Self) -> (Rectangle, Rectangle)
+pub fn LayoutIter::run_readonly(Self) -> GlyphItem?
+pub fn LayoutIter::static_gtype() -> @LinuxRuntime.GType
+pub fn LayoutIter::to_repr(Self) -> @debug.Repr
+pub fn LayoutIter::to_string(Self) -> String
+pub impl Eq for LayoutIter
+pub impl Hash for LayoutIter
+pub impl Show for LayoutIter
+pub impl @debug.Debug for LayoutIter
+pub impl @LinuxRuntime.BoxedClass for LayoutIter
+pub impl @LinuxRuntime.IsBoxed for LayoutIter
+
+pub struct LayoutLine(@LinuxRuntime.BoxedHandle)
+pub fn LayoutLine::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn LayoutLine::equal(Self, Self) -> Bool
+pub fn LayoutLine::extents(Self) -> (Rectangle, Rectangle)
+pub fn LayoutLine::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn LayoutLine::hash(Self) -> Int32
+pub fn LayoutLine::hash_combine(Self, Hasher) -> Unit
+pub fn LayoutLine::height(Self) -> Int32
+pub fn LayoutLine::index_to_x(Self, Int32, Bool) -> Int32
+pub fn LayoutLine::is_paragraph_start(Self) -> Bool
+pub fn LayoutLine::length(Self) -> Int32
+pub fn LayoutLine::not_equal(Self, Self) -> Bool
+pub fn LayoutLine::output(Self, &Logger) -> Unit
+pub fn LayoutLine::pixel_extents(Self) -> (Rectangle, Rectangle)
+pub fn LayoutLine::resolved_direction(Self) -> Direction
+pub fn LayoutLine::runs(Self) -> Array[GlyphItem]
+pub fn LayoutLine::start_index(Self) -> Int32
+pub fn LayoutLine::static_gtype() -> @LinuxRuntime.GType
+pub fn LayoutLine::to_repr(Self) -> @debug.Repr
+pub fn LayoutLine::to_string(Self) -> String
+pub fn LayoutLine::x_to_index(Self, Int32) -> (Int32, Int32)?
+pub impl Eq for LayoutLine
+pub impl Hash for LayoutLine
+pub impl Show for LayoutLine
+pub impl @debug.Debug for LayoutLine
+pub impl @LinuxRuntime.BoxedClass for LayoutLine
+pub impl @LinuxRuntime.IsBoxed for LayoutLine
+
+pub(all) struct LayoutSerializeFlags {
+  raw : UInt32
+}
+pub fn LayoutSerializeFlags::contains(Self, Self) -> Bool
+pub fn LayoutSerializeFlags::context() -> Self
+pub fn LayoutSerializeFlags::default() -> Self
+pub fn LayoutSerializeFlags::empty() -> Self
+pub fn LayoutSerializeFlags::equal(Self, Self) -> Bool
+pub fn LayoutSerializeFlags::from_raw(UInt32) -> Self
+pub fn LayoutSerializeFlags::hash(Self) -> Int32
+pub fn LayoutSerializeFlags::hash_combine(Self, Hasher) -> Unit
+pub fn LayoutSerializeFlags::intersects(Self, Self) -> Bool
+pub fn LayoutSerializeFlags::is_empty(Self) -> Bool
+pub fn LayoutSerializeFlags::land(Self, Self) -> Self
+pub fn LayoutSerializeFlags::lor(Self, Self) -> Self
+pub fn LayoutSerializeFlags::lxor(Self, Self) -> Self
+pub fn LayoutSerializeFlags::not_equal(Self, Self) -> Bool
+pub fn LayoutSerializeFlags::output(Self, &Logger) -> Unit
+pub fn LayoutSerializeFlags::to_repr(Self) -> @debug.Repr
+pub fn LayoutSerializeFlags::to_string(Self) -> String
+pub fn LayoutSerializeFlags::without(Self, Self) -> Self
+pub impl BitAnd for LayoutSerializeFlags
+pub impl BitOr for LayoutSerializeFlags
+pub impl BitXOr for LayoutSerializeFlags
+pub impl Eq for LayoutSerializeFlags
+pub impl Hash for LayoutSerializeFlags
+pub impl Show for LayoutSerializeFlags
+pub impl @debug.Debug for LayoutSerializeFlags
+
+#derive(Eq, @debug.Debug)
+pub(all) struct LineMetrics {
+  width : Double
+  height : Double
+  ascent : Double
+  descent : Double
+  start_index : Int32
+  length : Int32
+}
+pub fn LineMetrics::equal(Self, Self) -> Bool
+pub fn LineMetrics::not_equal(Self, Self) -> Bool
+pub fn LineMetrics::to_repr(Self) -> @debug.Repr
+
+pub struct Matrix(@LinuxRuntime.BoxedHandle)
+pub fn Matrix::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Matrix::concat(Self, Self) -> Unit
+pub fn Matrix::copy(Self) -> Self?
+pub fn Matrix::equal(Self, Self) -> Bool
+pub fn Matrix::font_scale_factor(Self) -> Double
+pub fn Matrix::font_scale_factors(Self) -> (Double, Double)
+pub fn Matrix::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Matrix::hash(Self) -> Int32
+pub fn Matrix::hash_combine(Self, Hasher) -> Unit
+pub fn Matrix::new(xx? : Double, xy? : Double, yx? : Double, yy? : Double, x0? : Double, y0? : Double) -> Self
+pub fn Matrix::not_equal(Self, Self) -> Bool
+pub fn Matrix::output(Self, &Logger) -> Unit
+pub fn Matrix::rotate(Self, Double) -> Unit
+pub fn Matrix::scale(Self, Double, Double) -> Unit
+pub fn Matrix::set_x0(Self, Double) -> Unit
+pub fn Matrix::set_xx(Self, Double) -> Unit
+pub fn Matrix::set_xy(Self, Double) -> Unit
+pub fn Matrix::set_y0(Self, Double) -> Unit
+pub fn Matrix::set_yx(Self, Double) -> Unit
+pub fn Matrix::set_yy(Self, Double) -> Unit
+pub fn Matrix::slant_ratio(Self) -> Double
+pub fn Matrix::static_gtype() -> @LinuxRuntime.GType
+pub fn Matrix::to_repr(Self) -> @debug.Repr
+pub fn Matrix::to_string(Self) -> String
+pub fn Matrix::translate(Self, Double, Double) -> Unit
+pub fn Matrix::x0(Self) -> Double
+pub fn Matrix::xx(Self) -> Double
+pub fn Matrix::xy(Self) -> Double
+pub fn Matrix::y0(Self) -> Double
+pub fn Matrix::yx(Self) -> Double
+pub fn Matrix::yy(Self) -> Double
+pub impl Eq for Matrix
+pub impl Hash for Matrix
+pub impl Show for Matrix
+pub impl @debug.Debug for Matrix
+pub impl @LinuxRuntime.BoxedClass for Matrix
+pub impl @LinuxRuntime.IsBoxed for Matrix
+
+pub(all) enum Overline {
+  None
+  Single
+  Unknown(Int32)
+}
+pub fn Overline::equal(Self, Self) -> Bool
+pub fn Overline::from_raw(Int32) -> Self
+pub fn Overline::hash(Self) -> Int32
+pub fn Overline::hash_combine(Self, Hasher) -> Unit
+pub fn Overline::not_equal(Self, Self) -> Bool
+pub fn Overline::output(Self, &Logger) -> Unit
+pub fn Overline::to_raw(Self) -> Int32
+pub fn Overline::to_repr(Self) -> @debug.Repr
+pub fn Overline::to_string(Self) -> String
+pub impl Eq for Overline
+pub impl Hash for Overline
+pub impl Show for Overline
+pub impl @debug.Debug for Overline
+
+pub struct Rectangle(@LinuxRuntime.BoxedHandle)
+pub fn Rectangle::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Rectangle::equal(Self, Self) -> Bool
+pub fn Rectangle::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Rectangle::hash(Self) -> Int32
+pub fn Rectangle::hash_combine(Self, Hasher) -> Unit
+pub fn Rectangle::height(Self) -> Int32
+pub fn Rectangle::new(x? : Int32, y? : Int32, width? : Int32, height? : Int32) -> Self
+pub fn Rectangle::not_equal(Self, Self) -> Bool
+pub fn Rectangle::output(Self, &Logger) -> Unit
+pub fn Rectangle::set_height(Self, Int32) -> Unit
+pub fn Rectangle::set_width(Self, Int32) -> Unit
+pub fn Rectangle::set_x(Self, Int32) -> Unit
+pub fn Rectangle::set_y(Self, Int32) -> Unit
+pub fn Rectangle::to_repr(Self) -> @debug.Repr
+pub fn Rectangle::to_string(Self) -> String
+pub fn Rectangle::width(Self) -> Int32
+pub fn Rectangle::x(Self) -> Int32
+pub fn Rectangle::y(Self) -> Int32
+pub impl Eq for Rectangle
+pub impl Hash for Rectangle
+pub impl Show for Rectangle
+pub impl @debug.Debug for Rectangle
+pub impl @LinuxRuntime.IsBoxed for Rectangle
+
+pub(all) enum RenderPart {
+  Foreground
+  Background
+  Underline
+  Strikethrough
+  Overline
+  Unknown(Int32)
+}
+pub fn RenderPart::equal(Self, Self) -> Bool
+pub fn RenderPart::from_raw(Int32) -> Self
+pub fn RenderPart::hash(Self) -> Int32
+pub fn RenderPart::hash_combine(Self, Hasher) -> Unit
+pub fn RenderPart::not_equal(Self, Self) -> Bool
+pub fn RenderPart::output(Self, &Logger) -> Unit
+pub fn RenderPart::to_raw(Self) -> Int32
+pub fn RenderPart::to_repr(Self) -> @debug.Repr
+pub fn RenderPart::to_string(Self) -> String
+pub impl Eq for RenderPart
+pub impl Hash for RenderPart
+pub impl Show for RenderPart
+pub impl @debug.Debug for RenderPart
+
+pub struct Renderer(@LinuxRuntime.GObjectHandle)
+pub fn Renderer::activate(Self) -> Unit
+pub fn Renderer::addr(Self) -> UInt64
+pub fn Renderer::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn Renderer::as_gobject_object(Self) -> @GObject.Object
+pub fn Renderer::as_pango_renderer(Self) -> Self
+pub fn Renderer::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn Renderer::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] Renderer::cast(S) -> Self?
+pub fn Renderer::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Renderer::deactivate(Self) -> Unit
+pub fn Renderer::draw_error_underline(Self, Int32, Int32, Int32, Int32) -> Unit
+pub fn Renderer::draw_glyph(Self, &IsFont, UInt32, Double, Double) -> Unit
+pub fn Renderer::draw_glyph_item(Self, String?, GlyphItem, Int32, Int32) -> Unit
+pub fn Renderer::draw_glyphs(Self, &IsFont, GlyphString, Int32, Int32) -> Unit
+pub fn Renderer::draw_layout(Self, &IsLayout, Int32, Int32) -> Unit
+pub fn Renderer::draw_layout_line(Self, LayoutLine, Int32, Int32) -> Unit
+pub fn Renderer::draw_rectangle(Self, RenderPart, Int32, Int32, Int32, Int32) -> Unit
+pub fn Renderer::draw_trapezoid(Self, RenderPart, Double, Double, Double, Double, Double, Double) -> Unit
+pub fn Renderer::equal(Self, Self) -> Bool
+pub fn Renderer::force_floating(Self) -> Unit
+pub fn Renderer::freeze_notify(Self) -> Unit
+pub fn Renderer::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn Renderer::get_alpha(Self, RenderPart) -> UInt16
+pub fn Renderer::get_color(Self, RenderPart) -> Color?
+pub fn Renderer::get_property(Self, String, @GObject.Value) -> Unit
+pub fn Renderer::gir_is_floating(Self) -> Bool
+pub fn Renderer::hash(Self) -> Int32
+pub fn Renderer::hash_combine(Self, Hasher) -> Unit
+pub fn Renderer::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn Renderer::is_floating(Self) -> Bool
+pub fn Renderer::layout(Self) -> Layout?
+pub fn Renderer::layout_line(Self) -> LayoutLine?
+pub fn Renderer::matrix(Self) -> Matrix?
+pub fn Renderer::not_equal(Self, Self) -> Bool
+pub fn Renderer::notify(Self, String) -> Unit
+pub fn Renderer::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn Renderer::output(Self, &Logger) -> Unit
+pub fn Renderer::part_changed(Self, RenderPart) -> Unit
+pub fn Renderer::ref_(Self) -> @GObject.Object
+pub fn Renderer::ref_count(Self) -> Int32
+pub fn Renderer::ref_sink(Self) -> @GObject.Object
+pub fn Renderer::run_dispose(Self) -> Unit
+pub fn Renderer::set_alpha(Self, RenderPart, UInt16) -> Unit
+pub fn Renderer::set_color(Self, RenderPart, color? : Color) -> Unit
+pub fn Renderer::set_matrix(Self, Matrix?) -> Unit
+pub fn Renderer::set_property(Self, String, @GObject.Value) -> Unit
+pub fn Renderer::static_gtype() -> @LinuxRuntime.GType
+pub fn Renderer::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn Renderer::thaw_notify(Self) -> Unit
+pub fn Renderer::to_repr(Self) -> @debug.Repr
+pub fn Renderer::to_string(Self) -> String
+pub fn Renderer::type_name(Self) -> String
+pub fn Renderer::unref(Self) -> Unit
+pub fn Renderer::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for Renderer
+pub impl Hash for Renderer
+pub impl Show for Renderer
+pub impl @debug.Debug for Renderer
+pub impl @GObject.IsObject for Renderer
+pub impl @LinuxRuntime.GObjectClass for Renderer
+pub impl @LinuxRuntime.IsGObject for Renderer
+pub impl IsRenderer for Renderer
+
+pub(all) enum Script {
+  InvalidCode
+  Common
+  Inherited
+  Arabic
+  Armenian
+  Bengali
+  Bopomofo
+  Cherokee
+  Coptic
+  Cyrillic
+  Deseret
+  Devanagari
+  Ethiopic
+  Georgian
+  Gothic
+  Greek
+  Gujarati
+  Gurmukhi
+  Han
+  Hangul
+  Hebrew
+  Hiragana
+  Kannada
+  Katakana
+  Khmer
+  Lao
+  Latin
+  Malayalam
+  Mongolian
+  Myanmar
+  Ogham
+  OldItalic
+  Oriya
+  Runic
+  Sinhala
+  Syriac
+  Tamil
+  Telugu
+  Thaana
+  Thai
+  Tibetan
+  CanadianAboriginal
+  Yi
+  Tagalog
+  Hanunoo
+  Buhid
+  Tagbanwa
+  Braille
+  Cypriot
+  Limbu
+  Osmanya
+  Shavian
+  LinearB
+  TaiLe
+  Ugaritic
+  NewTaiLue
+  Buginese
+  Glagolitic
+  Tifinagh
+  SylotiNagri
+  OldPersian
+  Kharoshthi
+  UnknownValue
+  Balinese
+  Cuneiform
+  Phoenician
+  PhagsPa
+  Nko
+  KayahLi
+  Lepcha
+  Rejang
+  Sundanese
+  Saurashtra
+  Cham
+  OlChiki
+  Vai
+  Carian
+  Lycian
+  Lydian
+  Batak
+  Brahmi
+  Mandaic
+  Chakma
+  MeroiticCursive
+  MeroiticHieroglyphs
+  Miao
+  Sharada
+  SoraSompeng
+  Takri
+  BassaVah
+  CaucasianAlbanian
+  Duployan
+  Elbasan
+  Grantha
+  Khojki
+  Khudawadi
+  LinearA
+  Mahajani
+  Manichaean
+  MendeKikakui
+  Modi
+  Mro
+  Nabataean
+  OldNorthArabian
+  OldPermic
+  PahawhHmong
+  Palmyrene
+  PauCinHau
+  PsalterPahlavi
+  Siddham
+  Tirhuta
+  WarangCiti
+  Ahom
+  AnatolianHieroglyphs
+  Hatran
+  Multani
+  OldHungarian
+  Signwriting
+  Unknown(Int32)
+}
+pub fn Script::equal(Self, Self) -> Bool
+pub fn Script::for_unichar(UInt32) -> Self
+pub fn Script::from_raw(Int32) -> Self
+pub fn Script::get_sample_language(Self) -> Language?
+pub fn Script::hash(Self) -> Int32
+pub fn Script::hash_combine(Self, Hasher) -> Unit
+pub fn Script::not_equal(Self, Self) -> Bool
+pub fn Script::output(Self, &Logger) -> Unit
+pub fn Script::to_raw(Self) -> Int32
+pub fn Script::to_repr(Self) -> @debug.Repr
+pub fn Script::to_string(Self) -> String
+pub impl Eq for Script
+pub impl Hash for Script
+pub impl Show for Script
+pub impl @debug.Debug for Script
+
+pub struct ScriptIter(@LinuxRuntime.BoxedHandle)
+pub fn ScriptIter::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn ScriptIter::equal(Self, Self) -> Bool
+pub fn ScriptIter::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn ScriptIter::hash(Self) -> Int32
+pub fn ScriptIter::hash_combine(Self, Hasher) -> Unit
+pub fn ScriptIter::new(String, Int32) -> Self
+pub fn ScriptIter::next(Self) -> Bool
+pub fn ScriptIter::not_equal(Self, Self) -> Bool
+pub fn ScriptIter::output(Self, &Logger) -> Unit
+pub fn ScriptIter::range(Self) -> (String, String, Script)
+pub fn ScriptIter::static_gtype() -> @LinuxRuntime.GType
+pub fn ScriptIter::to_repr(Self) -> @debug.Repr
+pub fn ScriptIter::to_string(Self) -> String
+pub impl Eq for ScriptIter
+pub impl Hash for ScriptIter
+pub impl Show for ScriptIter
+pub impl @debug.Debug for ScriptIter
+pub impl @LinuxRuntime.BoxedClass for ScriptIter
+pub impl @LinuxRuntime.IsBoxed for ScriptIter
+
+pub(all) struct ShapeFlags {
+  raw : UInt32
+}
+pub fn ShapeFlags::contains(Self, Self) -> Bool
+pub fn ShapeFlags::empty() -> Self
+pub fn ShapeFlags::equal(Self, Self) -> Bool
+pub fn ShapeFlags::from_raw(UInt32) -> Self
+pub fn ShapeFlags::hash(Self) -> Int32
+pub fn ShapeFlags::hash_combine(Self, Hasher) -> Unit
+pub fn ShapeFlags::intersects(Self, Self) -> Bool
+pub fn ShapeFlags::is_empty(Self) -> Bool
+pub fn ShapeFlags::land(Self, Self) -> Self
+pub fn ShapeFlags::lor(Self, Self) -> Self
+pub fn ShapeFlags::lxor(Self, Self) -> Self
+pub fn ShapeFlags::none() -> Self
+pub fn ShapeFlags::not_end_of_paragraph() -> Self
+pub fn ShapeFlags::not_equal(Self, Self) -> Bool
+pub fn ShapeFlags::not_start_of_paragraph() -> Self
+pub fn ShapeFlags::output(Self, &Logger) -> Unit
+pub fn ShapeFlags::round_positions() -> Self
+pub fn ShapeFlags::to_repr(Self) -> @debug.Repr
+pub fn ShapeFlags::to_string(Self) -> String
+pub fn ShapeFlags::without(Self, Self) -> Self
+pub impl BitAnd for ShapeFlags
+pub impl BitOr for ShapeFlags
+pub impl BitXOr for ShapeFlags
+pub impl Eq for ShapeFlags
+pub impl Hash for ShapeFlags
+pub impl Show for ShapeFlags
+pub impl @debug.Debug for ShapeFlags
+
+pub(all) struct ShowFlags {
+  raw : UInt32
+}
+pub fn ShowFlags::contains(Self, Self) -> Bool
+pub fn ShowFlags::empty() -> Self
+pub fn ShowFlags::equal(Self, Self) -> Bool
+pub fn ShowFlags::from_raw(UInt32) -> Self
+pub fn ShowFlags::hash(Self) -> Int32
+pub fn ShowFlags::hash_combine(Self, Hasher) -> Unit
+pub fn ShowFlags::ignorables() -> Self
+pub fn ShowFlags::intersects(Self, Self) -> Bool
+pub fn ShowFlags::is_empty(Self) -> Bool
+pub fn ShowFlags::land(Self, Self) -> Self
+pub fn ShowFlags::line_breaks() -> Self
+pub fn ShowFlags::lor(Self, Self) -> Self
+pub fn ShowFlags::lxor(Self, Self) -> Self
+pub fn ShowFlags::none() -> Self
+pub fn ShowFlags::not_equal(Self, Self) -> Bool
+pub fn ShowFlags::output(Self, &Logger) -> Unit
+pub fn ShowFlags::spaces() -> Self
+pub fn ShowFlags::to_repr(Self) -> @debug.Repr
+pub fn ShowFlags::to_string(Self) -> String
+pub fn ShowFlags::without(Self, Self) -> Self
+pub impl BitAnd for ShowFlags
+pub impl BitOr for ShowFlags
+pub impl BitXOr for ShowFlags
+pub impl Eq for ShowFlags
+pub impl Hash for ShowFlags
+pub impl Show for ShowFlags
+pub impl @debug.Debug for ShowFlags
+
+pub(all) enum Stretch {
+  UltraCondensed
+  ExtraCondensed
+  Condensed
+  SemiCondensed
+  Normal
+  SemiExpanded
+  Expanded
+  ExtraExpanded
+  UltraExpanded
+  Unknown(Int32)
+}
+pub fn Stretch::equal(Self, Self) -> Bool
+pub fn Stretch::from_raw(Int32) -> Self
+pub fn Stretch::hash(Self) -> Int32
+pub fn Stretch::hash_combine(Self, Hasher) -> Unit
+pub fn Stretch::not_equal(Self, Self) -> Bool
+pub fn Stretch::output(Self, &Logger) -> Unit
+pub fn Stretch::to_raw(Self) -> Int32
+pub fn Stretch::to_repr(Self) -> @debug.Repr
+pub fn Stretch::to_string(Self) -> String
+pub impl Eq for Stretch
+pub impl Hash for Stretch
+pub impl Show for Stretch
+pub impl @debug.Debug for Stretch
+
+pub(all) enum Style {
+  Normal
+  Oblique
+  Italic
+  Unknown(Int32)
+}
+pub fn Style::equal(Self, Self) -> Bool
+pub fn Style::from_raw(Int32) -> Self
+pub fn Style::hash(Self) -> Int32
+pub fn Style::hash_combine(Self, Hasher) -> Unit
+pub fn Style::not_equal(Self, Self) -> Bool
+pub fn Style::output(Self, &Logger) -> Unit
+pub fn Style::to_raw(Self) -> Int32
+pub fn Style::to_repr(Self) -> @debug.Repr
+pub fn Style::to_string(Self) -> String
+pub impl Eq for Style
+pub impl Hash for Style
+pub impl Show for Style
+pub impl @debug.Debug for Style
+
+pub(all) enum TabAlign {
+  Left
+  Right
+  Center
+  Decimal
+  Unknown(Int32)
+}
+pub fn TabAlign::equal(Self, Self) -> Bool
+pub fn TabAlign::from_raw(Int32) -> Self
+pub fn TabAlign::hash(Self) -> Int32
+pub fn TabAlign::hash_combine(Self, Hasher) -> Unit
+pub fn TabAlign::not_equal(Self, Self) -> Bool
+pub fn TabAlign::output(Self, &Logger) -> Unit
+pub fn TabAlign::to_raw(Self) -> Int32
+pub fn TabAlign::to_repr(Self) -> @debug.Repr
+pub fn TabAlign::to_string(Self) -> String
+pub impl Eq for TabAlign
+pub impl Hash for TabAlign
+pub impl Show for TabAlign
+pub impl @debug.Debug for TabAlign
+
+pub struct TabArray(@LinuxRuntime.BoxedHandle)
+pub fn TabArray::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn TabArray::copy(Self) -> Self
+pub fn TabArray::equal(Self, Self) -> Bool
+pub fn TabArray::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn TabArray::from_string(String) -> Self?
+pub fn TabArray::get_decimal_point(Self, Int32) -> UInt32
+pub fn TabArray::get_tab(Self, Int32) -> (TabAlign, Int32)
+pub fn TabArray::hash(Self) -> Int32
+pub fn TabArray::hash_combine(Self, Hasher) -> Unit
+pub fn TabArray::new(Int32, Bool) -> Self
+pub fn TabArray::not_equal(Self, Self) -> Bool
+pub fn TabArray::output(Self, &Logger) -> Unit
+pub fn TabArray::positions_in_pixels(Self) -> Bool
+pub fn TabArray::resize(Self, Int32) -> Unit
+pub fn TabArray::set_decimal_point(Self, Int32, UInt32) -> Unit
+pub fn TabArray::set_positions_in_pixels(Self, Bool) -> Unit
+pub fn TabArray::set_tab(Self, Int32, TabAlign, Int32) -> Unit
+pub fn TabArray::size(Self) -> Int32
+pub fn TabArray::sort(Self) -> Unit
+pub fn TabArray::static_gtype() -> @LinuxRuntime.GType
+pub fn TabArray::to_repr(Self) -> @debug.Repr
+pub fn TabArray::to_str(Self) -> String
+pub fn TabArray::to_string(Self) -> String
+pub impl Eq for TabArray
+pub impl Hash for TabArray
+pub impl Show for TabArray
+pub impl @debug.Debug for TabArray
+pub impl @LinuxRuntime.BoxedClass for TabArray
+pub impl @LinuxRuntime.IsBoxed for TabArray
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TextMetrics {
+  width : Double
+  height : Double
+  ascent : Double
+  descent : Double
+  line_count : Int32
+}
+pub fn TextMetrics::equal(Self, Self) -> Bool
+pub fn TextMetrics::not_equal(Self, Self) -> Bool
+pub fn TextMetrics::to_repr(Self) -> @debug.Repr
+
+pub(all) enum TextTransform {
+  None
+  Lowercase
+  Uppercase
+  Capitalize
+  Unknown(Int32)
+}
+pub fn TextTransform::equal(Self, Self) -> Bool
+pub fn TextTransform::from_raw(Int32) -> Self
+pub fn TextTransform::hash(Self) -> Int32
+pub fn TextTransform::hash_combine(Self, Hasher) -> Unit
+pub fn TextTransform::not_equal(Self, Self) -> Bool
+pub fn TextTransform::output(Self, &Logger) -> Unit
+pub fn TextTransform::to_raw(Self) -> Int32
+pub fn TextTransform::to_repr(Self) -> @debug.Repr
+pub fn TextTransform::to_string(Self) -> String
+pub impl Eq for TextTransform
+pub impl Hash for TextTransform
+pub impl Show for TextTransform
+pub impl @debug.Debug for TextTransform
+
+pub(all) enum Underline {
+  None
+  Single
+  GDouble
+  Low
+  GError
+  SingleLine
+  DoubleLine
+  ErrorLine
+  Unknown(Int32)
+}
+pub fn Underline::equal(Self, Self) -> Bool
+pub fn Underline::from_raw(Int32) -> Self
+pub fn Underline::hash(Self) -> Int32
+pub fn Underline::hash_combine(Self, Hasher) -> Unit
+pub fn Underline::not_equal(Self, Self) -> Bool
+pub fn Underline::output(Self, &Logger) -> Unit
+pub fn Underline::to_raw(Self) -> Int32
+pub fn Underline::to_repr(Self) -> @debug.Repr
+pub fn Underline::to_string(Self) -> String
+pub impl Eq for Underline
+pub impl Hash for Underline
+pub impl Show for Underline
+pub impl @debug.Debug for Underline
+
+pub(all) enum Variant {
+  Normal
+  SmallCaps
+  AllSmallCaps
+  PetiteCaps
+  AllPetiteCaps
+  Unicase
+  TitleCaps
+  Unknown(Int32)
+}
+pub fn Variant::equal(Self, Self) -> Bool
+pub fn Variant::from_raw(Int32) -> Self
+pub fn Variant::hash(Self) -> Int32
+pub fn Variant::hash_combine(Self, Hasher) -> Unit
+pub fn Variant::not_equal(Self, Self) -> Bool
+pub fn Variant::output(Self, &Logger) -> Unit
+pub fn Variant::to_raw(Self) -> Int32
+pub fn Variant::to_repr(Self) -> @debug.Repr
+pub fn Variant::to_string(Self) -> String
+pub impl Eq for Variant
+pub impl Hash for Variant
+pub impl Show for Variant
+pub impl @debug.Debug for Variant
+
+pub(all) enum Weight {
+  Thin
+  Ultralight
+  Light
+  Semilight
+  Book
+  Normal
+  Medium
+  Semibold
+  Bold
+  Ultrabold
+  Heavy
+  Ultraheavy
+  Unknown(Int32)
+}
+pub fn Weight::equal(Self, Self) -> Bool
+pub fn Weight::from_raw(Int32) -> Self
+pub fn Weight::hash(Self) -> Int32
+pub fn Weight::hash_combine(Self, Hasher) -> Unit
+pub fn Weight::not_equal(Self, Self) -> Bool
+pub fn Weight::output(Self, &Logger) -> Unit
+pub fn Weight::to_raw(Self) -> Int32
+pub fn Weight::to_repr(Self) -> @debug.Repr
+pub fn Weight::to_string(Self) -> String
+pub impl Eq for Weight
+pub impl Hash for Weight
+pub impl Show for Weight
+pub impl @debug.Debug for Weight
+
+pub(all) enum WrapMode {
+  Word
+  GChar
+  WordChar
+  Unknown(Int32)
+}
+pub fn WrapMode::equal(Self, Self) -> Bool
+pub fn WrapMode::from_raw(Int32) -> Self
+pub fn WrapMode::hash(Self) -> Int32
+pub fn WrapMode::hash_combine(Self, Hasher) -> Unit
+pub fn WrapMode::not_equal(Self, Self) -> Bool
+pub fn WrapMode::output(Self, &Logger) -> Unit
+pub fn WrapMode::to_raw(Self) -> Int32
+pub fn WrapMode::to_repr(Self) -> @debug.Repr
+pub fn WrapMode::to_string(Self) -> String
+pub impl Eq for WrapMode
+pub impl Hash for WrapMode
+pub impl Show for WrapMode
+pub impl @debug.Debug for WrapMode
+
+// Type aliases
+
+// Traits
+pub(open) trait IsContext : @GObject.IsObject {
+  fn as_pango_context(Self) -> Context
+  fn changed(Self) -> Unit = _
+  fn base_dir(Self) -> Direction = _
+  fn base_gravity(Self) -> Gravity = _
+  fn font_description(Self) -> FontDescription? = _
+  fn font_map(Self) -> FontMap? = _
+  fn gravity(Self) -> Gravity = _
+  fn gravity_hint(Self) -> GravityHint = _
+  fn language(Self) -> Language = _
+  fn matrix(Self) -> Matrix? = _
+  fn get_metrics(Self, FontDescription?, language? : Language) -> FontMetrics = _
+  fn round_glyph_positions(Self) -> Bool = _
+  fn serial(Self) -> UInt32 = _
+  fn load_font(Self, FontDescription) -> Font? = _
+  fn load_fontset(Self, FontDescription, Language) -> Fontset? = _
+  fn set_base_dir(Self, Direction) -> Unit = _
+  fn set_base_gravity(Self, Gravity) -> Unit = _
+  fn set_font_description(Self, FontDescription) -> Unit = _
+  fn set_font_map(Self, &IsFontMap?) -> Unit = _
+  fn set_gravity_hint(Self, GravityHint) -> Unit = _
+  fn set_language(Self, Language?) -> Unit = _
+  fn set_matrix(Self, Matrix?) -> Unit = _
+  fn set_round_glyph_positions(Self, Bool) -> Unit = _
+}
+
+pub(open) trait IsCoverage : @GObject.IsObject {
+  fn as_pango_coverage(Self) -> Coverage
+  fn copy(Self) -> Coverage = _
+  fn get(Self, Int32) -> CoverageLevel = _
+  fn max(Self, &IsCoverage) -> Unit = _
+  fn ref_(Self) -> Coverage = _
+  fn set(Self, Int32, CoverageLevel) -> Unit = _
+  fn unref(Self) -> Unit = _
+}
+
+pub(open) trait IsFont : @GObject.IsObject {
+  fn as_pango_font(Self) -> Font
+  fn describe(Self) -> FontDescription = _
+  fn describe_with_absolute_size(Self) -> FontDescription = _
+  fn get_coverage(Self, Language) -> Coverage = _
+  fn face(Self) -> FontFace? = _
+  fn font_map(Self) -> FontMap? = _
+  fn get_glyph_extents(Self, UInt32) -> (Rectangle, Rectangle) = _
+  fn get_metrics(Self, Language?) -> FontMetrics = _
+  fn has_char(Self, UInt32) -> Bool = _
+  fn serialize(Self) -> Bytes = _
+}
+
+pub(open) trait IsFontFace : @GObject.IsObject {
+  fn as_pango_font_face(Self) -> FontFace
+  fn describe(Self) -> FontDescription = _
+  fn face_name(Self) -> String = _
+  fn family(Self) -> FontFamily = _
+  fn is_synthesized(Self) -> Bool = _
+}
+
+pub(open) trait IsFontFamily : @GObject.IsObject {
+  fn as_pango_font_family(Self) -> FontFamily
+  fn get_face(Self, String?) -> FontFace? = _
+  fn name(Self) -> String = _
+  fn is_monospace(Self) -> Bool = _
+  fn is_variable(Self) -> Bool = _
+}
+
+pub(open) trait IsFontMap : @GObject.IsObject {
+  fn as_pango_font_map(Self) -> FontMap
+  fn changed(Self) -> Unit = _
+  fn create_context(Self) -> Context = _
+  fn get_family(Self, String) -> FontFamily? = _
+  fn serial(Self) -> UInt32 = _
+  fn load_font(Self, &IsContext, FontDescription) -> Font? = _
+  fn load_fontset(Self, &IsContext, FontDescription, Language) -> Fontset? = _
+  fn reload_font(Self, &IsFont, Double, context? : &IsContext, variations? : String) -> Font = _
+}
+
+pub(open) trait IsFontset : @GObject.IsObject {
+  fn as_pango_fontset(Self) -> Fontset
+  fn foreach(Self, (Fontset, Font) -> Bool) -> Unit = _
+  fn get_font(Self, UInt32) -> Font = _
+  fn metrics(Self) -> FontMetrics = _
+}
+
+pub(open) trait IsFontsetSimple : IsFontset {
+  fn as_pango_fontset_simple(Self) -> FontsetSimple
+  fn append(Self, &IsFont) -> Unit = _
+  fn size(Self) -> Int32 = _
+}
+
+pub(open) trait IsLayout : @GObject.IsObject {
+  fn as_pango_layout(Self) -> Layout
+  fn context_changed(Self) -> Unit = _
+  fn copy(Self) -> Layout = _
+  fn alignment(Self) -> Alignment = _
+  fn attributes(Self) -> AttrList? = _
+  fn auto_dir(Self) -> Bool = _
+  fn baseline(Self) -> Int32 = _
+  fn get_caret_pos(Self, Int32) -> (Rectangle, Rectangle) = _
+  fn character_count(Self) -> Int32 = _
+  fn context(Self) -> Context = _
+  fn get_cursor_pos(Self, Int32) -> (Rectangle, Rectangle) = _
+  fn get_direction(Self, Int32) -> Direction = _
+  fn ellipsize(Self) -> EllipsizeMode = _
+  fn extents(Self) -> (Rectangle, Rectangle) = _
+  fn font_description(Self) -> FontDescription? = _
+  fn height(Self) -> Int32 = _
+  fn indent(Self) -> Int32 = _
+  fn iter(Self) -> LayoutIter = _
+  fn justify(Self) -> Bool = _
+  fn justify_last_line(Self) -> Bool = _
+  fn get_line(Self, Int32) -> LayoutLine? = _
+  fn line_count(Self) -> Int32 = _
+  fn get_line_readonly(Self, Int32) -> LayoutLine? = _
+  fn line_spacing(Self) -> Float = _
+  fn pixel_extents(Self) -> (Rectangle, Rectangle) = _
+  fn pixel_size(Self) -> (Int32, Int32) = _
+  fn serial(Self) -> UInt32 = _
+  fn single_paragraph_mode(Self) -> Bool = _
+  fn size(Self) -> (Int32, Int32) = _
+  fn spacing(Self) -> Int32 = _
+  fn tabs(Self) -> TabArray? = _
+  fn text(Self) -> String = _
+  fn unknown_glyphs_count(Self) -> Int32 = _
+  fn width(Self) -> Int32 = _
+  fn wrap(Self) -> WrapMode = _
+  fn index_to_line_x(Self, Int32, Bool) -> (Int32, Int32) = _
+  fn index_to_pos(Self, Int32) -> Rectangle = _
+  fn is_ellipsized(Self) -> Bool = _
+  fn is_wrapped(Self) -> Bool = _
+  fn move_cursor_visually(Self, Bool, Int32, Int32, Int32) -> (Int32, Int32) = _
+  fn serialize(Self, LayoutSerializeFlags) -> Bytes = _
+  fn set_alignment(Self, Alignment) -> Unit = _
+  fn set_attributes(Self, AttrList?) -> Unit = _
+  fn set_auto_dir(Self, Bool) -> Unit = _
+  fn set_ellipsize(Self, EllipsizeMode) -> Unit = _
+  fn set_font_description(Self, FontDescription?) -> Unit = _
+  fn set_height(Self, Int32) -> Unit = _
+  fn set_indent(Self, Int32) -> Unit = _
+  fn set_justify(Self, Bool) -> Unit = _
+  fn set_justify_last_line(Self, Bool) -> Unit = _
+  fn set_line_spacing(Self, Float) -> Unit = _
+  fn set_markup(Self, String, Int32) -> Unit = _
+  fn set_markup_with_accel(Self, String, Int32, UInt32) -> UInt32 = _
+  fn set_single_paragraph_mode(Self, Bool) -> Unit = _
+  fn set_spacing(Self, Int32) -> Unit = _
+  fn set_tabs(Self, TabArray?) -> Unit = _
+  fn set_text(Self, String, Int32) -> Unit = _
+  fn set_width(Self, Int32) -> Unit = _
+  fn set_wrap(Self, WrapMode) -> Unit = _
+  fn write_to_file(Self, LayoutSerializeFlags, String) -> Bool raise @LinuxRuntime.GError = _
+  fn xy_to_index(Self, Int32, Int32) -> (Int32, Int32)? = _
+}
+
+pub(open) trait IsRenderer : @GObject.IsObject {
+  fn as_pango_renderer(Self) -> Renderer
+  fn activate(Self) -> Unit = _
+  fn deactivate(Self) -> Unit = _
+  fn draw_error_underline(Self, Int32, Int32, Int32, Int32) -> Unit = _
+  fn draw_glyph(Self, &IsFont, UInt32, Double, Double) -> Unit = _
+  fn draw_glyph_item(Self, String?, GlyphItem, Int32, Int32) -> Unit = _
+  fn draw_glyphs(Self, &IsFont, GlyphString, Int32, Int32) -> Unit = _
+  fn draw_layout(Self, &IsLayout, Int32, Int32) -> Unit = _
+  fn draw_layout_line(Self, LayoutLine, Int32, Int32) -> Unit = _
+  fn draw_rectangle(Self, RenderPart, Int32, Int32, Int32, Int32) -> Unit = _
+  fn draw_trapezoid(Self, RenderPart, Double, Double, Double, Double, Double, Double) -> Unit = _
+  fn get_alpha(Self, RenderPart) -> UInt16 = _
+  fn get_color(Self, RenderPart) -> Color? = _
+  fn layout(Self) -> Layout? = _
+  fn layout_line(Self) -> LayoutLine? = _
+  fn matrix(Self) -> Matrix? = _
+  fn part_changed(Self, RenderPart) -> Unit = _
+  fn set_alpha(Self, RenderPart, UInt16) -> Unit = _
+  fn set_color(Self, RenderPart, color? : Color) -> Unit = _
+  fn set_matrix(Self, Matrix?) -> Unit = _
+}

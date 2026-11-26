@@ -1,0 +1,125 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/linux/PangoCairo"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/linux/Cairo",
+  "opraying/linux/LinuxRuntime",
+  "opraying/linux/Pango",
+}
+
+// Values
+pub fn context_get_font_options(&@Pango.IsContext) -> @Cairo.FontOptions?
+
+pub fn context_get_resolution(&@Pango.IsContext) -> Double
+
+pub fn context_set_font_options(&@Pango.IsContext, options? : @Cairo.FontOptions) -> Unit
+
+pub fn context_set_resolution(&@Pango.IsContext, Double) -> Unit
+
+pub fn create_context(@Cairo.Context) -> @Pango.Context
+
+pub fn create_layout(@Cairo.Context) -> @Pango.Layout
+
+pub fn error_underline_path(@Cairo.Context, Double, Double, Double, Double) -> Unit
+
+pub fn glyph_string_path(@Cairo.Context, &@Pango.IsFont, @Pango.GlyphString) -> Unit
+
+pub fn layout_line_path(@Cairo.Context, @Pango.LayoutLine) -> Unit
+
+pub fn layout_path(@Cairo.Context, &@Pango.IsLayout) -> Unit
+
+pub fn show_error_underline(@Cairo.Context, Double, Double, Double, Double) -> Unit
+
+pub fn show_glyph_item(@Cairo.Context, String, @Pango.GlyphItem) -> Unit
+
+pub fn show_glyph_string(@Cairo.Context, &@Pango.IsFont, @Pango.GlyphString) -> Unit
+
+pub fn show_layout(@Cairo.Context, &@Pango.IsLayout) -> Unit
+
+pub fn show_layout_line(@Cairo.Context, @Pango.LayoutLine) -> Unit
+
+pub fn update_context(@Cairo.Context, &@Pango.IsContext) -> Unit
+
+pub fn update_layout(@Cairo.Context, &@Pango.IsLayout) -> Unit
+
+// Errors
+
+// Types and methods
+pub struct Font(@LinuxRuntime.GObjectHandle)
+pub fn Font::addr(Self) -> UInt64
+pub fn Font::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn Font::as_pangocairo_font(Self) -> Self
+pub fn[S : @LinuxRuntime.IsGObject] Font::cast(S) -> Self?
+pub fn Font::equal(Self, Self) -> Bool
+pub fn Font::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn Font::hash(Self) -> Int32
+pub fn Font::hash_combine(Self, Hasher) -> Unit
+pub fn Font::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn Font::is_floating(Self) -> Bool
+pub fn Font::not_equal(Self, Self) -> Bool
+pub fn Font::output(Self, &Logger) -> Unit
+pub fn Font::ref_count(Self) -> Int32
+pub fn Font::scaled_font(Self) -> @Cairo.ScaledFont?
+pub fn Font::static_gtype() -> @LinuxRuntime.GType
+pub fn Font::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn Font::to_repr(Self) -> @debug.Repr
+pub fn Font::to_string(Self) -> String
+pub fn Font::type_name(Self) -> String
+pub impl Eq for Font
+pub impl Hash for Font
+pub impl Show for Font
+pub impl @debug.Debug for Font
+pub impl @LinuxRuntime.GObjectClass for Font
+pub impl @LinuxRuntime.IsGObject for Font
+pub impl IsFont for Font
+
+pub struct FontMap(@LinuxRuntime.GObjectHandle)
+pub fn FontMap::addr(Self) -> UInt64
+pub fn FontMap::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn FontMap::as_pangocairo_font_map(Self) -> Self
+pub fn[S : @LinuxRuntime.IsGObject] FontMap::cast(S) -> Self?
+pub fn FontMap::equal(Self, Self) -> Bool
+pub fn FontMap::font_type(Self) -> @Cairo.FontType
+pub fn FontMap::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn FontMap::get_default() -> @Pango.FontMap
+pub fn FontMap::hash(Self) -> Int32
+pub fn FontMap::hash_combine(Self, Hasher) -> Unit
+pub fn FontMap::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn FontMap::is_floating(Self) -> Bool
+pub fn FontMap::new() -> @Pango.FontMap
+pub fn FontMap::new_for_font_type(@Cairo.FontType) -> @Pango.FontMap?
+pub fn FontMap::not_equal(Self, Self) -> Bool
+pub fn FontMap::output(Self, &Logger) -> Unit
+pub fn FontMap::ref_count(Self) -> Int32
+pub fn FontMap::resolution(Self) -> Double
+pub fn FontMap::set_default(Self) -> Unit
+pub fn FontMap::set_resolution(Self, Double) -> Unit
+pub fn FontMap::static_gtype() -> @LinuxRuntime.GType
+pub fn FontMap::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn FontMap::to_repr(Self) -> @debug.Repr
+pub fn FontMap::to_string(Self) -> String
+pub fn FontMap::type_name(Self) -> String
+pub impl Eq for FontMap
+pub impl Hash for FontMap
+pub impl Show for FontMap
+pub impl @debug.Debug for FontMap
+pub impl @LinuxRuntime.GObjectClass for FontMap
+pub impl @LinuxRuntime.IsGObject for FontMap
+pub impl IsFontMap for FontMap
+
+// Type aliases
+
+// Traits
+pub(open) trait IsFont : @LinuxRuntime.IsGObject {
+  fn as_pangocairo_font(Self) -> Font
+  fn scaled_font(Self) -> @Cairo.ScaledFont? = _
+}
+
+pub(open) trait IsFontMap : @LinuxRuntime.IsGObject {
+  fn as_pangocairo_font_map(Self) -> FontMap
+  fn font_type(Self) -> @Cairo.FontType = _
+  fn resolution(Self) -> Double = _
+  fn set_default(Self) -> Unit = _
+  fn set_resolution(Self, Double) -> Unit = _
+}

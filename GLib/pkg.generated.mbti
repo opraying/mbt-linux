@@ -1,0 +1,4887 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/linux/GLib"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/linux/LinuxRuntime",
+}
+
+// Values
+pub const ALLOCATOR_LIST : Int32 = 1
+
+pub const ALLOCATOR_NODE : Int32 = 3
+
+pub const ALLOCATOR_SLIST : Int32 = 2
+
+pub const ALLOC_AND_FREE : Int32 = 2
+
+pub const ALLOC_ONLY : Int32 = 1
+
+pub const ANALYZER_ANALYZING : Int32 = 1
+
+pub const ASCIITYPE_ALNUM : UInt32 = 1
+
+pub const ASCIITYPE_ALPHA : UInt32 = 2
+
+pub const ASCIITYPE_CNTRL : UInt32 = 4
+
+pub const ASCIITYPE_DIGIT : UInt32 = 8
+
+pub const ASCIITYPE_GRAPH : UInt32 = 16
+
+pub const ASCIITYPE_LOWER : UInt32 = 32
+
+pub const ASCIITYPE_PRINT : UInt32 = 64
+
+pub const ASCIITYPE_PUNCT : UInt32 = 128
+
+pub const ASCIITYPE_SPACE : UInt32 = 256
+
+pub const ASCIITYPE_UPPER : UInt32 = 512
+
+pub const ASCIITYPE_XDIGIT : UInt32 = 1024
+
+pub const ASCII_DTOSTR_BUF_SIZE : Int32 = 39
+
+pub const ATOMIC_REF_COUNT_INIT : Int32 = 1
+
+pub const BIG_ENDIAN : Int32 = 4321
+
+pub const CSET_A_2_Z : String = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+pub const CSET_DIGITS : String = "0123456789"
+
+pub const C_STD_VERSION : Int32 = 199000
+
+pub const DATALIST_FLAGS_MASK : Int32 = 3
+
+pub const DATE_BAD_DAY : Int32 = 0
+
+pub const DATE_BAD_JULIAN : Int32 = 0
+
+pub const DATE_BAD_YEAR : Int32 = 0
+
+pub const DIR_SEPARATOR : Int32 = 47
+
+pub const DIR_SEPARATOR_S : String = "/"
+
+pub const FILESETCONTENTSFLAGS_CONSISTENT : UInt32 = 1
+
+pub const FILESETCONTENTSFLAGS_DURABLE : UInt32 = 2
+
+pub const FILESETCONTENTSFLAGS_NONE : UInt32 = 0
+
+pub const FILESETCONTENTSFLAGS_ONLY_EXISTING : UInt32 = 4
+
+pub const FILETEST_EXISTS : UInt32 = 16
+
+pub const FILETEST_IS_DIR : UInt32 = 4
+
+pub const FILETEST_IS_EXECUTABLE : UInt32 = 8
+
+pub const FILETEST_IS_REGULAR : UInt32 = 1
+
+pub const FILETEST_IS_SYMLINK : UInt32 = 2
+
+pub const FORMATSIZEFLAGS_BITS : UInt32 = 4
+
+pub const FORMATSIZEFLAGS_DEFAULT : UInt32 = 0
+
+pub const FORMATSIZEFLAGS_IEC_UNITS : UInt32 = 2
+
+pub const FORMATSIZEFLAGS_LONG_FORMAT : UInt32 = 1
+
+pub const FORMATSIZEFLAGS_ONLY_UNIT : UInt32 = 16
+
+pub const FORMATSIZEFLAGS_ONLY_VALUE : UInt32 = 8
+
+pub const GINT16_FORMAT : String = "hi"
+
+pub const GINT16_MODIFIER : String = "h"
+
+pub const GINT32_FORMAT : String = "i"
+
+pub const GINT64_FORMAT : String = "li"
+
+pub const GINT64_MODIFIER : String = "l"
+
+pub const GINTPTR_FORMAT : String = "li"
+
+pub const GINTPTR_MODIFIER : String = "l"
+
+pub const GSIZE_FORMAT : String = "lu"
+
+pub const GSIZE_MODIFIER : String = "l"
+
+pub const GSSIZE_FORMAT : String = "li"
+
+pub const GSSIZE_MODIFIER : String = "l"
+
+pub const GUINT16_FORMAT : String = "hu"
+
+pub const GUINT32_FORMAT : String = "u"
+
+pub const GUINT64_FORMAT : String = "lu"
+
+pub const GUINTPTR_FORMAT : String = "lu"
+
+pub const HAVE_GINT64 : Int32 = 1
+
+pub const HAVE_GNUC_VARARGS : Int32 = 1
+
+pub const HAVE_GNUC_VISIBILITY : Int32 = 1
+
+pub const HAVE_GROWING_STACK : Int32 = 0
+
+pub const HAVE_ISO_VARARGS : Int32 = 1
+
+pub const HOOKFLAGMASK_ACTIVE : UInt32 = 1
+
+pub const HOOKFLAGMASK_IN_CALL : UInt32 = 2
+
+pub const HOOKFLAGMASK_RESERVED1 : UInt32 = 4
+
+pub const HOOK_FLAG_USER_SHIFT : Int32 = 4
+
+pub const IEEE754_DOUBLE_BIAS : Int32 = 1023
+
+pub const IEEE754_FLOAT_BIAS : Int32 = 127
+
+pub const IOCONDITION_ERR : UInt32 = 8
+
+pub const IOCONDITION_HUP : UInt32 = 16
+
+pub const IOCONDITION_IN : UInt32 = 1
+
+pub const IOCONDITION_NVAL : UInt32 = 32
+
+pub const IOCONDITION_OUT : UInt32 = 4
+
+pub const IOCONDITION_PRI : UInt32 = 2
+
+pub const IOFLAGS_APPEND : UInt32 = 1
+
+pub const IOFLAGS_GET_MASK : UInt32 = 31
+
+pub const IOFLAGS_IS_READABLE : UInt32 = 4
+
+pub const IOFLAGS_IS_SEEKABLE : UInt32 = 16
+
+pub const IOFLAGS_IS_WRITABLE : UInt32 = 8
+
+pub const IOFLAGS_IS_WRITEABLE : UInt32 = 8
+
+pub const IOFLAGS_MASK : UInt32 = 31
+
+pub const IOFLAGS_NONBLOCK : UInt32 = 2
+
+pub const IOFLAGS_NONE : UInt32 = 0
+
+pub const IOFLAGS_SET_MASK : UInt32 = 3
+
+pub const KEYFILEFLAGS_KEEP_COMMENTS : UInt32 = 1
+
+pub const KEYFILEFLAGS_KEEP_TRANSLATIONS : UInt32 = 2
+
+pub const KEYFILEFLAGS_NONE : UInt32 = 0
+
+pub const KEY_FILE_DESKTOP_GROUP : String = "Desktop Entry"
+
+pub const KEY_FILE_DESKTOP_KEY_ACTIONS : String = "Actions"
+
+pub const KEY_FILE_DESKTOP_KEY_CATEGORIES : String = "Categories"
+
+pub const KEY_FILE_DESKTOP_KEY_COMMENT : String = "Comment"
+
+pub const KEY_FILE_DESKTOP_KEY_DBUS_ACTIVATABLE : String = "DBusActivatable"
+
+pub const KEY_FILE_DESKTOP_KEY_EXEC : String = "Exec"
+
+pub const KEY_FILE_DESKTOP_KEY_GENERIC_NAME : String = "GenericName"
+
+pub const KEY_FILE_DESKTOP_KEY_HIDDEN : String = "Hidden"
+
+pub const KEY_FILE_DESKTOP_KEY_ICON : String = "Icon"
+
+pub const KEY_FILE_DESKTOP_KEY_MIME_TYPE : String = "MimeType"
+
+pub const KEY_FILE_DESKTOP_KEY_NAME : String = "Name"
+
+pub const KEY_FILE_DESKTOP_KEY_NOT_SHOW_IN : String = "NotShowIn"
+
+pub const KEY_FILE_DESKTOP_KEY_NO_DISPLAY : String = "NoDisplay"
+
+pub const KEY_FILE_DESKTOP_KEY_ONLY_SHOW_IN : String = "OnlyShowIn"
+
+pub const KEY_FILE_DESKTOP_KEY_PATH : String = "Path"
+
+pub const KEY_FILE_DESKTOP_KEY_STARTUP_NOTIFY : String = "StartupNotify"
+
+pub const KEY_FILE_DESKTOP_KEY_STARTUP_WM_CLASS : String = "StartupWMClass"
+
+pub const KEY_FILE_DESKTOP_KEY_TERMINAL : String = "Terminal"
+
+pub const KEY_FILE_DESKTOP_KEY_TRY_EXEC : String = "TryExec"
+
+pub const KEY_FILE_DESKTOP_KEY_TYPE : String = "Type"
+
+pub const KEY_FILE_DESKTOP_KEY_URL : String = "URL"
+
+pub const KEY_FILE_DESKTOP_KEY_VERSION : String = "Version"
+
+pub const KEY_FILE_DESKTOP_TYPE_APPLICATION : String = "Application"
+
+pub const KEY_FILE_DESKTOP_TYPE_DIRECTORY : String = "Directory"
+
+pub const KEY_FILE_DESKTOP_TYPE_LINK : String = "Link"
+
+pub const LITTLE_ENDIAN : Int32 = 1234
+
+pub const LOGLEVELFLAGS_FLAG_FATAL : UInt32 = 2
+
+pub const LOGLEVELFLAGS_FLAG_RECURSION : UInt32 = 1
+
+pub const LOGLEVELFLAGS_LEVEL_CRITICAL : UInt32 = 8
+
+pub const LOGLEVELFLAGS_LEVEL_DEBUG : UInt32 = 128
+
+pub const LOGLEVELFLAGS_LEVEL_ERROR : UInt32 = 4
+
+pub const LOGLEVELFLAGS_LEVEL_INFO : UInt32 = 64
+
+pub const LOGLEVELFLAGS_LEVEL_MESSAGE : UInt32 = 32
+
+pub const LOGLEVELFLAGS_LEVEL_WARNING : UInt32 = 16
+
+pub const LOG_FATAL_MASK : Int32 = 5
+
+pub const LOG_LEVEL_USER_SHIFT : Int32 = 8
+
+pub const MACRO_HAS_ATTRIBUTE_IFUNC : Int32 = 0
+
+pub const MACRO_HAS_ATTRIBUTE_NORETURN : Int32 = 0
+
+pub const MACRO_HAS_ATTRIBUTE_NO_SANITIZE_ADDRESS : Int32 = 0
+
+pub const MAINCONTEXTFLAGS_NONE : UInt32 = 0
+
+pub const MAINCONTEXTFLAGS_OWNERLESS_POLLING : UInt32 = 1
+
+pub const MAJOR_VERSION : Int32 = 2
+
+pub const MARKUPCOLLECTTYPE_BOOLEAN : UInt32 = 3
+
+pub const MARKUPCOLLECTTYPE_INVALID : UInt32 = 0
+
+pub const MARKUPCOLLECTTYPE_OPTIONAL : UInt32 = 65536
+
+pub const MARKUPCOLLECTTYPE_STRDUP : UInt32 = 2
+
+pub const MARKUPCOLLECTTYPE_STRING : UInt32 = 1
+
+pub const MARKUPCOLLECTTYPE_TRISTATE : UInt32 = 4
+
+pub const MARKUPPARSEFLAGS_DEFAULT_FLAGS : UInt32 = 0
+
+pub const MARKUPPARSEFLAGS_DO_NOT_USE_THIS_UNSUPPORTED_FLAG : UInt32 = 1
+
+pub const MARKUPPARSEFLAGS_IGNORE_QUALIFIED : UInt32 = 8
+
+pub const MARKUPPARSEFLAGS_PREFIX_ERROR_POSITION : UInt32 = 4
+
+pub const MARKUPPARSEFLAGS_TREAT_CDATA_AS_TEXT : UInt32 = 2
+
+pub const MAXINT32 : Int32 = 2147483647
+
+pub const MAXINT64 : Int64 = 9223372036854775807
+
+pub const MAXUINT32 : UInt32 = 4294967295
+
+pub const MICRO_VERSION : Int32 = 0
+
+pub const MININT32 : Int32 = -2147483648
+
+pub const MININT64 : Int64 = -9223372036854775808
+
+pub const MINOR_VERSION : Int32 = 91
+
+pub const MODULE_SUFFIX : String = "so"
+
+pub const OPTIONFLAGS_FILENAME : UInt32 = 16
+
+pub const OPTIONFLAGS_HIDDEN : UInt32 = 1
+
+pub const OPTIONFLAGS_IN_MAIN : UInt32 = 2
+
+pub const OPTIONFLAGS_NOALIAS : UInt32 = 64
+
+pub const OPTIONFLAGS_NONE : UInt32 = 0
+
+pub const OPTIONFLAGS_NO_ARG : UInt32 = 8
+
+pub const OPTIONFLAGS_OPTIONAL_ARG : UInt32 = 32
+
+pub const OPTIONFLAGS_REVERSE : UInt32 = 4
+
+pub const PDP_ENDIAN : Int32 = 3412
+
+pub const PID_FORMAT : String = "i"
+
+pub const POLLFD_FORMAT : String = "%d"
+
+pub const PRIORITY_DEFAULT : Int32 = 0
+
+pub const PRIORITY_DEFAULT_IDLE : Int32 = 200
+
+pub const PRIORITY_HIGH : Int32 = -100
+
+pub const PRIORITY_HIGH_IDLE : Int32 = 100
+
+pub const PRIORITY_LOW : Int32 = 300
+
+pub const REF_COUNT_INIT : Int32 = -1
+
+pub const REGEXCOMPILEFLAGS_ANCHORED : UInt32 = 16
+
+pub const REGEXCOMPILEFLAGS_CASELESS : UInt32 = 1
+
+pub const REGEXCOMPILEFLAGS_DEFAULT : UInt32 = 0
+
+pub const REGEXCOMPILEFLAGS_DOLLAR_ENDONLY : UInt32 = 32
+
+pub const REGEXCOMPILEFLAGS_DOTALL : UInt32 = 4
+
+pub const REGEXCOMPILEFLAGS_DUPNAMES : UInt32 = 524288
+
+pub const REGEXCOMPILEFLAGS_EXTENDED : UInt32 = 8
+
+pub const REGEXCOMPILEFLAGS_FIRSTLINE : UInt32 = 262144
+
+pub const REGEXCOMPILEFLAGS_MULTILINE : UInt32 = 2
+
+pub const REGEXCOMPILEFLAGS_NEWLINE_CR : UInt32 = 1048576
+
+pub const REGEXCOMPILEFLAGS_NEWLINE_LF : UInt32 = 2097152
+
+pub const REGEXCOMPILEFLAGS_NEWLINE_RESERVED1 : UInt32 = 4194304
+
+pub const REGEXCOMPILEFLAGS_NO_AUTO_CAPTURE : UInt32 = 4096
+
+pub const REGEXCOMPILEFLAGS_OPTIMIZE : UInt32 = 8192
+
+pub const REGEXCOMPILEFLAGS_RAW : UInt32 = 2048
+
+pub const REGEXCOMPILEFLAGS_UNGREEDY : UInt32 = 512
+
+pub const REGEXMATCHFLAGS_ANCHORED : UInt32 = 16
+
+pub const REGEXMATCHFLAGS_BSR_ANY : UInt32 = 16777216
+
+pub const REGEXMATCHFLAGS_BSR_ANYCRLF : UInt32 = 8388608
+
+pub const REGEXMATCHFLAGS_DEFAULT : UInt32 = 0
+
+pub const REGEXMATCHFLAGS_NEWLINE_ANY : UInt32 = 4194304
+
+pub const REGEXMATCHFLAGS_NEWLINE_ANYCRLF : UInt32 = 5242880
+
+pub const REGEXMATCHFLAGS_NEWLINE_CR : UInt32 = 1048576
+
+pub const REGEXMATCHFLAGS_NEWLINE_CRLF : UInt32 = 3145728
+
+pub const REGEXMATCHFLAGS_NEWLINE_LF : UInt32 = 2097152
+
+pub const REGEXMATCHFLAGS_NOTBOL : UInt32 = 128
+
+pub const REGEXMATCHFLAGS_NOTEMPTY : UInt32 = 1024
+
+pub const REGEXMATCHFLAGS_NOTEMPTY_ATSTART : UInt32 = 268435456
+
+pub const REGEXMATCHFLAGS_NOTEOL : UInt32 = 256
+
+pub const REGEXMATCHFLAGS_PARTIAL : UInt32 = 32768
+
+pub const REGEXMATCHFLAGS_PARTIAL_HARD : UInt32 = 134217728
+
+pub const REGEXMATCHFLAGS_PARTIAL_SOFT : UInt32 = 32768
+
+pub const SEARCHPATH_SEPARATOR : Int32 = 58
+
+pub const SEARCHPATH_SEPARATOR_S : String = ":"
+
+pub const SIZEOF_LONG : Int32 = 8
+
+pub const SIZEOF_SIZE_T : Int32 = 8
+
+pub const SIZEOF_SSIZE_T : Int32 = 8
+
+pub const SIZEOF_VOID_P : Int32 = 8
+
+pub const SOURCE_CONTINUE : Bool = true
+
+pub const SOURCE_REMOVE : Bool = false
+
+pub const SPAWNFLAGS_CHILD_INHERITS_STDERR : UInt32 = 1024
+
+pub const SPAWNFLAGS_CHILD_INHERITS_STDIN : UInt32 = 32
+
+pub const SPAWNFLAGS_CHILD_INHERITS_STDOUT : UInt32 = 512
+
+pub const SPAWNFLAGS_CLOEXEC_PIPES : UInt32 = 256
+
+pub const SPAWNFLAGS_DEFAULT : UInt32 = 0
+
+pub const SPAWNFLAGS_DO_NOT_REAP_CHILD : UInt32 = 2
+
+pub const SPAWNFLAGS_FILE_AND_ARGV_ZERO : UInt32 = 64
+
+pub const SPAWNFLAGS_LEAVE_DESCRIPTORS_OPEN : UInt32 = 1
+
+pub const SPAWNFLAGS_SEARCH_PATH : UInt32 = 4
+
+pub const SPAWNFLAGS_SEARCH_PATH_FROM_ENVP : UInt32 = 128
+
+pub const SPAWNFLAGS_STDERR_TO_DEV_NULL : UInt32 = 16
+
+pub const SPAWNFLAGS_STDIN_FROM_DEV_NULL : UInt32 = 2048
+
+pub const SPAWNFLAGS_STDOUT_TO_DEV_NULL : UInt32 = 8
+
+pub const STR_DELIMITERS : String = "_-|> <."
+
+pub const SYSDEF_AF_INET : Int32 = 2
+
+pub const SYSDEF_AF_INET6 : Int32 = 10
+
+pub const SYSDEF_AF_UNIX : Int32 = 1
+
+pub const SYSDEF_MSG_DONTROUTE : Int32 = 4
+
+pub const SYSDEF_MSG_OOB : Int32 = 1
+
+pub const SYSDEF_MSG_PEEK : Int32 = 2
+
+pub const TESTSUBPROCESSFLAGS_DEFAULT : UInt32 = 0
+
+pub const TESTSUBPROCESSFLAGS_INHERIT_DESCRIPTORS : UInt32 = 8
+
+pub const TESTSUBPROCESSFLAGS_INHERIT_STDERR : UInt32 = 4
+
+pub const TESTSUBPROCESSFLAGS_INHERIT_STDIN : UInt32 = 1
+
+pub const TESTSUBPROCESSFLAGS_INHERIT_STDOUT : UInt32 = 2
+
+pub const TESTTRAPFLAGS_DEFAULT : UInt32 = 0
+
+pub const TESTTRAPFLAGS_INHERIT_STDIN : UInt32 = 512
+
+pub const TESTTRAPFLAGS_SILENCE_STDERR : UInt32 = 256
+
+pub const TESTTRAPFLAGS_SILENCE_STDOUT : UInt32 = 128
+
+pub const TEST_OPTION_ISOLATE_DIRS : String = "isolate_dirs"
+
+pub const TIME_SPAN_DAY : Int64 = 86400000000
+
+pub const TIME_SPAN_HOUR : Int64 = 3600000000
+
+pub const TIME_SPAN_MILLISECOND : Int64 = 1000
+
+pub const TIME_SPAN_MINUTE : Int64 = 60000000
+
+pub const TIME_SPAN_SECOND : Int64 = 1000000
+
+pub const TRAVERSEFLAGS_ALL : UInt32 = 3
+
+pub const TRAVERSEFLAGS_LEAFS : UInt32 = 1
+
+pub const TRAVERSEFLAGS_LEAVES : UInt32 = 1
+
+pub const TRAVERSEFLAGS_MASK : UInt32 = 3
+
+pub const TRAVERSEFLAGS_NON_LEAFS : UInt32 = 2
+
+pub const TRAVERSEFLAGS_NON_LEAVES : UInt32 = 2
+
+pub const UNICHAR_MAX_DECOMPOSITION_LENGTH : Int32 = 18
+
+pub const URIFLAGS_ENCODED : UInt32 = 8
+
+pub const URIFLAGS_ENCODED_FRAGMENT : UInt32 = 128
+
+pub const URIFLAGS_ENCODED_PATH : UInt32 = 64
+
+pub const URIFLAGS_ENCODED_QUERY : UInt32 = 32
+
+pub const URIFLAGS_HAS_AUTH_PARAMS : UInt32 = 4
+
+pub const URIFLAGS_HAS_PASSWORD : UInt32 = 2
+
+pub const URIFLAGS_NONE : UInt32 = 0
+
+pub const URIFLAGS_NON_DNS : UInt32 = 16
+
+pub const URIFLAGS_PARSE_RELAXED : UInt32 = 1
+
+pub const URIFLAGS_SCHEME_NORMALIZE : UInt32 = 256
+
+pub const URIHIDEFLAGS_AUTH_PARAMS : UInt32 = 4
+
+pub const URIHIDEFLAGS_FRAGMENT : UInt32 = 16
+
+pub const URIHIDEFLAGS_NONE : UInt32 = 0
+
+pub const URIHIDEFLAGS_PASSWORD : UInt32 = 2
+
+pub const URIHIDEFLAGS_QUERY : UInt32 = 8
+
+pub const URIHIDEFLAGS_USERINFO : UInt32 = 1
+
+pub const URIPARAMSFLAGS_CASE_INSENSITIVE : UInt32 = 1
+
+pub const URIPARAMSFLAGS_NONE : UInt32 = 0
+
+pub const URIPARAMSFLAGS_PARSE_RELAXED : UInt32 = 4
+
+pub const URIPARAMSFLAGS_WWW_FORM : UInt32 = 2
+
+pub const URI_RESERVED_CHARS_GENERIC_DELIMITERS : String = ":/?#[]@"
+
+pub const URI_RESERVED_CHARS_SUBCOMPONENT_DELIMITERS : String = "!$&'()*+,;="
+
+pub const USEC_PER_SEC : Int32 = 1000000
+
+pub const VA_COPY_AS_ARRAY : Int32 = 1
+
+pub const VERSION_MIN_REQUIRED : Int32 = 2
+
+pub const WIN32_MSG_HANDLE : Int32 = 19981206
+
+pub fn access(String, Int32) -> Int32
+
+pub fn ascii_dtostr(String, Int32, Double) -> String
+
+pub fn ascii_formatd(String, Int32, String, Double) -> String
+
+pub fn ascii_strcasecmp(String, String) -> Int32
+
+pub fn ascii_strdown(String, Int64) -> String
+
+pub fn ascii_strncasecmp(String, String, UInt64) -> Int32
+
+pub fn ascii_strtod(String) -> (Double, String)
+
+pub fn ascii_strtoll(String, UInt32) -> (Int64, String)
+
+pub fn ascii_strtoull(String, UInt32) -> (UInt64, String)
+
+pub fn ascii_strup(String, Int64) -> String
+
+pub fn assert_warning(String, String, Int32, String, String) -> Unit
+
+pub fn assertion_message(String, String, Int32, String, String) -> Unit
+
+pub fn assertion_message_cmpstr(String, String, Int32, String, String, String, String, String) -> Unit
+
+pub fn assertion_message_cmpstrv(String, String, Int32, String, String, String, String, UInt64) -> Unit
+
+pub fn assertion_message_error(String, String, Int32, String, String, GError, UInt32, Int32) -> Unit
+
+pub fn atomic_ref_count_compare(Int32, Int32) -> Bool
+
+pub fn atomic_ref_count_dec(Int32) -> Bool
+
+pub fn atomic_ref_count_inc(Int32) -> Unit
+
+pub fn atomic_ref_count_init() -> Int32
+
+pub fn basename(String) -> String
+
+pub fn bit_nth_lsf(UInt64, Int32) -> Int32
+
+pub fn bit_nth_msf(UInt64, Int32) -> Int32
+
+pub fn bit_storage(UInt64) -> UInt32
+
+pub fn blow_chunks() -> Unit
+
+pub fn build_filenamev(ArrayView[String]) -> String
+
+pub fn build_pathv(String, ArrayView[String]) -> String
+
+pub fn canonicalize_filename(String, relative_to? : String) -> String
+
+pub fn chdir(String) -> Int32
+
+pub fn check_version(UInt32, UInt32, UInt32) -> String?
+
+pub fn child_watch_add_full(Int32, Int32, (Int32, Int32) -> Unit) -> UInt32
+
+pub fn child_watch_source_new(Int32) -> Source
+
+pub fn chmod(String, Int32) -> Int32
+
+pub fn clear_error() -> Unit raise @LinuxRuntime.GError
+
+pub fn close(Int32) -> Bool raise @LinuxRuntime.GError
+
+pub fn compute_checksum_for_bytes(ChecksumType, Bytes) -> String?
+
+pub fn compute_checksum_for_data(ChecksumType, Bytes) -> String?
+
+pub fn compute_checksum_for_string(ChecksumType, String, Int64) -> String?
+
+pub fn compute_hmac_for_bytes(ChecksumType, Bytes, Bytes) -> String
+
+pub fn compute_hmac_for_data(ChecksumType, Bytes, Bytes) -> String
+
+pub fn compute_hmac_for_string(ChecksumType, Bytes, String, Int64) -> String
+
+pub fn convert_error_quark() -> UInt32
+
+pub fn creat(String, Int32) -> Int32
+
+pub fn dcgettext(String?, String, Int32) -> String
+
+pub fn dgettext(String?, String) -> String
+
+pub fn dngettext(String?, String, String, UInt64) -> String
+
+pub fn dpgettext(String?, String, UInt64) -> String
+
+pub fn dpgettext2(String?, String, String) -> String
+
+pub fn environ_getenv(ArrayView[String]?, String) -> String?
+
+pub fn executable_path() -> String?
+
+pub fn file_error_from_errno(Int32) -> FileError
+
+pub fn file_error_quark() -> UInt32
+
+pub fn file_get_contents(String) -> Bytes raise @LinuxRuntime.GError
+
+pub fn file_read_link(String) -> String raise @LinuxRuntime.GError
+
+pub fn file_set_contents(String, Bytes) -> Bool raise @LinuxRuntime.GError
+
+pub fn file_set_contents_full(String, Bytes, FileSetContentsFlags, Int32) -> Bool raise @LinuxRuntime.GError
+
+pub fn file_set_contents_view(String, BytesView) -> Bool raise @LinuxRuntime.GError
+
+pub fn file_test(String, test_? : FileTest) -> Bool
+
+pub fn filename_display_basename(String) -> String
+
+pub fn filename_display_name(String) -> String
+
+pub fn filename_to_uri(String, hostname? : String) -> String raise @LinuxRuntime.GError
+
+pub fn find_program_in_path(String) -> String?
+
+pub fn format_size(UInt64) -> String
+
+pub fn format_size_for_display(Int64) -> String
+
+pub fn format_size_full(UInt64, flags? : FormatSizeFlags) -> String
+
+pub fn fsync(Int32) -> Int32
+
+pub fn get_application_name() -> String?
+
+pub fn get_charset() -> String?
+
+pub fn get_codeset() -> String
+
+pub fn get_console_charset() -> String?
+
+pub fn get_current_dir() -> String
+
+pub fn get_current_time(TimeVal) -> Unit
+
+pub fn get_environ() -> Array[String]
+
+pub fn get_home_dir() -> String
+
+pub fn get_host_name() -> String
+
+pub fn get_language_names() -> Array[String]
+
+pub fn get_language_names_with_category(String) -> Array[String]
+
+pub fn get_locale_variants(String) -> Array[String]
+
+pub fn get_monotonic_time() -> Int64
+
+pub fn get_num_processors() -> UInt32
+
+pub fn get_os_info(String) -> String?
+
+pub fn get_prgname() -> String?
+
+pub fn get_real_name() -> String
+
+pub fn get_real_time() -> Int64
+
+pub fn get_system_config_dirs() -> Array[String]
+
+pub fn get_system_data_dirs() -> Array[String]
+
+pub fn get_tmp_dir() -> String
+
+pub fn get_user_cache_dir() -> String
+
+pub fn get_user_config_dir() -> String
+
+pub fn get_user_data_dir() -> String
+
+pub fn get_user_name() -> String
+
+pub fn get_user_runtime_dir() -> String
+
+pub fn get_user_special_dir(UserDirectory) -> String?
+
+pub fn get_user_state_dir() -> String
+
+pub fn getenv(String) -> String?
+
+pub fn hmac_sha1(Bytes, Bytes) -> Bytes
+
+pub fn hmac_sha256(Bytes, Bytes) -> Bytes
+
+pub fn hmac_sha384(Bytes, Bytes) -> Bytes
+
+pub fn hmac_sha512(Bytes, Bytes) -> Bytes
+
+pub fn hostname_is_ascii_encoded(String) -> Bool
+
+pub fn hostname_is_ip_address(String) -> Bool
+
+pub fn hostname_is_non_ascii(String) -> Bool
+
+pub fn hostname_to_ascii(String) -> String?
+
+pub fn hostname_to_unicode(String) -> String?
+
+pub fn idle_add_full(Int32, () -> Bool) -> UInt32
+
+pub fn idle_source_new() -> Source
+
+pub fn intern_static_string(String?) -> String
+
+pub fn intern_string(String?) -> String
+
+pub fn io_add_watch_full(IOChannel, Int32, IOCondition, (IOChannel, IOCondition) -> Bool) -> UInt32
+
+pub fn io_create_watch(IOChannel, condition? : IOCondition) -> Source
+
+pub fn listenv() -> Array[String]
+
+pub fn log_get_debug_enabled() -> Bool
+
+pub fn log_remove_handler(String, UInt32) -> Unit
+
+pub fn log_set_always_fatal(LogLevelFlags) -> LogLevelFlags
+
+pub fn log_set_debug_enabled(Bool) -> Unit
+
+pub fn log_set_fatal_mask(String, LogLevelFlags) -> LogLevelFlags
+
+pub fn log_set_handler_full(String?, LogLevelFlags, (String?, LogLevelFlags, String) -> Unit) -> UInt32
+
+pub fn log_structured_array(LogLevelFlags, ArrayView[LogField]) -> Unit
+
+pub fn log_variant(String?, LogLevelFlags, Variant) -> Unit
+
+pub fn log_writer_default_set_debug_domains(String?) -> Unit
+
+pub fn log_writer_default_set_use_stderr(Bool) -> Unit
+
+pub fn log_writer_default_would_drop(LogLevelFlags, log_domain? : String) -> Bool
+
+pub fn log_writer_format_fields(LogLevelFlags, ArrayView[LogField], Bool) -> String
+
+pub fn log_writer_is_journald(Int32) -> Bool
+
+pub fn log_writer_supports_color(Int32) -> Bool
+
+pub fn machine_id() -> String?
+
+pub fn main_current_source() -> Source?
+
+pub fn main_depth() -> Int32
+
+pub fn markup_error_quark() -> UInt32
+
+pub fn markup_escape_text(String, Int64) -> String
+
+pub fn mem_is_system_malloc() -> Bool
+
+pub fn mem_profile() -> Unit
+
+pub fn mkdir(String, Int32) -> Int32
+
+pub fn mkdir_with_parents(String, Int32) -> Int32
+
+pub fn number_parser_error_quark() -> UInt32
+
+pub fn on_error_query(String) -> Unit
+
+pub fn on_error_stack_trace(String?) -> Unit
+
+pub fn open_(String, Int32, Int32) -> Int32
+
+pub fn option_error_quark() -> UInt32
+
+pub fn parse_debug_string(String?, ArrayView[DebugKey]) -> UInt32
+
+pub fn path_get_basename(String) -> String
+
+pub fn path_get_dirname(String) -> String
+
+pub fn path_is_absolute(String) -> Bool
+
+pub fn path_skip_root(String) -> String?
+
+pub fn pattern_match_simple(String, String) -> Bool
+
+pub fn poll(PollFD, UInt32, Int32) -> Int32
+
+pub fn propagate_error(GError) -> GError
+
+pub fn quark_from_static_string(String?) -> UInt32
+
+pub fn quark_from_string(String?) -> UInt32
+
+pub fn quark_to_string(UInt32) -> String
+
+pub fn quark_try_string(String?) -> UInt32
+
+pub fn random_bytes(Int32) -> Bytes
+
+pub fn random_double() -> Double
+
+pub fn random_double_range(Double, Double) -> Double
+
+pub fn random_int() -> UInt32
+
+pub fn random_int_range(Int32, Int32) -> Int32
+
+pub fn random_set_seed(UInt32) -> Unit
+
+pub fn ref_count_compare(Int32, Int32) -> Bool
+
+pub fn ref_count_init() -> Int32
+
+pub fn ref_string_acquire(String) -> String
+
+pub fn ref_string_length(String) -> UInt64
+
+pub fn ref_string_new(String) -> String
+
+pub fn ref_string_new_intern(String) -> String
+
+pub fn ref_string_new_len(String, Int64) -> String
+
+pub fn ref_string_release(String) -> Unit
+
+pub fn reload_user_special_dirs_cache() -> Unit
+
+pub fn remove(String) -> Int32
+
+pub fn rename(String, String) -> Int32
+
+pub fn rmdir(String) -> Int32
+
+pub fn set_application_name(String) -> Unit
+
+pub fn set_error_literal(UInt32, Int32, String) -> GError
+
+pub fn set_prgname(String) -> Unit
+
+pub fn setenv(String, String, Bool) -> Bool
+
+pub fn sha1(Bytes) -> Bytes
+
+pub fn sha256(Bytes) -> Bytes
+
+pub fn sha384(Bytes) -> Bytes
+
+pub fn sha512(Bytes) -> Bytes
+
+pub fn shell_error_quark() -> UInt32
+
+pub fn shell_quote(String) -> String
+
+pub fn shell_unquote(String) -> String raise @LinuxRuntime.GError
+
+pub fn slice_get_config(SliceConfig) -> Int64
+
+pub fn slice_get_config_state(SliceConfig, Int64, UInt32) -> Int64
+
+pub fn slice_set_config(SliceConfig, Int64) -> Unit
+
+pub fn spaced_primes_closest(UInt32) -> UInt32
+
+pub fn spawn_check_exit_status(Int32) -> Bool raise @LinuxRuntime.GError
+
+pub fn spawn_check_wait_status(Int32) -> Bool raise @LinuxRuntime.GError
+
+pub fn spawn_close_pid(Int32) -> Unit
+
+pub fn spawn_command_line_async(String) -> Bool raise @LinuxRuntime.GError
+
+pub fn spawn_error_quark() -> UInt32
+
+pub fn spawn_exit_error_quark() -> UInt32
+
+pub fn stpcpy(String, String) -> String
+
+pub fn str_has_prefix(String, String) -> Bool
+
+pub fn str_has_suffix(String, String) -> Bool
+
+pub fn str_is_ascii(String) -> Bool
+
+pub fn str_match_string(String, String, Bool) -> Bool
+
+pub fn str_to_ascii(String, from_locale? : String) -> String
+
+pub fn strcasecmp(String, String) -> Int32
+
+pub fn strchomp(String) -> String
+
+pub fn strchug(String) -> String
+
+pub fn strcmp0(String?, str2? : String) -> Int32
+
+pub fn strcompress(String) -> String
+
+pub fn strdown(String) -> String
+
+pub fn strdup(String?) -> String
+
+pub fn strdupv(ArrayView[String]?) -> Array[String]?
+
+pub fn strerror(Int32) -> String
+
+pub fn strescape(String, exceptions? : String) -> String
+
+pub fn strip_context(String, String) -> String
+
+pub fn strjoinv(String?, ArrayView[String]) -> String
+
+pub fn strlcat(String, String, UInt64) -> UInt64
+
+pub fn strlcpy(String, String, UInt64) -> UInt64
+
+pub fn strncasecmp(String, String, UInt32) -> Int32
+
+pub fn strndup(String?, UInt64) -> String?
+
+pub fn strreverse(String) -> String
+
+pub fn strrstr(String, String) -> String?
+
+pub fn strrstr_len(String, Int64, String) -> String?
+
+pub fn strsignal(Int32) -> String
+
+pub fn strsplit(String, String, Int32) -> Array[String]
+
+pub fn strstr_len(String, Int64, String) -> String?
+
+pub fn strtod(String) -> (Double, String)
+
+pub fn strup(String) -> String
+
+pub fn strv_contains(ArrayView[String], String) -> Bool
+
+pub fn strv_equal(ArrayView[String], ArrayView[String]) -> Bool
+
+pub fn strv_get_type() -> @LinuxRuntime.GType
+
+pub fn strv_length(ArrayView[String]) -> UInt32
+
+pub fn test_assert_expected_messages_internal(String, String, Int32, String) -> Unit
+
+pub fn test_bug(String) -> Unit
+
+pub fn test_bug_base(String) -> Unit
+
+pub fn test_disable_crash_reporting() -> Unit
+
+pub fn test_expect_message(String?, LogLevelFlags, String) -> Unit
+
+pub fn test_fail() -> Unit
+
+pub fn test_failed() -> Bool
+
+pub fn test_get_dir(TestFileType) -> String
+
+pub fn test_get_path() -> String
+
+pub fn test_incomplete(String?) -> Unit
+
+pub fn test_log_type_name(TestLogType) -> String
+
+pub fn test_rand_double() -> Double
+
+pub fn test_rand_double_range(Double, Double) -> Double
+
+pub fn test_rand_int() -> Int32
+
+pub fn test_rand_int_range(Int32, Int32) -> Int32
+
+pub fn test_run() -> Int32
+
+pub fn test_set_nonfatal_assertions() -> Unit
+
+pub fn test_skip(String?) -> Unit
+
+pub fn test_subprocess() -> Bool
+
+pub fn test_summary(String) -> Unit
+
+pub fn test_timer_elapsed() -> Double
+
+pub fn test_timer_last() -> Double
+
+pub fn test_timer_start() -> Unit
+
+pub fn test_trap_assertions(String, String, Int32, String, UInt64, String) -> Unit
+
+pub fn test_trap_fork(UInt64, test_trap_flags? : TestTrapFlags) -> Bool
+
+pub fn test_trap_has_passed() -> Bool
+
+pub fn test_trap_reached_timeout() -> Bool
+
+pub fn test_trap_subprocess(String?, UInt64, test_flags? : TestSubprocessFlags) -> Unit
+
+pub fn test_trap_subprocess_with_envp(String?, ArrayView[String]?, UInt64, test_flags? : TestSubprocessFlags) -> Unit
+
+pub fn timeout_add_full(Int32, UInt32, () -> Bool) -> UInt32
+
+pub fn timeout_add_seconds_full(Int32, UInt32, () -> Bool) -> UInt32
+
+pub fn timeout_source_new(UInt32) -> Source
+
+pub fn timeout_source_new_seconds(UInt32) -> Source
+
+pub fn uname_info() -> (String, String, String)?
+
+pub fn unichar_break_type(UInt32) -> UnicodeBreakType
+
+pub fn unichar_combining_class(UInt32) -> Int32
+
+pub fn unichar_compose(UInt32, UInt32) -> UInt32?
+
+pub fn unichar_decompose(UInt32) -> (UInt32, UInt32)?
+
+pub fn unichar_digit_value(UInt32) -> Int32
+
+pub fn unichar_get_mirror_char(UInt32) -> UInt32?
+
+pub fn unichar_get_script(UInt32) -> UnicodeScript
+
+pub fn unichar_isalnum(UInt32) -> Bool
+
+pub fn unichar_isalpha(UInt32) -> Bool
+
+pub fn unichar_iscntrl(UInt32) -> Bool
+
+pub fn unichar_isdefined(UInt32) -> Bool
+
+pub fn unichar_isdigit(UInt32) -> Bool
+
+pub fn unichar_isgraph(UInt32) -> Bool
+
+pub fn unichar_islower(UInt32) -> Bool
+
+pub fn unichar_ismark(UInt32) -> Bool
+
+pub fn unichar_isprint(UInt32) -> Bool
+
+pub fn unichar_ispunct(UInt32) -> Bool
+
+pub fn unichar_isspace(UInt32) -> Bool
+
+pub fn unichar_istitle(UInt32) -> Bool
+
+pub fn unichar_isupper(UInt32) -> Bool
+
+pub fn unichar_iswide(UInt32) -> Bool
+
+pub fn unichar_iswide_cjk(UInt32) -> Bool
+
+pub fn unichar_isxdigit(UInt32) -> Bool
+
+pub fn unichar_iszerowidth(UInt32) -> Bool
+
+pub fn unichar_tolower(UInt32) -> UInt32
+
+pub fn unichar_totitle(UInt32) -> UInt32
+
+pub fn unichar_toupper(UInt32) -> UInt32
+
+pub fn unichar_type(UInt32) -> UnicodeType
+
+pub fn unichar_validate(UInt32) -> Bool
+
+pub fn unichar_xdigit_value(UInt32) -> Int32
+
+pub fn unicode_canonical_decomposition(UInt32, UInt64) -> UInt32
+
+pub fn unicode_canonical_ordering(ArrayView[UInt32]) -> Unit
+
+pub fn unlink(String) -> Int32
+
+pub fn unsetenv(String) -> Unit
+
+pub fn user_locale() -> String
+
+pub fn usleep(UInt64) -> Unit
+
+pub fn utf8_casefold(String, Int64) -> String
+
+pub fn utf8_collate(String, String) -> Int32
+
+pub fn utf8_collate_key(String, Int64) -> String
+
+pub fn utf8_collate_key_for_filename(String, Int64) -> String
+
+pub fn utf8_find_next_char(String, end? : String) -> String?
+
+pub fn utf8_find_prev_char(String, String) -> String?
+
+pub fn utf8_get_char(String) -> UInt32
+
+pub fn utf8_get_char_validated(String, Int64) -> UInt32
+
+pub fn utf8_make_valid(String, Int64) -> String
+
+pub fn utf8_normalize(String, Int64, NormalizeMode) -> String?
+
+pub fn utf8_offset_to_pointer(String, Int64) -> String
+
+pub fn utf8_pointer_to_offset(String, String) -> Int64
+
+pub fn utf8_prev_char(String) -> String
+
+pub fn utf8_strchr(String, Int64, UInt32) -> String?
+
+pub fn utf8_strdown(String, Int64) -> String
+
+pub fn utf8_strlen(String, Int64) -> Int64
+
+pub fn utf8_strncpy(String, String, UInt64) -> String
+
+pub fn utf8_strrchr(String, Int64, UInt32) -> String?
+
+pub fn utf8_strreverse(String, Int64) -> String
+
+pub fn utf8_strup(String, Int64) -> String
+
+pub fn utf8_substring(String, Int64, Int64) -> String
+
+pub fn utf8_truncate_middle(String, UInt64) -> String
+
+pub fn uuid_string_is_valid(String) -> Bool
+
+pub fn uuid_string_random() -> String
+
+pub fn variant_get_gtype() -> @LinuxRuntime.GType
+
+pub fn[R] with_dir(String, (Dir) -> R raise?) -> R raise
+
+// Errors
+
+// Types and methods
+pub struct AppPrefs {
+  // private fields
+}
+pub fn AppPrefs::get_bool(Self, String, group? : String) -> Bool?
+pub fn AppPrefs::get_int(Self, String, group? : String) -> Int32?
+pub fn AppPrefs::get_string(Self, String, group? : String) -> String?
+pub fn AppPrefs::open(String, dir? : String) -> Self
+pub fn AppPrefs::path(Self) -> String
+pub fn AppPrefs::remove(Self, String, group? : String) -> Unit
+pub fn AppPrefs::save(Self) -> Unit raise @LinuxRuntime.GError
+pub fn AppPrefs::set_bool(Self, String, Bool, group? : String) -> Unit
+pub fn AppPrefs::set_int(Self, String, Int32, group? : String) -> Unit
+pub fn AppPrefs::set_string(Self, String, String, group? : String) -> Unit
+
+pub(all) struct AsciiType {
+  raw : UInt32
+}
+pub fn AsciiType::alnum() -> Self
+pub fn AsciiType::alpha() -> Self
+pub fn AsciiType::cntrl() -> Self
+pub fn AsciiType::contains(Self, Self) -> Bool
+pub fn AsciiType::digit() -> Self
+pub fn AsciiType::empty() -> Self
+pub fn AsciiType::equal(Self, Self) -> Bool
+pub fn AsciiType::from_raw(UInt32) -> Self
+pub fn AsciiType::graph() -> Self
+pub fn AsciiType::hash(Self) -> Int32
+pub fn AsciiType::hash_combine(Self, Hasher) -> Unit
+pub fn AsciiType::intersects(Self, Self) -> Bool
+pub fn AsciiType::is_empty(Self) -> Bool
+pub fn AsciiType::land(Self, Self) -> Self
+pub fn AsciiType::lor(Self, Self) -> Self
+pub fn AsciiType::lower() -> Self
+pub fn AsciiType::lxor(Self, Self) -> Self
+pub fn AsciiType::not_equal(Self, Self) -> Bool
+pub fn AsciiType::output(Self, &Logger) -> Unit
+pub fn AsciiType::print() -> Self
+pub fn AsciiType::punct() -> Self
+pub fn AsciiType::space() -> Self
+pub fn AsciiType::to_repr(Self) -> @debug.Repr
+pub fn AsciiType::to_string(Self) -> String
+pub fn AsciiType::upper() -> Self
+pub fn AsciiType::without(Self, Self) -> Self
+pub fn AsciiType::xdigit() -> Self
+pub impl BitAnd for AsciiType
+pub impl BitOr for AsciiType
+pub impl BitXOr for AsciiType
+pub impl Eq for AsciiType
+pub impl Hash for AsciiType
+pub impl Show for AsciiType
+pub impl @debug.Debug for AsciiType
+
+pub struct BookmarkFile(@LinuxRuntime.BoxedHandle)
+pub fn BookmarkFile::add_application(Self, String, name? : String, exec? : String) -> Unit
+pub fn BookmarkFile::add_group(Self, String, String) -> Unit
+pub fn BookmarkFile::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn BookmarkFile::copy(Self) -> Self
+pub fn BookmarkFile::equal(Self, Self) -> Bool
+pub fn BookmarkFile::error_quark() -> UInt32
+pub fn BookmarkFile::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn BookmarkFile::get_added_date_time(Self, String) -> DateTime raise @LinuxRuntime.GError
+pub fn BookmarkFile::get_applications(Self, String) -> Array[String] raise @LinuxRuntime.GError
+pub fn BookmarkFile::get_description(Self, String) -> String raise @LinuxRuntime.GError
+pub fn BookmarkFile::get_groups(Self, String) -> Array[String] raise @LinuxRuntime.GError
+pub fn BookmarkFile::get_is_private(Self, String) -> Bool raise @LinuxRuntime.GError
+pub fn BookmarkFile::get_mime_type(Self, String) -> String raise @LinuxRuntime.GError
+pub fn BookmarkFile::get_modified_date_time(Self, String) -> DateTime raise @LinuxRuntime.GError
+pub fn BookmarkFile::get_title(Self, String?) -> String raise @LinuxRuntime.GError
+pub fn BookmarkFile::get_visited_date_time(Self, String) -> DateTime raise @LinuxRuntime.GError
+pub fn BookmarkFile::has_application(Self, String, String) -> Bool raise @LinuxRuntime.GError
+pub fn BookmarkFile::has_group(Self, String, String) -> Bool raise @LinuxRuntime.GError
+pub fn BookmarkFile::has_item(Self, String) -> Bool
+pub fn BookmarkFile::hash(Self) -> Int32
+pub fn BookmarkFile::hash_combine(Self, Hasher) -> Unit
+pub fn BookmarkFile::load_from_data(Self, Bytes) -> Bool raise @LinuxRuntime.GError
+pub fn BookmarkFile::load_from_file(Self, String) -> Bool raise @LinuxRuntime.GError
+pub fn BookmarkFile::move_item(Self, String, new_uri? : String) -> Bool raise @LinuxRuntime.GError
+pub fn BookmarkFile::new() -> Self
+pub fn BookmarkFile::not_equal(Self, Self) -> Bool
+pub fn BookmarkFile::output(Self, &Logger) -> Unit
+pub fn BookmarkFile::remove_application(Self, String, String) -> Bool raise @LinuxRuntime.GError
+pub fn BookmarkFile::remove_group(Self, String, String) -> Bool raise @LinuxRuntime.GError
+pub fn BookmarkFile::remove_item(Self, String) -> Bool raise @LinuxRuntime.GError
+pub fn BookmarkFile::set_added_date_time(Self, String, DateTime) -> Unit
+pub fn BookmarkFile::set_application_info(Self, String, String, String, Int32, stamp? : DateTime) -> Bool raise @LinuxRuntime.GError
+pub fn BookmarkFile::set_description(Self, String?, String) -> Unit
+pub fn BookmarkFile::set_groups(Self, String, groups? : ArrayView[String]) -> Unit
+pub fn BookmarkFile::set_icon(Self, String, String?, String) -> Unit
+pub fn BookmarkFile::set_is_private(Self, String, Bool) -> Unit
+pub fn BookmarkFile::set_mime_type(Self, String, String) -> Unit
+pub fn BookmarkFile::set_modified_date_time(Self, String, DateTime) -> Unit
+pub fn BookmarkFile::set_title(Self, String?, String) -> Unit
+pub fn BookmarkFile::set_visited_date_time(Self, String, DateTime) -> Unit
+pub fn BookmarkFile::size(Self) -> Int32
+pub fn BookmarkFile::static_gtype() -> @LinuxRuntime.GType
+pub fn BookmarkFile::to_file(Self, String) -> Bool raise @LinuxRuntime.GError
+pub fn BookmarkFile::to_repr(Self) -> @debug.Repr
+pub fn BookmarkFile::to_string(Self) -> String
+pub fn BookmarkFile::uris(Self) -> Array[String]
+pub impl Eq for BookmarkFile
+pub impl Hash for BookmarkFile
+pub impl Show for BookmarkFile
+pub impl @debug.Debug for BookmarkFile
+pub impl @LinuxRuntime.BoxedClass for BookmarkFile
+pub impl @LinuxRuntime.IsBoxed for BookmarkFile
+
+pub(all) enum BookmarkFileError {
+  InvalidUri
+  InvalidValue
+  AppNotRegistered
+  UriNotFound
+  Read
+  UnknownEncoding
+  Write
+  FileNotFound
+  Unknown(Int32)
+}
+pub fn BookmarkFileError::equal(Self, Self) -> Bool
+pub fn BookmarkFileError::from_raw(Int32) -> Self
+pub fn BookmarkFileError::hash(Self) -> Int32
+pub fn BookmarkFileError::hash_combine(Self, Hasher) -> Unit
+pub fn BookmarkFileError::not_equal(Self, Self) -> Bool
+pub fn BookmarkFileError::output(Self, &Logger) -> Unit
+pub fn BookmarkFileError::to_raw(Self) -> Int32
+pub fn BookmarkFileError::to_repr(Self) -> @debug.Repr
+pub fn BookmarkFileError::to_string(Self) -> String
+pub impl Eq for BookmarkFileError
+pub impl Hash for BookmarkFileError
+pub impl Show for BookmarkFileError
+pub impl @debug.Debug for BookmarkFileError
+
+pub struct ByteArray(@LinuxRuntime.BoxedHandle)
+pub fn ByteArray::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn ByteArray::data(Self) -> Byte
+pub fn ByteArray::equal(Self, Self) -> Bool
+pub fn ByteArray::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn ByteArray::hash(Self) -> Int32
+pub fn ByteArray::hash_combine(Self, Hasher) -> Unit
+pub fn ByteArray::len(Self) -> UInt32
+pub fn ByteArray::new(data? : Byte, len? : UInt32) -> Self
+pub fn ByteArray::not_equal(Self, Self) -> Bool
+pub fn ByteArray::output(Self, &Logger) -> Unit
+pub fn ByteArray::set_data(Self, Byte) -> Unit
+pub fn ByteArray::set_len(Self, UInt32) -> Unit
+pub fn ByteArray::static_gtype() -> @LinuxRuntime.GType
+pub fn ByteArray::to_repr(Self) -> @debug.Repr
+pub fn ByteArray::to_string(Self) -> String
+pub impl Eq for ByteArray
+pub impl Hash for ByteArray
+pub impl Show for ByteArray
+pub impl @debug.Debug for ByteArray
+pub impl @LinuxRuntime.BoxedClass for ByteArray
+pub impl @LinuxRuntime.IsBoxed for ByteArray
+
+pub struct Checksum(@LinuxRuntime.BoxedHandle)
+pub fn Checksum::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Checksum::copy(Self) -> Self
+pub fn Checksum::equal(Self, Self) -> Bool
+pub fn Checksum::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Checksum::hash(Self) -> Int32
+pub fn Checksum::hash_combine(Self, Hasher) -> Unit
+pub fn Checksum::new(ChecksumType) -> Self?
+pub fn Checksum::not_equal(Self, Self) -> Bool
+pub fn Checksum::output(Self, &Logger) -> Unit
+pub fn Checksum::reset(Self) -> Unit
+pub fn Checksum::static_gtype() -> @LinuxRuntime.GType
+pub fn Checksum::string(Self) -> String
+pub fn Checksum::to_repr(Self) -> @debug.Repr
+pub fn Checksum::to_string(Self) -> String
+pub fn Checksum::type_get_length(ChecksumType) -> Int64
+pub fn Checksum::update(Self, Bytes) -> Unit
+pub impl Eq for Checksum
+pub impl Hash for Checksum
+pub impl Show for Checksum
+pub impl @debug.Debug for Checksum
+pub impl @LinuxRuntime.BoxedClass for Checksum
+pub impl @LinuxRuntime.IsBoxed for Checksum
+
+pub(all) enum ChecksumType {
+  Md5
+  Sha1
+  Sha256
+  Sha512
+  Sha384
+  Unknown(Int32)
+}
+pub fn ChecksumType::equal(Self, Self) -> Bool
+pub fn ChecksumType::from_raw(Int32) -> Self
+pub fn ChecksumType::hash(Self) -> Int32
+pub fn ChecksumType::hash_combine(Self, Hasher) -> Unit
+pub fn ChecksumType::not_equal(Self, Self) -> Bool
+pub fn ChecksumType::output(Self, &Logger) -> Unit
+pub fn ChecksumType::to_raw(Self) -> Int32
+pub fn ChecksumType::to_repr(Self) -> @debug.Repr
+pub fn ChecksumType::to_string(Self) -> String
+pub impl Eq for ChecksumType
+pub impl Hash for ChecksumType
+pub impl Show for ChecksumType
+pub impl @debug.Debug for ChecksumType
+
+pub(all) enum ConvertError {
+  NoConversion
+  IllegalSequence
+  Failed
+  PartialInput
+  BadUri
+  NotAbsolutePath
+  NoMemory
+  EmbeddedNul
+  Unknown(Int32)
+}
+pub fn ConvertError::equal(Self, Self) -> Bool
+pub fn ConvertError::from_raw(Int32) -> Self
+pub fn ConvertError::hash(Self) -> Int32
+pub fn ConvertError::hash_combine(Self, Hasher) -> Unit
+pub fn ConvertError::not_equal(Self, Self) -> Bool
+pub fn ConvertError::output(Self, &Logger) -> Unit
+pub fn ConvertError::to_raw(Self) -> Int32
+pub fn ConvertError::to_repr(Self) -> @debug.Repr
+pub fn ConvertError::to_string(Self) -> String
+pub impl Eq for ConvertError
+pub impl Hash for ConvertError
+pub impl Show for ConvertError
+pub impl @debug.Debug for ConvertError
+
+pub struct Date(@LinuxRuntime.BoxedHandle)
+pub fn Date::add_days(Self, UInt32) -> Unit
+pub fn Date::add_months(Self, UInt32) -> Unit
+pub fn Date::add_years(Self, UInt32) -> Unit
+pub fn Date::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Date::clamp(Self, Self, Self) -> Unit
+pub fn Date::clear(Self, UInt32) -> Unit
+pub fn Date::compare(Self, Self) -> Int32
+pub fn Date::copy(Self) -> Self
+pub fn Date::day(Self) -> UInt32
+pub fn Date::day_of_year(Self) -> UInt32
+pub fn Date::days_between(Self, Self) -> Int32
+pub fn Date::dmy(Self) -> UInt32
+pub fn Date::equal(Self, Self) -> Bool
+pub fn Date::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Date::get_day(Self) -> Byte
+pub fn Date::get_days_in_month(DateMonth, UInt16) -> Byte
+pub fn Date::get_julian(Self) -> UInt32
+pub fn Date::get_monday_weeks_in_year(UInt16) -> Byte
+pub fn Date::get_month(Self) -> DateMonth
+pub fn Date::get_sunday_weeks_in_year(UInt16) -> Byte
+pub fn Date::get_year(Self) -> UInt16
+pub fn Date::hash(Self) -> Int32
+pub fn Date::hash_combine(Self, Hasher) -> Unit
+pub fn Date::is_first_of_month(Self) -> Bool
+pub fn Date::is_last_of_month(Self) -> Bool
+pub fn Date::is_leap_year(UInt16) -> Bool
+pub fn Date::iso8601_week_of_year(Self) -> UInt32
+pub fn Date::julian(Self) -> UInt32
+pub fn Date::julian_days(Self) -> UInt32
+pub fn Date::monday_week_of_year(Self) -> UInt32
+pub fn Date::month(Self) -> UInt32
+pub fn Date::new() -> Self
+pub fn Date::new_dmy(Byte, DateMonth, UInt16) -> Self
+pub fn Date::new_julian(UInt32) -> Self
+pub fn Date::not_equal(Self, Self) -> Bool
+pub fn Date::order(Self, Self) -> Unit
+pub fn Date::output(Self, &Logger) -> Unit
+pub fn Date::set_day(Self, UInt32) -> Unit
+pub fn Date::set_dmy(Self, UInt32) -> Unit
+pub fn Date::set_julian(Self, UInt32) -> Unit
+pub fn Date::set_julian_days(Self, UInt32) -> Unit
+pub fn Date::set_month(Self, UInt32) -> Unit
+pub fn Date::set_parse(Self, String) -> Unit
+pub fn Date::set_time(Self, Int32) -> Unit
+pub fn Date::set_time_val(Self, TimeVal) -> Unit
+pub fn Date::set_year(Self, UInt32) -> Unit
+pub fn Date::static_gtype() -> @LinuxRuntime.GType
+pub fn Date::strftime(String, UInt64, String, Self) -> UInt64
+pub fn Date::subtract_days(Self, UInt32) -> Unit
+pub fn Date::subtract_months(Self, UInt32) -> Unit
+pub fn Date::subtract_years(Self, UInt32) -> Unit
+pub fn Date::sunday_week_of_year(Self) -> UInt32
+pub fn Date::to_repr(Self) -> @debug.Repr
+pub fn Date::to_string(Self) -> String
+pub fn Date::valid(Self) -> Bool
+pub fn Date::valid_day(Byte) -> Bool
+pub fn Date::valid_dmy(Byte, DateMonth, UInt16) -> Bool
+pub fn Date::valid_julian(UInt32) -> Bool
+pub fn Date::valid_month(DateMonth) -> Bool
+pub fn Date::valid_weekday(DateWeekday) -> Bool
+pub fn Date::valid_year(UInt16) -> Bool
+pub fn Date::weekday(Self) -> DateWeekday
+pub fn Date::year(Self) -> UInt32
+pub impl Eq for Date
+pub impl Hash for Date
+pub impl Show for Date
+pub impl @debug.Debug for Date
+pub impl @LinuxRuntime.BoxedClass for Date
+pub impl @LinuxRuntime.IsBoxed for Date
+
+pub(all) enum DateDMY {
+  Day
+  Month
+  Year
+  Unknown(Int32)
+}
+pub fn DateDMY::equal(Self, Self) -> Bool
+pub fn DateDMY::from_raw(Int32) -> Self
+pub fn DateDMY::hash(Self) -> Int32
+pub fn DateDMY::hash_combine(Self, Hasher) -> Unit
+pub fn DateDMY::not_equal(Self, Self) -> Bool
+pub fn DateDMY::output(Self, &Logger) -> Unit
+pub fn DateDMY::to_raw(Self) -> Int32
+pub fn DateDMY::to_repr(Self) -> @debug.Repr
+pub fn DateDMY::to_string(Self) -> String
+pub impl Eq for DateDMY
+pub impl Hash for DateDMY
+pub impl Show for DateDMY
+pub impl @debug.Debug for DateDMY
+
+pub(all) enum DateMonth {
+  BadMonth
+  January
+  February
+  March
+  April
+  May
+  June
+  July
+  August
+  September
+  October
+  November
+  December
+  Unknown(Int32)
+}
+pub fn DateMonth::equal(Self, Self) -> Bool
+pub fn DateMonth::from_raw(Int32) -> Self
+pub fn DateMonth::hash(Self) -> Int32
+pub fn DateMonth::hash_combine(Self, Hasher) -> Unit
+pub fn DateMonth::not_equal(Self, Self) -> Bool
+pub fn DateMonth::output(Self, &Logger) -> Unit
+pub fn DateMonth::to_raw(Self) -> Int32
+pub fn DateMonth::to_repr(Self) -> @debug.Repr
+pub fn DateMonth::to_string(Self) -> String
+pub impl Eq for DateMonth
+pub impl Hash for DateMonth
+pub impl Show for DateMonth
+pub impl @debug.Debug for DateMonth
+
+pub struct DateTime(@LinuxRuntime.BoxedHandle)
+pub fn DateTime::add(Self, Int64) -> Self?
+pub fn DateTime::add_days(Self, Int32) -> Self?
+pub fn DateTime::add_full(Self, Int32, Int32, Int32, Int32, Int32, Double) -> Self?
+pub fn DateTime::add_hours(Self, Int32) -> Self?
+pub fn DateTime::add_minutes(Self, Int32) -> Self?
+pub fn DateTime::add_months(Self, Int32) -> Self?
+pub fn DateTime::add_seconds(Self, Double) -> Self?
+pub fn DateTime::add_weeks(Self, Int32) -> Self?
+pub fn DateTime::add_years(Self, Int32) -> Self?
+pub fn DateTime::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn DateTime::compare(Self, Self) -> Int32
+pub fn DateTime::day_of_month(Self) -> Int32
+pub fn DateTime::day_of_week(Self) -> Int32
+pub fn DateTime::day_of_year(Self) -> Int32
+pub fn DateTime::difference(Self, Self) -> Int64
+pub fn DateTime::equal(Self, Self) -> Bool
+pub fn DateTime::equals(Self, Self) -> Bool
+pub fn DateTime::format(Self, String) -> String?
+pub fn DateTime::format_iso8601(Self) -> String?
+pub fn DateTime::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn DateTime::hash(Self) -> Int32
+pub fn DateTime::hash_code(Self) -> UInt32
+pub fn DateTime::hash_combine(Self, Hasher) -> Unit
+pub fn DateTime::hour(Self) -> Int32
+pub fn DateTime::is_daylight_savings(Self) -> Bool
+pub fn DateTime::microsecond(Self) -> Int32
+pub fn DateTime::minute(Self) -> Int32
+pub fn DateTime::month(Self) -> Int32
+pub fn DateTime::new(TimeZone, Int32, Int32, Int32, Int32, Int32, Double) -> Self?
+pub fn DateTime::new_from_iso8601(String, default_tz? : TimeZone) -> Self?
+pub fn DateTime::new_from_timeval_local(TimeVal) -> Self?
+pub fn DateTime::new_from_timeval_utc(TimeVal) -> Self?
+pub fn DateTime::new_from_unix_local(Int64) -> Self?
+pub fn DateTime::new_from_unix_local_usec(Int64) -> Self?
+pub fn DateTime::new_from_unix_utc(Int64) -> Self?
+pub fn DateTime::new_from_unix_utc_usec(Int64) -> Self?
+pub fn DateTime::new_local(Int32, Int32, Int32, Int32, Int32, Double) -> Self?
+pub fn DateTime::new_now(TimeZone) -> Self?
+pub fn DateTime::new_now_local() -> Self?
+pub fn DateTime::new_now_utc() -> Self?
+pub fn DateTime::new_utc(Int32, Int32, Int32, Int32, Int32, Double) -> Self?
+pub fn DateTime::not_equal(Self, Self) -> Bool
+pub fn DateTime::output(Self, &Logger) -> Unit
+pub fn DateTime::second(Self) -> Int32
+pub fn DateTime::seconds(Self) -> Double
+pub fn DateTime::static_gtype() -> @LinuxRuntime.GType
+pub fn DateTime::timezone(Self) -> TimeZone
+pub fn DateTime::timezone_abbreviation(Self) -> String
+pub fn DateTime::to_local(Self) -> Self?
+pub fn DateTime::to_repr(Self) -> @debug.Repr
+pub fn DateTime::to_string(Self) -> String
+pub fn DateTime::to_timeval(Self, TimeVal) -> Bool
+pub fn DateTime::to_timezone(Self, TimeZone) -> Self?
+pub fn DateTime::to_unix(Self) -> Int64
+pub fn DateTime::to_unix_usec(Self) -> Int64
+pub fn DateTime::to_utc(Self) -> Self?
+pub fn DateTime::utc_offset(Self) -> Int64
+pub fn DateTime::week_numbering_year(Self) -> Int32
+pub fn DateTime::week_of_year(Self) -> Int32
+pub fn DateTime::year(Self) -> Int32
+pub fn DateTime::ymd(Self) -> (Int32, Int32, Int32)
+pub impl Eq for DateTime
+pub impl Hash for DateTime
+pub impl Show for DateTime
+pub impl @debug.Debug for DateTime
+pub impl @LinuxRuntime.BoxedClass for DateTime
+pub impl @LinuxRuntime.IsBoxed for DateTime
+
+pub(all) enum DateWeekday {
+  BadWeekday
+  Monday
+  Tuesday
+  Wednesday
+  Thursday
+  Friday
+  Saturday
+  Sunday
+  Unknown(Int32)
+}
+pub fn DateWeekday::equal(Self, Self) -> Bool
+pub fn DateWeekday::from_raw(Int32) -> Self
+pub fn DateWeekday::hash(Self) -> Int32
+pub fn DateWeekday::hash_combine(Self, Hasher) -> Unit
+pub fn DateWeekday::not_equal(Self, Self) -> Bool
+pub fn DateWeekday::output(Self, &Logger) -> Unit
+pub fn DateWeekday::to_raw(Self) -> Int32
+pub fn DateWeekday::to_repr(Self) -> @debug.Repr
+pub fn DateWeekday::to_string(Self) -> String
+pub impl Eq for DateWeekday
+pub impl Hash for DateWeekday
+pub impl Show for DateWeekday
+pub impl @debug.Debug for DateWeekday
+
+pub struct DebugKey(@LinuxRuntime.BoxedHandle)
+pub fn DebugKey::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn DebugKey::equal(Self, Self) -> Bool
+pub fn DebugKey::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn DebugKey::hash(Self) -> Int32
+pub fn DebugKey::hash_combine(Self, Hasher) -> Unit
+pub fn DebugKey::new() -> Self
+pub fn DebugKey::not_equal(Self, Self) -> Bool
+pub fn DebugKey::output(Self, &Logger) -> Unit
+pub fn DebugKey::to_repr(Self) -> @debug.Repr
+pub fn DebugKey::to_string(Self) -> String
+pub impl Eq for DebugKey
+pub impl Hash for DebugKey
+pub impl Show for DebugKey
+pub impl @debug.Debug for DebugKey
+pub impl @LinuxRuntime.IsBoxed for DebugKey
+
+pub struct Dir(@LinuxRuntime.BoxedHandle)
+pub fn Dir::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Dir::close(Self) -> Unit
+pub fn Dir::equal(Self, Self) -> Bool
+pub fn Dir::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Dir::hash(Self) -> Int32
+pub fn Dir::hash_combine(Self, Hasher) -> Unit
+pub fn Dir::list_names(String) -> Array[String] raise @LinuxRuntime.GError
+pub fn Dir::make_tmp(String?) -> String raise @LinuxRuntime.GError
+pub fn Dir::not_equal(Self, Self) -> Bool
+pub fn Dir::open_(String, UInt32) -> Self raise @LinuxRuntime.GError
+pub fn Dir::open_path(String) -> Self raise @LinuxRuntime.GError
+pub fn Dir::output(Self, &Logger) -> Unit
+pub fn Dir::read_name(Self) -> String?
+pub fn Dir::read_name_opt(Self) -> String?
+pub fn Dir::rewind(Self) -> Unit
+pub fn Dir::static_gtype() -> @LinuxRuntime.GType
+pub fn Dir::to_repr(Self) -> @debug.Repr
+pub fn Dir::to_string(Self) -> String
+pub impl Eq for Dir
+pub impl Hash for Dir
+pub impl Show for Dir
+pub impl @debug.Debug for Dir
+pub impl @LinuxRuntime.BoxedClass for Dir
+pub impl @LinuxRuntime.IsBoxed for Dir
+
+pub(all) enum ErrorType {
+  UnknownValue
+  UnexpEof
+  UnexpEofInString
+  UnexpEofInComment
+  NonDigitInConst
+  DigitRadix
+  FloatRadix
+  FloatMalformed
+  Unknown(Int32)
+}
+pub fn ErrorType::equal(Self, Self) -> Bool
+pub fn ErrorType::from_raw(Int32) -> Self
+pub fn ErrorType::hash(Self) -> Int32
+pub fn ErrorType::hash_combine(Self, Hasher) -> Unit
+pub fn ErrorType::not_equal(Self, Self) -> Bool
+pub fn ErrorType::output(Self, &Logger) -> Unit
+pub fn ErrorType::to_raw(Self) -> Int32
+pub fn ErrorType::to_repr(Self) -> @debug.Repr
+pub fn ErrorType::to_string(Self) -> String
+pub impl Eq for ErrorType
+pub impl Hash for ErrorType
+pub impl Show for ErrorType
+pub impl @debug.Debug for ErrorType
+
+pub(all) enum FileError {
+  Exist
+  Isdir
+  Acces
+  Nametoolong
+  Noent
+  Notdir
+  Nxio
+  Nodev
+  Rofs
+  Txtbsy
+  Fault
+  Loop
+  Nospc
+  Nomem
+  Mfile
+  Nfile
+  Badf
+  Inval
+  Pipe
+  Again
+  Intr
+  Io
+  Perm
+  Nosys
+  Failed
+  Unknown(Int32)
+}
+pub fn FileError::equal(Self, Self) -> Bool
+pub fn FileError::from_raw(Int32) -> Self
+pub fn FileError::hash(Self) -> Int32
+pub fn FileError::hash_combine(Self, Hasher) -> Unit
+pub fn FileError::not_equal(Self, Self) -> Bool
+pub fn FileError::output(Self, &Logger) -> Unit
+pub fn FileError::to_raw(Self) -> Int32
+pub fn FileError::to_repr(Self) -> @debug.Repr
+pub fn FileError::to_string(Self) -> String
+pub impl Eq for FileError
+pub impl Hash for FileError
+pub impl Show for FileError
+pub impl @debug.Debug for FileError
+
+pub(all) struct FileSetContentsFlags {
+  raw : UInt32
+}
+pub fn FileSetContentsFlags::consistent() -> Self
+pub fn FileSetContentsFlags::contains(Self, Self) -> Bool
+pub fn FileSetContentsFlags::durable() -> Self
+pub fn FileSetContentsFlags::empty() -> Self
+pub fn FileSetContentsFlags::equal(Self, Self) -> Bool
+pub fn FileSetContentsFlags::from_raw(UInt32) -> Self
+pub fn FileSetContentsFlags::hash(Self) -> Int32
+pub fn FileSetContentsFlags::hash_combine(Self, Hasher) -> Unit
+pub fn FileSetContentsFlags::intersects(Self, Self) -> Bool
+pub fn FileSetContentsFlags::is_empty(Self) -> Bool
+pub fn FileSetContentsFlags::land(Self, Self) -> Self
+pub fn FileSetContentsFlags::lor(Self, Self) -> Self
+pub fn FileSetContentsFlags::lxor(Self, Self) -> Self
+pub fn FileSetContentsFlags::none() -> Self
+pub fn FileSetContentsFlags::not_equal(Self, Self) -> Bool
+pub fn FileSetContentsFlags::only_existing() -> Self
+pub fn FileSetContentsFlags::output(Self, &Logger) -> Unit
+pub fn FileSetContentsFlags::to_repr(Self) -> @debug.Repr
+pub fn FileSetContentsFlags::to_string(Self) -> String
+pub fn FileSetContentsFlags::without(Self, Self) -> Self
+pub impl BitAnd for FileSetContentsFlags
+pub impl BitOr for FileSetContentsFlags
+pub impl BitXOr for FileSetContentsFlags
+pub impl Eq for FileSetContentsFlags
+pub impl Hash for FileSetContentsFlags
+pub impl Show for FileSetContentsFlags
+pub impl @debug.Debug for FileSetContentsFlags
+
+pub(all) struct FileTest {
+  raw : UInt32
+}
+pub fn FileTest::contains(Self, Self) -> Bool
+pub fn FileTest::empty() -> Self
+pub fn FileTest::equal(Self, Self) -> Bool
+pub fn FileTest::exists() -> Self
+pub fn FileTest::from_raw(UInt32) -> Self
+pub fn FileTest::hash(Self) -> Int32
+pub fn FileTest::hash_combine(Self, Hasher) -> Unit
+pub fn FileTest::intersects(Self, Self) -> Bool
+pub fn FileTest::is_dir() -> Self
+pub fn FileTest::is_empty(Self) -> Bool
+pub fn FileTest::is_executable() -> Self
+pub fn FileTest::is_regular() -> Self
+pub fn FileTest::is_symlink() -> Self
+pub fn FileTest::land(Self, Self) -> Self
+pub fn FileTest::lor(Self, Self) -> Self
+pub fn FileTest::lxor(Self, Self) -> Self
+pub fn FileTest::not_equal(Self, Self) -> Bool
+pub fn FileTest::output(Self, &Logger) -> Unit
+pub fn FileTest::to_repr(Self) -> @debug.Repr
+pub fn FileTest::to_string(Self) -> String
+pub fn FileTest::without(Self, Self) -> Self
+pub impl BitAnd for FileTest
+pub impl BitOr for FileTest
+pub impl BitXOr for FileTest
+pub impl Eq for FileTest
+pub impl Hash for FileTest
+pub impl Show for FileTest
+pub impl @debug.Debug for FileTest
+
+pub(all) struct FormatSizeFlags {
+  raw : UInt32
+}
+pub fn FormatSizeFlags::bits() -> Self
+pub fn FormatSizeFlags::contains(Self, Self) -> Bool
+pub fn FormatSizeFlags::default() -> Self
+pub fn FormatSizeFlags::empty() -> Self
+pub fn FormatSizeFlags::equal(Self, Self) -> Bool
+pub fn FormatSizeFlags::from_raw(UInt32) -> Self
+pub fn FormatSizeFlags::hash(Self) -> Int32
+pub fn FormatSizeFlags::hash_combine(Self, Hasher) -> Unit
+pub fn FormatSizeFlags::iec_units() -> Self
+pub fn FormatSizeFlags::intersects(Self, Self) -> Bool
+pub fn FormatSizeFlags::is_empty(Self) -> Bool
+pub fn FormatSizeFlags::land(Self, Self) -> Self
+pub fn FormatSizeFlags::long_format() -> Self
+pub fn FormatSizeFlags::lor(Self, Self) -> Self
+pub fn FormatSizeFlags::lxor(Self, Self) -> Self
+pub fn FormatSizeFlags::not_equal(Self, Self) -> Bool
+pub fn FormatSizeFlags::only_unit() -> Self
+pub fn FormatSizeFlags::only_value() -> Self
+pub fn FormatSizeFlags::output(Self, &Logger) -> Unit
+pub fn FormatSizeFlags::to_repr(Self) -> @debug.Repr
+pub fn FormatSizeFlags::to_string(Self) -> String
+pub fn FormatSizeFlags::without(Self, Self) -> Self
+pub impl BitAnd for FormatSizeFlags
+pub impl BitOr for FormatSizeFlags
+pub impl BitXOr for FormatSizeFlags
+pub impl Eq for FormatSizeFlags
+pub impl Hash for FormatSizeFlags
+pub impl Show for FormatSizeFlags
+pub impl @debug.Debug for FormatSizeFlags
+
+pub struct GArray(@LinuxRuntime.BoxedHandle)
+pub fn GArray::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn GArray::equal(Self, Self) -> Bool
+pub fn GArray::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn GArray::hash(Self) -> Int32
+pub fn GArray::hash_combine(Self, Hasher) -> Unit
+pub fn GArray::new() -> Self
+pub fn GArray::not_equal(Self, Self) -> Bool
+pub fn GArray::output(Self, &Logger) -> Unit
+pub fn GArray::static_gtype() -> @LinuxRuntime.GType
+pub fn GArray::to_repr(Self) -> @debug.Repr
+pub fn GArray::to_string(Self) -> String
+pub impl Eq for GArray
+pub impl Hash for GArray
+pub impl Show for GArray
+pub impl @debug.Debug for GArray
+pub impl @LinuxRuntime.BoxedClass for GArray
+pub impl @LinuxRuntime.IsBoxed for GArray
+
+pub struct GBytes(@LinuxRuntime.BoxedHandle)
+pub fn GBytes::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+#alias("_[_:_]")
+pub fn GBytes::clamped_view(Self, start? : Int32, end? : Int32) -> Self
+pub fn GBytes::compare(Self, Self) -> Int32
+pub fn GBytes::equal(Self, Self) -> Bool
+pub fn GBytes::equals(Self, Self) -> Bool
+pub fn GBytes::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn GBytes::from_bytes(Bytes) -> Self
+pub fn GBytes::from_bytes_view(BytesView) -> Self
+pub fn GBytes::hash(Self) -> Int32
+pub fn GBytes::hash_code(Self) -> UInt32
+pub fn GBytes::hash_combine(Self, Hasher) -> Unit
+pub fn GBytes::new_from_bytes(Self, UInt64, UInt64) -> Self
+pub fn GBytes::not_equal(Self, Self) -> Bool
+pub fn GBytes::output(Self, &Logger) -> Unit
+pub fn GBytes::size(Self) -> UInt64
+pub fn GBytes::static_gtype() -> @LinuxRuntime.GType
+pub fn GBytes::to_bytes(Self) -> Bytes
+pub fn GBytes::to_gbytes(Self) -> Self
+pub fn GBytes::to_repr(Self) -> @debug.Repr
+pub fn GBytes::to_string(Self) -> String
+pub impl Eq for GBytes
+pub impl Hash for GBytes
+pub impl Show for GBytes
+pub impl @debug.Debug for GBytes
+pub impl ToBytes for GBytes
+pub impl @LinuxRuntime.BoxedClass for GBytes
+pub impl @LinuxRuntime.IsBoxed for GBytes
+
+pub struct GError(@LinuxRuntime.BoxedHandle)
+pub fn GError::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn GError::copy(Self) -> Self
+pub fn GError::equal(Self, Self) -> Bool
+pub fn GError::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn GError::hash(Self) -> Int32
+pub fn GError::hash_combine(Self, Hasher) -> Unit
+pub fn GError::matches(Self, UInt32, Int32) -> Bool
+pub fn GError::new() -> Self
+pub fn GError::new_literal(UInt32, Int32, String) -> Self
+pub fn GError::not_equal(Self, Self) -> Bool
+pub fn GError::output(Self, &Logger) -> Unit
+pub fn GError::static_gtype() -> @LinuxRuntime.GType
+pub fn GError::to_repr(Self) -> @debug.Repr
+pub fn GError::to_string(Self) -> String
+pub impl Eq for GError
+pub impl Hash for GError
+pub impl Show for GError
+pub impl @debug.Debug for GError
+pub impl @LinuxRuntime.BoxedClass for GError
+pub impl @LinuxRuntime.IsBoxed for GError
+
+pub struct GString(@LinuxRuntime.BoxedHandle)
+pub fn GString::append(Self, String) -> Self
+pub fn GString::append_len(Self, String, Int64) -> Self
+pub fn GString::append_unichar(Self, UInt32) -> Self
+pub fn GString::append_uri_escaped(Self, String, String, Bool) -> Self
+pub fn GString::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn GString::ascii_down(Self) -> Self
+pub fn GString::ascii_up(Self) -> Self
+pub fn GString::assign(Self, String) -> Self
+pub fn GString::down(Self) -> Self
+pub fn GString::equal(Self, Self) -> Bool
+pub fn GString::equals(Self, Self) -> Bool
+pub fn GString::erase(Self, Int64, Int64) -> Self
+pub fn GString::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn GString::hash(Self) -> Int32
+pub fn GString::hash_code(Self) -> UInt32
+pub fn GString::hash_combine(Self, Hasher) -> Unit
+pub fn GString::insert(Self, Int64, String) -> Self
+pub fn GString::insert_len(Self, Int64, String, Int64) -> Self
+pub fn GString::insert_unichar(Self, Int64, UInt32) -> Self
+pub fn GString::new(String?) -> Self
+pub fn GString::new_len(String, Int64) -> Self
+pub fn GString::not_equal(Self, Self) -> Bool
+pub fn GString::output(Self, &Logger) -> Unit
+pub fn GString::overwrite(Self, UInt64, String) -> Self
+pub fn GString::overwrite_len(Self, UInt64, String, Int64) -> Self
+pub fn GString::prepend(Self, String) -> Self
+pub fn GString::prepend_len(Self, String, Int64) -> Self
+pub fn GString::prepend_unichar(Self, UInt32) -> Self
+pub fn GString::replace(Self, String, String, UInt32) -> UInt32
+pub fn GString::set_size(Self, UInt64) -> Self
+pub fn GString::sized_new(UInt64) -> Self
+pub fn GString::static_gtype() -> @LinuxRuntime.GType
+pub fn GString::to_repr(Self) -> @debug.Repr
+pub fn GString::to_string(Self) -> String
+pub fn GString::truncate(Self, UInt64) -> Self
+pub fn GString::up(Self) -> Self
+pub impl Eq for GString
+pub impl Hash for GString
+pub impl Show for GString
+pub impl @debug.Debug for GString
+pub impl @LinuxRuntime.BoxedClass for GString
+pub impl @LinuxRuntime.IsBoxed for GString
+
+pub struct HashTable(@LinuxRuntime.BoxedHandle)
+pub fn HashTable::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn HashTable::destroy(Self) -> Unit
+pub fn HashTable::equal(Self, Self) -> Bool
+pub fn HashTable::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn HashTable::hash(Self) -> Int32
+pub fn HashTable::hash_combine(Self, Hasher) -> Unit
+pub fn HashTable::new_similar(Self) -> Self
+pub fn HashTable::not_equal(Self, Self) -> Bool
+pub fn HashTable::output(Self, &Logger) -> Unit
+pub fn HashTable::ref_(Self) -> Self
+pub fn HashTable::remove_all(Self) -> Unit
+pub fn HashTable::size(Self) -> UInt32
+pub fn HashTable::static_gtype() -> @LinuxRuntime.GType
+pub fn HashTable::steal_all(Self) -> Unit
+pub fn HashTable::to_repr(Self) -> @debug.Repr
+pub fn HashTable::to_string(Self) -> String
+pub impl Eq for HashTable
+pub impl Hash for HashTable
+pub impl Show for HashTable
+pub impl @debug.Debug for HashTable
+pub impl @LinuxRuntime.BoxedClass for HashTable
+pub impl @LinuxRuntime.IsBoxed for HashTable
+
+pub struct HashTableIter(@LinuxRuntime.BoxedHandle)
+pub fn HashTableIter::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn HashTableIter::equal(Self, Self) -> Bool
+pub fn HashTableIter::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn HashTableIter::hash(Self) -> Int32
+pub fn HashTableIter::hash_combine(Self, Hasher) -> Unit
+pub fn HashTableIter::hash_table(Self) -> HashTable
+pub fn HashTableIter::init_(Self, HashTable) -> Unit
+pub fn HashTableIter::new() -> Self
+pub fn HashTableIter::not_equal(Self, Self) -> Bool
+pub fn HashTableIter::output(Self, &Logger) -> Unit
+pub fn HashTableIter::remove(Self) -> Unit
+pub fn HashTableIter::steal(Self) -> Unit
+pub fn HashTableIter::to_repr(Self) -> @debug.Repr
+pub fn HashTableIter::to_string(Self) -> String
+pub impl Eq for HashTableIter
+pub impl Hash for HashTableIter
+pub impl Show for HashTableIter
+pub impl @debug.Debug for HashTableIter
+pub impl @LinuxRuntime.IsBoxed for HashTableIter
+
+pub struct Hmac(@LinuxRuntime.BoxedHandle)
+pub fn Hmac::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Hmac::copy(Self) -> Self
+pub fn Hmac::equal(Self, Self) -> Bool
+pub fn Hmac::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Hmac::hash(Self) -> Int32
+pub fn Hmac::hash_combine(Self, Hasher) -> Unit
+pub fn Hmac::new(ChecksumType, Bytes) -> Self?
+pub fn Hmac::not_equal(Self, Self) -> Bool
+pub fn Hmac::output(Self, &Logger) -> Unit
+pub fn Hmac::static_gtype() -> @LinuxRuntime.GType
+pub fn Hmac::string(Self) -> String
+pub fn Hmac::to_repr(Self) -> @debug.Repr
+pub fn Hmac::to_string(Self) -> String
+pub fn Hmac::update(Self, Bytes) -> Unit
+pub impl Eq for Hmac
+pub impl Hash for Hmac
+pub impl Show for Hmac
+pub impl @debug.Debug for Hmac
+pub impl @LinuxRuntime.BoxedClass for Hmac
+pub impl @LinuxRuntime.IsBoxed for Hmac
+
+pub(all) struct HookFlagMask {
+  raw : UInt32
+}
+pub fn HookFlagMask::active() -> Self
+pub fn HookFlagMask::contains(Self, Self) -> Bool
+pub fn HookFlagMask::empty() -> Self
+pub fn HookFlagMask::equal(Self, Self) -> Bool
+pub fn HookFlagMask::from_raw(UInt32) -> Self
+pub fn HookFlagMask::hash(Self) -> Int32
+pub fn HookFlagMask::hash_combine(Self, Hasher) -> Unit
+pub fn HookFlagMask::in_call() -> Self
+pub fn HookFlagMask::intersects(Self, Self) -> Bool
+pub fn HookFlagMask::is_empty(Self) -> Bool
+pub fn HookFlagMask::land(Self, Self) -> Self
+pub fn HookFlagMask::lor(Self, Self) -> Self
+pub fn HookFlagMask::lxor(Self, Self) -> Self
+pub fn HookFlagMask::not_equal(Self, Self) -> Bool
+pub fn HookFlagMask::output(Self, &Logger) -> Unit
+pub fn HookFlagMask::reserved1() -> Self
+pub fn HookFlagMask::to_repr(Self) -> @debug.Repr
+pub fn HookFlagMask::to_string(Self) -> String
+pub fn HookFlagMask::without(Self, Self) -> Self
+pub impl BitAnd for HookFlagMask
+pub impl BitOr for HookFlagMask
+pub impl BitXOr for HookFlagMask
+pub impl Eq for HookFlagMask
+pub impl Hash for HookFlagMask
+pub impl Show for HookFlagMask
+pub impl @debug.Debug for HookFlagMask
+
+pub struct IOChannel(@LinuxRuntime.BoxedHandle)
+pub fn IOChannel::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn IOChannel::buffer_condition(Self) -> IOCondition
+pub fn IOChannel::buffer_size(Self) -> UInt64
+pub fn IOChannel::buffered(Self) -> Bool
+pub fn IOChannel::close(Self) -> Unit
+pub fn IOChannel::close_on_unref(Self) -> Bool
+pub fn IOChannel::encoding(Self) -> String
+pub fn IOChannel::equal(Self, Self) -> Bool
+pub fn IOChannel::error_from_errno(Int32) -> IOChannelError
+pub fn IOChannel::error_quark() -> UInt32
+pub fn IOChannel::flags(Self) -> IOFlags
+pub fn IOChannel::flush(Self) -> IOStatus raise @LinuxRuntime.GError
+pub fn IOChannel::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn IOChannel::hash(Self) -> Int32
+pub fn IOChannel::hash_combine(Self, Hasher) -> Unit
+pub fn IOChannel::init_(Self) -> Unit
+pub fn IOChannel::line_term(Self) -> (String, Int32)
+pub fn IOChannel::new_file(String, String) -> Self raise @LinuxRuntime.GError
+pub fn IOChannel::not_equal(Self, Self) -> Bool
+pub fn IOChannel::output(Self, &Logger) -> Unit
+pub fn IOChannel::read(Self, String, UInt64, UInt64) -> IOError
+pub fn IOChannel::seek(Self, Int64, SeekType) -> IOError
+pub fn IOChannel::seek_position(Self, Int64, SeekType) -> IOStatus raise @LinuxRuntime.GError
+pub fn IOChannel::set_buffer_size(Self, UInt64) -> Unit
+pub fn IOChannel::set_buffered(Self, Bool) -> Unit
+pub fn IOChannel::set_close_on_unref(Self, Bool) -> Unit
+pub fn IOChannel::set_encoding(Self, String?) -> IOStatus raise @LinuxRuntime.GError
+pub fn IOChannel::set_flags(Self, IOFlags) -> IOStatus raise @LinuxRuntime.GError
+pub fn IOChannel::set_line_term(Self, String?, Int32) -> Unit
+pub fn IOChannel::shutdown(Self, Bool) -> IOStatus raise @LinuxRuntime.GError
+pub fn IOChannel::static_gtype() -> @LinuxRuntime.GType
+pub fn IOChannel::to_repr(Self) -> @debug.Repr
+pub fn IOChannel::to_string(Self) -> String
+pub fn IOChannel::unix_get_fd(Self) -> Int32
+pub fn IOChannel::unix_new(Int32) -> Self
+pub fn IOChannel::write(Self, String, UInt64, UInt64) -> IOError
+pub fn IOChannel::write_unichar(Self, UInt32) -> IOStatus raise @LinuxRuntime.GError
+pub impl Eq for IOChannel
+pub impl Hash for IOChannel
+pub impl Show for IOChannel
+pub impl @debug.Debug for IOChannel
+pub impl @LinuxRuntime.BoxedClass for IOChannel
+pub impl @LinuxRuntime.IsBoxed for IOChannel
+
+pub(all) enum IOChannelError {
+  Fbig
+  Inval
+  Io
+  Isdir
+  Nospc
+  Nxio
+  Overflow
+  Pipe
+  Failed
+  Unknown(Int32)
+}
+pub fn IOChannelError::equal(Self, Self) -> Bool
+pub fn IOChannelError::from_raw(Int32) -> Self
+pub fn IOChannelError::hash(Self) -> Int32
+pub fn IOChannelError::hash_combine(Self, Hasher) -> Unit
+pub fn IOChannelError::not_equal(Self, Self) -> Bool
+pub fn IOChannelError::output(Self, &Logger) -> Unit
+pub fn IOChannelError::to_raw(Self) -> Int32
+pub fn IOChannelError::to_repr(Self) -> @debug.Repr
+pub fn IOChannelError::to_string(Self) -> String
+pub impl Eq for IOChannelError
+pub impl Hash for IOChannelError
+pub impl Show for IOChannelError
+pub impl @debug.Debug for IOChannelError
+
+pub(all) struct IOCondition {
+  raw : UInt32
+}
+pub fn IOCondition::contains(Self, Self) -> Bool
+pub fn IOCondition::empty() -> Self
+pub fn IOCondition::equal(Self, Self) -> Bool
+pub fn IOCondition::err() -> Self
+pub fn IOCondition::from_raw(UInt32) -> Self
+pub fn IOCondition::hash(Self) -> Int32
+pub fn IOCondition::hash_combine(Self, Hasher) -> Unit
+pub fn IOCondition::hup() -> Self
+pub fn IOCondition::in_() -> Self
+pub fn IOCondition::intersects(Self, Self) -> Bool
+pub fn IOCondition::is_empty(Self) -> Bool
+pub fn IOCondition::land(Self, Self) -> Self
+pub fn IOCondition::lor(Self, Self) -> Self
+pub fn IOCondition::lxor(Self, Self) -> Self
+pub fn IOCondition::not_equal(Self, Self) -> Bool
+pub fn IOCondition::nval() -> Self
+pub fn IOCondition::out() -> Self
+pub fn IOCondition::output(Self, &Logger) -> Unit
+pub fn IOCondition::pri() -> Self
+pub fn IOCondition::to_repr(Self) -> @debug.Repr
+pub fn IOCondition::to_string(Self) -> String
+pub fn IOCondition::without(Self, Self) -> Self
+pub impl BitAnd for IOCondition
+pub impl BitOr for IOCondition
+pub impl BitXOr for IOCondition
+pub impl Eq for IOCondition
+pub impl Hash for IOCondition
+pub impl Show for IOCondition
+pub impl @debug.Debug for IOCondition
+
+pub(all) enum IOError {
+  None
+  Again
+  Inval
+  UnknownValue
+  Unknown(Int32)
+}
+pub fn IOError::equal(Self, Self) -> Bool
+pub fn IOError::from_raw(Int32) -> Self
+pub fn IOError::hash(Self) -> Int32
+pub fn IOError::hash_combine(Self, Hasher) -> Unit
+pub fn IOError::not_equal(Self, Self) -> Bool
+pub fn IOError::output(Self, &Logger) -> Unit
+pub fn IOError::to_raw(Self) -> Int32
+pub fn IOError::to_repr(Self) -> @debug.Repr
+pub fn IOError::to_string(Self) -> String
+pub impl Eq for IOError
+pub impl Hash for IOError
+pub impl Show for IOError
+pub impl @debug.Debug for IOError
+
+pub(all) struct IOFlags {
+  raw : UInt32
+}
+pub fn IOFlags::append() -> Self
+pub fn IOFlags::contains(Self, Self) -> Bool
+pub fn IOFlags::empty() -> Self
+pub fn IOFlags::equal(Self, Self) -> Bool
+pub fn IOFlags::from_raw(UInt32) -> Self
+pub fn IOFlags::get_mask() -> Self
+pub fn IOFlags::hash(Self) -> Int32
+pub fn IOFlags::hash_combine(Self, Hasher) -> Unit
+pub fn IOFlags::intersects(Self, Self) -> Bool
+pub fn IOFlags::is_empty(Self) -> Bool
+pub fn IOFlags::is_readable() -> Self
+pub fn IOFlags::is_seekable() -> Self
+pub fn IOFlags::is_writable() -> Self
+pub fn IOFlags::is_writeable() -> Self
+pub fn IOFlags::land(Self, Self) -> Self
+pub fn IOFlags::lor(Self, Self) -> Self
+pub fn IOFlags::lxor(Self, Self) -> Self
+pub fn IOFlags::mask() -> Self
+pub fn IOFlags::nonblock() -> Self
+pub fn IOFlags::none() -> Self
+pub fn IOFlags::not_equal(Self, Self) -> Bool
+pub fn IOFlags::output(Self, &Logger) -> Unit
+pub fn IOFlags::set_mask() -> Self
+pub fn IOFlags::to_repr(Self) -> @debug.Repr
+pub fn IOFlags::to_string(Self) -> String
+pub fn IOFlags::without(Self, Self) -> Self
+pub impl BitAnd for IOFlags
+pub impl BitOr for IOFlags
+pub impl BitXOr for IOFlags
+pub impl Eq for IOFlags
+pub impl Hash for IOFlags
+pub impl Show for IOFlags
+pub impl @debug.Debug for IOFlags
+
+pub(all) enum IOStatus {
+  GError
+  Normal
+  Eof
+  Again
+  Unknown(Int32)
+}
+pub fn IOStatus::equal(Self, Self) -> Bool
+pub fn IOStatus::from_raw(Int32) -> Self
+pub fn IOStatus::hash(Self) -> Int32
+pub fn IOStatus::hash_combine(Self, Hasher) -> Unit
+pub fn IOStatus::not_equal(Self, Self) -> Bool
+pub fn IOStatus::output(Self, &Logger) -> Unit
+pub fn IOStatus::to_raw(Self) -> Int32
+pub fn IOStatus::to_repr(Self) -> @debug.Repr
+pub fn IOStatus::to_string(Self) -> String
+pub impl Eq for IOStatus
+pub impl Hash for IOStatus
+pub impl Show for IOStatus
+pub impl @debug.Debug for IOStatus
+
+pub struct KeyFile(@LinuxRuntime.BoxedHandle)
+pub fn KeyFile::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn KeyFile::equal(Self, Self) -> Bool
+pub fn KeyFile::error_quark() -> UInt32
+pub fn KeyFile::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn KeyFile::get_boolean(Self, String, String) -> Bool raise @LinuxRuntime.GError
+pub fn KeyFile::get_comment(Self, String?, key? : String) -> String raise @LinuxRuntime.GError
+pub fn KeyFile::get_double(Self, String, String) -> Double raise @LinuxRuntime.GError
+pub fn KeyFile::get_int64(Self, String, String) -> Int64 raise @LinuxRuntime.GError
+pub fn KeyFile::get_integer(Self, String, String) -> Int32 raise @LinuxRuntime.GError
+pub fn KeyFile::get_locale_for_key(Self, String, String, locale? : String) -> String?
+pub fn KeyFile::get_locale_string(Self, String, String, locale? : String) -> String raise @LinuxRuntime.GError
+pub fn KeyFile::get_locale_string_list(Self, String, String, locale? : String) -> Array[String] raise @LinuxRuntime.GError
+pub fn KeyFile::get_string(Self, String, String) -> String raise @LinuxRuntime.GError
+pub fn KeyFile::get_string_list(Self, String, String) -> Array[String] raise @LinuxRuntime.GError
+pub fn KeyFile::get_uint64(Self, String, String) -> UInt64 raise @LinuxRuntime.GError
+pub fn KeyFile::get_value(Self, String, String) -> String raise @LinuxRuntime.GError
+pub fn KeyFile::groups(Self) -> (Array[String], UInt64)
+pub fn KeyFile::has_group(Self, String) -> Bool
+pub fn KeyFile::hash(Self) -> Int32
+pub fn KeyFile::hash_combine(Self, Hasher) -> Unit
+pub fn KeyFile::load_from_bytes(Self, Bytes, flags? : KeyFileFlags) -> Bool raise @LinuxRuntime.GError
+pub fn KeyFile::load_from_data(Self, String, UInt64, flags? : KeyFileFlags) -> Bool raise @LinuxRuntime.GError
+pub fn KeyFile::load_from_file(Self, String, flags? : KeyFileFlags) -> Bool raise @LinuxRuntime.GError
+pub fn KeyFile::load_from_string(Self, String, flags? : KeyFileFlags) -> Unit raise @LinuxRuntime.GError
+pub fn KeyFile::new() -> Self
+pub fn KeyFile::not_equal(Self, Self) -> Bool
+pub fn KeyFile::output(Self, &Logger) -> Unit
+pub fn KeyFile::remove_comment(Self, String?, key? : String) -> Bool raise @LinuxRuntime.GError
+pub fn KeyFile::remove_group(Self, String) -> Bool raise @LinuxRuntime.GError
+pub fn KeyFile::remove_key(Self, String, String) -> Bool raise @LinuxRuntime.GError
+pub fn KeyFile::save_to_file(Self, String) -> Bool raise @LinuxRuntime.GError
+pub fn KeyFile::set_boolean(Self, String, String, Bool) -> Unit
+pub fn KeyFile::set_comment(Self, String?, String?, String) -> Bool raise @LinuxRuntime.GError
+pub fn KeyFile::set_double(Self, String, String, Double) -> Unit
+pub fn KeyFile::set_double_list(Self, String, String, ArrayView[Double]) -> Unit
+pub fn KeyFile::set_int64(Self, String, String, Int64) -> Unit
+pub fn KeyFile::set_integer(Self, String, String, Int32) -> Unit
+pub fn KeyFile::set_integer_list(Self, String, String, ArrayView[Int32]) -> Unit
+pub fn KeyFile::set_locale_string(Self, String, String, String, String) -> Unit
+pub fn KeyFile::set_locale_string_list(Self, String, String, String, ArrayView[String]) -> Unit
+pub fn KeyFile::set_string(Self, String, String, String) -> Unit
+pub fn KeyFile::set_string_list(Self, String, String, ArrayView[String]) -> Unit
+pub fn KeyFile::set_uint64(Self, String, String, UInt64) -> Unit
+pub fn KeyFile::set_value(Self, String, String, String) -> Unit
+pub fn KeyFile::start_group(Self) -> String?
+pub fn KeyFile::static_gtype() -> @LinuxRuntime.GType
+pub fn KeyFile::to_bytes(Self) -> Bytes raise @LinuxRuntime.GError
+pub fn KeyFile::to_repr(Self) -> @debug.Repr
+pub fn KeyFile::to_string(Self) -> String
+pub impl Eq for KeyFile
+pub impl Hash for KeyFile
+pub impl Show for KeyFile
+pub impl @debug.Debug for KeyFile
+pub impl @LinuxRuntime.BoxedClass for KeyFile
+pub impl @LinuxRuntime.IsBoxed for KeyFile
+
+pub(all) enum KeyFileError {
+  UnknownEncoding
+  Parse
+  NotFound
+  KeyNotFound
+  GroupNotFound
+  InvalidValue
+  Unknown(Int32)
+}
+pub fn KeyFileError::equal(Self, Self) -> Bool
+pub fn KeyFileError::from_raw(Int32) -> Self
+pub fn KeyFileError::hash(Self) -> Int32
+pub fn KeyFileError::hash_combine(Self, Hasher) -> Unit
+pub fn KeyFileError::not_equal(Self, Self) -> Bool
+pub fn KeyFileError::output(Self, &Logger) -> Unit
+pub fn KeyFileError::to_raw(Self) -> Int32
+pub fn KeyFileError::to_repr(Self) -> @debug.Repr
+pub fn KeyFileError::to_string(Self) -> String
+pub impl Eq for KeyFileError
+pub impl Hash for KeyFileError
+pub impl Show for KeyFileError
+pub impl @debug.Debug for KeyFileError
+
+pub(all) struct KeyFileFlags {
+  raw : UInt32
+}
+pub fn KeyFileFlags::contains(Self, Self) -> Bool
+pub fn KeyFileFlags::empty() -> Self
+pub fn KeyFileFlags::equal(Self, Self) -> Bool
+pub fn KeyFileFlags::from_raw(UInt32) -> Self
+pub fn KeyFileFlags::hash(Self) -> Int32
+pub fn KeyFileFlags::hash_combine(Self, Hasher) -> Unit
+pub fn KeyFileFlags::intersects(Self, Self) -> Bool
+pub fn KeyFileFlags::is_empty(Self) -> Bool
+pub fn KeyFileFlags::keep_comments() -> Self
+pub fn KeyFileFlags::keep_translations() -> Self
+pub fn KeyFileFlags::land(Self, Self) -> Self
+pub fn KeyFileFlags::lor(Self, Self) -> Self
+pub fn KeyFileFlags::lxor(Self, Self) -> Self
+pub fn KeyFileFlags::none() -> Self
+pub fn KeyFileFlags::not_equal(Self, Self) -> Bool
+pub fn KeyFileFlags::output(Self, &Logger) -> Unit
+pub fn KeyFileFlags::to_repr(Self) -> @debug.Repr
+pub fn KeyFileFlags::to_string(Self) -> String
+pub fn KeyFileFlags::without(Self, Self) -> Self
+pub impl BitAnd for KeyFileFlags
+pub impl BitOr for KeyFileFlags
+pub impl BitXOr for KeyFileFlags
+pub impl Eq for KeyFileFlags
+pub impl Hash for KeyFileFlags
+pub impl Show for KeyFileFlags
+pub impl @debug.Debug for KeyFileFlags
+
+pub struct List(@LinuxRuntime.BoxedHandle)
+pub fn List::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn List::equal(Self, Self) -> Bool
+pub fn List::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn List::hash(Self) -> Int32
+pub fn List::hash_combine(Self, Hasher) -> Unit
+pub fn List::new() -> Self
+pub fn List::not_equal(Self, Self) -> Bool
+pub fn List::output(Self, &Logger) -> Unit
+pub fn List::pop_allocator() -> Unit
+pub fn List::to_repr(Self) -> @debug.Repr
+pub fn List::to_string(Self) -> String
+pub impl Eq for List
+pub impl Hash for List
+pub impl Show for List
+pub impl @debug.Debug for List
+pub impl @LinuxRuntime.IsBoxed for List
+
+pub struct LogField(@LinuxRuntime.BoxedHandle)
+pub fn LogField::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn LogField::equal(Self, Self) -> Bool
+pub fn LogField::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn LogField::hash(Self) -> Int32
+pub fn LogField::hash_combine(Self, Hasher) -> Unit
+pub fn LogField::new() -> Self
+pub fn LogField::not_equal(Self, Self) -> Bool
+pub fn LogField::output(Self, &Logger) -> Unit
+pub fn LogField::to_repr(Self) -> @debug.Repr
+pub fn LogField::to_string(Self) -> String
+pub impl Eq for LogField
+pub impl Hash for LogField
+pub impl Show for LogField
+pub impl @debug.Debug for LogField
+pub impl @LinuxRuntime.IsBoxed for LogField
+
+pub(all) struct LogLevelFlags {
+  raw : UInt32
+}
+pub fn LogLevelFlags::contains(Self, Self) -> Bool
+pub fn LogLevelFlags::empty() -> Self
+pub fn LogLevelFlags::equal(Self, Self) -> Bool
+pub fn LogLevelFlags::flag_fatal() -> Self
+pub fn LogLevelFlags::flag_recursion() -> Self
+pub fn LogLevelFlags::from_raw(UInt32) -> Self
+pub fn LogLevelFlags::hash(Self) -> Int32
+pub fn LogLevelFlags::hash_combine(Self, Hasher) -> Unit
+pub fn LogLevelFlags::intersects(Self, Self) -> Bool
+pub fn LogLevelFlags::is_empty(Self) -> Bool
+pub fn LogLevelFlags::land(Self, Self) -> Self
+pub fn LogLevelFlags::level_critical() -> Self
+pub fn LogLevelFlags::level_debug() -> Self
+pub fn LogLevelFlags::level_error() -> Self
+pub fn LogLevelFlags::level_info() -> Self
+pub fn LogLevelFlags::level_message() -> Self
+pub fn LogLevelFlags::level_warning() -> Self
+pub fn LogLevelFlags::lor(Self, Self) -> Self
+pub fn LogLevelFlags::lxor(Self, Self) -> Self
+pub fn LogLevelFlags::not_equal(Self, Self) -> Bool
+pub fn LogLevelFlags::output(Self, &Logger) -> Unit
+pub fn LogLevelFlags::to_repr(Self) -> @debug.Repr
+pub fn LogLevelFlags::to_string(Self) -> String
+pub fn LogLevelFlags::without(Self, Self) -> Self
+pub impl BitAnd for LogLevelFlags
+pub impl BitOr for LogLevelFlags
+pub impl BitXOr for LogLevelFlags
+pub impl Eq for LogLevelFlags
+pub impl Hash for LogLevelFlags
+pub impl Show for LogLevelFlags
+pub impl @debug.Debug for LogLevelFlags
+
+pub(all) enum LogWriterOutput {
+  Handled
+  Unhandled
+  Unknown(Int32)
+}
+pub fn LogWriterOutput::equal(Self, Self) -> Bool
+pub fn LogWriterOutput::from_raw(Int32) -> Self
+pub fn LogWriterOutput::hash(Self) -> Int32
+pub fn LogWriterOutput::hash_combine(Self, Hasher) -> Unit
+pub fn LogWriterOutput::not_equal(Self, Self) -> Bool
+pub fn LogWriterOutput::output(Self, &Logger) -> Unit
+pub fn LogWriterOutput::to_raw(Self) -> Int32
+pub fn LogWriterOutput::to_repr(Self) -> @debug.Repr
+pub fn LogWriterOutput::to_string(Self) -> String
+pub impl Eq for LogWriterOutput
+pub impl Hash for LogWriterOutput
+pub impl Show for LogWriterOutput
+pub impl @debug.Debug for LogWriterOutput
+
+pub struct MainContext(@LinuxRuntime.BoxedHandle)
+pub fn MainContext::acquire(Self) -> Bool
+pub fn MainContext::add_poll(Self, PollFD, Int32) -> Unit
+pub fn MainContext::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn MainContext::check(Self, Int32, ArrayView[PollFD]) -> Bool
+pub fn MainContext::default() -> Self
+pub fn MainContext::dispatch(Self) -> Unit
+pub fn MainContext::equal(Self, Self) -> Bool
+pub fn MainContext::find_source_by_id(Self, UInt32) -> Source
+pub fn MainContext::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn MainContext::get_thread_default() -> Self?
+pub fn MainContext::hash(Self) -> Int32
+pub fn MainContext::hash_combine(Self, Hasher) -> Unit
+pub fn MainContext::invoke_full(Self, Int32, () -> Bool) -> Unit
+pub fn MainContext::is_owner(Self) -> Bool
+pub fn MainContext::iteration(Self, Bool) -> Bool
+pub fn MainContext::new() -> Self
+pub fn MainContext::new_with_flags(MainContextFlags) -> Self
+pub fn MainContext::not_equal(Self, Self) -> Bool
+pub fn MainContext::output(Self, &Logger) -> Unit
+pub fn MainContext::pending(Self) -> Bool
+pub fn MainContext::pop_thread_default(Self) -> Unit
+pub fn MainContext::prepare(Self) -> Int32?
+pub fn MainContext::push_thread_default(Self) -> Unit
+pub fn MainContext::ref_thread_default() -> Self
+pub fn MainContext::release(Self) -> Unit
+pub fn MainContext::remove_poll(Self, PollFD) -> Unit
+pub fn MainContext::static_gtype() -> @LinuxRuntime.GType
+pub fn MainContext::to_repr(Self) -> @debug.Repr
+pub fn MainContext::to_string(Self) -> String
+pub fn MainContext::wakeup(Self) -> Unit
+pub impl Eq for MainContext
+pub impl Hash for MainContext
+pub impl Show for MainContext
+pub impl @debug.Debug for MainContext
+pub impl @LinuxRuntime.BoxedClass for MainContext
+pub impl @LinuxRuntime.IsBoxed for MainContext
+
+pub(all) struct MainContextFlags {
+  raw : UInt32
+}
+pub fn MainContextFlags::contains(Self, Self) -> Bool
+pub fn MainContextFlags::empty() -> Self
+pub fn MainContextFlags::equal(Self, Self) -> Bool
+pub fn MainContextFlags::from_raw(UInt32) -> Self
+pub fn MainContextFlags::hash(Self) -> Int32
+pub fn MainContextFlags::hash_combine(Self, Hasher) -> Unit
+pub fn MainContextFlags::intersects(Self, Self) -> Bool
+pub fn MainContextFlags::is_empty(Self) -> Bool
+pub fn MainContextFlags::land(Self, Self) -> Self
+pub fn MainContextFlags::lor(Self, Self) -> Self
+pub fn MainContextFlags::lxor(Self, Self) -> Self
+pub fn MainContextFlags::none() -> Self
+pub fn MainContextFlags::not_equal(Self, Self) -> Bool
+pub fn MainContextFlags::output(Self, &Logger) -> Unit
+pub fn MainContextFlags::ownerless_polling() -> Self
+pub fn MainContextFlags::to_repr(Self) -> @debug.Repr
+pub fn MainContextFlags::to_string(Self) -> String
+pub fn MainContextFlags::without(Self, Self) -> Self
+pub impl BitAnd for MainContextFlags
+pub impl BitOr for MainContextFlags
+pub impl BitXOr for MainContextFlags
+pub impl Eq for MainContextFlags
+pub impl Hash for MainContextFlags
+pub impl Show for MainContextFlags
+pub impl @debug.Debug for MainContextFlags
+
+pub struct MainLoop(@LinuxRuntime.BoxedHandle)
+pub fn MainLoop::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn MainLoop::context(Self) -> MainContext
+pub fn MainLoop::equal(Self, Self) -> Bool
+pub fn MainLoop::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn MainLoop::hash(Self) -> Int32
+pub fn MainLoop::hash_combine(Self, Hasher) -> Unit
+pub fn MainLoop::is_running(Self) -> Bool
+pub fn MainLoop::new(MainContext?, Bool) -> Self
+pub fn MainLoop::not_equal(Self, Self) -> Bool
+pub fn MainLoop::output(Self, &Logger) -> Unit
+pub fn MainLoop::quit(Self) -> Unit
+pub fn MainLoop::run(Self) -> Unit
+pub fn MainLoop::static_gtype() -> @LinuxRuntime.GType
+pub fn MainLoop::to_repr(Self) -> @debug.Repr
+pub fn MainLoop::to_string(Self) -> String
+pub impl Eq for MainLoop
+pub impl Hash for MainLoop
+pub impl Show for MainLoop
+pub impl @debug.Debug for MainLoop
+pub impl @LinuxRuntime.BoxedClass for MainLoop
+pub impl @LinuxRuntime.IsBoxed for MainLoop
+
+pub struct MappedFile(@LinuxRuntime.BoxedHandle)
+pub fn MappedFile::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn MappedFile::bytes(Self) -> Bytes
+pub fn MappedFile::contents(Self) -> String?
+pub fn MappedFile::equal(Self, Self) -> Bool
+pub fn MappedFile::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn MappedFile::hash(Self) -> Int32
+pub fn MappedFile::hash_combine(Self, Hasher) -> Unit
+pub fn MappedFile::length(Self) -> UInt64
+pub fn MappedFile::new(String, Bool) -> Self raise @LinuxRuntime.GError
+pub fn MappedFile::new_from_fd(Int32, Bool) -> Self raise @LinuxRuntime.GError
+pub fn MappedFile::not_equal(Self, Self) -> Bool
+pub fn MappedFile::output(Self, &Logger) -> Unit
+pub fn MappedFile::static_gtype() -> @LinuxRuntime.GType
+pub fn MappedFile::to_repr(Self) -> @debug.Repr
+pub fn MappedFile::to_string(Self) -> String
+pub impl Eq for MappedFile
+pub impl Hash for MappedFile
+pub impl Show for MappedFile
+pub impl @debug.Debug for MappedFile
+pub impl @LinuxRuntime.BoxedClass for MappedFile
+pub impl @LinuxRuntime.IsBoxed for MappedFile
+
+pub(all) struct MarkupCollectType {
+  raw : UInt32
+}
+pub fn MarkupCollectType::boolean() -> Self
+pub fn MarkupCollectType::contains(Self, Self) -> Bool
+pub fn MarkupCollectType::empty() -> Self
+pub fn MarkupCollectType::equal(Self, Self) -> Bool
+pub fn MarkupCollectType::from_raw(UInt32) -> Self
+pub fn MarkupCollectType::g_string() -> Self
+pub fn MarkupCollectType::hash(Self) -> Int32
+pub fn MarkupCollectType::hash_combine(Self, Hasher) -> Unit
+pub fn MarkupCollectType::intersects(Self, Self) -> Bool
+pub fn MarkupCollectType::invalid() -> Self
+pub fn MarkupCollectType::is_empty(Self) -> Bool
+pub fn MarkupCollectType::land(Self, Self) -> Self
+pub fn MarkupCollectType::lor(Self, Self) -> Self
+pub fn MarkupCollectType::lxor(Self, Self) -> Self
+pub fn MarkupCollectType::not_equal(Self, Self) -> Bool
+pub fn MarkupCollectType::optional() -> Self
+pub fn MarkupCollectType::output(Self, &Logger) -> Unit
+pub fn MarkupCollectType::strdup() -> Self
+pub fn MarkupCollectType::to_repr(Self) -> @debug.Repr
+pub fn MarkupCollectType::to_string(Self) -> String
+pub fn MarkupCollectType::tristate() -> Self
+pub fn MarkupCollectType::without(Self, Self) -> Self
+pub impl BitAnd for MarkupCollectType
+pub impl BitOr for MarkupCollectType
+pub impl BitXOr for MarkupCollectType
+pub impl Eq for MarkupCollectType
+pub impl Hash for MarkupCollectType
+pub impl Show for MarkupCollectType
+pub impl @debug.Debug for MarkupCollectType
+
+pub(all) enum MarkupError {
+  BadUtf8
+  Empty
+  Parse
+  UnknownElement
+  UnknownAttribute
+  InvalidContent
+  MissingAttribute
+  Unknown(Int32)
+}
+pub fn MarkupError::equal(Self, Self) -> Bool
+pub fn MarkupError::from_raw(Int32) -> Self
+pub fn MarkupError::hash(Self) -> Int32
+pub fn MarkupError::hash_combine(Self, Hasher) -> Unit
+pub fn MarkupError::not_equal(Self, Self) -> Bool
+pub fn MarkupError::output(Self, &Logger) -> Unit
+pub fn MarkupError::to_raw(Self) -> Int32
+pub fn MarkupError::to_repr(Self) -> @debug.Repr
+pub fn MarkupError::to_string(Self) -> String
+pub impl Eq for MarkupError
+pub impl Hash for MarkupError
+pub impl Show for MarkupError
+pub impl @debug.Debug for MarkupError
+
+pub struct MarkupParseContext(@LinuxRuntime.BoxedHandle)
+pub fn MarkupParseContext::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn MarkupParseContext::element(Self) -> String
+pub fn MarkupParseContext::element_stack(Self) -> Array[String]
+pub fn MarkupParseContext::end_parse(Self) -> Bool raise @LinuxRuntime.GError
+pub fn MarkupParseContext::equal(Self, Self) -> Bool
+pub fn MarkupParseContext::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn MarkupParseContext::hash(Self) -> Int32
+pub fn MarkupParseContext::hash_combine(Self, Hasher) -> Unit
+pub fn MarkupParseContext::not_equal(Self, Self) -> Bool
+pub fn MarkupParseContext::output(Self, &Logger) -> Unit
+pub fn MarkupParseContext::parse(Self, String, Int64) -> Bool raise @LinuxRuntime.GError
+pub fn MarkupParseContext::position(Self) -> (Int32, Int32)
+pub fn MarkupParseContext::static_gtype() -> @LinuxRuntime.GType
+pub fn MarkupParseContext::to_repr(Self) -> @debug.Repr
+pub fn MarkupParseContext::to_string(Self) -> String
+pub impl Eq for MarkupParseContext
+pub impl Hash for MarkupParseContext
+pub impl Show for MarkupParseContext
+pub impl @debug.Debug for MarkupParseContext
+pub impl @LinuxRuntime.BoxedClass for MarkupParseContext
+pub impl @LinuxRuntime.IsBoxed for MarkupParseContext
+
+pub(all) struct MarkupParseFlags {
+  raw : UInt32
+}
+pub fn MarkupParseFlags::contains(Self, Self) -> Bool
+pub fn MarkupParseFlags::default_flags() -> Self
+pub fn MarkupParseFlags::do_not_use_this_unsupported_flag() -> Self
+pub fn MarkupParseFlags::empty() -> Self
+pub fn MarkupParseFlags::equal(Self, Self) -> Bool
+pub fn MarkupParseFlags::from_raw(UInt32) -> Self
+pub fn MarkupParseFlags::hash(Self) -> Int32
+pub fn MarkupParseFlags::hash_combine(Self, Hasher) -> Unit
+pub fn MarkupParseFlags::ignore_qualified() -> Self
+pub fn MarkupParseFlags::intersects(Self, Self) -> Bool
+pub fn MarkupParseFlags::is_empty(Self) -> Bool
+pub fn MarkupParseFlags::land(Self, Self) -> Self
+pub fn MarkupParseFlags::lor(Self, Self) -> Self
+pub fn MarkupParseFlags::lxor(Self, Self) -> Self
+pub fn MarkupParseFlags::not_equal(Self, Self) -> Bool
+pub fn MarkupParseFlags::output(Self, &Logger) -> Unit
+pub fn MarkupParseFlags::prefix_error_position() -> Self
+pub fn MarkupParseFlags::to_repr(Self) -> @debug.Repr
+pub fn MarkupParseFlags::to_string(Self) -> String
+pub fn MarkupParseFlags::treat_cdata_as_text() -> Self
+pub fn MarkupParseFlags::without(Self, Self) -> Self
+pub impl BitAnd for MarkupParseFlags
+pub impl BitOr for MarkupParseFlags
+pub impl BitXOr for MarkupParseFlags
+pub impl Eq for MarkupParseFlags
+pub impl Hash for MarkupParseFlags
+pub impl Show for MarkupParseFlags
+pub impl @debug.Debug for MarkupParseFlags
+
+pub struct MatchInfo(@LinuxRuntime.BoxedHandle)
+pub fn MatchInfo::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn MatchInfo::equal(Self, Self) -> Bool
+pub fn MatchInfo::expand_references(Self, String) -> String raise @LinuxRuntime.GError
+pub fn MatchInfo::fetch(Self, Int32) -> String?
+pub fn MatchInfo::fetch_all(Self) -> Array[String]
+pub fn MatchInfo::fetch_named(Self, String) -> String?
+pub fn MatchInfo::fetch_named_pos(Self, String) -> (Int32, Int32)?
+pub fn MatchInfo::fetch_pos(Self, Int32) -> (Int32, Int32)?
+pub fn MatchInfo::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn MatchInfo::hash(Self) -> Int32
+pub fn MatchInfo::hash_combine(Self, Hasher) -> Unit
+pub fn MatchInfo::is_partial_match(Self) -> Bool
+pub fn MatchInfo::match_count(Self) -> Int32
+pub fn MatchInfo::matches(Self) -> Bool
+pub fn MatchInfo::next(Self) -> Bool raise @LinuxRuntime.GError
+pub fn MatchInfo::not_equal(Self, Self) -> Bool
+pub fn MatchInfo::output(Self, &Logger) -> Unit
+pub fn MatchInfo::regex(Self) -> Regex
+pub fn MatchInfo::static_gtype() -> @LinuxRuntime.GType
+pub fn MatchInfo::string(Self) -> String
+pub fn MatchInfo::to_repr(Self) -> @debug.Repr
+pub fn MatchInfo::to_string(Self) -> String
+pub impl Eq for MatchInfo
+pub impl Hash for MatchInfo
+pub impl Show for MatchInfo
+pub impl @debug.Debug for MatchInfo
+pub impl @LinuxRuntime.BoxedClass for MatchInfo
+pub impl @LinuxRuntime.IsBoxed for MatchInfo
+
+pub struct Node(@LinuxRuntime.BoxedHandle)
+pub fn Node::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Node::child_position(Self, Self) -> Int32
+pub fn Node::children_foreach(Self, TraverseFlags, (Self) -> Unit) -> Unit
+pub fn Node::depth(Self) -> UInt32
+pub fn Node::destroy(Self) -> Unit
+pub fn Node::equal(Self, Self) -> Bool
+pub fn Node::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Node::hash(Self) -> Int32
+pub fn Node::hash_combine(Self, Hasher) -> Unit
+pub fn Node::is_ancestor(Self, Self) -> Bool
+pub fn Node::max_height(Self) -> UInt32
+pub fn Node::n_children(Self) -> UInt32
+pub fn Node::n_nodes(Self, TraverseFlags) -> UInt32
+pub fn Node::new() -> Self
+pub fn Node::not_equal(Self, Self) -> Bool
+pub fn Node::output(Self, &Logger) -> Unit
+pub fn Node::pop_allocator() -> Unit
+pub fn Node::reverse_children(Self) -> Unit
+pub fn Node::to_repr(Self) -> @debug.Repr
+pub fn Node::to_string(Self) -> String
+pub fn Node::traverse(Self, TraverseType, TraverseFlags, Int32, (Self) -> Bool) -> Unit
+pub fn Node::unlink(Self) -> Unit
+pub impl Eq for Node
+pub impl Hash for Node
+pub impl Show for Node
+pub impl @debug.Debug for Node
+pub impl @LinuxRuntime.IsBoxed for Node
+
+pub(all) enum NormalizeMode {
+  Default
+  Nfd
+  DefaultCompose
+  Nfc
+  All
+  Nfkd
+  AllCompose
+  Nfkc
+  Unknown(Int32)
+}
+pub fn NormalizeMode::equal(Self, Self) -> Bool
+pub fn NormalizeMode::from_raw(Int32) -> Self
+pub fn NormalizeMode::hash(Self) -> Int32
+pub fn NormalizeMode::hash_combine(Self, Hasher) -> Unit
+pub fn NormalizeMode::not_equal(Self, Self) -> Bool
+pub fn NormalizeMode::output(Self, &Logger) -> Unit
+pub fn NormalizeMode::to_raw(Self) -> Int32
+pub fn NormalizeMode::to_repr(Self) -> @debug.Repr
+pub fn NormalizeMode::to_string(Self) -> String
+pub impl Eq for NormalizeMode
+pub impl Hash for NormalizeMode
+pub impl Show for NormalizeMode
+pub impl @debug.Debug for NormalizeMode
+
+pub(all) enum NumberParserError {
+  Invalid
+  OutOfBounds
+  Unknown(Int32)
+}
+pub fn NumberParserError::equal(Self, Self) -> Bool
+pub fn NumberParserError::from_raw(Int32) -> Self
+pub fn NumberParserError::hash(Self) -> Int32
+pub fn NumberParserError::hash_combine(Self, Hasher) -> Unit
+pub fn NumberParserError::not_equal(Self, Self) -> Bool
+pub fn NumberParserError::output(Self, &Logger) -> Unit
+pub fn NumberParserError::to_raw(Self) -> Int32
+pub fn NumberParserError::to_repr(Self) -> @debug.Repr
+pub fn NumberParserError::to_string(Self) -> String
+pub impl Eq for NumberParserError
+pub impl Hash for NumberParserError
+pub impl Show for NumberParserError
+pub impl @debug.Debug for NumberParserError
+
+pub(all) enum OnceStatus {
+  Notcalled
+  Progress
+  Ready
+  Unknown(Int32)
+}
+pub fn OnceStatus::equal(Self, Self) -> Bool
+pub fn OnceStatus::from_raw(Int32) -> Self
+pub fn OnceStatus::hash(Self) -> Int32
+pub fn OnceStatus::hash_combine(Self, Hasher) -> Unit
+pub fn OnceStatus::not_equal(Self, Self) -> Bool
+pub fn OnceStatus::output(Self, &Logger) -> Unit
+pub fn OnceStatus::to_raw(Self) -> Int32
+pub fn OnceStatus::to_repr(Self) -> @debug.Repr
+pub fn OnceStatus::to_string(Self) -> String
+pub impl Eq for OnceStatus
+pub impl Hash for OnceStatus
+pub impl Show for OnceStatus
+pub impl @debug.Debug for OnceStatus
+
+pub(all) enum OptionArg {
+  None
+  GString
+  GInt
+  Callback
+  Filename
+  StringArray
+  FilenameArray
+  GDouble
+  GInt64
+  Unknown(Int32)
+}
+pub fn OptionArg::equal(Self, Self) -> Bool
+pub fn OptionArg::from_raw(Int32) -> Self
+pub fn OptionArg::hash(Self) -> Int32
+pub fn OptionArg::hash_combine(Self, Hasher) -> Unit
+pub fn OptionArg::not_equal(Self, Self) -> Bool
+pub fn OptionArg::output(Self, &Logger) -> Unit
+pub fn OptionArg::to_raw(Self) -> Int32
+pub fn OptionArg::to_repr(Self) -> @debug.Repr
+pub fn OptionArg::to_string(Self) -> String
+pub impl Eq for OptionArg
+pub impl Hash for OptionArg
+pub impl Show for OptionArg
+pub impl @debug.Debug for OptionArg
+
+pub struct OptionEntry(@LinuxRuntime.BoxedHandle)
+pub fn OptionEntry::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn OptionEntry::equal(Self, Self) -> Bool
+pub fn OptionEntry::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn OptionEntry::hash(Self) -> Int32
+pub fn OptionEntry::hash_combine(Self, Hasher) -> Unit
+pub fn OptionEntry::new() -> Self
+pub fn OptionEntry::not_equal(Self, Self) -> Bool
+pub fn OptionEntry::output(Self, &Logger) -> Unit
+pub fn OptionEntry::to_repr(Self) -> @debug.Repr
+pub fn OptionEntry::to_string(Self) -> String
+pub impl Eq for OptionEntry
+pub impl Hash for OptionEntry
+pub impl Show for OptionEntry
+pub impl @debug.Debug for OptionEntry
+pub impl @LinuxRuntime.IsBoxed for OptionEntry
+
+pub(all) enum OptionError {
+  UnknownOption
+  BadValue
+  Failed
+  Unknown(Int32)
+}
+pub fn OptionError::equal(Self, Self) -> Bool
+pub fn OptionError::from_raw(Int32) -> Self
+pub fn OptionError::hash(Self) -> Int32
+pub fn OptionError::hash_combine(Self, Hasher) -> Unit
+pub fn OptionError::not_equal(Self, Self) -> Bool
+pub fn OptionError::output(Self, &Logger) -> Unit
+pub fn OptionError::to_raw(Self) -> Int32
+pub fn OptionError::to_repr(Self) -> @debug.Repr
+pub fn OptionError::to_string(Self) -> String
+pub impl Eq for OptionError
+pub impl Hash for OptionError
+pub impl Show for OptionError
+pub impl @debug.Debug for OptionError
+
+pub(all) struct OptionFlags {
+  raw : UInt32
+}
+pub fn OptionFlags::contains(Self, Self) -> Bool
+pub fn OptionFlags::empty() -> Self
+pub fn OptionFlags::equal(Self, Self) -> Bool
+pub fn OptionFlags::filename() -> Self
+pub fn OptionFlags::from_raw(UInt32) -> Self
+pub fn OptionFlags::hash(Self) -> Int32
+pub fn OptionFlags::hash_combine(Self, Hasher) -> Unit
+pub fn OptionFlags::hidden() -> Self
+pub fn OptionFlags::in_main() -> Self
+pub fn OptionFlags::intersects(Self, Self) -> Bool
+pub fn OptionFlags::is_empty(Self) -> Bool
+pub fn OptionFlags::land(Self, Self) -> Self
+pub fn OptionFlags::lor(Self, Self) -> Self
+pub fn OptionFlags::lxor(Self, Self) -> Self
+pub fn OptionFlags::no_arg() -> Self
+pub fn OptionFlags::noalias() -> Self
+pub fn OptionFlags::none() -> Self
+pub fn OptionFlags::not_equal(Self, Self) -> Bool
+pub fn OptionFlags::optional_arg() -> Self
+pub fn OptionFlags::output(Self, &Logger) -> Unit
+pub fn OptionFlags::reverse() -> Self
+pub fn OptionFlags::to_repr(Self) -> @debug.Repr
+pub fn OptionFlags::to_string(Self) -> String
+pub fn OptionFlags::without(Self, Self) -> Self
+pub impl BitAnd for OptionFlags
+pub impl BitOr for OptionFlags
+pub impl BitXOr for OptionFlags
+pub impl Eq for OptionFlags
+pub impl Hash for OptionFlags
+pub impl Show for OptionFlags
+pub impl @debug.Debug for OptionFlags
+
+pub struct OptionGroup(@LinuxRuntime.BoxedHandle)
+pub fn OptionGroup::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn OptionGroup::equal(Self, Self) -> Bool
+pub fn OptionGroup::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn OptionGroup::hash(Self) -> Int32
+pub fn OptionGroup::hash_combine(Self, Hasher) -> Unit
+pub fn OptionGroup::not_equal(Self, Self) -> Bool
+pub fn OptionGroup::output(Self, &Logger) -> Unit
+pub fn OptionGroup::set_translation_domain(Self, String) -> Unit
+pub fn OptionGroup::static_gtype() -> @LinuxRuntime.GType
+pub fn OptionGroup::to_repr(Self) -> @debug.Repr
+pub fn OptionGroup::to_string(Self) -> String
+pub impl Eq for OptionGroup
+pub impl Hash for OptionGroup
+pub impl Show for OptionGroup
+pub impl @debug.Debug for OptionGroup
+pub impl @LinuxRuntime.BoxedClass for OptionGroup
+pub impl @LinuxRuntime.IsBoxed for OptionGroup
+
+pub struct PathBuf(@LinuxRuntime.BoxedHandle)
+pub fn PathBuf::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn PathBuf::clear(Self) -> Unit
+pub fn PathBuf::clear_to_path(Self) -> String?
+pub fn PathBuf::equal(Self, Self) -> Bool
+pub fn PathBuf::free_to_path(Self) -> String?
+pub fn PathBuf::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn PathBuf::hash(Self) -> Int32
+pub fn PathBuf::hash_combine(Self, Hasher) -> Unit
+pub fn PathBuf::init_(Self) -> Self
+pub fn PathBuf::init_from_path(Self, String?) -> Self
+pub fn PathBuf::not_equal(Self, Self) -> Bool
+pub fn PathBuf::output(Self, &Logger) -> Unit
+pub fn PathBuf::pop(Self) -> Bool
+pub fn PathBuf::push(Self, String) -> Self
+pub fn PathBuf::set_extension(Self, String?) -> Bool
+pub fn PathBuf::set_filename(Self, String) -> Bool
+pub fn PathBuf::to_path(Self) -> String?
+pub fn PathBuf::to_repr(Self) -> @debug.Repr
+pub fn PathBuf::to_string(Self) -> String
+pub impl Eq for PathBuf
+pub impl Hash for PathBuf
+pub impl Show for PathBuf
+pub impl @debug.Debug for PathBuf
+pub impl @LinuxRuntime.IsBoxed for PathBuf
+
+pub struct PatternSpec(@LinuxRuntime.BoxedHandle)
+pub fn PatternSpec::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn PatternSpec::copy(Self) -> Self
+pub fn PatternSpec::equal(Self, Self) -> Bool
+pub fn PatternSpec::equals(Self, Self) -> Bool
+pub fn PatternSpec::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn PatternSpec::hash(Self) -> Int32
+pub fn PatternSpec::hash_combine(Self, Hasher) -> Unit
+pub fn PatternSpec::match_(Self, UInt64, String, string_reversed? : String) -> Bool
+pub fn PatternSpec::match_string(Self, String) -> Bool
+pub fn PatternSpec::new(String) -> Self
+pub fn PatternSpec::not_equal(Self, Self) -> Bool
+pub fn PatternSpec::output(Self, &Logger) -> Unit
+pub fn PatternSpec::static_gtype() -> @LinuxRuntime.GType
+pub fn PatternSpec::to_repr(Self) -> @debug.Repr
+pub fn PatternSpec::to_string(Self) -> String
+pub impl Eq for PatternSpec
+pub impl Hash for PatternSpec
+pub impl Show for PatternSpec
+pub impl @debug.Debug for PatternSpec
+pub impl @LinuxRuntime.BoxedClass for PatternSpec
+pub impl @LinuxRuntime.IsBoxed for PatternSpec
+
+pub struct PollFD(@LinuxRuntime.BoxedHandle)
+pub fn PollFD::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn PollFD::equal(Self, Self) -> Bool
+pub fn PollFD::events(Self) -> UInt16
+pub fn PollFD::fd(Self) -> Int32
+pub fn PollFD::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn PollFD::hash(Self) -> Int32
+pub fn PollFD::hash_combine(Self, Hasher) -> Unit
+pub fn PollFD::new(fd? : Int32, events? : UInt16, revents? : UInt16) -> Self
+pub fn PollFD::not_equal(Self, Self) -> Bool
+pub fn PollFD::output(Self, &Logger) -> Unit
+pub fn PollFD::revents(Self) -> UInt16
+pub fn PollFD::set_events(Self, UInt16) -> Unit
+pub fn PollFD::set_fd(Self, Int32) -> Unit
+pub fn PollFD::set_revents(Self, UInt16) -> Unit
+pub fn PollFD::static_gtype() -> @LinuxRuntime.GType
+pub fn PollFD::to_repr(Self) -> @debug.Repr
+pub fn PollFD::to_string(Self) -> String
+pub impl Eq for PollFD
+pub impl Hash for PollFD
+pub impl Show for PollFD
+pub impl @debug.Debug for PollFD
+pub impl @LinuxRuntime.BoxedClass for PollFD
+pub impl @LinuxRuntime.IsBoxed for PollFD
+
+pub struct PtrArray(@LinuxRuntime.BoxedHandle)
+pub fn PtrArray::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn PtrArray::equal(Self, Self) -> Bool
+pub fn PtrArray::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn PtrArray::hash(Self) -> Int32
+pub fn PtrArray::hash_combine(Self, Hasher) -> Unit
+pub fn PtrArray::new() -> Self
+pub fn PtrArray::not_equal(Self, Self) -> Bool
+pub fn PtrArray::output(Self, &Logger) -> Unit
+pub fn PtrArray::static_gtype() -> @LinuxRuntime.GType
+pub fn PtrArray::to_repr(Self) -> @debug.Repr
+pub fn PtrArray::to_string(Self) -> String
+pub impl Eq for PtrArray
+pub impl Hash for PtrArray
+pub impl Show for PtrArray
+pub impl @debug.Debug for PtrArray
+pub impl @LinuxRuntime.BoxedClass for PtrArray
+pub impl @LinuxRuntime.IsBoxed for PtrArray
+
+pub struct Queue(@LinuxRuntime.BoxedHandle)
+pub fn Queue::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Queue::clear(Self) -> Unit
+pub fn Queue::equal(Self, Self) -> Bool
+pub fn Queue::foreach(Self, () -> Unit) -> Unit
+pub fn Queue::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Queue::hash(Self) -> Int32
+pub fn Queue::hash_combine(Self, Hasher) -> Unit
+pub fn Queue::init_(Self) -> Unit
+pub fn Queue::is_empty(Self) -> Bool
+pub fn Queue::length(Self) -> UInt32
+pub fn Queue::not_equal(Self, Self) -> Bool
+pub fn Queue::output(Self, &Logger) -> Unit
+pub fn Queue::reverse(Self) -> Unit
+pub fn Queue::to_repr(Self) -> @debug.Repr
+pub fn Queue::to_string(Self) -> String
+pub impl Eq for Queue
+pub impl Hash for Queue
+pub impl Show for Queue
+pub impl @debug.Debug for Queue
+pub impl @LinuxRuntime.IsBoxed for Queue
+
+pub struct Rand(@LinuxRuntime.BoxedHandle)
+pub fn Rand::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Rand::copy(Self) -> Self
+pub fn Rand::double(Self) -> Double
+pub fn Rand::double_range(Self, Double, Double) -> Double
+pub fn Rand::equal(Self, Self) -> Bool
+pub fn Rand::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Rand::hash(Self) -> Int32
+pub fn Rand::hash_combine(Self, Hasher) -> Unit
+pub fn Rand::int(Self) -> UInt32
+pub fn Rand::int_range(Self, Int32, Int32) -> Int32
+pub fn Rand::new() -> Self
+pub fn Rand::new_with_seed(UInt32) -> Self
+pub fn Rand::new_with_seed_array(UInt32, UInt32) -> Self
+pub fn Rand::not_equal(Self, Self) -> Bool
+pub fn Rand::output(Self, &Logger) -> Unit
+pub fn Rand::set_seed(Self, UInt32) -> Unit
+pub fn Rand::set_seed_array(Self, UInt32, UInt32) -> Unit
+pub fn Rand::static_gtype() -> @LinuxRuntime.GType
+pub fn Rand::to_repr(Self) -> @debug.Repr
+pub fn Rand::to_string(Self) -> String
+pub impl Eq for Rand
+pub impl Hash for Rand
+pub impl Show for Rand
+pub impl @debug.Debug for Rand
+pub impl @LinuxRuntime.BoxedClass for Rand
+pub impl @LinuxRuntime.IsBoxed for Rand
+
+pub struct Regex(@LinuxRuntime.BoxedHandle)
+pub fn Regex::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Regex::capture_count(Self) -> Int32
+pub fn Regex::compile_flags(Self) -> RegexCompileFlags
+pub fn Regex::equal(Self, Self) -> Bool
+pub fn Regex::error_quark() -> UInt32
+pub fn Regex::escape_nul(String, Int32) -> String
+pub fn Regex::escape_string(String, Int32) -> String
+pub fn Regex::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Regex::get_string_number(Self, String) -> Int32
+pub fn Regex::has_cr_or_lf(Self) -> Bool
+pub fn Regex::hash(Self) -> Int32
+pub fn Regex::hash_combine(Self, Hasher) -> Unit
+pub fn Regex::match_(Self, String, match_options? : RegexMatchFlags) -> MatchInfo?
+pub fn Regex::match_all(Self, String, match_options? : RegexMatchFlags) -> MatchInfo?
+pub fn Regex::match_flags(Self) -> RegexMatchFlags
+pub fn Regex::match_simple(String, String, compile_options? : RegexCompileFlags, match_options? : RegexMatchFlags) -> Bool
+pub fn Regex::max_backref(Self) -> Int32
+pub fn Regex::max_lookbehind(Self) -> Int32
+pub fn Regex::new(String, compile_options? : RegexCompileFlags, match_options? : RegexMatchFlags) -> Self raise @LinuxRuntime.GError
+pub fn Regex::not_equal(Self, Self) -> Bool
+pub fn Regex::output(Self, &Logger) -> Unit
+pub fn Regex::pattern(Self) -> String
+pub fn Regex::replace(Self, String, Int64, Int32, String, match_options? : RegexMatchFlags) -> String raise @LinuxRuntime.GError
+pub fn Regex::replace_eval(Self, String, Int64, Int32, RegexMatchFlags, (MatchInfo, GString) -> Bool) -> String raise @LinuxRuntime.GError
+pub fn Regex::replace_literal(Self, String, Int64, Int32, String, match_options? : RegexMatchFlags) -> String raise @LinuxRuntime.GError
+pub fn Regex::split(Self, String, match_options? : RegexMatchFlags) -> Array[String]
+pub fn Regex::split_full(Self, String, Int64, Int32, RegexMatchFlags, Int32) -> Array[String] raise @LinuxRuntime.GError
+pub fn Regex::split_simple(String, String, compile_options? : RegexCompileFlags, match_options? : RegexMatchFlags) -> Array[String]
+pub fn Regex::static_gtype() -> @LinuxRuntime.GType
+pub fn Regex::to_repr(Self) -> @debug.Repr
+pub fn Regex::to_string(Self) -> String
+pub impl Eq for Regex
+pub impl Hash for Regex
+pub impl Show for Regex
+pub impl @debug.Debug for Regex
+pub impl @LinuxRuntime.BoxedClass for Regex
+pub impl @LinuxRuntime.IsBoxed for Regex
+
+pub(all) struct RegexCompileFlags {
+  raw : UInt32
+}
+pub fn RegexCompileFlags::anchored() -> Self
+pub fn RegexCompileFlags::caseless() -> Self
+pub fn RegexCompileFlags::contains(Self, Self) -> Bool
+pub fn RegexCompileFlags::default() -> Self
+pub fn RegexCompileFlags::dollar_endonly() -> Self
+pub fn RegexCompileFlags::dotall() -> Self
+pub fn RegexCompileFlags::dupnames() -> Self
+pub fn RegexCompileFlags::empty() -> Self
+pub fn RegexCompileFlags::equal(Self, Self) -> Bool
+pub fn RegexCompileFlags::extended() -> Self
+pub fn RegexCompileFlags::firstline() -> Self
+pub fn RegexCompileFlags::from_raw(UInt32) -> Self
+pub fn RegexCompileFlags::hash(Self) -> Int32
+pub fn RegexCompileFlags::hash_combine(Self, Hasher) -> Unit
+pub fn RegexCompileFlags::intersects(Self, Self) -> Bool
+pub fn RegexCompileFlags::is_empty(Self) -> Bool
+pub fn RegexCompileFlags::land(Self, Self) -> Self
+pub fn RegexCompileFlags::lor(Self, Self) -> Self
+pub fn RegexCompileFlags::lxor(Self, Self) -> Self
+pub fn RegexCompileFlags::multiline() -> Self
+pub fn RegexCompileFlags::newline_cr() -> Self
+pub fn RegexCompileFlags::newline_lf() -> Self
+pub fn RegexCompileFlags::newline_reserved1() -> Self
+pub fn RegexCompileFlags::no_auto_capture() -> Self
+pub fn RegexCompileFlags::not_equal(Self, Self) -> Bool
+pub fn RegexCompileFlags::optimize() -> Self
+pub fn RegexCompileFlags::output(Self, &Logger) -> Unit
+pub fn RegexCompileFlags::raw() -> Self
+pub fn RegexCompileFlags::to_repr(Self) -> @debug.Repr
+pub fn RegexCompileFlags::to_string(Self) -> String
+pub fn RegexCompileFlags::ungreedy() -> Self
+pub fn RegexCompileFlags::without(Self, Self) -> Self
+pub impl BitAnd for RegexCompileFlags
+pub impl BitOr for RegexCompileFlags
+pub impl BitXOr for RegexCompileFlags
+pub impl Eq for RegexCompileFlags
+pub impl Hash for RegexCompileFlags
+pub impl Show for RegexCompileFlags
+pub impl @debug.Debug for RegexCompileFlags
+
+pub(all) enum RegexError {
+  Compile
+  Optimize
+  Replace
+  Match
+  Internal
+  StrayBackslash
+  MissingControlChar
+  UnrecognizedEscape
+  QuantifiersOutOfOrder
+  QuantifierTooBig
+  UnterminatedCharacterClass
+  InvalidEscapeInCharacterClass
+  RangeOutOfOrder
+  NothingToRepeat
+  UnrecognizedCharacter
+  PosixNamedClassOutsideClass
+  UnmatchedParenthesis
+  InexistentSubpatternReference
+  UnterminatedComment
+  ExpressionTooLarge
+  MemoryError
+  VariableLengthLookbehind
+  MalformedCondition
+  TooManyConditionalBranches
+  AssertionExpected
+  UnknownPosixClassName
+  PosixCollatingElementsNotSupported
+  HexCodeTooLarge
+  InvalidCondition
+  SingleByteMatchInLookbehind
+  InfiniteLoop
+  MissingSubpatternNameTerminator
+  DuplicateSubpatternName
+  MalformedProperty
+  UnknownProperty
+  SubpatternNameTooLong
+  TooManySubpatterns
+  InvalidOctalValue
+  TooManyBranchesInDefine
+  DefineRepetion
+  InconsistentNewlineOptions
+  MissingBackReference
+  InvalidRelativeReference
+  BacktrackingControlVerbArgumentForbidden
+  UnknownBacktrackingControlVerb
+  NumberTooBig
+  MissingSubpatternName
+  MissingDigit
+  InvalidDataCharacter
+  ExtraSubpatternName
+  BacktrackingControlVerbArgumentRequired
+  InvalidControlChar
+  MissingName
+  NotSupportedInClass
+  TooManyForwardReferences
+  NameTooLong
+  CharacterValueTooLarge
+  Unknown(Int32)
+}
+pub fn RegexError::equal(Self, Self) -> Bool
+pub fn RegexError::from_raw(Int32) -> Self
+pub fn RegexError::hash(Self) -> Int32
+pub fn RegexError::hash_combine(Self, Hasher) -> Unit
+pub fn RegexError::not_equal(Self, Self) -> Bool
+pub fn RegexError::output(Self, &Logger) -> Unit
+pub fn RegexError::to_raw(Self) -> Int32
+pub fn RegexError::to_repr(Self) -> @debug.Repr
+pub fn RegexError::to_string(Self) -> String
+pub impl Eq for RegexError
+pub impl Hash for RegexError
+pub impl Show for RegexError
+pub impl @debug.Debug for RegexError
+
+pub(all) struct RegexMatchFlags {
+  raw : UInt32
+}
+pub fn RegexMatchFlags::anchored() -> Self
+pub fn RegexMatchFlags::bsr_any() -> Self
+pub fn RegexMatchFlags::bsr_anycrlf() -> Self
+pub fn RegexMatchFlags::contains(Self, Self) -> Bool
+pub fn RegexMatchFlags::default() -> Self
+pub fn RegexMatchFlags::empty() -> Self
+pub fn RegexMatchFlags::equal(Self, Self) -> Bool
+pub fn RegexMatchFlags::from_raw(UInt32) -> Self
+pub fn RegexMatchFlags::hash(Self) -> Int32
+pub fn RegexMatchFlags::hash_combine(Self, Hasher) -> Unit
+pub fn RegexMatchFlags::intersects(Self, Self) -> Bool
+pub fn RegexMatchFlags::is_empty(Self) -> Bool
+pub fn RegexMatchFlags::land(Self, Self) -> Self
+pub fn RegexMatchFlags::lor(Self, Self) -> Self
+pub fn RegexMatchFlags::lxor(Self, Self) -> Self
+pub fn RegexMatchFlags::newline_any() -> Self
+pub fn RegexMatchFlags::newline_anycrlf() -> Self
+pub fn RegexMatchFlags::newline_cr() -> Self
+pub fn RegexMatchFlags::newline_crlf() -> Self
+pub fn RegexMatchFlags::newline_lf() -> Self
+pub fn RegexMatchFlags::not_equal(Self, Self) -> Bool
+pub fn RegexMatchFlags::notbol() -> Self
+pub fn RegexMatchFlags::notempty() -> Self
+pub fn RegexMatchFlags::notempty_atstart() -> Self
+pub fn RegexMatchFlags::noteol() -> Self
+pub fn RegexMatchFlags::output(Self, &Logger) -> Unit
+pub fn RegexMatchFlags::partial() -> Self
+pub fn RegexMatchFlags::partial_hard() -> Self
+pub fn RegexMatchFlags::partial_soft() -> Self
+pub fn RegexMatchFlags::to_repr(Self) -> @debug.Repr
+pub fn RegexMatchFlags::to_string(Self) -> String
+pub fn RegexMatchFlags::without(Self, Self) -> Self
+pub impl BitAnd for RegexMatchFlags
+pub impl BitOr for RegexMatchFlags
+pub impl BitXOr for RegexMatchFlags
+pub impl Eq for RegexMatchFlags
+pub impl Hash for RegexMatchFlags
+pub impl Show for RegexMatchFlags
+pub impl @debug.Debug for RegexMatchFlags
+
+pub struct SList(@LinuxRuntime.BoxedHandle)
+pub fn SList::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn SList::equal(Self, Self) -> Bool
+pub fn SList::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn SList::hash(Self) -> Int32
+pub fn SList::hash_combine(Self, Hasher) -> Unit
+pub fn SList::new() -> Self
+pub fn SList::not_equal(Self, Self) -> Bool
+pub fn SList::output(Self, &Logger) -> Unit
+pub fn SList::pop_allocator() -> Unit
+pub fn SList::to_repr(Self) -> @debug.Repr
+pub fn SList::to_string(Self) -> String
+pub impl Eq for SList
+pub impl Hash for SList
+pub impl Show for SList
+pub impl @debug.Debug for SList
+pub impl @LinuxRuntime.IsBoxed for SList
+
+pub(all) enum SeekType {
+  Cur
+  Set
+  End
+  Unknown(Int32)
+}
+pub fn SeekType::equal(Self, Self) -> Bool
+pub fn SeekType::from_raw(Int32) -> Self
+pub fn SeekType::hash(Self) -> Int32
+pub fn SeekType::hash_combine(Self, Hasher) -> Unit
+pub fn SeekType::not_equal(Self, Self) -> Bool
+pub fn SeekType::output(Self, &Logger) -> Unit
+pub fn SeekType::to_raw(Self) -> Int32
+pub fn SeekType::to_repr(Self) -> @debug.Repr
+pub fn SeekType::to_string(Self) -> String
+pub impl Eq for SeekType
+pub impl Hash for SeekType
+pub impl Show for SeekType
+pub impl @debug.Debug for SeekType
+
+pub(all) enum ShellError {
+  BadQuoting
+  EmptyString
+  Failed
+  Unknown(Int32)
+}
+pub fn ShellError::equal(Self, Self) -> Bool
+pub fn ShellError::from_raw(Int32) -> Self
+pub fn ShellError::hash(Self) -> Int32
+pub fn ShellError::hash_combine(Self, Hasher) -> Unit
+pub fn ShellError::not_equal(Self, Self) -> Bool
+pub fn ShellError::output(Self, &Logger) -> Unit
+pub fn ShellError::to_raw(Self) -> Int32
+pub fn ShellError::to_repr(Self) -> @debug.Repr
+pub fn ShellError::to_string(Self) -> String
+pub impl Eq for ShellError
+pub impl Hash for ShellError
+pub impl Show for ShellError
+pub impl @debug.Debug for ShellError
+
+pub(all) enum SliceConfig {
+  AlwaysMalloc
+  BypassMagazines
+  WorkingSetMsecs
+  ColorIncrement
+  ChunkSizes
+  ContentionCounter
+  Unknown(Int32)
+}
+pub fn SliceConfig::equal(Self, Self) -> Bool
+pub fn SliceConfig::from_raw(Int32) -> Self
+pub fn SliceConfig::hash(Self) -> Int32
+pub fn SliceConfig::hash_combine(Self, Hasher) -> Unit
+pub fn SliceConfig::not_equal(Self, Self) -> Bool
+pub fn SliceConfig::output(Self, &Logger) -> Unit
+pub fn SliceConfig::to_raw(Self) -> Int32
+pub fn SliceConfig::to_repr(Self) -> @debug.Repr
+pub fn SliceConfig::to_string(Self) -> String
+pub impl Eq for SliceConfig
+pub impl Hash for SliceConfig
+pub impl Show for SliceConfig
+pub impl @debug.Debug for SliceConfig
+
+pub struct Source(@LinuxRuntime.BoxedHandle)
+pub fn Source::add_child_source(Self, Self) -> Unit
+pub fn Source::add_poll(Self, PollFD) -> Unit
+pub fn Source::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Source::attach(Self, MainContext?) -> UInt32
+pub fn Source::can_recurse(Self) -> Bool
+pub fn Source::context(Self) -> MainContext?
+pub fn Source::destroy(Self) -> Unit
+pub fn Source::equal(Self, Self) -> Bool
+pub fn Source::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Source::get_current_time(Self, TimeVal) -> Unit
+pub fn Source::hash(Self) -> Int32
+pub fn Source::hash_combine(Self, Hasher) -> Unit
+pub fn Source::id(Self) -> UInt32
+pub fn Source::is_destroyed(Self) -> Bool
+pub fn Source::name(Self) -> String?
+pub fn Source::new() -> Self
+pub fn Source::not_equal(Self, Self) -> Bool
+pub fn Source::output(Self, &Logger) -> Unit
+pub fn Source::priority(Self) -> Int32
+pub fn Source::ready_time(Self) -> Int64
+pub fn Source::remove(UInt32) -> Bool
+pub fn Source::remove_child_source(Self, Self) -> Unit
+pub fn Source::remove_poll(Self, PollFD) -> Unit
+pub fn Source::set_callback(Self, () -> Bool) -> Unit
+pub fn Source::set_can_recurse(Self, Bool) -> Unit
+pub fn Source::set_name(Self, String) -> Unit
+pub fn Source::set_name_by_id(UInt32, String) -> Unit
+pub fn Source::set_priority(Self, Int32) -> Unit
+pub fn Source::set_ready_time(Self, Int64) -> Unit
+pub fn Source::set_static_name(Self, String) -> Unit
+pub fn Source::static_gtype() -> @LinuxRuntime.GType
+pub fn Source::time(Self) -> Int64
+pub fn Source::to_repr(Self) -> @debug.Repr
+pub fn Source::to_string(Self) -> String
+pub impl Eq for Source
+pub impl Hash for Source
+pub impl Show for Source
+pub impl @debug.Debug for Source
+pub impl @LinuxRuntime.BoxedClass for Source
+pub impl @LinuxRuntime.IsBoxed for Source
+
+pub(all) enum SpawnError {
+  Fork
+  Read
+  Chdir
+  Acces
+  Perm
+  TooBig
+  V2big
+  Noexec
+  Nametoolong
+  Noent
+  Nomem
+  Notdir
+  Loop
+  Txtbusy
+  Io
+  Nfile
+  Mfile
+  Inval
+  Isdir
+  Libbad
+  Failed
+  Unknown(Int32)
+}
+pub fn SpawnError::equal(Self, Self) -> Bool
+pub fn SpawnError::from_raw(Int32) -> Self
+pub fn SpawnError::hash(Self) -> Int32
+pub fn SpawnError::hash_combine(Self, Hasher) -> Unit
+pub fn SpawnError::not_equal(Self, Self) -> Bool
+pub fn SpawnError::output(Self, &Logger) -> Unit
+pub fn SpawnError::to_raw(Self) -> Int32
+pub fn SpawnError::to_repr(Self) -> @debug.Repr
+pub fn SpawnError::to_string(Self) -> String
+pub impl Eq for SpawnError
+pub impl Hash for SpawnError
+pub impl Show for SpawnError
+pub impl @debug.Debug for SpawnError
+
+pub(all) struct SpawnFlags {
+  raw : UInt32
+}
+pub fn SpawnFlags::child_inherits_stderr() -> Self
+pub fn SpawnFlags::child_inherits_stdin() -> Self
+pub fn SpawnFlags::child_inherits_stdout() -> Self
+pub fn SpawnFlags::cloexec_pipes() -> Self
+pub fn SpawnFlags::contains(Self, Self) -> Bool
+pub fn SpawnFlags::default() -> Self
+pub fn SpawnFlags::do_not_reap_child() -> Self
+pub fn SpawnFlags::empty() -> Self
+pub fn SpawnFlags::equal(Self, Self) -> Bool
+pub fn SpawnFlags::file_and_argv_zero() -> Self
+pub fn SpawnFlags::from_raw(UInt32) -> Self
+pub fn SpawnFlags::hash(Self) -> Int32
+pub fn SpawnFlags::hash_combine(Self, Hasher) -> Unit
+pub fn SpawnFlags::intersects(Self, Self) -> Bool
+pub fn SpawnFlags::is_empty(Self) -> Bool
+pub fn SpawnFlags::land(Self, Self) -> Self
+pub fn SpawnFlags::leave_descriptors_open() -> Self
+pub fn SpawnFlags::lor(Self, Self) -> Self
+pub fn SpawnFlags::lxor(Self, Self) -> Self
+pub fn SpawnFlags::not_equal(Self, Self) -> Bool
+pub fn SpawnFlags::output(Self, &Logger) -> Unit
+pub fn SpawnFlags::search_path() -> Self
+pub fn SpawnFlags::search_path_from_envp() -> Self
+pub fn SpawnFlags::stderr_to_dev_null() -> Self
+pub fn SpawnFlags::stdin_from_dev_null() -> Self
+pub fn SpawnFlags::stdout_to_dev_null() -> Self
+pub fn SpawnFlags::to_repr(Self) -> @debug.Repr
+pub fn SpawnFlags::to_string(Self) -> String
+pub fn SpawnFlags::without(Self, Self) -> Self
+pub impl BitAnd for SpawnFlags
+pub impl BitOr for SpawnFlags
+pub impl BitXOr for SpawnFlags
+pub impl Eq for SpawnFlags
+pub impl Hash for SpawnFlags
+pub impl Show for SpawnFlags
+pub impl @debug.Debug for SpawnFlags
+
+pub struct StaticMutex(@LinuxRuntime.BoxedHandle)
+pub fn StaticMutex::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn StaticMutex::equal(Self, Self) -> Bool
+pub fn StaticMutex::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn StaticMutex::hash(Self) -> Int32
+pub fn StaticMutex::hash_combine(Self, Hasher) -> Unit
+pub fn StaticMutex::new() -> Self
+pub fn StaticMutex::not_equal(Self, Self) -> Bool
+pub fn StaticMutex::output(Self, &Logger) -> Unit
+pub fn StaticMutex::to_repr(Self) -> @debug.Repr
+pub fn StaticMutex::to_string(Self) -> String
+pub impl Eq for StaticMutex
+pub impl Hash for StaticMutex
+pub impl Show for StaticMutex
+pub impl @debug.Debug for StaticMutex
+pub impl @LinuxRuntime.IsBoxed for StaticMutex
+
+pub struct StaticPrivate(@LinuxRuntime.BoxedHandle)
+pub fn StaticPrivate::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn StaticPrivate::equal(Self, Self) -> Bool
+pub fn StaticPrivate::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn StaticPrivate::hash(Self) -> Int32
+pub fn StaticPrivate::hash_combine(Self, Hasher) -> Unit
+pub fn StaticPrivate::new() -> Self
+pub fn StaticPrivate::not_equal(Self, Self) -> Bool
+pub fn StaticPrivate::output(Self, &Logger) -> Unit
+pub fn StaticPrivate::to_repr(Self) -> @debug.Repr
+pub fn StaticPrivate::to_string(Self) -> String
+pub impl Eq for StaticPrivate
+pub impl Hash for StaticPrivate
+pub impl Show for StaticPrivate
+pub impl @debug.Debug for StaticPrivate
+pub impl @LinuxRuntime.IsBoxed for StaticPrivate
+
+pub struct StaticRWLock(@LinuxRuntime.BoxedHandle)
+pub fn StaticRWLock::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn StaticRWLock::equal(Self, Self) -> Bool
+pub fn StaticRWLock::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn StaticRWLock::hash(Self) -> Int32
+pub fn StaticRWLock::hash_combine(Self, Hasher) -> Unit
+pub fn StaticRWLock::new() -> Self
+pub fn StaticRWLock::not_equal(Self, Self) -> Bool
+pub fn StaticRWLock::output(Self, &Logger) -> Unit
+pub fn StaticRWLock::to_repr(Self) -> @debug.Repr
+pub fn StaticRWLock::to_string(Self) -> String
+pub impl Eq for StaticRWLock
+pub impl Hash for StaticRWLock
+pub impl Show for StaticRWLock
+pub impl @debug.Debug for StaticRWLock
+pub impl @LinuxRuntime.IsBoxed for StaticRWLock
+
+pub struct StaticRecMutex(@LinuxRuntime.BoxedHandle)
+pub fn StaticRecMutex::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn StaticRecMutex::equal(Self, Self) -> Bool
+pub fn StaticRecMutex::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn StaticRecMutex::hash(Self) -> Int32
+pub fn StaticRecMutex::hash_combine(Self, Hasher) -> Unit
+pub fn StaticRecMutex::new() -> Self
+pub fn StaticRecMutex::not_equal(Self, Self) -> Bool
+pub fn StaticRecMutex::output(Self, &Logger) -> Unit
+pub fn StaticRecMutex::to_repr(Self) -> @debug.Repr
+pub fn StaticRecMutex::to_string(Self) -> String
+pub impl Eq for StaticRecMutex
+pub impl Hash for StaticRecMutex
+pub impl Show for StaticRecMutex
+pub impl @debug.Debug for StaticRecMutex
+pub impl @LinuxRuntime.IsBoxed for StaticRecMutex
+
+pub struct StrvBuilder(@LinuxRuntime.BoxedHandle)
+pub fn StrvBuilder::add(Self, String) -> Unit
+pub fn StrvBuilder::addv(Self, ArrayView[String]) -> Unit
+pub fn StrvBuilder::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn StrvBuilder::end(Self) -> Array[String]
+pub fn StrvBuilder::equal(Self, Self) -> Bool
+pub fn StrvBuilder::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn StrvBuilder::hash(Self) -> Int32
+pub fn StrvBuilder::hash_combine(Self, Hasher) -> Unit
+pub fn StrvBuilder::new() -> Self
+pub fn StrvBuilder::not_equal(Self, Self) -> Bool
+pub fn StrvBuilder::output(Self, &Logger) -> Unit
+pub fn StrvBuilder::static_gtype() -> @LinuxRuntime.GType
+pub fn StrvBuilder::to_repr(Self) -> @debug.Repr
+pub fn StrvBuilder::to_string(Self) -> String
+pub impl Eq for StrvBuilder
+pub impl Hash for StrvBuilder
+pub impl Show for StrvBuilder
+pub impl @debug.Debug for StrvBuilder
+pub impl @LinuxRuntime.BoxedClass for StrvBuilder
+pub impl @LinuxRuntime.IsBoxed for StrvBuilder
+
+pub struct TestConfig(@LinuxRuntime.BoxedHandle)
+pub fn TestConfig::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn TestConfig::equal(Self, Self) -> Bool
+pub fn TestConfig::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn TestConfig::hash(Self) -> Int32
+pub fn TestConfig::hash_combine(Self, Hasher) -> Unit
+pub fn TestConfig::new(test_initialized? : Bool, test_quick? : Bool, test_perf? : Bool, test_verbose? : Bool, test_quiet? : Bool, test_undefined? : Bool) -> Self
+pub fn TestConfig::not_equal(Self, Self) -> Bool
+pub fn TestConfig::output(Self, &Logger) -> Unit
+pub fn TestConfig::set_test_initialized(Self, Bool) -> Unit
+pub fn TestConfig::set_test_perf(Self, Bool) -> Unit
+pub fn TestConfig::set_test_quick(Self, Bool) -> Unit
+pub fn TestConfig::set_test_quiet(Self, Bool) -> Unit
+pub fn TestConfig::set_test_undefined(Self, Bool) -> Unit
+pub fn TestConfig::set_test_verbose(Self, Bool) -> Unit
+pub fn TestConfig::test_initialized(Self) -> Bool
+pub fn TestConfig::test_perf(Self) -> Bool
+pub fn TestConfig::test_quick(Self) -> Bool
+pub fn TestConfig::test_quiet(Self) -> Bool
+pub fn TestConfig::test_undefined(Self) -> Bool
+pub fn TestConfig::test_verbose(Self) -> Bool
+pub fn TestConfig::to_repr(Self) -> @debug.Repr
+pub fn TestConfig::to_string(Self) -> String
+pub impl Eq for TestConfig
+pub impl Hash for TestConfig
+pub impl Show for TestConfig
+pub impl @debug.Debug for TestConfig
+pub impl @LinuxRuntime.IsBoxed for TestConfig
+
+pub(all) enum TestFileType {
+  Dist
+  Built
+  Unknown(Int32)
+}
+pub fn TestFileType::equal(Self, Self) -> Bool
+pub fn TestFileType::from_raw(Int32) -> Self
+pub fn TestFileType::hash(Self) -> Int32
+pub fn TestFileType::hash_combine(Self, Hasher) -> Unit
+pub fn TestFileType::not_equal(Self, Self) -> Bool
+pub fn TestFileType::output(Self, &Logger) -> Unit
+pub fn TestFileType::to_raw(Self) -> Int32
+pub fn TestFileType::to_repr(Self) -> @debug.Repr
+pub fn TestFileType::to_string(Self) -> String
+pub impl Eq for TestFileType
+pub impl Hash for TestFileType
+pub impl Show for TestFileType
+pub impl @debug.Debug for TestFileType
+
+pub struct TestLogBuffer(@LinuxRuntime.BoxedHandle)
+pub fn TestLogBuffer::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn TestLogBuffer::equal(Self, Self) -> Bool
+pub fn TestLogBuffer::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn TestLogBuffer::hash(Self) -> Int32
+pub fn TestLogBuffer::hash_combine(Self, Hasher) -> Unit
+pub fn TestLogBuffer::new() -> Self
+pub fn TestLogBuffer::not_equal(Self, Self) -> Bool
+pub fn TestLogBuffer::output(Self, &Logger) -> Unit
+pub fn TestLogBuffer::push(Self, UInt32, Byte) -> Unit
+pub fn TestLogBuffer::to_repr(Self) -> @debug.Repr
+pub fn TestLogBuffer::to_string(Self) -> String
+pub impl Eq for TestLogBuffer
+pub impl Hash for TestLogBuffer
+pub impl Show for TestLogBuffer
+pub impl @debug.Debug for TestLogBuffer
+pub impl @LinuxRuntime.IsBoxed for TestLogBuffer
+
+pub struct TestLogMsg(@LinuxRuntime.BoxedHandle)
+pub fn TestLogMsg::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn TestLogMsg::equal(Self, Self) -> Bool
+pub fn TestLogMsg::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn TestLogMsg::hash(Self) -> Int32
+pub fn TestLogMsg::hash_combine(Self, Hasher) -> Unit
+pub fn TestLogMsg::new() -> Self
+pub fn TestLogMsg::not_equal(Self, Self) -> Bool
+pub fn TestLogMsg::output(Self, &Logger) -> Unit
+pub fn TestLogMsg::to_repr(Self) -> @debug.Repr
+pub fn TestLogMsg::to_string(Self) -> String
+pub impl Eq for TestLogMsg
+pub impl Hash for TestLogMsg
+pub impl Show for TestLogMsg
+pub impl @debug.Debug for TestLogMsg
+pub impl @LinuxRuntime.IsBoxed for TestLogMsg
+
+pub(all) enum TestLogType {
+  None
+  GError
+  StartBinary
+  ListCase
+  SkipCase
+  StartCase
+  StopCase
+  MinResult
+  MaxResult
+  Message
+  StartSuite
+  StopSuite
+  Unknown(Int32)
+}
+pub fn TestLogType::equal(Self, Self) -> Bool
+pub fn TestLogType::from_raw(Int32) -> Self
+pub fn TestLogType::hash(Self) -> Int32
+pub fn TestLogType::hash_combine(Self, Hasher) -> Unit
+pub fn TestLogType::not_equal(Self, Self) -> Bool
+pub fn TestLogType::output(Self, &Logger) -> Unit
+pub fn TestLogType::to_raw(Self) -> Int32
+pub fn TestLogType::to_repr(Self) -> @debug.Repr
+pub fn TestLogType::to_string(Self) -> String
+pub impl Eq for TestLogType
+pub impl Hash for TestLogType
+pub impl Show for TestLogType
+pub impl @debug.Debug for TestLogType
+
+pub(all) enum TestResult {
+  Success
+  Skipped
+  Failure
+  Incomplete
+  Unknown(Int32)
+}
+pub fn TestResult::equal(Self, Self) -> Bool
+pub fn TestResult::from_raw(Int32) -> Self
+pub fn TestResult::hash(Self) -> Int32
+pub fn TestResult::hash_combine(Self, Hasher) -> Unit
+pub fn TestResult::not_equal(Self, Self) -> Bool
+pub fn TestResult::output(Self, &Logger) -> Unit
+pub fn TestResult::to_raw(Self) -> Int32
+pub fn TestResult::to_repr(Self) -> @debug.Repr
+pub fn TestResult::to_string(Self) -> String
+pub impl Eq for TestResult
+pub impl Hash for TestResult
+pub impl Show for TestResult
+pub impl @debug.Debug for TestResult
+
+pub(all) struct TestSubprocessFlags {
+  raw : UInt32
+}
+pub fn TestSubprocessFlags::contains(Self, Self) -> Bool
+pub fn TestSubprocessFlags::default() -> Self
+pub fn TestSubprocessFlags::empty() -> Self
+pub fn TestSubprocessFlags::equal(Self, Self) -> Bool
+pub fn TestSubprocessFlags::from_raw(UInt32) -> Self
+pub fn TestSubprocessFlags::hash(Self) -> Int32
+pub fn TestSubprocessFlags::hash_combine(Self, Hasher) -> Unit
+pub fn TestSubprocessFlags::inherit_descriptors() -> Self
+pub fn TestSubprocessFlags::inherit_stderr() -> Self
+pub fn TestSubprocessFlags::inherit_stdin() -> Self
+pub fn TestSubprocessFlags::inherit_stdout() -> Self
+pub fn TestSubprocessFlags::intersects(Self, Self) -> Bool
+pub fn TestSubprocessFlags::is_empty(Self) -> Bool
+pub fn TestSubprocessFlags::land(Self, Self) -> Self
+pub fn TestSubprocessFlags::lor(Self, Self) -> Self
+pub fn TestSubprocessFlags::lxor(Self, Self) -> Self
+pub fn TestSubprocessFlags::not_equal(Self, Self) -> Bool
+pub fn TestSubprocessFlags::output(Self, &Logger) -> Unit
+pub fn TestSubprocessFlags::to_repr(Self) -> @debug.Repr
+pub fn TestSubprocessFlags::to_string(Self) -> String
+pub fn TestSubprocessFlags::without(Self, Self) -> Self
+pub impl BitAnd for TestSubprocessFlags
+pub impl BitOr for TestSubprocessFlags
+pub impl BitXOr for TestSubprocessFlags
+pub impl Eq for TestSubprocessFlags
+pub impl Hash for TestSubprocessFlags
+pub impl Show for TestSubprocessFlags
+pub impl @debug.Debug for TestSubprocessFlags
+
+pub(all) struct TestTrapFlags {
+  raw : UInt32
+}
+pub fn TestTrapFlags::contains(Self, Self) -> Bool
+pub fn TestTrapFlags::default() -> Self
+pub fn TestTrapFlags::empty() -> Self
+pub fn TestTrapFlags::equal(Self, Self) -> Bool
+pub fn TestTrapFlags::from_raw(UInt32) -> Self
+pub fn TestTrapFlags::hash(Self) -> Int32
+pub fn TestTrapFlags::hash_combine(Self, Hasher) -> Unit
+pub fn TestTrapFlags::inherit_stdin() -> Self
+pub fn TestTrapFlags::intersects(Self, Self) -> Bool
+pub fn TestTrapFlags::is_empty(Self) -> Bool
+pub fn TestTrapFlags::land(Self, Self) -> Self
+pub fn TestTrapFlags::lor(Self, Self) -> Self
+pub fn TestTrapFlags::lxor(Self, Self) -> Self
+pub fn TestTrapFlags::not_equal(Self, Self) -> Bool
+pub fn TestTrapFlags::output(Self, &Logger) -> Unit
+pub fn TestTrapFlags::silence_stderr() -> Self
+pub fn TestTrapFlags::silence_stdout() -> Self
+pub fn TestTrapFlags::to_repr(Self) -> @debug.Repr
+pub fn TestTrapFlags::to_string(Self) -> String
+pub fn TestTrapFlags::without(Self, Self) -> Self
+pub impl BitAnd for TestTrapFlags
+pub impl BitOr for TestTrapFlags
+pub impl BitXOr for TestTrapFlags
+pub impl Eq for TestTrapFlags
+pub impl Hash for TestTrapFlags
+pub impl Show for TestTrapFlags
+pub impl @debug.Debug for TestTrapFlags
+
+pub struct Thread(@LinuxRuntime.BoxedHandle)
+pub fn Thread::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Thread::equal(Self, Self) -> Bool
+pub fn Thread::error_quark() -> UInt32
+pub fn Thread::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Thread::hash(Self) -> Int32
+pub fn Thread::hash_combine(Self, Hasher) -> Unit
+pub fn Thread::not_equal(Self, Self) -> Bool
+pub fn Thread::output(Self, &Logger) -> Unit
+pub fn Thread::self_() -> Self
+pub fn Thread::static_gtype() -> @LinuxRuntime.GType
+pub fn Thread::to_repr(Self) -> @debug.Repr
+pub fn Thread::to_string(Self) -> String
+pub fn Thread::yield_() -> Unit
+pub impl Eq for Thread
+pub impl Hash for Thread
+pub impl Show for Thread
+pub impl @debug.Debug for Thread
+pub impl @LinuxRuntime.BoxedClass for Thread
+pub impl @LinuxRuntime.IsBoxed for Thread
+
+pub(all) enum ThreadError {
+  ThreadErrorAgain
+  Unknown(Int32)
+}
+pub fn ThreadError::equal(Self, Self) -> Bool
+pub fn ThreadError::from_raw(Int32) -> Self
+pub fn ThreadError::hash(Self) -> Int32
+pub fn ThreadError::hash_combine(Self, Hasher) -> Unit
+pub fn ThreadError::not_equal(Self, Self) -> Bool
+pub fn ThreadError::output(Self, &Logger) -> Unit
+pub fn ThreadError::to_raw(Self) -> Int32
+pub fn ThreadError::to_repr(Self) -> @debug.Repr
+pub fn ThreadError::to_string(Self) -> String
+pub impl Eq for ThreadError
+pub impl Hash for ThreadError
+pub impl Show for ThreadError
+pub impl @debug.Debug for ThreadError
+
+pub(all) enum ThreadPriority {
+  Low
+  Normal
+  High
+  Urgent
+  Unknown(Int32)
+}
+pub fn ThreadPriority::equal(Self, Self) -> Bool
+pub fn ThreadPriority::from_raw(Int32) -> Self
+pub fn ThreadPriority::hash(Self) -> Int32
+pub fn ThreadPriority::hash_combine(Self, Hasher) -> Unit
+pub fn ThreadPriority::not_equal(Self, Self) -> Bool
+pub fn ThreadPriority::output(Self, &Logger) -> Unit
+pub fn ThreadPriority::to_raw(Self) -> Int32
+pub fn ThreadPriority::to_repr(Self) -> @debug.Repr
+pub fn ThreadPriority::to_string(Self) -> String
+pub impl Eq for ThreadPriority
+pub impl Hash for ThreadPriority
+pub impl Show for ThreadPriority
+pub impl @debug.Debug for ThreadPriority
+
+pub(all) enum TimeType {
+  Standard
+  Daylight
+  Universal
+  Unknown(Int32)
+}
+pub fn TimeType::equal(Self, Self) -> Bool
+pub fn TimeType::from_raw(Int32) -> Self
+pub fn TimeType::hash(Self) -> Int32
+pub fn TimeType::hash_combine(Self, Hasher) -> Unit
+pub fn TimeType::not_equal(Self, Self) -> Bool
+pub fn TimeType::output(Self, &Logger) -> Unit
+pub fn TimeType::to_raw(Self) -> Int32
+pub fn TimeType::to_repr(Self) -> @debug.Repr
+pub fn TimeType::to_string(Self) -> String
+pub impl Eq for TimeType
+pub impl Hash for TimeType
+pub impl Show for TimeType
+pub impl @debug.Debug for TimeType
+
+pub struct TimeVal(@LinuxRuntime.BoxedHandle)
+pub fn TimeVal::add(Self, Int64) -> Unit
+pub fn TimeVal::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn TimeVal::equal(Self, Self) -> Bool
+pub fn TimeVal::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn TimeVal::from_iso8601(String) -> Self?
+pub fn TimeVal::hash(Self) -> Int32
+pub fn TimeVal::hash_combine(Self, Hasher) -> Unit
+pub fn TimeVal::new(tv_sec? : Int64, tv_usec? : Int64) -> Self
+pub fn TimeVal::not_equal(Self, Self) -> Bool
+pub fn TimeVal::output(Self, &Logger) -> Unit
+pub fn TimeVal::set_tv_sec(Self, Int64) -> Unit
+pub fn TimeVal::set_tv_usec(Self, Int64) -> Unit
+pub fn TimeVal::to_iso8601(Self) -> String?
+pub fn TimeVal::to_repr(Self) -> @debug.Repr
+pub fn TimeVal::to_string(Self) -> String
+pub fn TimeVal::tv_sec(Self) -> Int64
+pub fn TimeVal::tv_usec(Self) -> Int64
+pub impl Eq for TimeVal
+pub impl Hash for TimeVal
+pub impl Show for TimeVal
+pub impl @debug.Debug for TimeVal
+pub impl @LinuxRuntime.IsBoxed for TimeVal
+
+pub struct TimeZone(@LinuxRuntime.BoxedHandle)
+pub fn TimeZone::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn TimeZone::equal(Self, Self) -> Bool
+pub fn TimeZone::find_interval(Self, TimeType, Int64) -> Int32
+pub fn TimeZone::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn TimeZone::get_abbreviation(Self, Int32) -> String
+pub fn TimeZone::get_offset(Self, Int32) -> Int32
+pub fn TimeZone::hash(Self) -> Int32
+pub fn TimeZone::hash_combine(Self, Hasher) -> Unit
+pub fn TimeZone::identifier(Self) -> String
+pub fn TimeZone::is_dst(Self, Int32) -> Bool
+pub fn TimeZone::new(String?) -> Self
+pub fn TimeZone::new_identifier(String?) -> Self?
+pub fn TimeZone::new_local() -> Self
+pub fn TimeZone::new_offset(Int32) -> Self
+pub fn TimeZone::new_utc() -> Self
+pub fn TimeZone::not_equal(Self, Self) -> Bool
+pub fn TimeZone::output(Self, &Logger) -> Unit
+pub fn TimeZone::static_gtype() -> @LinuxRuntime.GType
+pub fn TimeZone::to_repr(Self) -> @debug.Repr
+pub fn TimeZone::to_string(Self) -> String
+pub impl Eq for TimeZone
+pub impl Hash for TimeZone
+pub impl Show for TimeZone
+pub impl @debug.Debug for TimeZone
+pub impl @LinuxRuntime.BoxedClass for TimeZone
+pub impl @LinuxRuntime.IsBoxed for TimeZone
+
+pub(all) enum TokenType {
+  Eof
+  LeftParen
+  RightParen
+  LeftCurly
+  RightCurly
+  LeftBrace
+  RightBrace
+  EqualSign
+  Comma
+  None
+  GError
+  GChar
+  Binary
+  Octal
+  GInt
+  Hex
+  GFloat
+  GString
+  Symbol
+  Identifier
+  IdentifierNull
+  CommentSingle
+  CommentMulti
+  Unknown(Int32)
+}
+pub fn TokenType::equal(Self, Self) -> Bool
+pub fn TokenType::from_raw(Int32) -> Self
+pub fn TokenType::hash(Self) -> Int32
+pub fn TokenType::hash_combine(Self, Hasher) -> Unit
+pub fn TokenType::not_equal(Self, Self) -> Bool
+pub fn TokenType::output(Self, &Logger) -> Unit
+pub fn TokenType::to_raw(Self) -> Int32
+pub fn TokenType::to_repr(Self) -> @debug.Repr
+pub fn TokenType::to_string(Self) -> String
+pub impl Eq for TokenType
+pub impl Hash for TokenType
+pub impl Show for TokenType
+pub impl @debug.Debug for TokenType
+
+pub struct TrashStack(@LinuxRuntime.BoxedHandle)
+pub fn TrashStack::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn TrashStack::equal(Self, Self) -> Bool
+pub fn TrashStack::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn TrashStack::hash(Self) -> Int32
+pub fn TrashStack::hash_combine(Self, Hasher) -> Unit
+pub fn TrashStack::height(Self) -> UInt32
+pub fn TrashStack::new() -> Self
+pub fn TrashStack::not_equal(Self, Self) -> Bool
+pub fn TrashStack::output(Self, &Logger) -> Unit
+pub fn TrashStack::to_repr(Self) -> @debug.Repr
+pub fn TrashStack::to_string(Self) -> String
+pub impl Eq for TrashStack
+pub impl Hash for TrashStack
+pub impl Show for TrashStack
+pub impl @debug.Debug for TrashStack
+pub impl @LinuxRuntime.IsBoxed for TrashStack
+
+pub(all) struct TraverseFlags {
+  raw : UInt32
+}
+pub fn TraverseFlags::all() -> Self
+pub fn TraverseFlags::contains(Self, Self) -> Bool
+pub fn TraverseFlags::empty() -> Self
+pub fn TraverseFlags::equal(Self, Self) -> Bool
+pub fn TraverseFlags::from_raw(UInt32) -> Self
+pub fn TraverseFlags::hash(Self) -> Int32
+pub fn TraverseFlags::hash_combine(Self, Hasher) -> Unit
+pub fn TraverseFlags::intersects(Self, Self) -> Bool
+pub fn TraverseFlags::is_empty(Self) -> Bool
+pub fn TraverseFlags::land(Self, Self) -> Self
+pub fn TraverseFlags::leafs() -> Self
+pub fn TraverseFlags::leaves() -> Self
+pub fn TraverseFlags::lor(Self, Self) -> Self
+pub fn TraverseFlags::lxor(Self, Self) -> Self
+pub fn TraverseFlags::mask() -> Self
+pub fn TraverseFlags::non_leafs() -> Self
+pub fn TraverseFlags::non_leaves() -> Self
+pub fn TraverseFlags::not_equal(Self, Self) -> Bool
+pub fn TraverseFlags::output(Self, &Logger) -> Unit
+pub fn TraverseFlags::to_repr(Self) -> @debug.Repr
+pub fn TraverseFlags::to_string(Self) -> String
+pub fn TraverseFlags::without(Self, Self) -> Self
+pub impl BitAnd for TraverseFlags
+pub impl BitOr for TraverseFlags
+pub impl BitXOr for TraverseFlags
+pub impl Eq for TraverseFlags
+pub impl Hash for TraverseFlags
+pub impl Show for TraverseFlags
+pub impl @debug.Debug for TraverseFlags
+
+pub(all) enum TraverseType {
+  InOrder
+  PreOrder
+  PostOrder
+  LevelOrder
+  Unknown(Int32)
+}
+pub fn TraverseType::equal(Self, Self) -> Bool
+pub fn TraverseType::from_raw(Int32) -> Self
+pub fn TraverseType::hash(Self) -> Int32
+pub fn TraverseType::hash_combine(Self, Hasher) -> Unit
+pub fn TraverseType::not_equal(Self, Self) -> Bool
+pub fn TraverseType::output(Self, &Logger) -> Unit
+pub fn TraverseType::to_raw(Self) -> Int32
+pub fn TraverseType::to_repr(Self) -> @debug.Repr
+pub fn TraverseType::to_string(Self) -> String
+pub impl Eq for TraverseType
+pub impl Hash for TraverseType
+pub impl Show for TraverseType
+pub impl @debug.Debug for TraverseType
+
+pub struct Tree(@LinuxRuntime.BoxedHandle)
+pub fn Tree::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Tree::destroy(Self) -> Unit
+pub fn Tree::equal(Self, Self) -> Bool
+pub fn Tree::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Tree::hash(Self) -> Int32
+pub fn Tree::hash_combine(Self, Hasher) -> Unit
+pub fn Tree::height(Self) -> Int32
+pub fn Tree::nnodes(Self) -> Int32
+pub fn Tree::not_equal(Self, Self) -> Bool
+pub fn Tree::output(Self, &Logger) -> Unit
+pub fn Tree::remove_all(Self) -> Unit
+pub fn Tree::static_gtype() -> @LinuxRuntime.GType
+pub fn Tree::to_repr(Self) -> @debug.Repr
+pub fn Tree::to_string(Self) -> String
+pub impl Eq for Tree
+pub impl Hash for Tree
+pub impl Show for Tree
+pub impl @debug.Debug for Tree
+pub impl @LinuxRuntime.BoxedClass for Tree
+pub impl @LinuxRuntime.IsBoxed for Tree
+
+pub struct Tuples(@LinuxRuntime.BoxedHandle)
+pub fn Tuples::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Tuples::destroy(Self) -> Unit
+pub fn Tuples::equal(Self, Self) -> Bool
+pub fn Tuples::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Tuples::hash(Self) -> Int32
+pub fn Tuples::hash_combine(Self, Hasher) -> Unit
+pub fn Tuples::len(Self) -> UInt32
+pub fn Tuples::new(len? : UInt32) -> Self
+pub fn Tuples::not_equal(Self, Self) -> Bool
+pub fn Tuples::output(Self, &Logger) -> Unit
+pub fn Tuples::set_len(Self, UInt32) -> Unit
+pub fn Tuples::to_repr(Self) -> @debug.Repr
+pub fn Tuples::to_string(Self) -> String
+pub impl Eq for Tuples
+pub impl Hash for Tuples
+pub impl Show for Tuples
+pub impl @debug.Debug for Tuples
+pub impl @LinuxRuntime.IsBoxed for Tuples
+
+pub(all) enum UnicodeBreakType {
+  Mandatory
+  CarriageReturn
+  LineFeed
+  CombiningMark
+  Surrogate
+  ZeroWidthSpace
+  Inseparable
+  NonBreakingGlue
+  Contingent
+  Space
+  After
+  Before
+  BeforeAndAfter
+  Hyphen
+  NonStarter
+  OpenPunctuation
+  ClosePunctuation
+  Quotation
+  Exclamation
+  Ideographic
+  Numeric
+  InfixSeparator
+  Symbol
+  Alphabetic
+  Prefix
+  Postfix
+  ComplexContext
+  Ambiguous
+  UnknownValue
+  NextLine
+  WordJoiner
+  HangulLJamo
+  HangulVJamo
+  HangulTJamo
+  HangulLvSyllable
+  HangulLvtSyllable
+  CloseParanthesis
+  CloseParenthesis
+  ConditionalJapaneseStarter
+  HebrewLetter
+  RegionalIndicator
+  EmojiBase
+  EmojiModifier
+  ZeroWidthJoiner
+  Aksara
+  AksaraPreBase
+  AksaraStart
+  ViramaFinal
+  Virama
+  Unknown(Int32)
+}
+pub fn UnicodeBreakType::equal(Self, Self) -> Bool
+pub fn UnicodeBreakType::from_raw(Int32) -> Self
+pub fn UnicodeBreakType::hash(Self) -> Int32
+pub fn UnicodeBreakType::hash_combine(Self, Hasher) -> Unit
+pub fn UnicodeBreakType::not_equal(Self, Self) -> Bool
+pub fn UnicodeBreakType::output(Self, &Logger) -> Unit
+pub fn UnicodeBreakType::to_raw(Self) -> Int32
+pub fn UnicodeBreakType::to_repr(Self) -> @debug.Repr
+pub fn UnicodeBreakType::to_string(Self) -> String
+pub impl Eq for UnicodeBreakType
+pub impl Hash for UnicodeBreakType
+pub impl Show for UnicodeBreakType
+pub impl @debug.Debug for UnicodeBreakType
+
+pub(all) enum UnicodeScript {
+  InvalidCode
+  Common
+  Inherited
+  Arabic
+  Armenian
+  Bengali
+  Bopomofo
+  Cherokee
+  Coptic
+  Cyrillic
+  Deseret
+  Devanagari
+  Ethiopic
+  Georgian
+  Gothic
+  Greek
+  Gujarati
+  Gurmukhi
+  Han
+  Hangul
+  Hebrew
+  Hiragana
+  Kannada
+  Katakana
+  Khmer
+  Lao
+  Latin
+  Malayalam
+  Mongolian
+  Myanmar
+  Ogham
+  OldItalic
+  Oriya
+  Runic
+  Sinhala
+  Syriac
+  Tamil
+  Telugu
+  Thaana
+  Thai
+  Tibetan
+  CanadianAboriginal
+  Yi
+  Tagalog
+  Hanunoo
+  Buhid
+  Tagbanwa
+  Braille
+  Cypriot
+  Limbu
+  Osmanya
+  Shavian
+  LinearB
+  TaiLe
+  Ugaritic
+  NewTaiLue
+  Buginese
+  Glagolitic
+  Tifinagh
+  SylotiNagri
+  OldPersian
+  Kharoshthi
+  UnknownValue
+  Balinese
+  Cuneiform
+  Phoenician
+  PhagsPa
+  Nko
+  KayahLi
+  Lepcha
+  Rejang
+  Sundanese
+  Saurashtra
+  Cham
+  OlChiki
+  Vai
+  Carian
+  Lycian
+  Lydian
+  Avestan
+  Bamum
+  EgyptianHieroglyphs
+  ImperialAramaic
+  InscriptionalPahlavi
+  InscriptionalParthian
+  Javanese
+  Kaithi
+  Lisu
+  MeeteiMayek
+  OldSouthArabian
+  OldTurkic
+  Samaritan
+  TaiTham
+  TaiViet
+  Batak
+  Brahmi
+  Mandaic
+  Chakma
+  MeroiticCursive
+  MeroiticHieroglyphs
+  Miao
+  Sharada
+  SoraSompeng
+  Takri
+  BassaVah
+  CaucasianAlbanian
+  Duployan
+  Elbasan
+  Grantha
+  Khojki
+  Khudawadi
+  LinearA
+  Mahajani
+  Manichaean
+  MendeKikakui
+  Modi
+  Mro
+  Nabataean
+  OldNorthArabian
+  OldPermic
+  PahawhHmong
+  Palmyrene
+  PauCinHau
+  PsalterPahlavi
+  Siddham
+  Tirhuta
+  WarangCiti
+  Ahom
+  AnatolianHieroglyphs
+  Hatran
+  Multani
+  OldHungarian
+  Signwriting
+  Adlam
+  Bhaiksuki
+  Marchen
+  Newa
+  Osage
+  Tangut
+  MasaramGondi
+  Nushu
+  Soyombo
+  ZanabazarSquare
+  Dogra
+  GunjalaGondi
+  HanifiRohingya
+  Makasar
+  Medefaidrin
+  OldSogdian
+  Sogdian
+  Elymaic
+  Nandinagari
+  NyiakengPuachueHmong
+  Wancho
+  Chorasmian
+  DivesAkuru
+  KhitanSmallScript
+  Yezidi
+  CyproMinoan
+  OldUyghur
+  Tangsa
+  Toto
+  Vithkuqi
+  Math
+  Kawi
+  NagMundari
+  Unknown(Int32)
+}
+pub fn UnicodeScript::equal(Self, Self) -> Bool
+pub fn UnicodeScript::from_iso15924(UInt32) -> Self
+pub fn UnicodeScript::from_raw(Int32) -> Self
+pub fn UnicodeScript::hash(Self) -> Int32
+pub fn UnicodeScript::hash_combine(Self, Hasher) -> Unit
+pub fn UnicodeScript::not_equal(Self, Self) -> Bool
+pub fn UnicodeScript::output(Self, &Logger) -> Unit
+pub fn UnicodeScript::to_iso15924(Self) -> UInt32
+pub fn UnicodeScript::to_raw(Self) -> Int32
+pub fn UnicodeScript::to_repr(Self) -> @debug.Repr
+pub fn UnicodeScript::to_string(Self) -> String
+pub impl Eq for UnicodeScript
+pub impl Hash for UnicodeScript
+pub impl Show for UnicodeScript
+pub impl @debug.Debug for UnicodeScript
+
+pub(all) enum UnicodeType {
+  Control
+  Format
+  Unassigned
+  PrivateUse
+  Surrogate
+  LowercaseLetter
+  ModifierLetter
+  OtherLetter
+  TitlecaseLetter
+  UppercaseLetter
+  SpacingMark
+  EnclosingMark
+  NonSpacingMark
+  DecimalNumber
+  LetterNumber
+  OtherNumber
+  ConnectPunctuation
+  DashPunctuation
+  ClosePunctuation
+  FinalPunctuation
+  InitialPunctuation
+  OtherPunctuation
+  OpenPunctuation
+  CurrencySymbol
+  ModifierSymbol
+  MathSymbol
+  OtherSymbol
+  LineSeparator
+  ParagraphSeparator
+  SpaceSeparator
+  Unknown(Int32)
+}
+pub fn UnicodeType::equal(Self, Self) -> Bool
+pub fn UnicodeType::from_raw(Int32) -> Self
+pub fn UnicodeType::hash(Self) -> Int32
+pub fn UnicodeType::hash_combine(Self, Hasher) -> Unit
+pub fn UnicodeType::not_equal(Self, Self) -> Bool
+pub fn UnicodeType::output(Self, &Logger) -> Unit
+pub fn UnicodeType::to_raw(Self) -> Int32
+pub fn UnicodeType::to_repr(Self) -> @debug.Repr
+pub fn UnicodeType::to_string(Self) -> String
+pub impl Eq for UnicodeType
+pub impl Hash for UnicodeType
+pub impl Show for UnicodeType
+pub impl @debug.Debug for UnicodeType
+
+pub struct Uri(@LinuxRuntime.BoxedHandle)
+pub fn Uri::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Uri::auth_params(Self) -> String?
+pub fn Uri::build(UriFlags, String, String?, String?, Int32, String, query? : String, fragment? : String) -> Self
+pub fn Uri::build_with_user(UriFlags, String, String?, String?, String?, String?, Int32, String, query? : String, fragment? : String) -> Self
+pub fn Uri::equal(Self, Self) -> Bool
+pub fn Uri::error_quark() -> UInt32
+pub fn Uri::escape_bytes(Bytes, reserved_chars_allowed? : String) -> String
+pub fn Uri::escape_string(String, String?, Bool) -> String
+pub fn Uri::flags(Self) -> UriFlags
+pub fn Uri::fragment(Self) -> String?
+pub fn Uri::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Uri::hash(Self) -> Int32
+pub fn Uri::hash_combine(Self, Hasher) -> Unit
+pub fn Uri::host(Self) -> String?
+pub fn Uri::is_valid(String, flags? : UriFlags) -> Bool raise @LinuxRuntime.GError
+pub fn Uri::join(UriFlags, String?, String?, String?, Int32, String, query? : String, fragment? : String) -> String
+pub fn Uri::join_with_user(UriFlags, String?, String?, String?, String?, String?, Int32, String, query? : String, fragment? : String) -> String
+pub fn Uri::list_extract_uris(String) -> Array[String]
+pub fn Uri::not_equal(Self, Self) -> Bool
+pub fn Uri::output(Self, &Logger) -> Unit
+pub fn Uri::parse(String, flags? : UriFlags) -> Self raise @LinuxRuntime.GError
+pub fn Uri::parse_params(String, Int64, String, flags? : UriParamsFlags) -> HashTable raise @LinuxRuntime.GError
+pub fn Uri::parse_relative(Self, String, flags? : UriFlags) -> Self raise @LinuxRuntime.GError
+pub fn Uri::parse_scheme(String) -> String?
+pub fn Uri::password(Self) -> String?
+pub fn Uri::path(Self) -> String
+pub fn Uri::peek_scheme(String) -> String?
+pub fn Uri::port(Self) -> Int32
+pub fn Uri::query(Self) -> String?
+pub fn Uri::resolve_relative(String?, String, flags? : UriFlags) -> String raise @LinuxRuntime.GError
+pub fn Uri::scheme(Self) -> String
+pub fn Uri::static_gtype() -> @LinuxRuntime.GType
+pub fn Uri::to_repr(Self) -> @debug.Repr
+pub fn Uri::to_str(Self) -> String
+pub fn Uri::to_string(Self) -> String
+pub fn Uri::to_string_partial(Self, UriHideFlags) -> String
+pub fn Uri::unescape_bytes(String, Int64, illegal_characters? : String) -> Bytes raise @LinuxRuntime.GError
+pub fn Uri::unescape_segment(String?, escaped_string_end? : String, illegal_characters? : String) -> String?
+pub fn Uri::unescape_string(String, illegal_characters? : String) -> String?
+pub fn Uri::user(Self) -> String?
+pub fn Uri::userinfo(Self) -> String?
+pub impl Eq for Uri
+pub impl Hash for Uri
+pub impl Show for Uri
+pub impl @debug.Debug for Uri
+pub impl @LinuxRuntime.BoxedClass for Uri
+pub impl @LinuxRuntime.IsBoxed for Uri
+
+pub(all) enum UriError {
+  Failed
+  BadScheme
+  BadUser
+  BadPassword
+  BadAuthParams
+  BadHost
+  BadPort
+  BadPath
+  BadQuery
+  BadFragment
+  Unknown(Int32)
+}
+pub fn UriError::equal(Self, Self) -> Bool
+pub fn UriError::from_raw(Int32) -> Self
+pub fn UriError::hash(Self) -> Int32
+pub fn UriError::hash_combine(Self, Hasher) -> Unit
+pub fn UriError::not_equal(Self, Self) -> Bool
+pub fn UriError::output(Self, &Logger) -> Unit
+pub fn UriError::to_raw(Self) -> Int32
+pub fn UriError::to_repr(Self) -> @debug.Repr
+pub fn UriError::to_string(Self) -> String
+pub impl Eq for UriError
+pub impl Hash for UriError
+pub impl Show for UriError
+pub impl @debug.Debug for UriError
+
+pub(all) struct UriFlags {
+  raw : UInt32
+}
+pub fn UriFlags::contains(Self, Self) -> Bool
+pub fn UriFlags::empty() -> Self
+pub fn UriFlags::encoded() -> Self
+pub fn UriFlags::encoded_fragment() -> Self
+pub fn UriFlags::encoded_path() -> Self
+pub fn UriFlags::encoded_query() -> Self
+pub fn UriFlags::equal(Self, Self) -> Bool
+pub fn UriFlags::from_raw(UInt32) -> Self
+pub fn UriFlags::has_auth_params() -> Self
+pub fn UriFlags::has_password() -> Self
+pub fn UriFlags::hash(Self) -> Int32
+pub fn UriFlags::hash_combine(Self, Hasher) -> Unit
+pub fn UriFlags::intersects(Self, Self) -> Bool
+pub fn UriFlags::is_empty(Self) -> Bool
+pub fn UriFlags::land(Self, Self) -> Self
+pub fn UriFlags::lor(Self, Self) -> Self
+pub fn UriFlags::lxor(Self, Self) -> Self
+pub fn UriFlags::non_dns() -> Self
+pub fn UriFlags::none() -> Self
+pub fn UriFlags::not_equal(Self, Self) -> Bool
+pub fn UriFlags::output(Self, &Logger) -> Unit
+pub fn UriFlags::parse_relaxed() -> Self
+pub fn UriFlags::scheme_normalize() -> Self
+pub fn UriFlags::to_repr(Self) -> @debug.Repr
+pub fn UriFlags::to_string(Self) -> String
+pub fn UriFlags::without(Self, Self) -> Self
+pub impl BitAnd for UriFlags
+pub impl BitOr for UriFlags
+pub impl BitXOr for UriFlags
+pub impl Eq for UriFlags
+pub impl Hash for UriFlags
+pub impl Show for UriFlags
+pub impl @debug.Debug for UriFlags
+
+pub(all) struct UriHideFlags {
+  raw : UInt32
+}
+pub fn UriHideFlags::auth_params() -> Self
+pub fn UriHideFlags::contains(Self, Self) -> Bool
+pub fn UriHideFlags::empty() -> Self
+pub fn UriHideFlags::equal(Self, Self) -> Bool
+pub fn UriHideFlags::fragment() -> Self
+pub fn UriHideFlags::from_raw(UInt32) -> Self
+pub fn UriHideFlags::hash(Self) -> Int32
+pub fn UriHideFlags::hash_combine(Self, Hasher) -> Unit
+pub fn UriHideFlags::intersects(Self, Self) -> Bool
+pub fn UriHideFlags::is_empty(Self) -> Bool
+pub fn UriHideFlags::land(Self, Self) -> Self
+pub fn UriHideFlags::lor(Self, Self) -> Self
+pub fn UriHideFlags::lxor(Self, Self) -> Self
+pub fn UriHideFlags::none() -> Self
+pub fn UriHideFlags::not_equal(Self, Self) -> Bool
+pub fn UriHideFlags::output(Self, &Logger) -> Unit
+pub fn UriHideFlags::password() -> Self
+pub fn UriHideFlags::query() -> Self
+pub fn UriHideFlags::to_repr(Self) -> @debug.Repr
+pub fn UriHideFlags::to_string(Self) -> String
+pub fn UriHideFlags::userinfo() -> Self
+pub fn UriHideFlags::without(Self, Self) -> Self
+pub impl BitAnd for UriHideFlags
+pub impl BitOr for UriHideFlags
+pub impl BitXOr for UriHideFlags
+pub impl Eq for UriHideFlags
+pub impl Hash for UriHideFlags
+pub impl Show for UriHideFlags
+pub impl @debug.Debug for UriHideFlags
+
+pub(all) struct UriParamsFlags {
+  raw : UInt32
+}
+pub fn UriParamsFlags::case_insensitive() -> Self
+pub fn UriParamsFlags::contains(Self, Self) -> Bool
+pub fn UriParamsFlags::empty() -> Self
+pub fn UriParamsFlags::equal(Self, Self) -> Bool
+pub fn UriParamsFlags::from_raw(UInt32) -> Self
+pub fn UriParamsFlags::hash(Self) -> Int32
+pub fn UriParamsFlags::hash_combine(Self, Hasher) -> Unit
+pub fn UriParamsFlags::intersects(Self, Self) -> Bool
+pub fn UriParamsFlags::is_empty(Self) -> Bool
+pub fn UriParamsFlags::land(Self, Self) -> Self
+pub fn UriParamsFlags::lor(Self, Self) -> Self
+pub fn UriParamsFlags::lxor(Self, Self) -> Self
+pub fn UriParamsFlags::none() -> Self
+pub fn UriParamsFlags::not_equal(Self, Self) -> Bool
+pub fn UriParamsFlags::output(Self, &Logger) -> Unit
+pub fn UriParamsFlags::parse_relaxed() -> Self
+pub fn UriParamsFlags::to_repr(Self) -> @debug.Repr
+pub fn UriParamsFlags::to_string(Self) -> String
+pub fn UriParamsFlags::without(Self, Self) -> Self
+pub fn UriParamsFlags::www_form() -> Self
+pub impl BitAnd for UriParamsFlags
+pub impl BitOr for UriParamsFlags
+pub impl BitXOr for UriParamsFlags
+pub impl Eq for UriParamsFlags
+pub impl Hash for UriParamsFlags
+pub impl Show for UriParamsFlags
+pub impl @debug.Debug for UriParamsFlags
+
+pub struct UriParamsIter(@LinuxRuntime.BoxedHandle)
+pub fn UriParamsIter::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn UriParamsIter::equal(Self, Self) -> Bool
+pub fn UriParamsIter::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn UriParamsIter::hash(Self) -> Int32
+pub fn UriParamsIter::hash_combine(Self, Hasher) -> Unit
+pub fn UriParamsIter::init_(Self, String, Int64, String, flags? : UriParamsFlags) -> Unit
+pub fn UriParamsIter::new() -> Self
+pub fn UriParamsIter::not_equal(Self, Self) -> Bool
+pub fn UriParamsIter::output(Self, &Logger) -> Unit
+pub fn UriParamsIter::to_repr(Self) -> @debug.Repr
+pub fn UriParamsIter::to_string(Self) -> String
+pub impl Eq for UriParamsIter
+pub impl Hash for UriParamsIter
+pub impl Show for UriParamsIter
+pub impl @debug.Debug for UriParamsIter
+pub impl @LinuxRuntime.IsBoxed for UriParamsIter
+
+pub(all) enum UserDirectory {
+  DirectoryDesktop
+  DirectoryDocuments
+  DirectoryDownload
+  DirectoryMusic
+  DirectoryPictures
+  DirectoryPublicShare
+  DirectoryTemplates
+  DirectoryVideos
+  NDirectories
+  Unknown(Int32)
+}
+pub fn UserDirectory::equal(Self, Self) -> Bool
+pub fn UserDirectory::from_raw(Int32) -> Self
+pub fn UserDirectory::hash(Self) -> Int32
+pub fn UserDirectory::hash_combine(Self, Hasher) -> Unit
+pub fn UserDirectory::not_equal(Self, Self) -> Bool
+pub fn UserDirectory::output(Self, &Logger) -> Unit
+pub fn UserDirectory::to_raw(Self) -> Int32
+pub fn UserDirectory::to_repr(Self) -> @debug.Repr
+pub fn UserDirectory::to_string(Self) -> String
+pub impl Eq for UserDirectory
+pub impl Hash for UserDirectory
+pub impl Show for UserDirectory
+pub impl @debug.Debug for UserDirectory
+
+pub struct Variant(@LinuxRuntime.BoxedHandle)
+pub fn Variant::as_bool(Self) -> Bool?
+pub fn Variant::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Variant::as_bytes(Self) -> Bytes?
+pub fn Variant::as_dict(Self) -> Map[String, Self]?
+pub fn Variant::as_double(Self) -> Double?
+pub fn Variant::as_handle(Self) -> Int32?
+pub fn Variant::as_int32(Self) -> Int32?
+pub fn Variant::as_int64(Self) -> Int64?
+pub fn Variant::as_nested_dict(Self) -> Map[String, Map[String, Self]]?
+pub fn Variant::as_object_path(Self) -> String?
+pub fn Variant::as_string(Self) -> String?
+pub fn Variant::as_strv(Self) -> Array[String]?
+pub fn Variant::as_tuple(Self) -> Array[Self]?
+pub fn Variant::as_uint32(Self) -> UInt32?
+pub fn Variant::as_uint64(Self) -> UInt64?
+#alias("_[_]")
+pub fn Variant::at(Self, Int32) -> Self
+pub fn Variant::boolean(Self) -> Bool
+pub fn Variant::byte(Self) -> Byte
+pub fn Variant::bytestring_array(Self) -> Array[String]
+pub fn Variant::byteswap(Self) -> Self
+pub fn Variant::check_format_string(Self, String, Bool) -> Bool
+pub fn Variant::classify(Self) -> VariantClass
+pub fn Variant::compare(Self, Self) -> Int32
+pub fn Variant::data_as_bytes(Self) -> Bytes
+pub fn Variant::dict_of(ArrayView[(String, &ToVariant)]) -> Self
+pub fn Variant::double(Self) -> Double
+pub fn Variant::dup_bytestring_array(Self) -> Array[String]
+pub fn Variant::dup_objv(Self) -> Array[String]
+pub fn Variant::dup_string(Self) -> (String, UInt64)
+pub fn Variant::dup_strv(Self) -> Array[String]
+pub fn Variant::equal(Self, Self) -> Bool
+pub fn Variant::equals(Self, Self) -> Bool
+pub fn Variant::from_bool(Bool) -> Self
+pub fn Variant::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Variant::from_bytes(Bytes) -> Self
+pub fn Variant::from_dict(ArrayView[(String, Self)]) -> Self
+pub fn Variant::from_double(Double) -> Self
+pub fn Variant::from_handle(Int32) -> Self
+pub fn Variant::from_int32(Int32) -> Self
+pub fn Variant::from_int64(Int64) -> Self
+pub fn Variant::from_nested_dict(Array[(String, Array[(String, Self)])]) -> Self
+pub fn Variant::from_object_path(String) -> Self
+pub fn Variant::from_string(String) -> Self
+pub fn Variant::from_strv(ArrayView[String]) -> Self
+pub fn Variant::from_tuple(ArrayView[Self]) -> Self
+pub fn Variant::from_uint32(UInt32) -> Self
+pub fn Variant::from_uint64(UInt64) -> Self
+pub fn Variant::get_child_value(Self, UInt64) -> Self
+pub fn Variant::get_type(Self) -> VariantType
+pub fn Variant::handle(Self) -> Int32
+pub fn Variant::hash(Self) -> Int32
+pub fn Variant::hash_code(Self) -> UInt32
+pub fn Variant::hash_combine(Self, Hasher) -> Unit
+pub fn Variant::int16(Self) -> Int16
+pub fn Variant::int32(Self) -> Int32
+pub fn Variant::int64(Self) -> Int64
+pub fn Variant::is_container(Self) -> Bool
+pub fn Variant::is_floating(Self) -> Bool
+pub fn Variant::is_normal_form(Self) -> Bool
+pub fn Variant::is_object_path(String) -> Bool
+pub fn Variant::is_of_type(Self, VariantType) -> Bool
+pub fn Variant::is_signature(String) -> Bool
+pub fn Variant::iter(Self) -> Iter[Self]
+pub fn Variant::lookup_value(Self, String, expected_type? : VariantType) -> Self
+pub fn Variant::maybe(Self) -> Self?
+pub fn Variant::n_children(Self) -> UInt64
+pub fn Variant::new_boolean(Bool) -> Self
+pub fn Variant::new_byte(Byte) -> Self
+pub fn Variant::new_bytestring_array(ArrayView[String]) -> Self
+pub fn Variant::new_dict_entry(Self, Self) -> Self
+pub fn Variant::new_double(Double) -> Self
+pub fn Variant::new_from_bytes(VariantType, Bytes, Bool) -> Self
+pub fn Variant::new_handle(Int32) -> Self
+pub fn Variant::new_int16(Int16) -> Self
+pub fn Variant::new_int32(Int32) -> Self
+pub fn Variant::new_int64(Int64) -> Self
+pub fn Variant::new_maybe(VariantType?, child? : Self) -> Self
+pub fn Variant::new_object_path(String) -> Self
+pub fn Variant::new_objv(ArrayView[String]) -> Self
+pub fn Variant::new_signature(String) -> Self
+pub fn Variant::new_string(String) -> Self
+pub fn Variant::new_strv(ArrayView[String]) -> Self
+pub fn Variant::new_uint16(UInt16) -> Self
+pub fn Variant::new_uint32(UInt32) -> Self
+pub fn Variant::new_uint64(UInt64) -> Self
+pub fn Variant::new_variant(Self) -> Self
+pub fn Variant::normal_form(Self) -> Self
+pub fn Variant::not_equal(Self, Self) -> Bool
+pub fn Variant::objv(Self) -> Array[String]
+pub fn Variant::output(Self, &Logger) -> Unit
+pub fn Variant::parse(VariantType?, String, limit? : String, endptr? : String) -> Self raise @LinuxRuntime.GError
+pub fn Variant::parse_error_print_context(GError, String) -> String
+pub fn Variant::parse_error_quark() -> UInt32
+pub fn Variant::parser_get_error_quark() -> UInt32
+pub fn Variant::print(Self, Bool) -> String
+pub fn Variant::print_text(Self, type_annotate? : Bool) -> String
+pub fn Variant::ref_sink(Self) -> Self
+pub fn Variant::size(Self) -> UInt64
+pub fn Variant::string(Self) -> (String, UInt64)
+pub fn Variant::strv(Self) -> Array[String]
+pub fn Variant::take_ref(Self) -> Self
+pub fn Variant::to_repr(Self) -> @debug.Repr
+pub fn Variant::to_string(Self) -> String
+pub fn Variant::to_variant(Self) -> Self
+pub fn Variant::tuple_of(ArrayView[&ToVariant]) -> Self
+pub fn Variant::type_string(Self) -> String
+pub fn Variant::uint16(Self) -> UInt16
+pub fn Variant::uint32(Self) -> UInt32
+pub fn Variant::uint64(Self) -> UInt64
+pub fn Variant::variant(Self) -> Self
+pub fn Variant::view(Self) -> VariantView
+pub impl Eq for Variant
+pub impl Hash for Variant
+pub impl Show for Variant
+pub impl @debug.Debug for Variant
+pub impl ToVariant for Variant
+pub impl @LinuxRuntime.IsBoxed for Variant
+
+pub struct VariantBuilder(@LinuxRuntime.BoxedHandle)
+pub fn VariantBuilder::add_value(Self, Variant) -> Unit
+pub fn VariantBuilder::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn VariantBuilder::close(Self) -> Unit
+pub fn VariantBuilder::end(Self) -> Variant
+pub fn VariantBuilder::equal(Self, Self) -> Bool
+pub fn VariantBuilder::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn VariantBuilder::hash(Self) -> Int32
+pub fn VariantBuilder::hash_combine(Self, Hasher) -> Unit
+pub fn VariantBuilder::new(VariantType) -> Self
+pub fn VariantBuilder::not_equal(Self, Self) -> Bool
+pub fn VariantBuilder::open_(Self, VariantType) -> Unit
+pub fn VariantBuilder::output(Self, &Logger) -> Unit
+pub fn VariantBuilder::static_gtype() -> @LinuxRuntime.GType
+pub fn VariantBuilder::to_repr(Self) -> @debug.Repr
+pub fn VariantBuilder::to_string(Self) -> String
+pub impl Eq for VariantBuilder
+pub impl Hash for VariantBuilder
+pub impl Show for VariantBuilder
+pub impl @debug.Debug for VariantBuilder
+pub impl @LinuxRuntime.BoxedClass for VariantBuilder
+pub impl @LinuxRuntime.IsBoxed for VariantBuilder
+
+pub(all) enum VariantClass {
+  Boolean
+  GByte
+  GInt16
+  Uint16
+  Int32
+  Uint32
+  GInt64
+  Uint64
+  Handle
+  GDouble
+  GString
+  ObjectPath
+  Signature
+  Variant
+  Maybe
+  GArray
+  Tuple
+  DictEntry
+  Unknown(Int32)
+}
+pub fn VariantClass::equal(Self, Self) -> Bool
+pub fn VariantClass::from_raw(Int32) -> Self
+pub fn VariantClass::hash(Self) -> Int32
+pub fn VariantClass::hash_combine(Self, Hasher) -> Unit
+pub fn VariantClass::not_equal(Self, Self) -> Bool
+pub fn VariantClass::output(Self, &Logger) -> Unit
+pub fn VariantClass::to_raw(Self) -> Int32
+pub fn VariantClass::to_repr(Self) -> @debug.Repr
+pub fn VariantClass::to_string(Self) -> String
+pub impl Eq for VariantClass
+pub impl Hash for VariantClass
+pub impl Show for VariantClass
+pub impl @debug.Debug for VariantClass
+
+pub struct VariantDict(@LinuxRuntime.BoxedHandle)
+pub fn VariantDict::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn VariantDict::clear(Self) -> Unit
+pub fn VariantDict::contains(Self, String) -> Bool
+pub fn VariantDict::end(Self) -> Variant
+pub fn VariantDict::equal(Self, Self) -> Bool
+pub fn VariantDict::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn VariantDict::hash(Self) -> Int32
+pub fn VariantDict::hash_combine(Self, Hasher) -> Unit
+pub fn VariantDict::insert_value(Self, String, Variant) -> Unit
+pub fn VariantDict::lookup_value(Self, String, expected_type? : VariantType) -> Variant?
+pub fn VariantDict::new(Variant?) -> Self
+pub fn VariantDict::not_equal(Self, Self) -> Bool
+pub fn VariantDict::output(Self, &Logger) -> Unit
+pub fn VariantDict::remove(Self, String) -> Bool
+pub fn VariantDict::static_gtype() -> @LinuxRuntime.GType
+pub fn VariantDict::to_repr(Self) -> @debug.Repr
+pub fn VariantDict::to_string(Self) -> String
+pub impl Eq for VariantDict
+pub impl Hash for VariantDict
+pub impl Show for VariantDict
+pub impl @debug.Debug for VariantDict
+pub impl @LinuxRuntime.BoxedClass for VariantDict
+pub impl @LinuxRuntime.IsBoxed for VariantDict
+
+pub struct VariantIter(@LinuxRuntime.BoxedHandle)
+pub fn VariantIter::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn VariantIter::equal(Self, Self) -> Bool
+pub fn VariantIter::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn VariantIter::hash(Self) -> Int32
+pub fn VariantIter::hash_combine(Self, Hasher) -> Unit
+pub fn VariantIter::n_children(Self) -> UInt64
+pub fn VariantIter::next_value(Self) -> Variant?
+pub fn VariantIter::not_equal(Self, Self) -> Bool
+pub fn VariantIter::output(Self, &Logger) -> Unit
+pub fn VariantIter::to_repr(Self) -> @debug.Repr
+pub fn VariantIter::to_string(Self) -> String
+pub impl Eq for VariantIter
+pub impl Hash for VariantIter
+pub impl Show for VariantIter
+pub impl @debug.Debug for VariantIter
+pub impl @LinuxRuntime.IsBoxed for VariantIter
+
+pub(all) enum VariantParseError {
+  Failed
+  BasicTypeExpected
+  CannotInferType
+  DefiniteTypeExpected
+  InputNotAtEnd
+  InvalidCharacter
+  InvalidFormatString
+  InvalidObjectPath
+  InvalidSignature
+  InvalidTypeString
+  NoCommonType
+  NumberOutOfRange
+  NumberTooBig
+  TypeError
+  UnexpectedToken
+  UnknownKeyword
+  UnterminatedStringConstant
+  ValueExpected
+  Recursion
+  Unknown(Int32)
+}
+pub fn VariantParseError::equal(Self, Self) -> Bool
+pub fn VariantParseError::from_raw(Int32) -> Self
+pub fn VariantParseError::hash(Self) -> Int32
+pub fn VariantParseError::hash_combine(Self, Hasher) -> Unit
+pub fn VariantParseError::not_equal(Self, Self) -> Bool
+pub fn VariantParseError::output(Self, &Logger) -> Unit
+pub fn VariantParseError::to_raw(Self) -> Int32
+pub fn VariantParseError::to_repr(Self) -> @debug.Repr
+pub fn VariantParseError::to_string(Self) -> String
+pub impl Eq for VariantParseError
+pub impl Hash for VariantParseError
+pub impl Show for VariantParseError
+pub impl @debug.Debug for VariantParseError
+
+pub struct VariantType(@LinuxRuntime.BoxedHandle)
+pub fn VariantType::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn VariantType::checked(String) -> Self
+pub fn VariantType::copy(Self) -> Self
+pub fn VariantType::dup_string(Self) -> String
+pub fn VariantType::element(Self) -> Self
+pub fn VariantType::equal(Self, Self) -> Bool
+pub fn VariantType::equals(Self, Self) -> Bool
+pub fn VariantType::first(Self) -> Self?
+pub fn VariantType::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn VariantType::hash(Self) -> Int32
+pub fn VariantType::hash_code(Self) -> UInt32
+pub fn VariantType::hash_combine(Self, Hasher) -> Unit
+pub fn VariantType::is_array(Self) -> Bool
+pub fn VariantType::is_basic(Self) -> Bool
+pub fn VariantType::is_container(Self) -> Bool
+pub fn VariantType::is_definite(Self) -> Bool
+pub fn VariantType::is_dict_entry(Self) -> Bool
+pub fn VariantType::is_maybe(Self) -> Bool
+pub fn VariantType::is_subtype_of(Self, Self) -> Bool
+pub fn VariantType::is_tuple(Self) -> Bool
+pub fn VariantType::is_variant(Self) -> Bool
+pub fn VariantType::key(Self) -> Self
+pub fn VariantType::n_items(Self) -> UInt64
+pub fn VariantType::new(String) -> Self
+pub fn VariantType::new_array(Self) -> Self
+pub fn VariantType::new_dict_entry(Self, Self) -> Self
+pub fn VariantType::new_maybe(Self) -> Self
+pub fn VariantType::next(Self) -> Self?
+pub fn VariantType::not_equal(Self, Self) -> Bool
+pub fn VariantType::output(Self, &Logger) -> Unit
+pub fn VariantType::static_gtype() -> @LinuxRuntime.GType
+pub fn VariantType::string_get_depth(String) -> UInt64
+pub fn VariantType::string_is_valid(String) -> Bool
+pub fn VariantType::string_length(Self) -> UInt64
+pub fn VariantType::string_scan(String, limit? : String) -> String?
+pub fn VariantType::to_repr(Self) -> @debug.Repr
+pub fn VariantType::to_string(Self) -> String
+pub fn VariantType::value(Self) -> Self
+pub impl Eq for VariantType
+pub impl Hash for VariantType
+pub impl Show for VariantType
+pub impl @debug.Debug for VariantType
+pub impl @LinuxRuntime.BoxedClass for VariantType
+pub impl @LinuxRuntime.IsBoxed for VariantType
+
+pub(all) enum VariantView {
+  Bool(Bool)
+  Byte(Byte)
+  Int16(Int16)
+  UInt16(UInt16)
+  Int32(Int32)
+  UInt32(UInt32)
+  Int64(Int64)
+  UInt64(UInt64)
+  Double(Double)
+  String(String)
+  Bytes(Bytes)
+  Strv(Array[String])
+  Dict(Map[String, Variant])
+  Array(Array[Variant])
+  Tuple(Array[Variant])
+  Boxed(Variant)
+  Other(String, Variant)
+}
+
+// Type aliases
+
+// Traits
+pub(open) trait ToBytes {
+  fn to_gbytes(Self) -> GBytes
+  fn to_bytes(Self) -> Bytes = _
+}
+pub impl ToBytes for String
+pub impl ToBytes for Bytes
+pub impl ToBytes for BytesView
+
+pub(open) trait ToVariant {
+  fn to_variant(Self) -> Variant
+}
+pub impl ToVariant for Bool
+pub impl ToVariant for Int32
+pub impl ToVariant for Int64
+pub impl ToVariant for UInt32
+pub impl ToVariant for UInt64
+pub impl ToVariant for Double
+pub impl ToVariant for String
+pub impl ToVariant for Bytes
+pub impl ToVariant for Array[String]
+pub impl ToVariant for Map[String, Variant]
+pub impl ToVariant for BytesView

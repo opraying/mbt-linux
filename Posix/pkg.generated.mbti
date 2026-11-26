@@ -1,0 +1,61 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/linux/Posix"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn file_exists(String) -> Bool
+
+pub fn is_dir(String) -> Bool
+
+pub fn list_dir(String) -> Array[String] raise PosixError
+
+pub fn mkdir_p(String) -> Unit raise PosixError
+
+pub fn read_file_bytes(String) -> Bytes raise PosixError
+
+pub fn remove_file(String) -> Unit raise PosixError
+
+pub fn write_file_bytes(String, BytesView) -> Unit raise PosixError
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub suberror PosixError {
+  PosixError(errno~ : Int32, message~ : String)
+}
+pub fn PosixError::equal(Self, Self) -> Bool
+pub fn PosixError::not_equal(Self, Self) -> Bool
+pub fn PosixError::output(Self, &Logger) -> Unit
+pub fn PosixError::to_string(Self) -> String
+pub impl Show for PosixError
+
+// Types and methods
+pub struct PtyMaster {
+  // private fields
+}
+pub fn PtyMaster::close(Self) -> Unit
+pub fn PtyMaster::fd(Self) -> Int32
+pub fn PtyMaster::open() -> Self raise PosixError
+pub fn PtyMaster::pts_name(Self) -> String
+pub fn PtyMaster::read(Self, FixedArray[Byte]) -> Int32 raise PosixError
+pub fn PtyMaster::set_winsize(Self, cols~ : Int32, rows~ : Int32) -> Unit raise PosixError
+pub fn PtyMaster::write(Self, BytesView) -> Int32 raise PosixError
+
+pub struct SocketFd {
+  // private fields
+}
+pub fn SocketFd::close(Self) -> Unit
+pub fn SocketFd::connect_ipv4(String, Int32) -> Self raise PosixError
+pub fn SocketFd::connect_unix(String) -> Self raise PosixError
+pub fn SocketFd::fd(Self) -> Int32
+pub fn SocketFd::read_all(Self) -> Bytes raise PosixError
+pub fn SocketFd::read_some(Self, FixedArray[Byte], offset? : Int32, max_len? : Int32) -> Int32 raise PosixError
+pub fn[R] SocketFd::with_ipv4(String, Int32, (Self) -> R raise?) -> R raise
+pub fn[R] SocketFd::with_unix(String, (Self) -> R raise?) -> R raise
+pub fn SocketFd::write_all(Self, BytesView) -> Unit raise PosixError
+
+// Type aliases
+
+// Traits

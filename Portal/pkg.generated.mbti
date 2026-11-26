@@ -1,0 +1,166 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/linux/Portal"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/linux/GLib",
+  "opraying/linux/Gio",
+  "opraying/linux/LinuxRuntime",
+}
+
+// Values
+pub fn build_background_options(reason? : String, autostart? : Bool, commandline? : Array[String], handle_token? : String) -> @GLib.Variant
+
+pub fn build_inhibit_options(reason? : String, handle_token? : String) -> @GLib.Variant
+
+pub fn build_notification_variant(String, String, body? : String, priority? : String) -> @GLib.Variant
+
+pub fn build_open_file_options(multiple? : Bool, directory? : Bool, accept_label? : String, handle_token? : String) -> @GLib.Variant
+
+pub fn build_open_uri_options(writable? : Bool, handle_token? : String) -> @GLib.Variant
+
+pub fn build_save_file_options(current_name? : String, current_folder? : String, accept_label? : String, handle_token? : String) -> @GLib.Variant
+
+pub fn build_screencast_select_sources_options(types? : UInt32, multiple? : Bool, cursor_mode? : UInt32, persist_mode? : UInt32, handle_token? : String) -> @GLib.Variant
+
+pub fn build_screenshot_options(interactive? : Bool, modal? : Bool, handle_token? : String) -> @GLib.Variant
+
+pub fn build_session_create_options(handle_token? : String, session_handle_token? : String) -> @GLib.Variant
+
+pub fn build_shortcuts_variant(ArrayView[ShortcutSpec]) -> @GLib.Variant
+
+pub fn connect_setting_changed(@Gio.DBusConnection, (String, String, @GLib.Variant) -> Unit, sender? : String) -> @LinuxRuntime.Subscription
+
+pub fn connect_shortcut_activated(@Gio.DBusConnection, (String, String, UInt64, Map[String, @GLib.Variant]) -> Unit, sender? : String) -> @LinuxRuntime.Subscription
+
+pub fn connect_shortcut_deactivated(@Gio.DBusConnection, (String, String, UInt64, Map[String, @GLib.Variant]) -> Unit, sender? : String) -> @LinuxRuntime.Subscription
+
+pub fn decode_a11y_screen_reader_changed(@GLib.Variant) -> Bool?
+
+pub fn decode_bound_shortcuts(Map[String, @GLib.Variant]) -> Array[BoundShortcut]
+
+pub fn decode_portal_response(@GLib.Variant) -> (UInt32, Map[String, @GLib.Variant])?
+
+pub fn decode_request_handle(@GLib.Variant) -> String?
+
+pub fn decode_screencast_streams(Map[String, @GLib.Variant]) -> Array[ScreenCastStream]
+
+pub fn decode_setting_changed(@GLib.Variant) -> (String, String, @GLib.Variant)?
+
+pub fn decode_settings_color_scheme(@GLib.Variant) -> ColorScheme
+
+pub fn decode_shortcut_event(@GLib.Variant) -> (String, String, UInt64, Map[String, @GLib.Variant])?
+
+pub let desktop_portal_bus : String
+
+pub let desktop_portal_path : String
+
+pub fn extract_screenshot_uri(Map[String, @GLib.Variant]) -> String?
+
+pub fn extract_session_handle(Map[String, @GLib.Variant]) -> String?
+
+pub let inhibit_idle : UInt32
+
+pub let inhibit_logout : UInt32
+
+pub let inhibit_suspend : UInt32
+
+pub let inhibit_user_switch : UInt32
+
+pub async fn is_screen_reader_enabled(@Gio.DBusConnection, cancellable? : &@Gio.IsCancellable) -> Bool noraise
+
+pub fn portal_request_path(String, String) -> String
+
+pub fn watch_a11y_status(@Gio.DBusConnection, (Bool) -> Unit, sender? : String) -> @LinuxRuntime.Subscription
+
+// Errors
+
+// Types and methods
+pub(all) struct BoundShortcut {
+  id : String
+  description : String
+  trigger_description : String
+}
+
+pub(all) enum ColorScheme {
+  NoPreference
+  PreferDark
+  PreferLight
+}
+pub fn ColorScheme::equal(Self, Self) -> Bool
+pub fn ColorScheme::from_portal_uint(UInt32) -> Self
+pub fn ColorScheme::not_equal(Self, Self) -> Bool
+pub fn ColorScheme::output(Self, &Logger) -> Unit
+pub fn ColorScheme::to_portal_uint(Self) -> UInt32
+pub fn ColorScheme::to_repr(Self) -> @debug.Repr
+pub fn ColorScheme::to_string(Self) -> String
+pub impl Eq for ColorScheme
+pub impl Show for ColorScheme
+pub impl @debug.Debug for ColorScheme
+
+pub struct GlobalShortcutsSession {
+  // private fields
+}
+pub async fn GlobalShortcutsSession::bind(Self, Array[ShortcutSpec], parent_window? : String, cancellable? : &@Gio.IsCancellable) -> Array[BoundShortcut] raise @LinuxRuntime.GError
+pub async fn GlobalShortcutsSession::bind_one(Self, String, String, preferred_trigger? : String, parent_window? : String, cancellable? : &@Gio.IsCancellable) -> Array[BoundShortcut] raise @LinuxRuntime.GError
+pub fn GlobalShortcutsSession::client(Self) -> PortalClient
+pub fn GlobalShortcutsSession::close(Self) -> Unit
+pub async fn GlobalShortcutsSession::close_async(Self, cancellable? : &@Gio.IsCancellable) -> Unit noraise
+pub fn GlobalShortcutsSession::from_handle(PortalClient, String, sender? : String) -> Self
+pub fn GlobalShortcutsSession::handle(Self) -> String
+pub fn GlobalShortcutsSession::is_closed(Self) -> Bool
+pub async fn GlobalShortcutsSession::list(Self, cancellable? : &@Gio.IsCancellable) -> Array[BoundShortcut] raise @LinuxRuntime.GError
+pub fn GlobalShortcutsSession::on_activated(Self, (String, UInt64) -> Unit) -> @LinuxRuntime.Subscription
+pub fn GlobalShortcutsSession::on_deactivated(Self, (String, UInt64) -> Unit) -> @LinuxRuntime.Subscription
+pub fn GlobalShortcutsSession::on_shortcut(Self, String, (UInt64) -> Unit, on_deactivate? : (UInt64) -> Unit) -> @LinuxRuntime.Subscription
+pub async fn GlobalShortcutsSession::open(PortalClient, cancellable? : &@Gio.IsCancellable) -> Self raise @LinuxRuntime.GError
+pub async fn GlobalShortcutsSession::open_default(cancellable? : &@Gio.IsCancellable) -> Self raise @LinuxRuntime.GError
+
+pub struct PortalClient {
+  // private fields
+}
+pub async fn PortalClient::add_notification_async(Self, String, String, body? : String, priority? : String, cancellable? : &@Gio.IsCancellable) -> Unit raise @LinuxRuntime.GError
+pub async fn PortalClient::await_request_response_async(Self, String, async () -> Unit raise @LinuxRuntime.GError, sender? : String) -> (UInt32, Map[String, @GLib.Variant]) raise @LinuxRuntime.GError
+pub async fn PortalClient::connect_session_async(cancellable? : &@Gio.IsCancellable) -> Self raise @LinuxRuntime.GError
+pub fn PortalClient::connect_setting_changed(Self, (String, String, @GLib.Variant) -> Unit, sender? : String) -> @LinuxRuntime.Subscription
+pub fn PortalClient::connection(Self) -> @Gio.DBusConnection
+pub fn PortalClient::from_connection(@Gio.DBusConnection) -> Self
+pub async fn PortalClient::inhibit(Self, String, UInt32, String, cancellable? : &@Gio.IsCancellable) -> String raise @LinuxRuntime.GError
+pub async fn PortalClient::is_screen_reader_enabled(Self, cancellable? : &@Gio.IsCancellable) -> Bool noraise
+pub async fn PortalClient::open_file_async(Self, String, parent_window? : String, multiple? : Bool, directory? : Bool, accept_label? : String, cancellable? : &@Gio.IsCancellable) -> Array[String]? raise @LinuxRuntime.GError
+pub async fn PortalClient::open_file_request_async(Self, String, parent_window? : String, multiple? : Bool, directory? : Bool, accept_label? : String, cancellable? : &@Gio.IsCancellable) -> String raise @LinuxRuntime.GError
+pub async fn PortalClient::open_global_shortcuts(Self, cancellable? : &@Gio.IsCancellable) -> GlobalShortcutsSession raise @LinuxRuntime.GError
+pub async fn PortalClient::open_uri_async(Self, String, parent_window? : String, writable? : Bool, cancellable? : &@Gio.IsCancellable) -> String raise @LinuxRuntime.GError
+pub async fn PortalClient::read_color_scheme_async(Self, cancellable? : &@Gio.IsCancellable) -> ColorScheme raise @LinuxRuntime.GError
+pub async fn PortalClient::read_setting_async(Self, String, String, cancellable? : &@Gio.IsCancellable) -> @GLib.Variant raise @LinuxRuntime.GError
+pub async fn PortalClient::read_string(Self, String, String, cancellable? : &@Gio.IsCancellable) -> String? raise @LinuxRuntime.GError
+pub async fn PortalClient::read_uint(Self, String, String, cancellable? : &@Gio.IsCancellable) -> UInt32? raise @LinuxRuntime.GError
+pub async fn PortalClient::read_value(Self, String, String, cancellable? : &@Gio.IsCancellable) -> @GLib.Variant? raise @LinuxRuntime.GError
+pub async fn PortalClient::remove_notification_async(Self, String, cancellable? : &@Gio.IsCancellable) -> Unit raise @LinuxRuntime.GError
+pub async fn PortalClient::request_background(Self, parent_window? : String, reason? : String, autostart? : Bool, commandline? : Array[String], cancellable? : &@Gio.IsCancellable) -> Bool raise @LinuxRuntime.GError
+pub async fn PortalClient::save_file_async(Self, String, parent_window? : String, current_name? : String, current_folder? : String, accept_label? : String, cancellable? : &@Gio.IsCancellable) -> String? raise @LinuxRuntime.GError
+pub async fn PortalClient::screencast_create_session(Self, cancellable? : &@Gio.IsCancellable) -> String raise @LinuxRuntime.GError
+pub async fn PortalClient::screencast_open_pipewire_remote(Self, String, cancellable? : &@Gio.IsCancellable) -> Int32 raise @LinuxRuntime.GError
+pub async fn PortalClient::screencast_select_sources(Self, String, types? : UInt32, multiple? : Bool, cursor_mode? : UInt32, persist_mode? : UInt32, cancellable? : &@Gio.IsCancellable) -> Unit raise @LinuxRuntime.GError
+pub async fn PortalClient::screencast_start(Self, String, parent_window? : String, cancellable? : &@Gio.IsCancellable) -> Array[ScreenCastStream] raise @LinuxRuntime.GError
+pub async fn PortalClient::shortcuts_bind(Self, String, Array[ShortcutSpec], parent_window? : String, cancellable? : &@Gio.IsCancellable) -> Array[BoundShortcut] raise @LinuxRuntime.GError
+pub async fn PortalClient::shortcuts_create_session(Self, cancellable? : &@Gio.IsCancellable) -> String raise @LinuxRuntime.GError
+pub async fn PortalClient::shortcuts_list(Self, String, cancellable? : &@Gio.IsCancellable) -> Array[BoundShortcut] raise @LinuxRuntime.GError
+pub async fn PortalClient::take_screenshot(Self, parent_window? : String, interactive? : Bool, modal? : Bool, cancellable? : &@Gio.IsCancellable) -> String raise @LinuxRuntime.GError
+pub async fn PortalClient::uninhibit(Self, String, cancellable? : &@Gio.IsCancellable) -> Unit raise @LinuxRuntime.GError
+
+pub(all) struct ScreenCastStream {
+  node_id : UInt32
+  props : Map[String, @GLib.Variant]
+}
+
+pub(all) struct ShortcutSpec {
+  id : String
+  description : String
+  preferred_trigger : String?
+}
+pub fn ShortcutSpec::new(String, String, preferred_trigger? : String) -> Self
+
+// Type aliases
+
+// Traits

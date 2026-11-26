@@ -1,0 +1,678 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/linux/GdkWayland"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/linux/Cairo",
+  "opraying/linux/GLib",
+  "opraying/linux/GObject",
+  "opraying/linux/Gdk",
+  "opraying/linux/Gio",
+  "opraying/linux/LinuxRuntime",
+  "opraying/linux/Pango",
+}
+
+// Values
+pub fn display_get_egl_display(&IsWaylandDisplay) -> UInt64
+
+pub fn display_get_wl_display(&IsWaylandDisplay) -> UInt64
+
+pub fn surface_get_wl_surface(&IsWaylandSurface) -> UInt64
+
+// Errors
+
+// Types and methods
+pub struct WaylandDevice(@LinuxRuntime.GObjectHandle)
+pub fn WaylandDevice::addr(Self) -> UInt64
+pub fn WaylandDevice::as_gdk_device(Self) -> @Gdk.Device
+pub fn WaylandDevice::as_gdkwayland_wayland_device(Self) -> Self
+pub fn WaylandDevice::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn WaylandDevice::as_gobject_object(Self) -> @GObject.Object
+pub fn WaylandDevice::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn WaylandDevice::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn WaylandDevice::caps_lock_state(Self) -> Bool
+pub fn[S : @LinuxRuntime.IsGObject] WaylandDevice::cast(S) -> Self?
+pub fn WaylandDevice::connect_changed(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WaylandDevice::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WaylandDevice::connect_tool_changed(Self, (Self, @Gdk.DeviceTool) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WaylandDevice::device_tool(Self) -> @Gdk.DeviceTool?
+pub fn WaylandDevice::direction(Self) -> @Pango.Direction
+pub fn WaylandDevice::display(Self) -> @Gdk.Display
+pub fn WaylandDevice::equal(Self, Self) -> Bool
+pub fn WaylandDevice::force_floating(Self) -> Unit
+pub fn WaylandDevice::freeze_notify(Self) -> Unit
+pub fn WaylandDevice::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn WaylandDevice::get_property(Self, String, @GObject.Value) -> Unit
+pub fn WaylandDevice::gir_is_floating(Self) -> Bool
+pub fn WaylandDevice::has_bidi_layouts(Self) -> Bool
+pub fn WaylandDevice::has_cursor(Self) -> Bool
+pub fn WaylandDevice::hash(Self) -> Int32
+pub fn WaylandDevice::hash_combine(Self, Hasher) -> Unit
+pub fn WaylandDevice::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn WaylandDevice::is_floating(Self) -> Bool
+pub fn WaylandDevice::modifier_state(Self) -> @Gdk.ModifierType
+pub fn WaylandDevice::name(Self) -> String
+pub fn WaylandDevice::node_path(Self) -> String?
+pub fn WaylandDevice::not_equal(Self, Self) -> Bool
+pub fn WaylandDevice::notify(Self, String) -> Unit
+pub fn WaylandDevice::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn WaylandDevice::num_lock_state(Self) -> Bool
+pub fn WaylandDevice::num_touches(Self) -> UInt32
+pub fn WaylandDevice::output(Self, &Logger) -> Unit
+pub fn WaylandDevice::product_id(Self) -> String?
+pub fn WaylandDevice::ref_(Self) -> @GObject.Object
+pub fn WaylandDevice::ref_count(Self) -> Int32
+pub fn WaylandDevice::ref_sink(Self) -> @GObject.Object
+pub fn WaylandDevice::run_dispose(Self) -> Unit
+pub fn WaylandDevice::scroll_lock_state(Self) -> Bool
+pub fn WaylandDevice::seat(Self) -> @Gdk.Seat
+pub fn WaylandDevice::set_property(Self, String, @GObject.Value) -> Unit
+pub fn WaylandDevice::source(Self) -> @Gdk.InputSource
+pub fn WaylandDevice::static_gtype() -> @LinuxRuntime.GType
+pub fn WaylandDevice::surface_at_position(Self) -> (@Gdk.Surface?, Double, Double)
+pub fn WaylandDevice::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn WaylandDevice::thaw_notify(Self) -> Unit
+pub fn WaylandDevice::timestamp(Self) -> UInt32
+pub fn WaylandDevice::to_repr(Self) -> @debug.Repr
+pub fn WaylandDevice::to_string(Self) -> String
+pub fn WaylandDevice::type_name(Self) -> String
+pub fn WaylandDevice::unref(Self) -> Unit
+pub fn WaylandDevice::vendor_id(Self) -> String?
+pub fn WaylandDevice::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for WaylandDevice
+pub impl Hash for WaylandDevice
+pub impl Show for WaylandDevice
+pub impl @debug.Debug for WaylandDevice
+pub impl @GObject.IsObject for WaylandDevice
+pub impl @Gdk.IsDevice for WaylandDevice
+pub impl IsWaylandDevice for WaylandDevice
+pub impl @LinuxRuntime.GObjectClass for WaylandDevice
+pub impl @LinuxRuntime.IsGObject for WaylandDevice
+
+pub struct WaylandDisplay(@LinuxRuntime.GObjectHandle)
+pub fn WaylandDisplay::addr(Self) -> UInt64
+pub fn WaylandDisplay::app_launch_context(Self) -> @Gdk.AppLaunchContext
+pub fn WaylandDisplay::as_gdk_display(Self) -> @Gdk.Display
+pub fn WaylandDisplay::as_gdkwayland_wayland_display(Self) -> Self
+pub fn WaylandDisplay::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn WaylandDisplay::as_gobject_object(Self) -> @GObject.Object
+pub fn WaylandDisplay::beep(Self) -> Unit
+pub fn WaylandDisplay::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn WaylandDisplay::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] WaylandDisplay::cast(S) -> Self?
+pub fn WaylandDisplay::clipboard(Self) -> @Gdk.Clipboard
+pub fn WaylandDisplay::close(Self) -> Unit
+pub fn WaylandDisplay::connect_closed(Self, (Self, Bool) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WaylandDisplay::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WaylandDisplay::connect_opened(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WaylandDisplay::connect_seat_added(Self, (Self, @Gdk.Seat) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WaylandDisplay::connect_seat_removed(Self, (Self, @Gdk.Seat) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WaylandDisplay::connect_setting_changed(Self, (Self, String) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WaylandDisplay::create_gl_context(Self) -> @Gdk.GLContext raise @LinuxRuntime.GError
+pub fn WaylandDisplay::default_seat(Self) -> @Gdk.Seat?
+pub fn WaylandDisplay::device_is_grabbed(Self, &@Gdk.IsDevice) -> Bool
+pub fn WaylandDisplay::dmabuf_formats(Self) -> @Gdk.DmabufFormats
+pub fn WaylandDisplay::egl_display(Self) -> UInt64
+pub fn WaylandDisplay::equal(Self, Self) -> Bool
+pub fn WaylandDisplay::flush(Self) -> Unit
+pub fn WaylandDisplay::force_floating(Self) -> Unit
+pub fn WaylandDisplay::freeze_notify(Self) -> Unit
+pub fn WaylandDisplay::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn WaylandDisplay::get_monitor_at_surface(Self, &@Gdk.IsSurface) -> @Gdk.Monitor?
+pub fn WaylandDisplay::get_property(Self, String, @GObject.Value) -> Unit
+pub fn WaylandDisplay::get_setting(Self, String, @GObject.Value) -> Bool
+pub fn WaylandDisplay::gir_is_floating(Self) -> Bool
+pub fn WaylandDisplay::hash(Self) -> Int32
+pub fn WaylandDisplay::hash_combine(Self, Hasher) -> Unit
+pub fn WaylandDisplay::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn WaylandDisplay::is_closed(Self) -> Bool
+pub fn WaylandDisplay::is_composited(Self) -> Bool
+pub fn WaylandDisplay::is_floating(Self) -> Bool
+pub fn WaylandDisplay::is_rgba(Self) -> Bool
+pub fn WaylandDisplay::list_seats(Self) -> Array[@Gdk.Seat]
+pub fn WaylandDisplay::monitors(Self) -> @Gio.ListModel
+pub fn WaylandDisplay::name(Self) -> String
+pub fn WaylandDisplay::not_equal(Self, Self) -> Bool
+pub fn WaylandDisplay::notify(Self, String) -> Unit
+pub fn WaylandDisplay::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn WaylandDisplay::notify_startup_complete(Self, String) -> Unit
+pub fn WaylandDisplay::output(Self, &Logger) -> Unit
+pub fn WaylandDisplay::prepare_gl(Self) -> Bool raise @LinuxRuntime.GError
+pub fn WaylandDisplay::primary_clipboard(Self) -> @Gdk.Clipboard
+pub fn WaylandDisplay::put_event(Self, @Gdk.Event) -> Unit
+pub fn WaylandDisplay::query_registry(Self, String) -> Bool
+pub fn WaylandDisplay::ref_(Self) -> @GObject.Object
+pub fn WaylandDisplay::ref_count(Self) -> Int32
+pub fn WaylandDisplay::ref_sink(Self) -> @GObject.Object
+pub fn WaylandDisplay::run_dispose(Self) -> Unit
+pub fn WaylandDisplay::set_cursor_theme(Self, String, Int32) -> Unit
+pub fn WaylandDisplay::set_property(Self, String, @GObject.Value) -> Unit
+pub fn WaylandDisplay::set_startup_notification_id(Self, String) -> Unit
+pub fn WaylandDisplay::startup_notification_id(Self) -> String?
+pub fn WaylandDisplay::static_gtype() -> @LinuxRuntime.GType
+pub fn WaylandDisplay::supports_input_shapes(Self) -> Bool
+pub fn WaylandDisplay::supports_shadow_width(Self) -> Bool
+pub fn WaylandDisplay::sync(Self) -> Unit
+pub fn WaylandDisplay::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn WaylandDisplay::thaw_notify(Self) -> Unit
+pub fn WaylandDisplay::to_repr(Self) -> @debug.Repr
+pub fn WaylandDisplay::to_string(Self) -> String
+pub fn WaylandDisplay::translate_key(Self, UInt32, @Gdk.ModifierType, Int32) -> (UInt32, Int32, Int32, @Gdk.ModifierType)?
+pub fn WaylandDisplay::type_name(Self) -> String
+pub fn WaylandDisplay::unref(Self) -> Unit
+pub fn WaylandDisplay::watch_closure(Self, @GObject.Closure) -> Unit
+pub fn WaylandDisplay::wl_compositor(Self) -> UInt64
+pub fn WaylandDisplay::wl_display(Self) -> UInt64
+pub impl Eq for WaylandDisplay
+pub impl Hash for WaylandDisplay
+pub impl Show for WaylandDisplay
+pub impl @debug.Debug for WaylandDisplay
+pub impl @GObject.IsObject for WaylandDisplay
+pub impl @Gdk.IsDisplay for WaylandDisplay
+pub impl IsWaylandDisplay for WaylandDisplay
+pub impl @LinuxRuntime.GObjectClass for WaylandDisplay
+pub impl @LinuxRuntime.IsGObject for WaylandDisplay
+
+pub struct WaylandGLContext(@LinuxRuntime.GObjectHandle)
+pub fn WaylandGLContext::addr(Self) -> UInt64
+pub fn WaylandGLContext::allowed_apis(Self) -> @Gdk.GLAPI
+pub fn WaylandGLContext::api(Self) -> @Gdk.GLAPI
+pub fn WaylandGLContext::as_gdk_draw_context(Self) -> @Gdk.DrawContext
+pub fn WaylandGLContext::as_gdk_gl_context(Self) -> @Gdk.GLContext
+pub fn WaylandGLContext::as_gdkwayland_wayland_gl_context(Self) -> Self
+pub fn WaylandGLContext::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn WaylandGLContext::as_gobject_object(Self) -> @GObject.Object
+pub fn WaylandGLContext::begin_frame(Self, @Cairo.Region) -> Unit
+pub fn WaylandGLContext::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn WaylandGLContext::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] WaylandGLContext::cast(S) -> Self?
+pub fn WaylandGLContext::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WaylandGLContext::debug_enabled(Self) -> Bool
+pub fn WaylandGLContext::display(Self) -> @Gdk.Display?
+pub fn WaylandGLContext::end_frame(Self) -> Unit
+pub fn WaylandGLContext::equal(Self, Self) -> Bool
+pub fn WaylandGLContext::force_floating(Self) -> Unit
+pub fn WaylandGLContext::forward_compatible(Self) -> Bool
+pub fn WaylandGLContext::frame_region(Self) -> @Cairo.Region?
+pub fn WaylandGLContext::freeze_notify(Self) -> Unit
+pub fn WaylandGLContext::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn WaylandGLContext::get_property(Self, String, @GObject.Value) -> Unit
+pub fn WaylandGLContext::gir_is_floating(Self) -> Bool
+pub fn WaylandGLContext::hash(Self) -> Int32
+pub fn WaylandGLContext::hash_combine(Self, Hasher) -> Unit
+pub fn WaylandGLContext::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn WaylandGLContext::is_floating(Self) -> Bool
+pub fn WaylandGLContext::is_in_frame(Self) -> Bool
+pub fn WaylandGLContext::is_legacy(Self) -> Bool
+pub fn WaylandGLContext::is_shared(Self, &@Gdk.IsGLContext) -> Bool
+pub fn WaylandGLContext::make_current(Self) -> Unit
+pub fn WaylandGLContext::not_equal(Self, Self) -> Bool
+pub fn WaylandGLContext::notify(Self, String) -> Unit
+pub fn WaylandGLContext::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn WaylandGLContext::output(Self, &Logger) -> Unit
+pub fn WaylandGLContext::realize(Self) -> Bool raise @LinuxRuntime.GError
+pub fn WaylandGLContext::ref_(Self) -> @GObject.Object
+pub fn WaylandGLContext::ref_count(Self) -> Int32
+pub fn WaylandGLContext::ref_sink(Self) -> @GObject.Object
+pub fn WaylandGLContext::required_version(Self) -> (Int32, Int32)
+pub fn WaylandGLContext::run_dispose(Self) -> Unit
+pub fn WaylandGLContext::set_allowed_apis(Self, @Gdk.GLAPI) -> Unit
+pub fn WaylandGLContext::set_debug_enabled(Self, Bool) -> Unit
+pub fn WaylandGLContext::set_forward_compatible(Self, Bool) -> Unit
+pub fn WaylandGLContext::set_property(Self, String, @GObject.Value) -> Unit
+pub fn WaylandGLContext::set_required_version(Self, Int32, Int32) -> Unit
+pub fn WaylandGLContext::set_use_es(Self, Int32) -> Unit
+pub fn WaylandGLContext::shared_context(Self) -> @Gdk.GLContext?
+pub fn WaylandGLContext::static_gtype() -> @LinuxRuntime.GType
+pub fn WaylandGLContext::surface(Self) -> @Gdk.Surface?
+pub fn WaylandGLContext::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn WaylandGLContext::thaw_notify(Self) -> Unit
+pub fn WaylandGLContext::to_repr(Self) -> @debug.Repr
+pub fn WaylandGLContext::to_string(Self) -> String
+pub fn WaylandGLContext::type_name(Self) -> String
+pub fn WaylandGLContext::unref(Self) -> Unit
+pub fn WaylandGLContext::use_es(Self) -> Bool
+pub fn WaylandGLContext::version(Self) -> (Int32, Int32)
+pub fn WaylandGLContext::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for WaylandGLContext
+pub impl Hash for WaylandGLContext
+pub impl Show for WaylandGLContext
+pub impl @debug.Debug for WaylandGLContext
+pub impl @GObject.IsObject for WaylandGLContext
+pub impl @Gdk.IsDrawContext for WaylandGLContext
+pub impl @Gdk.IsGLContext for WaylandGLContext
+pub impl IsWaylandGLContext for WaylandGLContext
+pub impl @LinuxRuntime.GObjectClass for WaylandGLContext
+pub impl @LinuxRuntime.IsGObject for WaylandGLContext
+
+pub struct WaylandMonitor(@LinuxRuntime.GObjectHandle)
+pub fn WaylandMonitor::addr(Self) -> UInt64
+pub fn WaylandMonitor::as_gdk_monitor(Self) -> @Gdk.Monitor
+pub fn WaylandMonitor::as_gdkwayland_wayland_monitor(Self) -> Self
+pub fn WaylandMonitor::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn WaylandMonitor::as_gobject_object(Self) -> @GObject.Object
+pub fn WaylandMonitor::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn WaylandMonitor::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] WaylandMonitor::cast(S) -> Self?
+pub fn WaylandMonitor::connect_invalidate(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WaylandMonitor::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WaylandMonitor::connector(Self) -> String?
+pub fn WaylandMonitor::description(Self) -> String?
+pub fn WaylandMonitor::display(Self) -> @Gdk.Display
+pub fn WaylandMonitor::equal(Self, Self) -> Bool
+pub fn WaylandMonitor::force_floating(Self) -> Unit
+pub fn WaylandMonitor::freeze_notify(Self) -> Unit
+pub fn WaylandMonitor::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn WaylandMonitor::geometry(Self) -> @Gdk.Rectangle
+pub fn WaylandMonitor::get_property(Self, String, @GObject.Value) -> Unit
+pub fn WaylandMonitor::gir_is_floating(Self) -> Bool
+pub fn WaylandMonitor::hash(Self) -> Int32
+pub fn WaylandMonitor::hash_combine(Self, Hasher) -> Unit
+pub fn WaylandMonitor::height_mm(Self) -> Int32
+pub fn WaylandMonitor::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn WaylandMonitor::is_floating(Self) -> Bool
+pub fn WaylandMonitor::is_valid(Self) -> Bool
+pub fn WaylandMonitor::manufacturer(Self) -> String?
+pub fn WaylandMonitor::model(Self) -> String?
+pub fn WaylandMonitor::not_equal(Self, Self) -> Bool
+pub fn WaylandMonitor::notify(Self, String) -> Unit
+pub fn WaylandMonitor::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn WaylandMonitor::output(Self, &Logger) -> Unit
+pub fn WaylandMonitor::ref_(Self) -> @GObject.Object
+pub fn WaylandMonitor::ref_count(Self) -> Int32
+pub fn WaylandMonitor::ref_sink(Self) -> @GObject.Object
+pub fn WaylandMonitor::refresh_rate(Self) -> Int32
+pub fn WaylandMonitor::run_dispose(Self) -> Unit
+pub fn WaylandMonitor::scale(Self) -> Double
+pub fn WaylandMonitor::scale_factor(Self) -> Int32
+pub fn WaylandMonitor::set_property(Self, String, @GObject.Value) -> Unit
+pub fn WaylandMonitor::static_gtype() -> @LinuxRuntime.GType
+pub fn WaylandMonitor::subpixel_layout(Self) -> @Gdk.SubpixelLayout
+pub fn WaylandMonitor::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn WaylandMonitor::thaw_notify(Self) -> Unit
+pub fn WaylandMonitor::to_repr(Self) -> @debug.Repr
+pub fn WaylandMonitor::to_string(Self) -> String
+pub fn WaylandMonitor::type_name(Self) -> String
+pub fn WaylandMonitor::unref(Self) -> Unit
+pub fn WaylandMonitor::watch_closure(Self, @GObject.Closure) -> Unit
+pub fn WaylandMonitor::width_mm(Self) -> Int32
+pub impl Eq for WaylandMonitor
+pub impl Hash for WaylandMonitor
+pub impl Show for WaylandMonitor
+pub impl @debug.Debug for WaylandMonitor
+pub impl @GObject.IsObject for WaylandMonitor
+pub impl @Gdk.IsMonitor for WaylandMonitor
+pub impl IsWaylandMonitor for WaylandMonitor
+pub impl @LinuxRuntime.GObjectClass for WaylandMonitor
+pub impl @LinuxRuntime.IsGObject for WaylandMonitor
+
+pub struct WaylandPopup(@LinuxRuntime.GObjectHandle)
+pub fn WaylandPopup::addr(Self) -> UInt64
+pub fn WaylandPopup::as_gdk_popup(Self) -> @Gdk.Popup
+pub fn WaylandPopup::as_gdk_surface(Self) -> @Gdk.Surface
+pub fn WaylandPopup::as_gdkwayland_wayland_popup(Self) -> Self
+pub fn WaylandPopup::as_gdkwayland_wayland_surface(Self) -> WaylandSurface
+pub fn WaylandPopup::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn WaylandPopup::as_gobject_object(Self) -> @GObject.Object
+pub fn WaylandPopup::autohide(Self) -> Bool
+pub fn WaylandPopup::beep(Self) -> Unit
+pub fn WaylandPopup::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn WaylandPopup::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] WaylandPopup::cast(S) -> Self?
+pub fn WaylandPopup::connect_enter_monitor(Self, (Self, @Gdk.Monitor) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WaylandPopup::connect_event(Self, (Self, @Gdk.Event) -> Bool, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WaylandPopup::connect_layout(Self, (Self, Int32, Int32) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WaylandPopup::connect_leave_monitor(Self, (Self, @Gdk.Monitor) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WaylandPopup::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WaylandPopup::connect_render(Self, (@Gdk.Surface, @Cairo.Region) -> Bool, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WaylandPopup::create_cairo_context(Self) -> @Gdk.CairoContext
+pub fn WaylandPopup::create_gl_context(Self) -> @Gdk.GLContext raise @LinuxRuntime.GError
+pub fn WaylandPopup::create_similar_surface(Self, @Cairo.Content, Int32, Int32) -> @Cairo.Surface
+pub fn WaylandPopup::create_vulkan_context(Self) -> @Gdk.VulkanContext raise @LinuxRuntime.GError
+pub fn WaylandPopup::cursor(Self) -> @Gdk.Cursor?
+pub fn WaylandPopup::destroy(Self) -> Unit
+pub fn WaylandPopup::display(Self) -> @Gdk.Display
+pub fn WaylandPopup::equal(Self, Self) -> Bool
+pub fn WaylandPopup::force_floating(Self) -> Unit
+pub fn WaylandPopup::frame_clock(Self) -> @Gdk.FrameClock
+pub fn WaylandPopup::freeze_notify(Self) -> Unit
+pub fn WaylandPopup::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn WaylandPopup::get_device_cursor(Self, &@Gdk.IsDevice) -> @Gdk.Cursor?
+pub fn WaylandPopup::get_device_position(Self, &@Gdk.IsDevice) -> (Double, Double, @Gdk.ModifierType)?
+pub fn WaylandPopup::get_property(Self, String, @GObject.Value) -> Unit
+pub fn WaylandPopup::gir_is_floating(Self) -> Bool
+pub fn WaylandPopup::hash(Self) -> Int32
+pub fn WaylandPopup::hash_combine(Self, Hasher) -> Unit
+pub fn WaylandPopup::height(Self) -> Int32
+pub fn WaylandPopup::hide(Self) -> Unit
+pub fn WaylandPopup::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn WaylandPopup::is_destroyed(Self) -> Bool
+pub fn WaylandPopup::is_floating(Self) -> Bool
+pub fn WaylandPopup::mapped(Self) -> Bool
+pub fn WaylandPopup::not_equal(Self, Self) -> Bool
+pub fn WaylandPopup::notify(Self, String) -> Unit
+pub fn WaylandPopup::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn WaylandPopup::output(Self, &Logger) -> Unit
+pub fn WaylandPopup::parent(Self) -> @Gdk.Surface?
+pub fn WaylandPopup::position_x(Self) -> Int32
+pub fn WaylandPopup::position_y(Self) -> Int32
+pub fn WaylandPopup::present(Self, Int32, Int32, @Gdk.PopupLayout) -> Bool
+pub fn WaylandPopup::queue_render(Self) -> Unit
+pub fn WaylandPopup::rect_anchor(Self) -> @Gdk.Gravity
+pub fn WaylandPopup::ref_(Self) -> @GObject.Object
+pub fn WaylandPopup::ref_count(Self) -> Int32
+pub fn WaylandPopup::ref_sink(Self) -> @GObject.Object
+pub fn WaylandPopup::request_layout(Self) -> Unit
+pub fn WaylandPopup::run_dispose(Self) -> Unit
+pub fn WaylandPopup::scale(Self) -> Double
+pub fn WaylandPopup::scale_factor(Self) -> Int32
+pub fn WaylandPopup::set_cursor(Self, &@Gdk.IsCursor?) -> Unit
+pub fn WaylandPopup::set_device_cursor(Self, &@Gdk.IsDevice, &@Gdk.IsCursor) -> Unit
+pub fn WaylandPopup::set_input_region(Self, @Cairo.Region?) -> Unit
+pub fn WaylandPopup::set_opaque_region(Self, @Cairo.Region?) -> Unit
+pub fn WaylandPopup::set_property(Self, String, @GObject.Value) -> Unit
+pub fn WaylandPopup::static_gtype() -> @LinuxRuntime.GType
+pub fn WaylandPopup::surface_anchor(Self) -> @Gdk.Gravity
+pub fn WaylandPopup::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn WaylandPopup::thaw_notify(Self) -> Unit
+pub fn WaylandPopup::to_repr(Self) -> @debug.Repr
+pub fn WaylandPopup::to_string(Self) -> String
+pub fn WaylandPopup::type_name(Self) -> String
+pub fn WaylandPopup::unref(Self) -> Unit
+pub fn WaylandPopup::watch_closure(Self, @GObject.Closure) -> Unit
+pub fn WaylandPopup::width(Self) -> Int32
+pub impl Eq for WaylandPopup
+pub impl Hash for WaylandPopup
+pub impl Show for WaylandPopup
+pub impl @debug.Debug for WaylandPopup
+pub impl @GObject.IsObject for WaylandPopup
+pub impl @Gdk.IsPopup for WaylandPopup
+pub impl @Gdk.IsSurface for WaylandPopup
+pub impl IsWaylandPopup for WaylandPopup
+pub impl IsWaylandSurface for WaylandPopup
+pub impl @LinuxRuntime.GObjectClass for WaylandPopup
+pub impl @LinuxRuntime.IsGObject for WaylandPopup
+
+pub struct WaylandSeat(@LinuxRuntime.GObjectHandle)
+pub fn WaylandSeat::addr(Self) -> UInt64
+pub fn WaylandSeat::as_gdk_seat(Self) -> @Gdk.Seat
+pub fn WaylandSeat::as_gdkwayland_wayland_seat(Self) -> Self
+pub fn WaylandSeat::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn WaylandSeat::as_gobject_object(Self) -> @GObject.Object
+pub fn WaylandSeat::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn WaylandSeat::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn WaylandSeat::capabilities(Self) -> @Gdk.SeatCapabilities
+pub fn[S : @LinuxRuntime.IsGObject] WaylandSeat::cast(S) -> Self?
+pub fn WaylandSeat::connect_device_added(Self, (Self, @Gdk.Device) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WaylandSeat::connect_device_removed(Self, (Self, @Gdk.Device) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WaylandSeat::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WaylandSeat::connect_tool_added(Self, (Self, @Gdk.DeviceTool) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WaylandSeat::connect_tool_removed(Self, (Self, @Gdk.DeviceTool) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WaylandSeat::display(Self) -> @Gdk.Display
+pub fn WaylandSeat::equal(Self, Self) -> Bool
+pub fn WaylandSeat::force_floating(Self) -> Unit
+pub fn WaylandSeat::freeze_notify(Self) -> Unit
+pub fn WaylandSeat::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn WaylandSeat::get_devices(Self, @Gdk.SeatCapabilities) -> Array[@Gdk.Device]
+pub fn WaylandSeat::get_property(Self, String, @GObject.Value) -> Unit
+pub fn WaylandSeat::gir_is_floating(Self) -> Bool
+pub fn WaylandSeat::hash(Self) -> Int32
+pub fn WaylandSeat::hash_combine(Self, Hasher) -> Unit
+pub fn WaylandSeat::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn WaylandSeat::is_floating(Self) -> Bool
+pub fn WaylandSeat::keyboard(Self) -> @Gdk.Device?
+pub fn WaylandSeat::not_equal(Self, Self) -> Bool
+pub fn WaylandSeat::notify(Self, String) -> Unit
+pub fn WaylandSeat::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn WaylandSeat::output(Self, &Logger) -> Unit
+pub fn WaylandSeat::pointer(Self) -> @Gdk.Device?
+pub fn WaylandSeat::ref_(Self) -> @GObject.Object
+pub fn WaylandSeat::ref_count(Self) -> Int32
+pub fn WaylandSeat::ref_sink(Self) -> @GObject.Object
+pub fn WaylandSeat::run_dispose(Self) -> Unit
+pub fn WaylandSeat::set_property(Self, String, @GObject.Value) -> Unit
+pub fn WaylandSeat::static_gtype() -> @LinuxRuntime.GType
+pub fn WaylandSeat::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn WaylandSeat::thaw_notify(Self) -> Unit
+pub fn WaylandSeat::to_repr(Self) -> @debug.Repr
+pub fn WaylandSeat::to_string(Self) -> String
+pub fn WaylandSeat::tools(Self) -> Array[@Gdk.DeviceTool]
+pub fn WaylandSeat::type_name(Self) -> String
+pub fn WaylandSeat::unref(Self) -> Unit
+pub fn WaylandSeat::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for WaylandSeat
+pub impl Hash for WaylandSeat
+pub impl Show for WaylandSeat
+pub impl @debug.Debug for WaylandSeat
+pub impl @GObject.IsObject for WaylandSeat
+pub impl @Gdk.IsSeat for WaylandSeat
+pub impl IsWaylandSeat for WaylandSeat
+pub impl @LinuxRuntime.GObjectClass for WaylandSeat
+pub impl @LinuxRuntime.IsGObject for WaylandSeat
+
+pub struct WaylandSurface(@LinuxRuntime.GObjectHandle)
+pub fn WaylandSurface::addr(Self) -> UInt64
+pub fn WaylandSurface::as_gdk_surface(Self) -> @Gdk.Surface
+pub fn WaylandSurface::as_gdkwayland_wayland_surface(Self) -> Self
+pub fn WaylandSurface::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn WaylandSurface::as_gobject_object(Self) -> @GObject.Object
+pub fn WaylandSurface::beep(Self) -> Unit
+pub fn WaylandSurface::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn WaylandSurface::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] WaylandSurface::cast(S) -> Self?
+pub fn WaylandSurface::connect_enter_monitor(Self, (Self, @Gdk.Monitor) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WaylandSurface::connect_event(Self, (Self, @Gdk.Event) -> Bool, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WaylandSurface::connect_layout(Self, (Self, Int32, Int32) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WaylandSurface::connect_leave_monitor(Self, (Self, @Gdk.Monitor) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WaylandSurface::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WaylandSurface::connect_render(Self, (@Gdk.Surface, @Cairo.Region) -> Bool, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WaylandSurface::create_cairo_context(Self) -> @Gdk.CairoContext
+pub fn WaylandSurface::create_gl_context(Self) -> @Gdk.GLContext raise @LinuxRuntime.GError
+pub fn WaylandSurface::create_similar_surface(Self, @Cairo.Content, Int32, Int32) -> @Cairo.Surface
+pub fn WaylandSurface::create_vulkan_context(Self) -> @Gdk.VulkanContext raise @LinuxRuntime.GError
+pub fn WaylandSurface::cursor(Self) -> @Gdk.Cursor?
+pub fn WaylandSurface::destroy(Self) -> Unit
+pub fn WaylandSurface::display(Self) -> @Gdk.Display
+pub fn WaylandSurface::equal(Self, Self) -> Bool
+pub fn WaylandSurface::force_floating(Self) -> Unit
+pub fn WaylandSurface::frame_clock(Self) -> @Gdk.FrameClock
+pub fn WaylandSurface::freeze_notify(Self) -> Unit
+pub fn WaylandSurface::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn WaylandSurface::get_device_cursor(Self, &@Gdk.IsDevice) -> @Gdk.Cursor?
+pub fn WaylandSurface::get_device_position(Self, &@Gdk.IsDevice) -> (Double, Double, @Gdk.ModifierType)?
+pub fn WaylandSurface::get_property(Self, String, @GObject.Value) -> Unit
+pub fn WaylandSurface::gir_is_floating(Self) -> Bool
+pub fn WaylandSurface::hash(Self) -> Int32
+pub fn WaylandSurface::hash_combine(Self, Hasher) -> Unit
+pub fn WaylandSurface::height(Self) -> Int32
+pub fn WaylandSurface::hide(Self) -> Unit
+pub fn WaylandSurface::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn WaylandSurface::is_destroyed(Self) -> Bool
+pub fn WaylandSurface::is_floating(Self) -> Bool
+pub fn WaylandSurface::mapped(Self) -> Bool
+pub fn WaylandSurface::not_equal(Self, Self) -> Bool
+pub fn WaylandSurface::notify(Self, String) -> Unit
+pub fn WaylandSurface::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn WaylandSurface::output(Self, &Logger) -> Unit
+pub fn WaylandSurface::queue_render(Self) -> Unit
+pub fn WaylandSurface::ref_(Self) -> @GObject.Object
+pub fn WaylandSurface::ref_count(Self) -> Int32
+pub fn WaylandSurface::ref_sink(Self) -> @GObject.Object
+pub fn WaylandSurface::request_layout(Self) -> Unit
+pub fn WaylandSurface::run_dispose(Self) -> Unit
+pub fn WaylandSurface::scale(Self) -> Double
+pub fn WaylandSurface::scale_factor(Self) -> Int32
+pub fn WaylandSurface::set_cursor(Self, &@Gdk.IsCursor?) -> Unit
+pub fn WaylandSurface::set_device_cursor(Self, &@Gdk.IsDevice, &@Gdk.IsCursor) -> Unit
+pub fn WaylandSurface::set_input_region(Self, @Cairo.Region?) -> Unit
+pub fn WaylandSurface::set_opaque_region(Self, @Cairo.Region?) -> Unit
+pub fn WaylandSurface::set_property(Self, String, @GObject.Value) -> Unit
+pub fn WaylandSurface::static_gtype() -> @LinuxRuntime.GType
+pub fn WaylandSurface::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn WaylandSurface::thaw_notify(Self) -> Unit
+pub fn WaylandSurface::to_repr(Self) -> @debug.Repr
+pub fn WaylandSurface::to_string(Self) -> String
+pub fn WaylandSurface::type_name(Self) -> String
+pub fn WaylandSurface::unref(Self) -> Unit
+pub fn WaylandSurface::watch_closure(Self, @GObject.Closure) -> Unit
+pub fn WaylandSurface::width(Self) -> Int32
+pub fn WaylandSurface::wl_surface(Self) -> UInt64
+pub impl Eq for WaylandSurface
+pub impl Hash for WaylandSurface
+pub impl Show for WaylandSurface
+pub impl @debug.Debug for WaylandSurface
+pub impl @GObject.IsObject for WaylandSurface
+pub impl @Gdk.IsSurface for WaylandSurface
+pub impl IsWaylandSurface for WaylandSurface
+pub impl @LinuxRuntime.GObjectClass for WaylandSurface
+pub impl @LinuxRuntime.IsGObject for WaylandSurface
+
+pub struct WaylandToplevel(@LinuxRuntime.GObjectHandle)
+pub fn WaylandToplevel::addr(Self) -> UInt64
+pub fn WaylandToplevel::as_gdk_surface(Self) -> @Gdk.Surface
+pub fn WaylandToplevel::as_gdk_toplevel(Self) -> @Gdk.Toplevel
+pub fn WaylandToplevel::as_gdkwayland_wayland_surface(Self) -> WaylandSurface
+pub fn WaylandToplevel::as_gdkwayland_wayland_toplevel(Self) -> Self
+pub fn WaylandToplevel::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn WaylandToplevel::as_gobject_object(Self) -> @GObject.Object
+pub fn WaylandToplevel::beep(Self) -> Unit
+pub fn WaylandToplevel::begin_move(Self, &@Gdk.IsDevice, Int32, Double, Double, UInt32) -> Unit
+pub fn WaylandToplevel::begin_resize(Self, @Gdk.SurfaceEdge, &@Gdk.IsDevice?, Int32, Double, Double, UInt32) -> Unit
+pub fn WaylandToplevel::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn WaylandToplevel::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] WaylandToplevel::cast(S) -> Self?
+pub fn WaylandToplevel::connect_compute_size(Self, (Self, @Gdk.ToplevelSize) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WaylandToplevel::connect_enter_monitor(Self, (Self, @Gdk.Monitor) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WaylandToplevel::connect_event(Self, (Self, @Gdk.Event) -> Bool, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WaylandToplevel::connect_layout(Self, (Self, Int32, Int32) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WaylandToplevel::connect_leave_monitor(Self, (Self, @Gdk.Monitor) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WaylandToplevel::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WaylandToplevel::connect_render(Self, (@Gdk.Surface, @Cairo.Region) -> Bool, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WaylandToplevel::create_cairo_context(Self) -> @Gdk.CairoContext
+pub fn WaylandToplevel::create_gl_context(Self) -> @Gdk.GLContext raise @LinuxRuntime.GError
+pub fn WaylandToplevel::create_similar_surface(Self, @Cairo.Content, Int32, Int32) -> @Cairo.Surface
+pub fn WaylandToplevel::create_vulkan_context(Self) -> @Gdk.VulkanContext raise @LinuxRuntime.GError
+pub fn WaylandToplevel::cursor(Self) -> @Gdk.Cursor?
+pub fn WaylandToplevel::destroy(Self) -> Unit
+pub fn WaylandToplevel::display(Self) -> @Gdk.Display
+pub fn WaylandToplevel::drop_exported_handle(Self, String) -> Unit
+pub fn WaylandToplevel::equal(Self, Self) -> Bool
+pub fn WaylandToplevel::export_handle(Self, (Self, String) -> Unit) -> Bool
+pub fn WaylandToplevel::focus(Self, UInt32) -> Unit
+pub fn WaylandToplevel::force_floating(Self) -> Unit
+pub fn WaylandToplevel::frame_clock(Self) -> @Gdk.FrameClock
+pub fn WaylandToplevel::freeze_notify(Self) -> Unit
+pub fn WaylandToplevel::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn WaylandToplevel::get_device_cursor(Self, &@Gdk.IsDevice) -> @Gdk.Cursor?
+pub fn WaylandToplevel::get_device_position(Self, &@Gdk.IsDevice) -> (Double, Double, @Gdk.ModifierType)?
+pub fn WaylandToplevel::get_property(Self, String, @GObject.Value) -> Unit
+pub fn WaylandToplevel::gir_is_floating(Self) -> Bool
+pub fn WaylandToplevel::hash(Self) -> Int32
+pub fn WaylandToplevel::hash_combine(Self, Hasher) -> Unit
+pub fn WaylandToplevel::height(Self) -> Int32
+pub fn WaylandToplevel::hide(Self) -> Unit
+pub fn WaylandToplevel::inhibit_system_shortcuts(Self, @Gdk.Event?) -> Unit
+pub fn WaylandToplevel::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn WaylandToplevel::is_destroyed(Self) -> Bool
+pub fn WaylandToplevel::is_floating(Self) -> Bool
+pub fn WaylandToplevel::lower(Self) -> Bool
+pub fn WaylandToplevel::mapped(Self) -> Bool
+pub fn WaylandToplevel::minimize(Self) -> Bool
+pub fn WaylandToplevel::not_equal(Self, Self) -> Bool
+pub fn WaylandToplevel::notify(Self, String) -> Unit
+pub fn WaylandToplevel::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn WaylandToplevel::output(Self, &Logger) -> Unit
+pub fn WaylandToplevel::present(Self, @Gdk.ToplevelLayout) -> Unit
+pub fn WaylandToplevel::queue_render(Self) -> Unit
+pub fn WaylandToplevel::ref_(Self) -> @GObject.Object
+pub fn WaylandToplevel::ref_count(Self) -> Int32
+pub fn WaylandToplevel::ref_sink(Self) -> @GObject.Object
+pub fn WaylandToplevel::request_layout(Self) -> Unit
+pub fn WaylandToplevel::restore_system_shortcuts(Self) -> Unit
+pub fn WaylandToplevel::run_dispose(Self) -> Unit
+pub fn WaylandToplevel::scale(Self) -> Double
+pub fn WaylandToplevel::scale_factor(Self) -> Int32
+pub fn WaylandToplevel::set_application_id(Self, String) -> Unit
+pub fn WaylandToplevel::set_cursor(Self, &@Gdk.IsCursor?) -> Unit
+pub fn WaylandToplevel::set_decorated(Self, Bool) -> Unit
+pub fn WaylandToplevel::set_deletable(Self, Bool) -> Unit
+pub fn WaylandToplevel::set_device_cursor(Self, &@Gdk.IsDevice, &@Gdk.IsCursor) -> Unit
+pub fn WaylandToplevel::set_icon_list(Self, @GLib.List) -> Unit
+pub fn WaylandToplevel::set_input_region(Self, @Cairo.Region?) -> Unit
+pub fn WaylandToplevel::set_modal(Self, Bool) -> Unit
+pub fn WaylandToplevel::set_opaque_region(Self, @Cairo.Region?) -> Unit
+pub fn WaylandToplevel::set_property(Self, String, @GObject.Value) -> Unit
+pub fn WaylandToplevel::set_startup_id(Self, String) -> Unit
+pub fn WaylandToplevel::set_title(Self, String) -> Unit
+pub fn WaylandToplevel::set_transient_for(Self, &@Gdk.IsSurface) -> Unit
+pub fn WaylandToplevel::set_transient_for_exported(Self, String) -> Bool
+pub fn WaylandToplevel::show_window_menu(Self, @Gdk.Event) -> Bool
+pub fn WaylandToplevel::state(Self) -> @Gdk.ToplevelState
+pub fn WaylandToplevel::static_gtype() -> @LinuxRuntime.GType
+pub fn WaylandToplevel::supports_edge_constraints(Self) -> Bool
+pub fn WaylandToplevel::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn WaylandToplevel::thaw_notify(Self) -> Unit
+pub fn WaylandToplevel::titlebar_gesture(Self, @Gdk.TitlebarGesture) -> Bool
+pub fn WaylandToplevel::to_repr(Self) -> @debug.Repr
+pub fn WaylandToplevel::to_string(Self) -> String
+pub fn WaylandToplevel::type_name(Self) -> String
+pub fn WaylandToplevel::unexport_handle(Self) -> Unit
+pub fn WaylandToplevel::unref(Self) -> Unit
+pub fn WaylandToplevel::watch_closure(Self, @GObject.Closure) -> Unit
+pub fn WaylandToplevel::width(Self) -> Int32
+pub impl Eq for WaylandToplevel
+pub impl Hash for WaylandToplevel
+pub impl Show for WaylandToplevel
+pub impl @debug.Debug for WaylandToplevel
+pub impl @GObject.IsObject for WaylandToplevel
+pub impl @Gdk.IsSurface for WaylandToplevel
+pub impl @Gdk.IsToplevel for WaylandToplevel
+pub impl IsWaylandSurface for WaylandToplevel
+pub impl IsWaylandToplevel for WaylandToplevel
+pub impl @LinuxRuntime.GObjectClass for WaylandToplevel
+pub impl @LinuxRuntime.IsGObject for WaylandToplevel
+
+// Type aliases
+
+// Traits
+pub(open) trait IsWaylandDevice : @Gdk.IsDevice {
+  fn as_gdkwayland_wayland_device(Self) -> WaylandDevice
+  fn node_path(Self) -> String? = _
+}
+
+pub(open) trait IsWaylandDisplay : @Gdk.IsDisplay {
+  fn as_gdkwayland_wayland_display(Self) -> WaylandDisplay
+  fn startup_notification_id(Self) -> String? = _
+  fn query_registry(Self, String) -> Bool = _
+  fn set_cursor_theme(Self, String, Int32) -> Unit = _
+  fn set_startup_notification_id(Self, String) -> Unit = _
+}
+
+pub(open) trait IsWaylandGLContext : @Gdk.IsGLContext {
+  fn as_gdkwayland_wayland_gl_context(Self) -> WaylandGLContext
+}
+
+pub(open) trait IsWaylandMonitor : @Gdk.IsMonitor {
+  fn as_gdkwayland_wayland_monitor(Self) -> WaylandMonitor
+}
+
+pub(open) trait IsWaylandPopup : IsWaylandSurface {
+  fn as_gdkwayland_wayland_popup(Self) -> WaylandPopup
+}
+
+pub(open) trait IsWaylandSeat : @Gdk.IsSeat {
+  fn as_gdkwayland_wayland_seat(Self) -> WaylandSeat
+}
+
+pub(open) trait IsWaylandSurface : @Gdk.IsSurface {
+  fn as_gdkwayland_wayland_surface(Self) -> WaylandSurface
+}
+
+pub(open) trait IsWaylandToplevel : IsWaylandSurface {
+  fn as_gdkwayland_wayland_toplevel(Self) -> WaylandToplevel
+  fn drop_exported_handle(Self, String) -> Unit = _
+  fn export_handle(Self, (WaylandToplevel, String) -> Unit) -> Bool = _
+  fn set_application_id(Self, String) -> Unit = _
+  fn set_transient_for_exported(Self, String) -> Bool = _
+  fn unexport_handle(Self) -> Unit = _
+}

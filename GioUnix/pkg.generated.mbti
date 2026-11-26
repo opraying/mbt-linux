@@ -1,0 +1,566 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/linux/GioUnix"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/linux/GLib",
+  "opraying/linux/GObject",
+  "opraying/linux/Gio",
+  "opraying/linux/LinuxRuntime",
+}
+
+// Values
+pub const DESKTOP_APP_INFO_LOOKUP_EXTENSION_POINT_NAME : String = "gio-desktop-app-info-lookup"
+
+pub fn is_mount_path_system_internal(String) -> Bool
+
+pub fn is_system_device_path(String) -> Bool
+
+pub fn is_system_fs_type(String) -> Bool
+
+pub fn mount_at(String) -> (MountEntry?, UInt64)
+
+pub fn mount_compare(MountEntry, MountEntry) -> Int32
+
+pub fn mount_copy(MountEntry) -> MountEntry
+
+pub fn mount_for(String) -> (MountEntry?, UInt64)
+
+pub fn mount_free(MountEntry) -> Unit
+
+pub fn mount_get_device_path(MountEntry) -> String
+
+pub fn mount_get_fs_type(MountEntry) -> String
+
+pub fn mount_get_mount_path(MountEntry) -> String
+
+pub fn mount_get_options(MountEntry) -> String?
+
+pub fn mount_get_root_path(MountEntry) -> String?
+
+pub fn mount_guess_can_eject(MountEntry) -> Bool
+
+pub fn mount_guess_icon(MountEntry) -> @Gio.Icon
+
+pub fn mount_guess_name(MountEntry) -> String
+
+pub fn mount_guess_should_display(MountEntry) -> Bool
+
+pub fn mount_guess_symbolic_icon(MountEntry) -> @Gio.Icon
+
+pub fn mount_is_readonly(MountEntry) -> Bool
+
+pub fn mount_is_system_internal(MountEntry) -> Bool
+
+pub fn mount_points_changed_since(UInt64) -> Bool
+
+pub fn mounts_changed_since(UInt64) -> Bool
+
+// Errors
+
+// Types and methods
+pub struct DesktopAppInfo(@LinuxRuntime.GObjectHandle)
+pub fn DesktopAppInfo::add_supports_type(Self, String) -> Bool raise @LinuxRuntime.GError
+pub fn DesktopAppInfo::addr(Self) -> UInt64
+pub fn DesktopAppInfo::as_gio_app_info(Self) -> @Gio.AppInfo
+pub fn DesktopAppInfo::as_giounix_desktop_app_info(Self) -> Self
+pub fn DesktopAppInfo::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn DesktopAppInfo::as_gobject_object(Self) -> @GObject.Object
+pub fn DesktopAppInfo::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn DesktopAppInfo::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn DesktopAppInfo::can_delete(Self) -> Bool
+pub fn DesktopAppInfo::can_remove_supports_type(Self) -> Bool
+pub fn[S : @LinuxRuntime.IsGObject] DesktopAppInfo::cast(S) -> Self?
+pub fn DesktopAppInfo::categories(Self) -> String?
+pub fn DesktopAppInfo::commandline(Self) -> String?
+pub fn DesktopAppInfo::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn DesktopAppInfo::delete(Self) -> Bool
+pub fn DesktopAppInfo::description(Self) -> String?
+pub fn DesktopAppInfo::display_name(Self) -> String
+pub fn DesktopAppInfo::dup(Self) -> @Gio.AppInfo
+pub fn DesktopAppInfo::equal(Self, Self) -> Bool
+pub fn DesktopAppInfo::equals(Self, &@Gio.IsAppInfo) -> Bool
+pub fn DesktopAppInfo::executable(Self) -> String
+pub fn DesktopAppInfo::filename(Self) -> String?
+pub fn DesktopAppInfo::force_floating(Self) -> Unit
+pub fn DesktopAppInfo::freeze_notify(Self) -> Unit
+pub fn DesktopAppInfo::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn DesktopAppInfo::generic_name(Self) -> String?
+pub fn DesktopAppInfo::get_action_name(Self, String) -> String
+pub fn DesktopAppInfo::get_boolean(Self, String) -> Bool
+pub fn DesktopAppInfo::get_implementations(String) -> Array[Self]
+pub fn DesktopAppInfo::get_locale_string(Self, String) -> String?
+pub fn DesktopAppInfo::get_property(Self, String, @GObject.Value) -> Unit
+pub fn DesktopAppInfo::get_show_in(Self, String?) -> Bool
+pub fn DesktopAppInfo::get_string(Self, String) -> String?
+pub fn DesktopAppInfo::get_string_list(Self, String) -> Array[String]
+pub fn DesktopAppInfo::gir_is_floating(Self) -> Bool
+pub fn DesktopAppInfo::has_key(Self, String) -> Bool
+pub fn DesktopAppInfo::hash(Self) -> Int32
+pub fn DesktopAppInfo::hash_combine(Self, Hasher) -> Unit
+pub fn DesktopAppInfo::icon(Self) -> @Gio.Icon?
+pub fn DesktopAppInfo::id(Self) -> String?
+pub fn DesktopAppInfo::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn DesktopAppInfo::is_floating(Self) -> Bool
+pub fn DesktopAppInfo::is_hidden(Self) -> Bool
+pub fn DesktopAppInfo::keywords(Self) -> Array[String]?
+pub fn DesktopAppInfo::launch(Self, @GLib.List?, context? : &@Gio.IsAppLaunchContext) -> Bool raise @LinuxRuntime.GError
+pub fn DesktopAppInfo::launch_action(Self, String, launch_context? : &@Gio.IsAppLaunchContext) -> Unit
+pub fn DesktopAppInfo::launch_uris(Self, @GLib.List?, context? : &@Gio.IsAppLaunchContext) -> Bool raise @LinuxRuntime.GError
+pub async fn DesktopAppInfo::launch_uris_async(Self, @GLib.List?, context? : &@Gio.IsAppLaunchContext, cancellable? : &@Gio.IsCancellable) -> Bool raise @LinuxRuntime.GError
+pub fn DesktopAppInfo::list_actions(Self) -> Array[String]
+pub fn DesktopAppInfo::name(Self) -> String
+pub fn DesktopAppInfo::new(String) -> Self?
+pub fn DesktopAppInfo::new_from_filename(String) -> Self?
+pub fn DesktopAppInfo::new_from_keyfile(@GLib.KeyFile) -> Self?
+pub fn DesktopAppInfo::nodisplay(Self) -> Bool
+pub fn DesktopAppInfo::not_equal(Self, Self) -> Bool
+pub fn DesktopAppInfo::notify(Self, String) -> Unit
+pub fn DesktopAppInfo::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn DesktopAppInfo::output(Self, &Logger) -> Unit
+pub fn DesktopAppInfo::ref_(Self) -> @GObject.Object
+pub fn DesktopAppInfo::ref_count(Self) -> Int32
+pub fn DesktopAppInfo::ref_sink(Self) -> @GObject.Object
+pub fn DesktopAppInfo::remove_supports_type(Self, String) -> Bool raise @LinuxRuntime.GError
+pub fn DesktopAppInfo::run_dispose(Self) -> Unit
+pub fn DesktopAppInfo::set_as_default_for_extension(Self, String) -> Bool raise @LinuxRuntime.GError
+pub fn DesktopAppInfo::set_as_default_for_type(Self, String) -> Bool raise @LinuxRuntime.GError
+pub fn DesktopAppInfo::set_as_last_used_for_type(Self, String) -> Bool raise @LinuxRuntime.GError
+pub fn DesktopAppInfo::set_desktop_env(String) -> Unit
+pub fn DesktopAppInfo::set_property(Self, String, @GObject.Value) -> Unit
+pub fn DesktopAppInfo::should_show(Self) -> Bool
+pub fn DesktopAppInfo::startup_wm_class(Self) -> String?
+pub fn DesktopAppInfo::static_gtype() -> @LinuxRuntime.GType
+pub fn DesktopAppInfo::supported_types(Self) -> Array[String]?
+pub fn DesktopAppInfo::supports_files(Self) -> Bool
+pub fn DesktopAppInfo::supports_uris(Self) -> Bool
+pub fn DesktopAppInfo::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn DesktopAppInfo::thaw_notify(Self) -> Unit
+pub fn DesktopAppInfo::to_repr(Self) -> @debug.Repr
+pub fn DesktopAppInfo::to_string(Self) -> String
+pub fn DesktopAppInfo::type_name(Self) -> String
+pub fn DesktopAppInfo::unref(Self) -> Unit
+pub fn DesktopAppInfo::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for DesktopAppInfo
+pub impl Hash for DesktopAppInfo
+pub impl Show for DesktopAppInfo
+pub impl @debug.Debug for DesktopAppInfo
+pub impl @GObject.IsObject for DesktopAppInfo
+pub impl @Gio.IsAppInfo for DesktopAppInfo
+pub impl IsDesktopAppInfo for DesktopAppInfo
+pub impl @LinuxRuntime.GObjectClass for DesktopAppInfo
+pub impl @LinuxRuntime.IsGObject for DesktopAppInfo
+
+pub struct DesktopAppInfoLookup(@LinuxRuntime.GObjectHandle)
+pub fn DesktopAppInfoLookup::addr(Self) -> UInt64
+pub fn DesktopAppInfoLookup::as_giounix_desktop_app_info_lookup(Self) -> Self
+pub fn DesktopAppInfoLookup::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn[S : @LinuxRuntime.IsGObject] DesktopAppInfoLookup::cast(S) -> Self?
+pub fn DesktopAppInfoLookup::equal(Self, Self) -> Bool
+pub fn DesktopAppInfoLookup::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn DesktopAppInfoLookup::get_default_for_uri_scheme(Self, String) -> @Gio.AppInfo?
+pub fn DesktopAppInfoLookup::hash(Self) -> Int32
+pub fn DesktopAppInfoLookup::hash_combine(Self, Hasher) -> Unit
+pub fn DesktopAppInfoLookup::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn DesktopAppInfoLookup::is_floating(Self) -> Bool
+pub fn DesktopAppInfoLookup::not_equal(Self, Self) -> Bool
+pub fn DesktopAppInfoLookup::output(Self, &Logger) -> Unit
+pub fn DesktopAppInfoLookup::ref_count(Self) -> Int32
+pub fn DesktopAppInfoLookup::static_gtype() -> @LinuxRuntime.GType
+pub fn DesktopAppInfoLookup::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn DesktopAppInfoLookup::to_repr(Self) -> @debug.Repr
+pub fn DesktopAppInfoLookup::to_string(Self) -> String
+pub fn DesktopAppInfoLookup::type_name(Self) -> String
+pub impl Eq for DesktopAppInfoLookup
+pub impl Hash for DesktopAppInfoLookup
+pub impl Show for DesktopAppInfoLookup
+pub impl @debug.Debug for DesktopAppInfoLookup
+pub impl IsDesktopAppInfoLookup for DesktopAppInfoLookup
+pub impl @LinuxRuntime.GObjectClass for DesktopAppInfoLookup
+pub impl @LinuxRuntime.IsGObject for DesktopAppInfoLookup
+
+pub struct FDMessage(@LinuxRuntime.GObjectHandle)
+pub fn FDMessage::addr(Self) -> UInt64
+pub fn FDMessage::append_fd(Self, Int32) -> Bool raise @LinuxRuntime.GError
+pub fn FDMessage::as_gio_socket_control_message(Self) -> @Gio.SocketControlMessage
+pub fn FDMessage::as_giounix_fd_message(Self) -> Self
+pub fn FDMessage::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn FDMessage::as_gobject_object(Self) -> @GObject.Object
+pub fn FDMessage::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn FDMessage::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] FDMessage::cast(S) -> Self?
+pub fn FDMessage::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn FDMessage::equal(Self, Self) -> Bool
+pub fn FDMessage::fd_list(Self) -> @Gio.UnixFDList
+pub fn FDMessage::force_floating(Self) -> Unit
+pub fn FDMessage::freeze_notify(Self) -> Unit
+pub fn FDMessage::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn FDMessage::get_property(Self, String, @GObject.Value) -> Unit
+pub fn FDMessage::gir_is_floating(Self) -> Bool
+pub fn FDMessage::hash(Self) -> Int32
+pub fn FDMessage::hash_combine(Self, Hasher) -> Unit
+pub fn FDMessage::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn FDMessage::is_floating(Self) -> Bool
+pub fn FDMessage::level(Self) -> Int32
+pub fn FDMessage::msg_type(Self) -> Int32
+pub fn FDMessage::new() -> Self
+pub fn FDMessage::new_with_fd_list(&@Gio.IsUnixFDList) -> Self
+pub fn FDMessage::not_equal(Self, Self) -> Bool
+pub fn FDMessage::notify(Self, String) -> Unit
+pub fn FDMessage::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn FDMessage::output(Self, &Logger) -> Unit
+pub fn FDMessage::ref_(Self) -> @GObject.Object
+pub fn FDMessage::ref_count(Self) -> Int32
+pub fn FDMessage::ref_sink(Self) -> @GObject.Object
+pub fn FDMessage::run_dispose(Self) -> Unit
+pub fn FDMessage::set_property(Self, String, @GObject.Value) -> Unit
+pub fn FDMessage::size(Self) -> UInt64
+pub fn FDMessage::static_gtype() -> @LinuxRuntime.GType
+pub fn FDMessage::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn FDMessage::thaw_notify(Self) -> Unit
+pub fn FDMessage::to_repr(Self) -> @debug.Repr
+pub fn FDMessage::to_string(Self) -> String
+pub fn FDMessage::type_name(Self) -> String
+pub fn FDMessage::unref(Self) -> Unit
+pub fn FDMessage::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for FDMessage
+pub impl Hash for FDMessage
+pub impl Show for FDMessage
+pub impl @debug.Debug for FDMessage
+pub impl @GObject.IsObject for FDMessage
+pub impl @Gio.IsSocketControlMessage for FDMessage
+pub impl IsFDMessage for FDMessage
+pub impl @LinuxRuntime.GObjectClass for FDMessage
+pub impl @LinuxRuntime.IsGObject for FDMessage
+
+pub struct FileDescriptorBased(@LinuxRuntime.GObjectHandle)
+pub fn FileDescriptorBased::addr(Self) -> UInt64
+pub fn FileDescriptorBased::as_giounix_file_descriptor_based(Self) -> Self
+pub fn FileDescriptorBased::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn[S : @LinuxRuntime.IsGObject] FileDescriptorBased::cast(S) -> Self?
+pub fn FileDescriptorBased::equal(Self, Self) -> Bool
+pub fn FileDescriptorBased::fd(Self) -> Int32
+pub fn FileDescriptorBased::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn FileDescriptorBased::hash(Self) -> Int32
+pub fn FileDescriptorBased::hash_combine(Self, Hasher) -> Unit
+pub fn FileDescriptorBased::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn FileDescriptorBased::is_floating(Self) -> Bool
+pub fn FileDescriptorBased::not_equal(Self, Self) -> Bool
+pub fn FileDescriptorBased::output(Self, &Logger) -> Unit
+pub fn FileDescriptorBased::ref_count(Self) -> Int32
+pub fn FileDescriptorBased::static_gtype() -> @LinuxRuntime.GType
+pub fn FileDescriptorBased::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn FileDescriptorBased::to_repr(Self) -> @debug.Repr
+pub fn FileDescriptorBased::to_string(Self) -> String
+pub fn FileDescriptorBased::type_name(Self) -> String
+pub impl Eq for FileDescriptorBased
+pub impl Hash for FileDescriptorBased
+pub impl Show for FileDescriptorBased
+pub impl @debug.Debug for FileDescriptorBased
+pub impl IsFileDescriptorBased for FileDescriptorBased
+pub impl @LinuxRuntime.GObjectClass for FileDescriptorBased
+pub impl @LinuxRuntime.IsGObject for FileDescriptorBased
+
+pub struct InputStream(@LinuxRuntime.GObjectHandle)
+pub fn InputStream::addr(Self) -> UInt64
+pub fn InputStream::as_gio_input_stream(Self) -> @Gio.InputStream
+pub fn InputStream::as_gio_pollable_input_stream(Self) -> @Gio.PollableInputStream
+pub fn InputStream::as_giounix_file_descriptor_based(Self) -> FileDescriptorBased
+pub fn InputStream::as_giounix_input_stream(Self) -> Self
+pub fn InputStream::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn InputStream::as_gobject_object(Self) -> @GObject.Object
+pub fn InputStream::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn InputStream::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn InputStream::can_poll(Self) -> Bool
+pub fn[S : @LinuxRuntime.IsGObject] InputStream::cast(S) -> Self?
+pub fn InputStream::clear_pending(Self) -> Unit
+pub fn InputStream::close(Self, cancellable? : &@Gio.IsCancellable) -> Bool raise @LinuxRuntime.GError
+pub async fn InputStream::close_async(Self, io_priority? : Int32, cancellable? : &@Gio.IsCancellable) -> Bool raise @LinuxRuntime.GError
+pub fn InputStream::close_fd(Self) -> Bool
+pub fn InputStream::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn InputStream::create_source(Self, cancellable? : &@Gio.IsCancellable) -> @GLib.Source
+pub fn InputStream::equal(Self, Self) -> Bool
+pub fn InputStream::fd(Self) -> Int32
+pub fn InputStream::force_floating(Self) -> Unit
+pub fn InputStream::freeze_notify(Self) -> Unit
+pub fn InputStream::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn InputStream::get_property(Self, String, @GObject.Value) -> Unit
+pub fn InputStream::gir_is_floating(Self) -> Bool
+pub fn InputStream::has_pending(Self) -> Bool
+pub fn InputStream::hash(Self) -> Int32
+pub fn InputStream::hash_combine(Self, Hasher) -> Unit
+pub fn InputStream::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn InputStream::is_closed(Self) -> Bool
+pub fn InputStream::is_floating(Self) -> Bool
+pub fn InputStream::is_readable(Self) -> Bool
+pub fn InputStream::new(Int32, Bool) -> Self
+pub fn InputStream::not_equal(Self, Self) -> Bool
+pub fn InputStream::notify(Self, String) -> Unit
+pub fn InputStream::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn InputStream::output(Self, &Logger) -> Unit
+pub fn InputStream::read_bytes(Self, UInt64, cancellable? : &@Gio.IsCancellable) -> Bytes raise @LinuxRuntime.GError
+pub async fn InputStream::read_bytes_async(Self, UInt64, io_priority? : Int32, cancellable? : &@Gio.IsCancellable) -> Bytes raise @LinuxRuntime.GError
+pub fn InputStream::read_finish(Self, &@Gio.IsAsyncResult) -> Int64 raise @LinuxRuntime.GError
+pub fn InputStream::ref_(Self) -> @GObject.Object
+pub fn InputStream::ref_count(Self) -> Int32
+pub fn InputStream::ref_sink(Self) -> @GObject.Object
+pub fn InputStream::run_dispose(Self) -> Unit
+pub fn InputStream::set_close_fd(Self, Bool) -> Unit
+pub fn InputStream::set_pending(Self) -> Bool raise @LinuxRuntime.GError
+pub fn InputStream::set_property(Self, String, @GObject.Value) -> Unit
+pub fn InputStream::skip(Self, UInt64, cancellable? : &@Gio.IsCancellable) -> Int64 raise @LinuxRuntime.GError
+pub async fn InputStream::skip_async(Self, UInt64, io_priority? : Int32, cancellable? : &@Gio.IsCancellable) -> Int64 raise @LinuxRuntime.GError
+pub fn InputStream::static_gtype() -> @LinuxRuntime.GType
+pub fn InputStream::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn InputStream::thaw_notify(Self) -> Unit
+pub fn InputStream::to_repr(Self) -> @debug.Repr
+pub fn InputStream::to_string(Self) -> String
+pub fn InputStream::type_name(Self) -> String
+pub fn InputStream::unref(Self) -> Unit
+pub fn InputStream::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for InputStream
+pub impl Hash for InputStream
+pub impl Show for InputStream
+pub impl @debug.Debug for InputStream
+pub impl @GObject.IsObject for InputStream
+pub impl @Gio.IsInputStream for InputStream
+pub impl @Gio.IsPollableInputStream for InputStream
+pub impl IsFileDescriptorBased for InputStream
+pub impl IsInputStream for InputStream
+pub impl @LinuxRuntime.GObjectClass for InputStream
+pub impl @LinuxRuntime.IsGObject for InputStream
+
+pub struct MountEntry(@LinuxRuntime.BoxedHandle)
+pub fn MountEntry::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn MountEntry::equal(Self, Self) -> Bool
+pub fn MountEntry::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn MountEntry::hash(Self) -> Int32
+pub fn MountEntry::hash_combine(Self, Hasher) -> Unit
+pub fn MountEntry::not_equal(Self, Self) -> Bool
+pub fn MountEntry::output(Self, &Logger) -> Unit
+pub fn MountEntry::static_gtype() -> @LinuxRuntime.GType
+pub fn MountEntry::to_repr(Self) -> @debug.Repr
+pub fn MountEntry::to_string(Self) -> String
+pub impl Eq for MountEntry
+pub impl Hash for MountEntry
+pub impl Show for MountEntry
+pub impl @debug.Debug for MountEntry
+pub impl @LinuxRuntime.BoxedClass for MountEntry
+pub impl @LinuxRuntime.IsBoxed for MountEntry
+
+pub struct MountMonitor(@LinuxRuntime.GObjectHandle)
+pub fn MountMonitor::addr(Self) -> UInt64
+pub fn MountMonitor::as_giounix_mount_monitor(Self) -> Self
+pub fn MountMonitor::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn MountMonitor::as_gobject_object(Self) -> @GObject.Object
+pub fn MountMonitor::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn MountMonitor::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] MountMonitor::cast(S) -> Self?
+pub fn MountMonitor::connect_mountpoints_changed(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn MountMonitor::connect_mounts_changed(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn MountMonitor::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn MountMonitor::equal(Self, Self) -> Bool
+pub fn MountMonitor::force_floating(Self) -> Unit
+pub fn MountMonitor::freeze_notify(Self) -> Unit
+pub fn MountMonitor::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn MountMonitor::get() -> Self
+pub fn MountMonitor::get_property(Self, String, @GObject.Value) -> Unit
+pub fn MountMonitor::gir_is_floating(Self) -> Bool
+pub fn MountMonitor::hash(Self) -> Int32
+pub fn MountMonitor::hash_combine(Self, Hasher) -> Unit
+pub fn MountMonitor::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn MountMonitor::is_floating(Self) -> Bool
+pub fn MountMonitor::new() -> Self
+pub fn MountMonitor::not_equal(Self, Self) -> Bool
+pub fn MountMonitor::notify(Self, String) -> Unit
+pub fn MountMonitor::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn MountMonitor::output(Self, &Logger) -> Unit
+pub fn MountMonitor::ref_(Self) -> @GObject.Object
+pub fn MountMonitor::ref_count(Self) -> Int32
+pub fn MountMonitor::ref_sink(Self) -> @GObject.Object
+pub fn MountMonitor::run_dispose(Self) -> Unit
+pub fn MountMonitor::set_property(Self, String, @GObject.Value) -> Unit
+pub fn MountMonitor::set_rate_limit(Self, Int32) -> Unit
+pub fn MountMonitor::static_gtype() -> @LinuxRuntime.GType
+pub fn MountMonitor::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn MountMonitor::thaw_notify(Self) -> Unit
+pub fn MountMonitor::to_repr(Self) -> @debug.Repr
+pub fn MountMonitor::to_string(Self) -> String
+pub fn MountMonitor::type_name(Self) -> String
+pub fn MountMonitor::unref(Self) -> Unit
+pub fn MountMonitor::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for MountMonitor
+pub impl Hash for MountMonitor
+pub impl Show for MountMonitor
+pub impl @debug.Debug for MountMonitor
+pub impl @GObject.IsObject for MountMonitor
+pub impl IsMountMonitor for MountMonitor
+pub impl @LinuxRuntime.GObjectClass for MountMonitor
+pub impl @LinuxRuntime.IsGObject for MountMonitor
+
+pub struct MountPoint(@LinuxRuntime.BoxedHandle)
+pub fn MountPoint::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn MountPoint::at(String) -> (Self?, UInt64)
+pub fn MountPoint::compare(Self, Self) -> Int32
+pub fn MountPoint::copy(Self) -> Self
+pub fn MountPoint::device_path(Self) -> String
+pub fn MountPoint::equal(Self, Self) -> Bool
+pub fn MountPoint::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn MountPoint::fs_type(Self) -> String
+pub fn MountPoint::guess_can_eject(Self) -> Bool
+pub fn MountPoint::guess_icon(Self) -> @Gio.Icon
+pub fn MountPoint::guess_name(Self) -> String
+pub fn MountPoint::guess_symbolic_icon(Self) -> @Gio.Icon
+pub fn MountPoint::hash(Self) -> Int32
+pub fn MountPoint::hash_combine(Self, Hasher) -> Unit
+pub fn MountPoint::is_loopback(Self) -> Bool
+pub fn MountPoint::is_readonly(Self) -> Bool
+pub fn MountPoint::is_user_mountable(Self) -> Bool
+pub fn MountPoint::mount_path(Self) -> String
+pub fn MountPoint::not_equal(Self, Self) -> Bool
+pub fn MountPoint::options(Self) -> String?
+pub fn MountPoint::output(Self, &Logger) -> Unit
+pub fn MountPoint::static_gtype() -> @LinuxRuntime.GType
+pub fn MountPoint::to_repr(Self) -> @debug.Repr
+pub fn MountPoint::to_string(Self) -> String
+pub impl Eq for MountPoint
+pub impl Hash for MountPoint
+pub impl Show for MountPoint
+pub impl @debug.Debug for MountPoint
+pub impl @LinuxRuntime.BoxedClass for MountPoint
+pub impl @LinuxRuntime.IsBoxed for MountPoint
+
+pub struct OutputStream(@LinuxRuntime.GObjectHandle)
+pub fn OutputStream::addr(Self) -> UInt64
+pub fn OutputStream::as_gio_output_stream(Self) -> @Gio.OutputStream
+pub fn OutputStream::as_gio_pollable_output_stream(Self) -> @Gio.PollableOutputStream
+pub fn OutputStream::as_giounix_file_descriptor_based(Self) -> FileDescriptorBased
+pub fn OutputStream::as_giounix_output_stream(Self) -> Self
+pub fn OutputStream::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn OutputStream::as_gobject_object(Self) -> @GObject.Object
+pub fn OutputStream::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn OutputStream::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn OutputStream::can_poll(Self) -> Bool
+pub fn[S : @LinuxRuntime.IsGObject] OutputStream::cast(S) -> Self?
+pub fn OutputStream::clear_pending(Self) -> Unit
+pub fn OutputStream::close(Self, cancellable? : &@Gio.IsCancellable) -> Bool raise @LinuxRuntime.GError
+pub async fn OutputStream::close_async(Self, io_priority? : Int32, cancellable? : &@Gio.IsCancellable) -> Bool raise @LinuxRuntime.GError
+pub fn OutputStream::close_fd(Self) -> Bool
+pub fn OutputStream::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn OutputStream::create_source(Self, cancellable? : &@Gio.IsCancellable) -> @GLib.Source
+pub fn OutputStream::equal(Self, Self) -> Bool
+pub fn OutputStream::fd(Self) -> Int32
+pub fn OutputStream::flush(Self, cancellable? : &@Gio.IsCancellable) -> Bool raise @LinuxRuntime.GError
+pub async fn OutputStream::flush_async(Self, io_priority? : Int32, cancellable? : &@Gio.IsCancellable) -> Bool raise @LinuxRuntime.GError
+pub fn OutputStream::force_floating(Self) -> Unit
+pub fn OutputStream::freeze_notify(Self) -> Unit
+pub fn OutputStream::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn OutputStream::get_property(Self, String, @GObject.Value) -> Unit
+pub fn OutputStream::gir_is_floating(Self) -> Bool
+pub fn OutputStream::has_pending(Self) -> Bool
+pub fn OutputStream::hash(Self) -> Int32
+pub fn OutputStream::hash_combine(Self, Hasher) -> Unit
+pub fn OutputStream::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn OutputStream::is_closed(Self) -> Bool
+pub fn OutputStream::is_closing(Self) -> Bool
+pub fn OutputStream::is_floating(Self) -> Bool
+pub fn OutputStream::is_writable(Self) -> Bool
+pub fn OutputStream::new(Int32, Bool) -> Self
+pub fn OutputStream::not_equal(Self, Self) -> Bool
+pub fn OutputStream::notify(Self, String) -> Unit
+pub fn OutputStream::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn OutputStream::output(Self, &Logger) -> Unit
+pub fn OutputStream::ref_(Self) -> @GObject.Object
+pub fn OutputStream::ref_count(Self) -> Int32
+pub fn OutputStream::ref_sink(Self) -> @GObject.Object
+pub fn OutputStream::run_dispose(Self) -> Unit
+pub fn OutputStream::set_close_fd(Self, Bool) -> Unit
+pub fn OutputStream::set_pending(Self) -> Bool raise @LinuxRuntime.GError
+pub fn OutputStream::set_property(Self, String, @GObject.Value) -> Unit
+pub fn OutputStream::splice(Self, &@Gio.IsInputStream, flags? : @Gio.OutputStreamSpliceFlags, cancellable? : &@Gio.IsCancellable) -> Int64 raise @LinuxRuntime.GError
+pub async fn OutputStream::splice_async(Self, &@Gio.IsInputStream, flags? : @Gio.OutputStreamSpliceFlags, io_priority? : Int32, cancellable? : &@Gio.IsCancellable) -> Int64 raise @LinuxRuntime.GError
+pub fn OutputStream::static_gtype() -> @LinuxRuntime.GType
+pub fn OutputStream::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn OutputStream::thaw_notify(Self) -> Unit
+pub fn OutputStream::to_repr(Self) -> @debug.Repr
+pub fn OutputStream::to_string(Self) -> String
+pub fn OutputStream::type_name(Self) -> String
+pub fn OutputStream::unref(Self) -> Unit
+pub fn OutputStream::watch_closure(Self, @GObject.Closure) -> Unit
+pub fn OutputStream::write(Self, Bytes, cancellable? : &@Gio.IsCancellable) -> Int64 raise @LinuxRuntime.GError
+pub async fn OutputStream::write_all_async(Self, Bytes, io_priority? : Int32, cancellable? : &@Gio.IsCancellable) -> Bool raise @LinuxRuntime.GError
+pub async fn OutputStream::write_async(Self, Bytes, io_priority? : Int32, cancellable? : &@Gio.IsCancellable) -> Int64 raise @LinuxRuntime.GError
+pub fn OutputStream::write_bytes(Self, Bytes, cancellable? : &@Gio.IsCancellable) -> Int64 raise @LinuxRuntime.GError
+pub async fn OutputStream::write_bytes_async(Self, Bytes, io_priority? : Int32, cancellable? : &@Gio.IsCancellable) -> Int64 raise @LinuxRuntime.GError
+pub fn OutputStream::write_nonblocking(Self, Bytes, cancellable? : &@Gio.IsCancellable) -> Int64 raise @LinuxRuntime.GError
+pub impl Eq for OutputStream
+pub impl Hash for OutputStream
+pub impl Show for OutputStream
+pub impl @debug.Debug for OutputStream
+pub impl @GObject.IsObject for OutputStream
+pub impl @Gio.IsOutputStream for OutputStream
+pub impl @Gio.IsPollableOutputStream for OutputStream
+pub impl IsFileDescriptorBased for OutputStream
+pub impl IsOutputStream for OutputStream
+pub impl @LinuxRuntime.GObjectClass for OutputStream
+pub impl @LinuxRuntime.IsGObject for OutputStream
+
+// Type aliases
+
+// Traits
+pub(open) trait IsDesktopAppInfo : @GObject.IsObject {
+  fn as_giounix_desktop_app_info(Self) -> DesktopAppInfo
+  fn get_action_name(Self, String) -> String = _
+  fn get_boolean(Self, String) -> Bool = _
+  fn categories(Self) -> String? = _
+  fn filename(Self) -> String? = _
+  fn generic_name(Self) -> String? = _
+  fn is_hidden(Self) -> Bool = _
+  fn keywords(Self) -> Array[String]? = _
+  fn get_locale_string(Self, String) -> String? = _
+  fn nodisplay(Self) -> Bool = _
+  fn get_show_in(Self, String?) -> Bool = _
+  fn startup_wm_class(Self) -> String? = _
+  fn get_string(Self, String) -> String? = _
+  fn get_string_list(Self, String) -> Array[String] = _
+  fn has_key(Self, String) -> Bool = _
+  fn launch_action(Self, String, launch_context? : &@Gio.IsAppLaunchContext) -> Unit = _
+  fn list_actions(Self) -> Array[String] = _
+}
+
+pub(open) trait IsDesktopAppInfoLookup : @LinuxRuntime.IsGObject {
+  fn as_giounix_desktop_app_info_lookup(Self) -> DesktopAppInfoLookup
+  fn get_default_for_uri_scheme(Self, String) -> @Gio.AppInfo? = _
+}
+
+pub(open) trait IsFDMessage : @Gio.IsSocketControlMessage {
+  fn as_giounix_fd_message(Self) -> FDMessage
+  fn append_fd(Self, Int32) -> Bool raise @LinuxRuntime.GError = _
+  fn fd_list(Self) -> @Gio.UnixFDList = _
+}
+
+pub(open) trait IsFileDescriptorBased : @LinuxRuntime.IsGObject {
+  fn as_giounix_file_descriptor_based(Self) -> FileDescriptorBased
+  fn fd(Self) -> Int32 = _
+}
+
+pub(open) trait IsInputStream : @Gio.IsInputStream {
+  fn as_giounix_input_stream(Self) -> InputStream
+  fn close_fd(Self) -> Bool = _
+  fn fd(Self) -> Int32 = _
+  fn set_close_fd(Self, Bool) -> Unit = _
+}
+
+pub(open) trait IsMountMonitor : @GObject.IsObject {
+  fn as_giounix_mount_monitor(Self) -> MountMonitor
+  fn set_rate_limit(Self, Int32) -> Unit = _
+  fn connect_mountpoints_changed(Self, (MountMonitor) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_mounts_changed(Self, (MountMonitor) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+}
+
+pub(open) trait IsOutputStream : @Gio.IsOutputStream {
+  fn as_giounix_output_stream(Self) -> OutputStream
+  fn close_fd(Self) -> Bool = _
+  fn fd(Self) -> Int32 = _
+  fn set_close_fd(Self, Bool) -> Unit = _
+}

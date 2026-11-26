@@ -1,0 +1,2131 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/linux/Gsk"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/linux/Cairo",
+  "opraying/linux/GLib",
+  "opraying/linux/GObject",
+  "opraying/linux/Gdk",
+  "opraying/linux/Graphene",
+  "opraying/linux/LinuxRuntime",
+  "opraying/linux/Pango",
+}
+
+// Values
+pub const PATHFOREACHFLAGS_CONIC : UInt32 = 4
+
+pub const PATHFOREACHFLAGS_CUBIC : UInt32 = 2
+
+pub const PATHFOREACHFLAGS_ONLY_LINES : UInt32 = 0
+
+pub const PATHFOREACHFLAGS_QUAD : UInt32 = 1
+
+pub fn value_dup_render_node(@GObject.Value) -> RenderNode?
+
+pub fn value_get_render_node(@GObject.Value) -> RenderNode?
+
+pub fn value_set_render_node(@GObject.Value, RenderNode) -> Unit
+
+pub fn value_take_render_node(@GObject.Value, node? : RenderNode) -> Unit
+
+// Errors
+
+// Types and methods
+pub(all) enum BlendMode {
+  Default
+  Multiply
+  Screen
+  Overlay
+  Darken
+  Lighten
+  ColorDodge
+  ColorBurn
+  HardLight
+  SoftLight
+  Difference
+  Exclusion
+  Color
+  Hue
+  Saturation
+  Luminosity
+  Unknown(Int32)
+}
+pub fn BlendMode::equal(Self, Self) -> Bool
+pub fn BlendMode::from_raw(Int32) -> Self
+pub fn BlendMode::hash(Self) -> Int32
+pub fn BlendMode::hash_combine(Self, Hasher) -> Unit
+pub fn BlendMode::not_equal(Self, Self) -> Bool
+pub fn BlendMode::output(Self, &Logger) -> Unit
+pub fn BlendMode::to_raw(Self) -> Int32
+pub fn BlendMode::to_repr(Self) -> @debug.Repr
+pub fn BlendMode::to_string(Self) -> String
+pub impl Eq for BlendMode
+pub impl Hash for BlendMode
+pub impl Show for BlendMode
+pub impl @debug.Debug for BlendMode
+
+pub struct BlendNode(@LinuxRuntime.BoxedHandle)
+pub fn BlendNode::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn BlendNode::as_gsk_blend_node(Self) -> Self
+pub fn BlendNode::as_gsk_render_node(Self) -> RenderNode
+pub fn BlendNode::blend_mode(Self) -> BlendMode
+pub fn BlendNode::bottom_child(Self) -> RenderNode
+pub fn[S : IsRenderNode] BlendNode::cast(S) -> Self?
+pub fn BlendNode::equal(Self, Self) -> Bool
+pub fn BlendNode::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn BlendNode::hash(Self) -> Int32
+pub fn BlendNode::hash_combine(Self, Hasher) -> Unit
+pub fn BlendNode::new(RenderNode, RenderNode, BlendMode) -> Self
+pub fn BlendNode::not_equal(Self, Self) -> Bool
+pub fn BlendNode::output(Self, &Logger) -> Unit
+pub fn BlendNode::static_gtype() -> @LinuxRuntime.GType
+pub fn BlendNode::to_repr(Self) -> @debug.Repr
+pub fn BlendNode::to_string(Self) -> String
+pub fn BlendNode::top_child(Self) -> RenderNode
+pub impl Eq for BlendNode
+pub impl Hash for BlendNode
+pub impl Show for BlendNode
+pub impl @debug.Debug for BlendNode
+pub impl IsBlendNode for BlendNode
+pub impl IsRenderNode for BlendNode
+pub impl @LinuxRuntime.BoxedClass for BlendNode
+pub impl @LinuxRuntime.IsBoxed for BlendNode
+
+pub struct BlurNode(@LinuxRuntime.BoxedHandle)
+pub fn BlurNode::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn BlurNode::as_gsk_blur_node(Self) -> Self
+pub fn BlurNode::as_gsk_render_node(Self) -> RenderNode
+pub fn[S : IsRenderNode] BlurNode::cast(S) -> Self?
+pub fn BlurNode::child(Self) -> RenderNode
+pub fn BlurNode::equal(Self, Self) -> Bool
+pub fn BlurNode::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn BlurNode::hash(Self) -> Int32
+pub fn BlurNode::hash_combine(Self, Hasher) -> Unit
+pub fn BlurNode::new(RenderNode, Float) -> Self
+pub fn BlurNode::not_equal(Self, Self) -> Bool
+pub fn BlurNode::output(Self, &Logger) -> Unit
+pub fn BlurNode::radius(Self) -> Float
+pub fn BlurNode::static_gtype() -> @LinuxRuntime.GType
+pub fn BlurNode::to_repr(Self) -> @debug.Repr
+pub fn BlurNode::to_string(Self) -> String
+pub impl Eq for BlurNode
+pub impl Hash for BlurNode
+pub impl Show for BlurNode
+pub impl @debug.Debug for BlurNode
+pub impl IsBlurNode for BlurNode
+pub impl IsRenderNode for BlurNode
+pub impl @LinuxRuntime.BoxedClass for BlurNode
+pub impl @LinuxRuntime.IsBoxed for BlurNode
+
+pub struct BorderNode(@LinuxRuntime.BoxedHandle)
+pub fn BorderNode::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn BorderNode::as_gsk_border_node(Self) -> Self
+pub fn BorderNode::as_gsk_render_node(Self) -> RenderNode
+pub fn[S : IsRenderNode] BorderNode::cast(S) -> Self?
+pub fn BorderNode::equal(Self, Self) -> Bool
+pub fn BorderNode::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn BorderNode::hash(Self) -> Int32
+pub fn BorderNode::hash_combine(Self, Hasher) -> Unit
+pub fn BorderNode::new(RoundedRect, ArrayView[Float], ArrayView[@Gdk.RGBA]) -> Self
+pub fn BorderNode::not_equal(Self, Self) -> Bool
+pub fn BorderNode::outline(Self) -> RoundedRect
+pub fn BorderNode::output(Self, &Logger) -> Unit
+pub fn BorderNode::static_gtype() -> @LinuxRuntime.GType
+pub fn BorderNode::to_repr(Self) -> @debug.Repr
+pub fn BorderNode::to_string(Self) -> String
+pub impl Eq for BorderNode
+pub impl Hash for BorderNode
+pub impl Show for BorderNode
+pub impl @debug.Debug for BorderNode
+pub impl IsBorderNode for BorderNode
+pub impl IsRenderNode for BorderNode
+pub impl @LinuxRuntime.BoxedClass for BorderNode
+pub impl @LinuxRuntime.IsBoxed for BorderNode
+
+pub struct BroadwayRenderer(@LinuxRuntime.GObjectHandle)
+pub fn BroadwayRenderer::addr(Self) -> UInt64
+pub fn BroadwayRenderer::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn BroadwayRenderer::as_gobject_object(Self) -> @GObject.Object
+pub fn BroadwayRenderer::as_gsk_broadway_renderer(Self) -> Self
+pub fn BroadwayRenderer::as_gsk_renderer(Self) -> Renderer
+pub fn BroadwayRenderer::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn BroadwayRenderer::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] BroadwayRenderer::cast(S) -> Self?
+pub fn BroadwayRenderer::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn BroadwayRenderer::equal(Self, Self) -> Bool
+pub fn BroadwayRenderer::force_floating(Self) -> Unit
+pub fn BroadwayRenderer::freeze_notify(Self) -> Unit
+pub fn BroadwayRenderer::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn BroadwayRenderer::get_property(Self, String, @GObject.Value) -> Unit
+pub fn BroadwayRenderer::gir_is_floating(Self) -> Bool
+pub fn BroadwayRenderer::hash(Self) -> Int32
+pub fn BroadwayRenderer::hash_combine(Self, Hasher) -> Unit
+pub fn BroadwayRenderer::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn BroadwayRenderer::is_floating(Self) -> Bool
+pub fn BroadwayRenderer::is_realized(Self) -> Bool
+pub fn BroadwayRenderer::new() -> Self
+pub fn BroadwayRenderer::not_equal(Self, Self) -> Bool
+pub fn BroadwayRenderer::notify(Self, String) -> Unit
+pub fn BroadwayRenderer::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn BroadwayRenderer::output(Self, &Logger) -> Unit
+pub fn BroadwayRenderer::realize(Self, &@Gdk.IsSurface?) -> Bool raise @LinuxRuntime.GError
+pub fn BroadwayRenderer::realize_for_display(Self, &@Gdk.IsDisplay) -> Bool raise @LinuxRuntime.GError
+pub fn BroadwayRenderer::ref_(Self) -> @GObject.Object
+pub fn BroadwayRenderer::ref_count(Self) -> Int32
+pub fn BroadwayRenderer::ref_sink(Self) -> @GObject.Object
+pub fn BroadwayRenderer::render(Self, RenderNode, region? : @Cairo.Region) -> Unit
+pub fn BroadwayRenderer::render_texture(Self, RenderNode, viewport? : @Graphene.Rect) -> @Gdk.Texture
+pub fn BroadwayRenderer::run_dispose(Self) -> Unit
+pub fn BroadwayRenderer::set_property(Self, String, @GObject.Value) -> Unit
+pub fn BroadwayRenderer::static_gtype() -> @LinuxRuntime.GType
+pub fn BroadwayRenderer::surface(Self) -> @Gdk.Surface?
+pub fn BroadwayRenderer::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn BroadwayRenderer::thaw_notify(Self) -> Unit
+pub fn BroadwayRenderer::to_repr(Self) -> @debug.Repr
+pub fn BroadwayRenderer::to_string(Self) -> String
+pub fn BroadwayRenderer::type_name(Self) -> String
+pub fn BroadwayRenderer::unrealize(Self) -> Unit
+pub fn BroadwayRenderer::unref(Self) -> Unit
+pub fn BroadwayRenderer::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for BroadwayRenderer
+pub impl Hash for BroadwayRenderer
+pub impl Show for BroadwayRenderer
+pub impl @debug.Debug for BroadwayRenderer
+pub impl @GObject.IsObject for BroadwayRenderer
+pub impl IsBroadwayRenderer for BroadwayRenderer
+pub impl IsRenderer for BroadwayRenderer
+pub impl @LinuxRuntime.GObjectClass for BroadwayRenderer
+pub impl @LinuxRuntime.IsGObject for BroadwayRenderer
+
+pub struct CairoNode(@LinuxRuntime.BoxedHandle)
+pub fn CairoNode::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn CairoNode::as_gsk_cairo_node(Self) -> Self
+pub fn CairoNode::as_gsk_render_node(Self) -> RenderNode
+pub fn[S : IsRenderNode] CairoNode::cast(S) -> Self?
+pub fn CairoNode::draw_context(Self) -> @Cairo.Context
+pub fn CairoNode::equal(Self, Self) -> Bool
+pub fn CairoNode::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn CairoNode::hash(Self) -> Int32
+pub fn CairoNode::hash_combine(Self, Hasher) -> Unit
+pub fn CairoNode::new(@Graphene.Rect) -> Self
+pub fn CairoNode::not_equal(Self, Self) -> Bool
+pub fn CairoNode::output(Self, &Logger) -> Unit
+pub fn CairoNode::static_gtype() -> @LinuxRuntime.GType
+pub fn CairoNode::surface(Self) -> @Cairo.Surface
+pub fn CairoNode::to_repr(Self) -> @debug.Repr
+pub fn CairoNode::to_string(Self) -> String
+pub impl Eq for CairoNode
+pub impl Hash for CairoNode
+pub impl Show for CairoNode
+pub impl @debug.Debug for CairoNode
+pub impl IsCairoNode for CairoNode
+pub impl IsRenderNode for CairoNode
+pub impl @LinuxRuntime.BoxedClass for CairoNode
+pub impl @LinuxRuntime.IsBoxed for CairoNode
+
+pub struct CairoRenderer(@LinuxRuntime.GObjectHandle)
+pub fn CairoRenderer::addr(Self) -> UInt64
+pub fn CairoRenderer::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn CairoRenderer::as_gobject_object(Self) -> @GObject.Object
+pub fn CairoRenderer::as_gsk_cairo_renderer(Self) -> Self
+pub fn CairoRenderer::as_gsk_renderer(Self) -> Renderer
+pub fn CairoRenderer::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn CairoRenderer::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] CairoRenderer::cast(S) -> Self?
+pub fn CairoRenderer::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn CairoRenderer::equal(Self, Self) -> Bool
+pub fn CairoRenderer::force_floating(Self) -> Unit
+pub fn CairoRenderer::freeze_notify(Self) -> Unit
+pub fn CairoRenderer::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn CairoRenderer::get_property(Self, String, @GObject.Value) -> Unit
+pub fn CairoRenderer::gir_is_floating(Self) -> Bool
+pub fn CairoRenderer::hash(Self) -> Int32
+pub fn CairoRenderer::hash_combine(Self, Hasher) -> Unit
+pub fn CairoRenderer::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn CairoRenderer::is_floating(Self) -> Bool
+pub fn CairoRenderer::is_realized(Self) -> Bool
+pub fn CairoRenderer::new() -> Self
+pub fn CairoRenderer::not_equal(Self, Self) -> Bool
+pub fn CairoRenderer::notify(Self, String) -> Unit
+pub fn CairoRenderer::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn CairoRenderer::output(Self, &Logger) -> Unit
+pub fn CairoRenderer::realize(Self, &@Gdk.IsSurface?) -> Bool raise @LinuxRuntime.GError
+pub fn CairoRenderer::realize_for_display(Self, &@Gdk.IsDisplay) -> Bool raise @LinuxRuntime.GError
+pub fn CairoRenderer::ref_(Self) -> @GObject.Object
+pub fn CairoRenderer::ref_count(Self) -> Int32
+pub fn CairoRenderer::ref_sink(Self) -> @GObject.Object
+pub fn CairoRenderer::render(Self, RenderNode, region? : @Cairo.Region) -> Unit
+pub fn CairoRenderer::render_texture(Self, RenderNode, viewport? : @Graphene.Rect) -> @Gdk.Texture
+pub fn CairoRenderer::run_dispose(Self) -> Unit
+pub fn CairoRenderer::set_property(Self, String, @GObject.Value) -> Unit
+pub fn CairoRenderer::static_gtype() -> @LinuxRuntime.GType
+pub fn CairoRenderer::surface(Self) -> @Gdk.Surface?
+pub fn CairoRenderer::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn CairoRenderer::thaw_notify(Self) -> Unit
+pub fn CairoRenderer::to_repr(Self) -> @debug.Repr
+pub fn CairoRenderer::to_string(Self) -> String
+pub fn CairoRenderer::type_name(Self) -> String
+pub fn CairoRenderer::unrealize(Self) -> Unit
+pub fn CairoRenderer::unref(Self) -> Unit
+pub fn CairoRenderer::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for CairoRenderer
+pub impl Hash for CairoRenderer
+pub impl Show for CairoRenderer
+pub impl @debug.Debug for CairoRenderer
+pub impl @GObject.IsObject for CairoRenderer
+pub impl IsCairoRenderer for CairoRenderer
+pub impl IsRenderer for CairoRenderer
+pub impl @LinuxRuntime.GObjectClass for CairoRenderer
+pub impl @LinuxRuntime.IsGObject for CairoRenderer
+
+pub struct ClipNode(@LinuxRuntime.BoxedHandle)
+pub fn ClipNode::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn ClipNode::as_gsk_clip_node(Self) -> Self
+pub fn ClipNode::as_gsk_render_node(Self) -> RenderNode
+pub fn[S : IsRenderNode] ClipNode::cast(S) -> Self?
+pub fn ClipNode::child(Self) -> RenderNode
+pub fn ClipNode::clip(Self) -> @Graphene.Rect
+pub fn ClipNode::equal(Self, Self) -> Bool
+pub fn ClipNode::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn ClipNode::hash(Self) -> Int32
+pub fn ClipNode::hash_combine(Self, Hasher) -> Unit
+pub fn ClipNode::new(RenderNode, @Graphene.Rect) -> Self
+pub fn ClipNode::not_equal(Self, Self) -> Bool
+pub fn ClipNode::output(Self, &Logger) -> Unit
+pub fn ClipNode::static_gtype() -> @LinuxRuntime.GType
+pub fn ClipNode::to_repr(Self) -> @debug.Repr
+pub fn ClipNode::to_string(Self) -> String
+pub impl Eq for ClipNode
+pub impl Hash for ClipNode
+pub impl Show for ClipNode
+pub impl @debug.Debug for ClipNode
+pub impl IsClipNode for ClipNode
+pub impl IsRenderNode for ClipNode
+pub impl @LinuxRuntime.BoxedClass for ClipNode
+pub impl @LinuxRuntime.IsBoxed for ClipNode
+
+pub struct ColorMatrixNode(@LinuxRuntime.BoxedHandle)
+pub fn ColorMatrixNode::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn ColorMatrixNode::as_gsk_color_matrix_node(Self) -> Self
+pub fn ColorMatrixNode::as_gsk_render_node(Self) -> RenderNode
+pub fn[S : IsRenderNode] ColorMatrixNode::cast(S) -> Self?
+pub fn ColorMatrixNode::child(Self) -> RenderNode
+pub fn ColorMatrixNode::color_matrix(Self) -> @Graphene.Matrix
+pub fn ColorMatrixNode::color_offset(Self) -> @Graphene.Vec4
+pub fn ColorMatrixNode::equal(Self, Self) -> Bool
+pub fn ColorMatrixNode::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn ColorMatrixNode::hash(Self) -> Int32
+pub fn ColorMatrixNode::hash_combine(Self, Hasher) -> Unit
+pub fn ColorMatrixNode::new(RenderNode, @Graphene.Matrix, @Graphene.Vec4) -> Self
+pub fn ColorMatrixNode::not_equal(Self, Self) -> Bool
+pub fn ColorMatrixNode::output(Self, &Logger) -> Unit
+pub fn ColorMatrixNode::static_gtype() -> @LinuxRuntime.GType
+pub fn ColorMatrixNode::to_repr(Self) -> @debug.Repr
+pub fn ColorMatrixNode::to_string(Self) -> String
+pub impl Eq for ColorMatrixNode
+pub impl Hash for ColorMatrixNode
+pub impl Show for ColorMatrixNode
+pub impl @debug.Debug for ColorMatrixNode
+pub impl IsColorMatrixNode for ColorMatrixNode
+pub impl IsRenderNode for ColorMatrixNode
+pub impl @LinuxRuntime.BoxedClass for ColorMatrixNode
+pub impl @LinuxRuntime.IsBoxed for ColorMatrixNode
+
+pub struct ColorNode(@LinuxRuntime.BoxedHandle)
+pub fn ColorNode::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn ColorNode::as_gsk_color_node(Self) -> Self
+pub fn ColorNode::as_gsk_render_node(Self) -> RenderNode
+pub fn[S : IsRenderNode] ColorNode::cast(S) -> Self?
+pub fn ColorNode::color(Self) -> @Gdk.RGBA
+pub fn ColorNode::equal(Self, Self) -> Bool
+pub fn ColorNode::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn ColorNode::hash(Self) -> Int32
+pub fn ColorNode::hash_combine(Self, Hasher) -> Unit
+pub fn ColorNode::new(@Gdk.RGBA, @Graphene.Rect) -> Self
+pub fn ColorNode::not_equal(Self, Self) -> Bool
+pub fn ColorNode::output(Self, &Logger) -> Unit
+pub fn ColorNode::static_gtype() -> @LinuxRuntime.GType
+pub fn ColorNode::to_repr(Self) -> @debug.Repr
+pub fn ColorNode::to_string(Self) -> String
+pub impl Eq for ColorNode
+pub impl Hash for ColorNode
+pub impl Show for ColorNode
+pub impl @debug.Debug for ColorNode
+pub impl IsColorNode for ColorNode
+pub impl IsRenderNode for ColorNode
+pub impl @LinuxRuntime.BoxedClass for ColorNode
+pub impl @LinuxRuntime.IsBoxed for ColorNode
+
+pub struct ColorStop(@LinuxRuntime.BoxedHandle)
+pub fn ColorStop::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn ColorStop::equal(Self, Self) -> Bool
+pub fn ColorStop::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn ColorStop::from_rgba(Float, Float, Float, Float, alpha? : Float) -> Self
+pub fn ColorStop::hash(Self) -> Int32
+pub fn ColorStop::hash_combine(Self, Hasher) -> Unit
+pub fn ColorStop::new() -> Self
+pub fn ColorStop::not_equal(Self, Self) -> Bool
+pub fn ColorStop::offset(Self) -> Float
+pub fn ColorStop::output(Self, &Logger) -> Unit
+pub fn ColorStop::rgba(Self) -> @Gdk.RGBA
+pub fn ColorStop::to_repr(Self) -> @debug.Repr
+pub fn ColorStop::to_string(Self) -> String
+pub fn ColorStop::with_color(Float, @Gdk.RGBA) -> Self
+pub impl Eq for ColorStop
+pub impl Hash for ColorStop
+pub impl Show for ColorStop
+pub impl @debug.Debug for ColorStop
+pub impl @LinuxRuntime.IsBoxed for ColorStop
+
+pub struct ConicGradientNode(@LinuxRuntime.BoxedHandle)
+pub fn ConicGradientNode::angle(Self) -> Float
+pub fn ConicGradientNode::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn ConicGradientNode::as_gsk_conic_gradient_node(Self) -> Self
+pub fn ConicGradientNode::as_gsk_render_node(Self) -> RenderNode
+pub fn[S : IsRenderNode] ConicGradientNode::cast(S) -> Self?
+pub fn ConicGradientNode::center(Self) -> @Graphene.Point
+pub fn ConicGradientNode::equal(Self, Self) -> Bool
+pub fn ConicGradientNode::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn ConicGradientNode::hash(Self) -> Int32
+pub fn ConicGradientNode::hash_combine(Self, Hasher) -> Unit
+pub fn ConicGradientNode::n_color_stops(Self) -> UInt64
+pub fn ConicGradientNode::new(@Graphene.Rect, @Graphene.Point, Float, ArrayView[ColorStop]) -> Self
+pub fn ConicGradientNode::not_equal(Self, Self) -> Bool
+pub fn ConicGradientNode::output(Self, &Logger) -> Unit
+pub fn ConicGradientNode::rotation(Self) -> Float
+pub fn ConicGradientNode::static_gtype() -> @LinuxRuntime.GType
+pub fn ConicGradientNode::to_repr(Self) -> @debug.Repr
+pub fn ConicGradientNode::to_string(Self) -> String
+pub impl Eq for ConicGradientNode
+pub impl Hash for ConicGradientNode
+pub impl Show for ConicGradientNode
+pub impl @debug.Debug for ConicGradientNode
+pub impl IsConicGradientNode for ConicGradientNode
+pub impl IsRenderNode for ConicGradientNode
+pub impl @LinuxRuntime.BoxedClass for ConicGradientNode
+pub impl @LinuxRuntime.IsBoxed for ConicGradientNode
+
+pub struct ContainerNode(@LinuxRuntime.BoxedHandle)
+pub fn ContainerNode::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn ContainerNode::as_gsk_container_node(Self) -> Self
+pub fn ContainerNode::as_gsk_render_node(Self) -> RenderNode
+pub fn[S : IsRenderNode] ContainerNode::cast(S) -> Self?
+pub fn ContainerNode::equal(Self, Self) -> Bool
+pub fn ContainerNode::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn ContainerNode::get_child(Self, UInt32) -> RenderNode
+pub fn ContainerNode::hash(Self) -> Int32
+pub fn ContainerNode::hash_combine(Self, Hasher) -> Unit
+pub fn ContainerNode::n_children(Self) -> UInt32
+pub fn ContainerNode::new(ArrayView[RenderNode]) -> Self
+pub fn ContainerNode::not_equal(Self, Self) -> Bool
+pub fn ContainerNode::output(Self, &Logger) -> Unit
+pub fn ContainerNode::static_gtype() -> @LinuxRuntime.GType
+pub fn ContainerNode::to_repr(Self) -> @debug.Repr
+pub fn ContainerNode::to_string(Self) -> String
+pub impl Eq for ContainerNode
+pub impl Hash for ContainerNode
+pub impl Show for ContainerNode
+pub impl @debug.Debug for ContainerNode
+pub impl IsContainerNode for ContainerNode
+pub impl IsRenderNode for ContainerNode
+pub impl @LinuxRuntime.BoxedClass for ContainerNode
+pub impl @LinuxRuntime.IsBoxed for ContainerNode
+
+pub(all) enum Corner {
+  TopLeft
+  TopRight
+  BottomRight
+  BottomLeft
+  Unknown(Int32)
+}
+pub fn Corner::equal(Self, Self) -> Bool
+pub fn Corner::from_raw(Int32) -> Self
+pub fn Corner::hash(Self) -> Int32
+pub fn Corner::hash_combine(Self, Hasher) -> Unit
+pub fn Corner::not_equal(Self, Self) -> Bool
+pub fn Corner::output(Self, &Logger) -> Unit
+pub fn Corner::to_raw(Self) -> Int32
+pub fn Corner::to_repr(Self) -> @debug.Repr
+pub fn Corner::to_string(Self) -> String
+pub impl Eq for Corner
+pub impl Hash for Corner
+pub impl Show for Corner
+pub impl @debug.Debug for Corner
+
+pub struct CrossFadeNode(@LinuxRuntime.BoxedHandle)
+pub fn CrossFadeNode::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn CrossFadeNode::as_gsk_cross_fade_node(Self) -> Self
+pub fn CrossFadeNode::as_gsk_render_node(Self) -> RenderNode
+pub fn[S : IsRenderNode] CrossFadeNode::cast(S) -> Self?
+pub fn CrossFadeNode::end_child(Self) -> RenderNode
+pub fn CrossFadeNode::equal(Self, Self) -> Bool
+pub fn CrossFadeNode::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn CrossFadeNode::hash(Self) -> Int32
+pub fn CrossFadeNode::hash_combine(Self, Hasher) -> Unit
+pub fn CrossFadeNode::new(RenderNode, RenderNode, Float) -> Self
+pub fn CrossFadeNode::not_equal(Self, Self) -> Bool
+pub fn CrossFadeNode::output(Self, &Logger) -> Unit
+pub fn CrossFadeNode::progress(Self) -> Float
+pub fn CrossFadeNode::start_child(Self) -> RenderNode
+pub fn CrossFadeNode::static_gtype() -> @LinuxRuntime.GType
+pub fn CrossFadeNode::to_repr(Self) -> @debug.Repr
+pub fn CrossFadeNode::to_string(Self) -> String
+pub impl Eq for CrossFadeNode
+pub impl Hash for CrossFadeNode
+pub impl Show for CrossFadeNode
+pub impl @debug.Debug for CrossFadeNode
+pub impl IsCrossFadeNode for CrossFadeNode
+pub impl IsRenderNode for CrossFadeNode
+pub impl @LinuxRuntime.BoxedClass for CrossFadeNode
+pub impl @LinuxRuntime.IsBoxed for CrossFadeNode
+
+pub struct DebugNode(@LinuxRuntime.BoxedHandle)
+pub fn DebugNode::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn DebugNode::as_gsk_debug_node(Self) -> Self
+pub fn DebugNode::as_gsk_render_node(Self) -> RenderNode
+pub fn[S : IsRenderNode] DebugNode::cast(S) -> Self?
+pub fn DebugNode::child(Self) -> RenderNode
+pub fn DebugNode::equal(Self, Self) -> Bool
+pub fn DebugNode::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn DebugNode::hash(Self) -> Int32
+pub fn DebugNode::hash_combine(Self, Hasher) -> Unit
+pub fn DebugNode::message(Self) -> String
+pub fn DebugNode::not_equal(Self, Self) -> Bool
+pub fn DebugNode::output(Self, &Logger) -> Unit
+pub fn DebugNode::static_gtype() -> @LinuxRuntime.GType
+pub fn DebugNode::to_repr(Self) -> @debug.Repr
+pub fn DebugNode::to_string(Self) -> String
+pub impl Eq for DebugNode
+pub impl Hash for DebugNode
+pub impl Show for DebugNode
+pub impl @debug.Debug for DebugNode
+pub impl IsDebugNode for DebugNode
+pub impl IsRenderNode for DebugNode
+pub impl @LinuxRuntime.BoxedClass for DebugNode
+pub impl @LinuxRuntime.IsBoxed for DebugNode
+
+pub struct FillNode(@LinuxRuntime.BoxedHandle)
+pub fn FillNode::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn FillNode::as_gsk_fill_node(Self) -> Self
+pub fn FillNode::as_gsk_render_node(Self) -> RenderNode
+pub fn[S : IsRenderNode] FillNode::cast(S) -> Self?
+pub fn FillNode::child(Self) -> RenderNode
+pub fn FillNode::equal(Self, Self) -> Bool
+pub fn FillNode::fill_rule(Self) -> FillRule
+pub fn FillNode::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn FillNode::hash(Self) -> Int32
+pub fn FillNode::hash_combine(Self, Hasher) -> Unit
+pub fn FillNode::new(RenderNode, Path, FillRule) -> Self
+pub fn FillNode::not_equal(Self, Self) -> Bool
+pub fn FillNode::output(Self, &Logger) -> Unit
+pub fn FillNode::path(Self) -> Path
+pub fn FillNode::static_gtype() -> @LinuxRuntime.GType
+pub fn FillNode::to_repr(Self) -> @debug.Repr
+pub fn FillNode::to_string(Self) -> String
+pub impl Eq for FillNode
+pub impl Hash for FillNode
+pub impl Show for FillNode
+pub impl @debug.Debug for FillNode
+pub impl IsFillNode for FillNode
+pub impl IsRenderNode for FillNode
+pub impl @LinuxRuntime.BoxedClass for FillNode
+pub impl @LinuxRuntime.IsBoxed for FillNode
+
+pub(all) enum FillRule {
+  Winding
+  EvenOdd
+  Unknown(Int32)
+}
+pub fn FillRule::equal(Self, Self) -> Bool
+pub fn FillRule::from_raw(Int32) -> Self
+pub fn FillRule::hash(Self) -> Int32
+pub fn FillRule::hash_combine(Self, Hasher) -> Unit
+pub fn FillRule::not_equal(Self, Self) -> Bool
+pub fn FillRule::output(Self, &Logger) -> Unit
+pub fn FillRule::to_raw(Self) -> Int32
+pub fn FillRule::to_repr(Self) -> @debug.Repr
+pub fn FillRule::to_string(Self) -> String
+pub impl Eq for FillRule
+pub impl Hash for FillRule
+pub impl Show for FillRule
+pub impl @debug.Debug for FillRule
+
+pub struct GLRenderer(@LinuxRuntime.GObjectHandle)
+pub fn GLRenderer::addr(Self) -> UInt64
+pub fn GLRenderer::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn GLRenderer::as_gobject_object(Self) -> @GObject.Object
+pub fn GLRenderer::as_gsk_gl_renderer(Self) -> Self
+pub fn GLRenderer::as_gsk_renderer(Self) -> Renderer
+pub fn GLRenderer::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn GLRenderer::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] GLRenderer::cast(S) -> Self?
+pub fn GLRenderer::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn GLRenderer::equal(Self, Self) -> Bool
+pub fn GLRenderer::force_floating(Self) -> Unit
+pub fn GLRenderer::freeze_notify(Self) -> Unit
+pub fn GLRenderer::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn GLRenderer::get_property(Self, String, @GObject.Value) -> Unit
+pub fn GLRenderer::gir_is_floating(Self) -> Bool
+pub fn GLRenderer::hash(Self) -> Int32
+pub fn GLRenderer::hash_combine(Self, Hasher) -> Unit
+pub fn GLRenderer::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn GLRenderer::is_floating(Self) -> Bool
+pub fn GLRenderer::is_realized(Self) -> Bool
+pub fn GLRenderer::new() -> Self
+pub fn GLRenderer::not_equal(Self, Self) -> Bool
+pub fn GLRenderer::notify(Self, String) -> Unit
+pub fn GLRenderer::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn GLRenderer::output(Self, &Logger) -> Unit
+pub fn GLRenderer::realize(Self, &@Gdk.IsSurface?) -> Bool raise @LinuxRuntime.GError
+pub fn GLRenderer::realize_for_display(Self, &@Gdk.IsDisplay) -> Bool raise @LinuxRuntime.GError
+pub fn GLRenderer::ref_(Self) -> @GObject.Object
+pub fn GLRenderer::ref_count(Self) -> Int32
+pub fn GLRenderer::ref_sink(Self) -> @GObject.Object
+pub fn GLRenderer::render(Self, RenderNode, region? : @Cairo.Region) -> Unit
+pub fn GLRenderer::render_texture(Self, RenderNode, viewport? : @Graphene.Rect) -> @Gdk.Texture
+pub fn GLRenderer::run_dispose(Self) -> Unit
+pub fn GLRenderer::set_property(Self, String, @GObject.Value) -> Unit
+pub fn GLRenderer::static_gtype() -> @LinuxRuntime.GType
+pub fn GLRenderer::surface(Self) -> @Gdk.Surface?
+pub fn GLRenderer::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn GLRenderer::thaw_notify(Self) -> Unit
+pub fn GLRenderer::to_repr(Self) -> @debug.Repr
+pub fn GLRenderer::to_string(Self) -> String
+pub fn GLRenderer::type_name(Self) -> String
+pub fn GLRenderer::unrealize(Self) -> Unit
+pub fn GLRenderer::unref(Self) -> Unit
+pub fn GLRenderer::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for GLRenderer
+pub impl Hash for GLRenderer
+pub impl Show for GLRenderer
+pub impl @debug.Debug for GLRenderer
+pub impl @GObject.IsObject for GLRenderer
+pub impl IsGLRenderer for GLRenderer
+pub impl IsRenderer for GLRenderer
+pub impl @LinuxRuntime.GObjectClass for GLRenderer
+pub impl @LinuxRuntime.IsGObject for GLRenderer
+
+pub struct GLShader(@LinuxRuntime.GObjectHandle)
+pub fn GLShader::addr(Self) -> UInt64
+pub fn GLShader::args_size(Self) -> UInt64
+pub fn GLShader::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn GLShader::as_gobject_object(Self) -> @GObject.Object
+pub fn GLShader::as_gsk_gl_shader(Self) -> Self
+pub fn GLShader::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn GLShader::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] GLShader::cast(S) -> Self?
+pub fn GLShader::compile(Self, &IsRenderer) -> Bool raise @LinuxRuntime.GError
+pub fn GLShader::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn GLShader::equal(Self, Self) -> Bool
+pub fn GLShader::find_uniform_by_name(Self, String) -> Int32
+pub fn GLShader::force_floating(Self) -> Unit
+pub fn GLShader::freeze_notify(Self) -> Unit
+pub fn GLShader::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn GLShader::get_arg_bool(Self, Bytes, Int32) -> Bool
+pub fn GLShader::get_arg_float(Self, Bytes, Int32) -> Float
+pub fn GLShader::get_arg_int(Self, Bytes, Int32) -> Int32
+pub fn GLShader::get_arg_uint(Self, Bytes, Int32) -> UInt32
+pub fn GLShader::get_arg_vec2(Self, Bytes, Int32, @Graphene.Vec2) -> Unit
+pub fn GLShader::get_arg_vec3(Self, Bytes, Int32, @Graphene.Vec3) -> Unit
+pub fn GLShader::get_arg_vec4(Self, Bytes, Int32, @Graphene.Vec4) -> Unit
+pub fn GLShader::get_property(Self, String, @GObject.Value) -> Unit
+pub fn GLShader::get_uniform_name(Self, Int32) -> String
+pub fn GLShader::get_uniform_offset(Self, Int32) -> Int32
+pub fn GLShader::get_uniform_type(Self, Int32) -> GLUniformType
+pub fn GLShader::gir_is_floating(Self) -> Bool
+pub fn GLShader::hash(Self) -> Int32
+pub fn GLShader::hash_combine(Self, Hasher) -> Unit
+pub fn GLShader::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn GLShader::is_floating(Self) -> Bool
+pub fn GLShader::n_textures(Self) -> Int32
+pub fn GLShader::n_uniforms(Self) -> Int32
+pub fn GLShader::new_from_bytes(Bytes) -> Self
+pub fn GLShader::new_from_resource(String) -> Self
+pub fn GLShader::not_equal(Self, Self) -> Bool
+pub fn GLShader::notify(Self, String) -> Unit
+pub fn GLShader::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn GLShader::output(Self, &Logger) -> Unit
+pub fn GLShader::ref_(Self) -> @GObject.Object
+pub fn GLShader::ref_count(Self) -> Int32
+pub fn GLShader::ref_sink(Self) -> @GObject.Object
+pub fn GLShader::resource(Self) -> String?
+pub fn GLShader::run_dispose(Self) -> Unit
+pub fn GLShader::set_property(Self, String, @GObject.Value) -> Unit
+pub fn GLShader::source(Self) -> Bytes
+pub fn GLShader::static_gtype() -> @LinuxRuntime.GType
+pub fn GLShader::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn GLShader::thaw_notify(Self) -> Unit
+pub fn GLShader::to_repr(Self) -> @debug.Repr
+pub fn GLShader::to_string(Self) -> String
+pub fn GLShader::type_name(Self) -> String
+pub fn GLShader::unref(Self) -> Unit
+pub fn GLShader::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for GLShader
+pub impl Hash for GLShader
+pub impl Show for GLShader
+pub impl @debug.Debug for GLShader
+pub impl @GObject.IsObject for GLShader
+pub impl IsGLShader for GLShader
+pub impl @LinuxRuntime.GObjectClass for GLShader
+pub impl @LinuxRuntime.IsGObject for GLShader
+
+pub struct GLShaderNode(@LinuxRuntime.BoxedHandle)
+pub fn GLShaderNode::args(Self) -> Bytes
+pub fn GLShaderNode::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn GLShaderNode::as_gsk_gl_shader_node(Self) -> Self
+pub fn GLShaderNode::as_gsk_render_node(Self) -> RenderNode
+pub fn[S : IsRenderNode] GLShaderNode::cast(S) -> Self?
+pub fn GLShaderNode::equal(Self, Self) -> Bool
+pub fn GLShaderNode::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn GLShaderNode::get_child(Self, UInt32) -> RenderNode
+pub fn GLShaderNode::hash(Self) -> Int32
+pub fn GLShaderNode::hash_combine(Self, Hasher) -> Unit
+pub fn GLShaderNode::n_children(Self) -> UInt32
+pub fn GLShaderNode::not_equal(Self, Self) -> Bool
+pub fn GLShaderNode::output(Self, &Logger) -> Unit
+pub fn GLShaderNode::shader(Self) -> GLShader
+pub fn GLShaderNode::static_gtype() -> @LinuxRuntime.GType
+pub fn GLShaderNode::to_repr(Self) -> @debug.Repr
+pub fn GLShaderNode::to_string(Self) -> String
+pub impl Eq for GLShaderNode
+pub impl Hash for GLShaderNode
+pub impl Show for GLShaderNode
+pub impl @debug.Debug for GLShaderNode
+pub impl IsGLShaderNode for GLShaderNode
+pub impl IsRenderNode for GLShaderNode
+pub impl @LinuxRuntime.BoxedClass for GLShaderNode
+pub impl @LinuxRuntime.IsBoxed for GLShaderNode
+
+pub(all) enum GLUniformType {
+  None
+  GFloat
+  GInt
+  Uint
+  GBool
+  Vec2
+  Vec3
+  Vec4
+  Unknown(Int32)
+}
+pub fn GLUniformType::equal(Self, Self) -> Bool
+pub fn GLUniformType::from_raw(Int32) -> Self
+pub fn GLUniformType::hash(Self) -> Int32
+pub fn GLUniformType::hash_combine(Self, Hasher) -> Unit
+pub fn GLUniformType::not_equal(Self, Self) -> Bool
+pub fn GLUniformType::output(Self, &Logger) -> Unit
+pub fn GLUniformType::to_raw(Self) -> Int32
+pub fn GLUniformType::to_repr(Self) -> @debug.Repr
+pub fn GLUniformType::to_string(Self) -> String
+pub impl Eq for GLUniformType
+pub impl Hash for GLUniformType
+pub impl Show for GLUniformType
+pub impl @debug.Debug for GLUniformType
+
+pub struct InsetShadowNode(@LinuxRuntime.BoxedHandle)
+pub fn InsetShadowNode::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn InsetShadowNode::as_gsk_inset_shadow_node(Self) -> Self
+pub fn InsetShadowNode::as_gsk_render_node(Self) -> RenderNode
+pub fn InsetShadowNode::blur_radius(Self) -> Float
+pub fn[S : IsRenderNode] InsetShadowNode::cast(S) -> Self?
+pub fn InsetShadowNode::color(Self) -> @Gdk.RGBA
+pub fn InsetShadowNode::dx(Self) -> Float
+pub fn InsetShadowNode::dy(Self) -> Float
+pub fn InsetShadowNode::equal(Self, Self) -> Bool
+pub fn InsetShadowNode::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn InsetShadowNode::hash(Self) -> Int32
+pub fn InsetShadowNode::hash_combine(Self, Hasher) -> Unit
+pub fn InsetShadowNode::new(RoundedRect, @Gdk.RGBA, Float, Float, Float, Float) -> Self
+pub fn InsetShadowNode::not_equal(Self, Self) -> Bool
+pub fn InsetShadowNode::outline(Self) -> RoundedRect
+pub fn InsetShadowNode::output(Self, &Logger) -> Unit
+pub fn InsetShadowNode::spread(Self) -> Float
+pub fn InsetShadowNode::static_gtype() -> @LinuxRuntime.GType
+pub fn InsetShadowNode::to_repr(Self) -> @debug.Repr
+pub fn InsetShadowNode::to_string(Self) -> String
+pub impl Eq for InsetShadowNode
+pub impl Hash for InsetShadowNode
+pub impl Show for InsetShadowNode
+pub impl @debug.Debug for InsetShadowNode
+pub impl IsInsetShadowNode for InsetShadowNode
+pub impl IsRenderNode for InsetShadowNode
+pub impl @LinuxRuntime.BoxedClass for InsetShadowNode
+pub impl @LinuxRuntime.IsBoxed for InsetShadowNode
+
+pub(all) enum LineCap {
+  Butt
+  Round
+  Square
+  Unknown(Int32)
+}
+pub fn LineCap::equal(Self, Self) -> Bool
+pub fn LineCap::from_raw(Int32) -> Self
+pub fn LineCap::hash(Self) -> Int32
+pub fn LineCap::hash_combine(Self, Hasher) -> Unit
+pub fn LineCap::not_equal(Self, Self) -> Bool
+pub fn LineCap::output(Self, &Logger) -> Unit
+pub fn LineCap::to_raw(Self) -> Int32
+pub fn LineCap::to_repr(Self) -> @debug.Repr
+pub fn LineCap::to_string(Self) -> String
+pub impl Eq for LineCap
+pub impl Hash for LineCap
+pub impl Show for LineCap
+pub impl @debug.Debug for LineCap
+
+pub(all) enum LineJoin {
+  Miter
+  Round
+  Bevel
+  Unknown(Int32)
+}
+pub fn LineJoin::equal(Self, Self) -> Bool
+pub fn LineJoin::from_raw(Int32) -> Self
+pub fn LineJoin::hash(Self) -> Int32
+pub fn LineJoin::hash_combine(Self, Hasher) -> Unit
+pub fn LineJoin::not_equal(Self, Self) -> Bool
+pub fn LineJoin::output(Self, &Logger) -> Unit
+pub fn LineJoin::to_raw(Self) -> Int32
+pub fn LineJoin::to_repr(Self) -> @debug.Repr
+pub fn LineJoin::to_string(Self) -> String
+pub impl Eq for LineJoin
+pub impl Hash for LineJoin
+pub impl Show for LineJoin
+pub impl @debug.Debug for LineJoin
+
+pub struct LinearGradientNode(@LinuxRuntime.BoxedHandle)
+pub fn LinearGradientNode::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn LinearGradientNode::as_gsk_linear_gradient_node(Self) -> Self
+pub fn LinearGradientNode::as_gsk_render_node(Self) -> RenderNode
+pub fn[S : IsRenderNode] LinearGradientNode::cast(S) -> Self?
+pub fn LinearGradientNode::end(Self) -> @Graphene.Point
+pub fn LinearGradientNode::equal(Self, Self) -> Bool
+pub fn LinearGradientNode::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn LinearGradientNode::hash(Self) -> Int32
+pub fn LinearGradientNode::hash_combine(Self, Hasher) -> Unit
+pub fn LinearGradientNode::n_color_stops(Self) -> UInt64
+pub fn LinearGradientNode::new(@Graphene.Rect, @Graphene.Point, @Graphene.Point, ArrayView[ColorStop]) -> Self
+pub fn LinearGradientNode::not_equal(Self, Self) -> Bool
+pub fn LinearGradientNode::output(Self, &Logger) -> Unit
+pub fn LinearGradientNode::start(Self) -> @Graphene.Point
+pub fn LinearGradientNode::static_gtype() -> @LinuxRuntime.GType
+pub fn LinearGradientNode::to_repr(Self) -> @debug.Repr
+pub fn LinearGradientNode::to_string(Self) -> String
+pub impl Eq for LinearGradientNode
+pub impl Hash for LinearGradientNode
+pub impl Show for LinearGradientNode
+pub impl @debug.Debug for LinearGradientNode
+pub impl IsLinearGradientNode for LinearGradientNode
+pub impl IsRenderNode for LinearGradientNode
+pub impl @LinuxRuntime.BoxedClass for LinearGradientNode
+pub impl @LinuxRuntime.IsBoxed for LinearGradientNode
+
+pub(all) enum MaskMode {
+  Alpha
+  InvertedAlpha
+  Luminance
+  InvertedLuminance
+  Unknown(Int32)
+}
+pub fn MaskMode::equal(Self, Self) -> Bool
+pub fn MaskMode::from_raw(Int32) -> Self
+pub fn MaskMode::hash(Self) -> Int32
+pub fn MaskMode::hash_combine(Self, Hasher) -> Unit
+pub fn MaskMode::not_equal(Self, Self) -> Bool
+pub fn MaskMode::output(Self, &Logger) -> Unit
+pub fn MaskMode::to_raw(Self) -> Int32
+pub fn MaskMode::to_repr(Self) -> @debug.Repr
+pub fn MaskMode::to_string(Self) -> String
+pub impl Eq for MaskMode
+pub impl Hash for MaskMode
+pub impl Show for MaskMode
+pub impl @debug.Debug for MaskMode
+
+pub struct MaskNode(@LinuxRuntime.BoxedHandle)
+pub fn MaskNode::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn MaskNode::as_gsk_mask_node(Self) -> Self
+pub fn MaskNode::as_gsk_render_node(Self) -> RenderNode
+pub fn[S : IsRenderNode] MaskNode::cast(S) -> Self?
+pub fn MaskNode::equal(Self, Self) -> Bool
+pub fn MaskNode::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn MaskNode::hash(Self) -> Int32
+pub fn MaskNode::hash_combine(Self, Hasher) -> Unit
+pub fn MaskNode::mask(Self) -> RenderNode
+pub fn MaskNode::mask_mode(Self) -> MaskMode
+pub fn MaskNode::new(RenderNode, RenderNode, MaskMode) -> Self
+pub fn MaskNode::not_equal(Self, Self) -> Bool
+pub fn MaskNode::output(Self, &Logger) -> Unit
+pub fn MaskNode::source(Self) -> RenderNode
+pub fn MaskNode::static_gtype() -> @LinuxRuntime.GType
+pub fn MaskNode::to_repr(Self) -> @debug.Repr
+pub fn MaskNode::to_string(Self) -> String
+pub impl Eq for MaskNode
+pub impl Hash for MaskNode
+pub impl Show for MaskNode
+pub impl @debug.Debug for MaskNode
+pub impl IsMaskNode for MaskNode
+pub impl IsRenderNode for MaskNode
+pub impl @LinuxRuntime.BoxedClass for MaskNode
+pub impl @LinuxRuntime.IsBoxed for MaskNode
+
+pub struct NglRenderer(@LinuxRuntime.GObjectHandle)
+pub fn NglRenderer::addr(Self) -> UInt64
+pub fn NglRenderer::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn NglRenderer::as_gobject_object(Self) -> @GObject.Object
+pub fn NglRenderer::as_gsk_ngl_renderer(Self) -> Self
+pub fn NglRenderer::as_gsk_renderer(Self) -> Renderer
+pub fn NglRenderer::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn NglRenderer::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] NglRenderer::cast(S) -> Self?
+pub fn NglRenderer::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn NglRenderer::equal(Self, Self) -> Bool
+pub fn NglRenderer::force_floating(Self) -> Unit
+pub fn NglRenderer::freeze_notify(Self) -> Unit
+pub fn NglRenderer::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn NglRenderer::get_property(Self, String, @GObject.Value) -> Unit
+pub fn NglRenderer::gir_is_floating(Self) -> Bool
+pub fn NglRenderer::hash(Self) -> Int32
+pub fn NglRenderer::hash_combine(Self, Hasher) -> Unit
+pub fn NglRenderer::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn NglRenderer::is_floating(Self) -> Bool
+pub fn NglRenderer::is_realized(Self) -> Bool
+pub fn NglRenderer::new() -> Self
+pub fn NglRenderer::not_equal(Self, Self) -> Bool
+pub fn NglRenderer::notify(Self, String) -> Unit
+pub fn NglRenderer::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn NglRenderer::output(Self, &Logger) -> Unit
+pub fn NglRenderer::realize(Self, &@Gdk.IsSurface?) -> Bool raise @LinuxRuntime.GError
+pub fn NglRenderer::realize_for_display(Self, &@Gdk.IsDisplay) -> Bool raise @LinuxRuntime.GError
+pub fn NglRenderer::ref_(Self) -> @GObject.Object
+pub fn NglRenderer::ref_count(Self) -> Int32
+pub fn NglRenderer::ref_sink(Self) -> @GObject.Object
+pub fn NglRenderer::render(Self, RenderNode, region? : @Cairo.Region) -> Unit
+pub fn NglRenderer::render_texture(Self, RenderNode, viewport? : @Graphene.Rect) -> @Gdk.Texture
+pub fn NglRenderer::run_dispose(Self) -> Unit
+pub fn NglRenderer::set_property(Self, String, @GObject.Value) -> Unit
+pub fn NglRenderer::static_gtype() -> @LinuxRuntime.GType
+pub fn NglRenderer::surface(Self) -> @Gdk.Surface?
+pub fn NglRenderer::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn NglRenderer::thaw_notify(Self) -> Unit
+pub fn NglRenderer::to_repr(Self) -> @debug.Repr
+pub fn NglRenderer::to_string(Self) -> String
+pub fn NglRenderer::type_name(Self) -> String
+pub fn NglRenderer::unrealize(Self) -> Unit
+pub fn NglRenderer::unref(Self) -> Unit
+pub fn NglRenderer::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for NglRenderer
+pub impl Hash for NglRenderer
+pub impl Show for NglRenderer
+pub impl @debug.Debug for NglRenderer
+pub impl @GObject.IsObject for NglRenderer
+pub impl IsNglRenderer for NglRenderer
+pub impl IsRenderer for NglRenderer
+pub impl @LinuxRuntime.GObjectClass for NglRenderer
+pub impl @LinuxRuntime.IsGObject for NglRenderer
+
+pub struct OpacityNode(@LinuxRuntime.BoxedHandle)
+pub fn OpacityNode::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn OpacityNode::as_gsk_opacity_node(Self) -> Self
+pub fn OpacityNode::as_gsk_render_node(Self) -> RenderNode
+pub fn[S : IsRenderNode] OpacityNode::cast(S) -> Self?
+pub fn OpacityNode::child(Self) -> RenderNode
+pub fn OpacityNode::equal(Self, Self) -> Bool
+pub fn OpacityNode::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn OpacityNode::hash(Self) -> Int32
+pub fn OpacityNode::hash_combine(Self, Hasher) -> Unit
+pub fn OpacityNode::new(RenderNode, Float) -> Self
+pub fn OpacityNode::not_equal(Self, Self) -> Bool
+pub fn OpacityNode::opacity(Self) -> Float
+pub fn OpacityNode::output(Self, &Logger) -> Unit
+pub fn OpacityNode::static_gtype() -> @LinuxRuntime.GType
+pub fn OpacityNode::to_repr(Self) -> @debug.Repr
+pub fn OpacityNode::to_string(Self) -> String
+pub impl Eq for OpacityNode
+pub impl Hash for OpacityNode
+pub impl Show for OpacityNode
+pub impl @debug.Debug for OpacityNode
+pub impl IsOpacityNode for OpacityNode
+pub impl IsRenderNode for OpacityNode
+pub impl @LinuxRuntime.BoxedClass for OpacityNode
+pub impl @LinuxRuntime.IsBoxed for OpacityNode
+
+pub struct OutsetShadowNode(@LinuxRuntime.BoxedHandle)
+pub fn OutsetShadowNode::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn OutsetShadowNode::as_gsk_outset_shadow_node(Self) -> Self
+pub fn OutsetShadowNode::as_gsk_render_node(Self) -> RenderNode
+pub fn OutsetShadowNode::blur_radius(Self) -> Float
+pub fn[S : IsRenderNode] OutsetShadowNode::cast(S) -> Self?
+pub fn OutsetShadowNode::color(Self) -> @Gdk.RGBA
+pub fn OutsetShadowNode::dx(Self) -> Float
+pub fn OutsetShadowNode::dy(Self) -> Float
+pub fn OutsetShadowNode::equal(Self, Self) -> Bool
+pub fn OutsetShadowNode::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn OutsetShadowNode::hash(Self) -> Int32
+pub fn OutsetShadowNode::hash_combine(Self, Hasher) -> Unit
+pub fn OutsetShadowNode::new(RoundedRect, @Gdk.RGBA, Float, Float, Float, Float) -> Self
+pub fn OutsetShadowNode::not_equal(Self, Self) -> Bool
+pub fn OutsetShadowNode::outline(Self) -> RoundedRect
+pub fn OutsetShadowNode::output(Self, &Logger) -> Unit
+pub fn OutsetShadowNode::spread(Self) -> Float
+pub fn OutsetShadowNode::static_gtype() -> @LinuxRuntime.GType
+pub fn OutsetShadowNode::to_repr(Self) -> @debug.Repr
+pub fn OutsetShadowNode::to_string(Self) -> String
+pub impl Eq for OutsetShadowNode
+pub impl Hash for OutsetShadowNode
+pub impl Show for OutsetShadowNode
+pub impl @debug.Debug for OutsetShadowNode
+pub impl IsOutsetShadowNode for OutsetShadowNode
+pub impl IsRenderNode for OutsetShadowNode
+pub impl @LinuxRuntime.BoxedClass for OutsetShadowNode
+pub impl @LinuxRuntime.IsBoxed for OutsetShadowNode
+
+pub struct ParseLocation(@LinuxRuntime.BoxedHandle)
+pub fn ParseLocation::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn ParseLocation::bytes(Self) -> UInt64
+pub fn ParseLocation::chars(Self) -> UInt64
+pub fn ParseLocation::equal(Self, Self) -> Bool
+pub fn ParseLocation::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn ParseLocation::hash(Self) -> Int32
+pub fn ParseLocation::hash_combine(Self, Hasher) -> Unit
+pub fn ParseLocation::line_bytes(Self) -> UInt64
+pub fn ParseLocation::line_chars(Self) -> UInt64
+pub fn ParseLocation::lines(Self) -> UInt64
+pub fn ParseLocation::new(bytes? : UInt64, chars? : UInt64, lines? : UInt64, line_bytes? : UInt64, line_chars? : UInt64) -> Self
+pub fn ParseLocation::not_equal(Self, Self) -> Bool
+pub fn ParseLocation::output(Self, &Logger) -> Unit
+pub fn ParseLocation::set_bytes(Self, UInt64) -> Unit
+pub fn ParseLocation::set_chars(Self, UInt64) -> Unit
+pub fn ParseLocation::set_line_bytes(Self, UInt64) -> Unit
+pub fn ParseLocation::set_line_chars(Self, UInt64) -> Unit
+pub fn ParseLocation::set_lines(Self, UInt64) -> Unit
+pub fn ParseLocation::to_repr(Self) -> @debug.Repr
+pub fn ParseLocation::to_string(Self) -> String
+pub impl Eq for ParseLocation
+pub impl Hash for ParseLocation
+pub impl Show for ParseLocation
+pub impl @debug.Debug for ParseLocation
+pub impl @LinuxRuntime.IsBoxed for ParseLocation
+
+pub struct Path(@LinuxRuntime.BoxedHandle)
+pub fn Path::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Path::bounds(Self) -> @Graphene.Rect?
+pub fn Path::end_point(Self) -> PathPoint?
+pub fn Path::equal(Self, Self) -> Bool
+pub fn Path::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Path::get_closest_point(Self, @Graphene.Point, Float) -> (PathPoint, Float)?
+pub fn Path::get_stroke_bounds(Self, Stroke) -> @Graphene.Rect?
+pub fn Path::hash(Self) -> Int32
+pub fn Path::hash_combine(Self, Hasher) -> Unit
+pub fn Path::in_fill(Self, @Graphene.Point, FillRule) -> Bool
+pub fn Path::is_closed(Self) -> Bool
+pub fn Path::is_empty(Self) -> Bool
+pub fn Path::not_equal(Self, Self) -> Bool
+pub fn Path::output(Self, &Logger) -> Unit
+pub fn Path::parse(String) -> Self?
+pub fn Path::print(Self, @GLib.GString) -> Unit
+pub fn Path::start_point(Self) -> PathPoint?
+pub fn Path::static_gtype() -> @LinuxRuntime.GType
+pub fn Path::to_cairo(Self, @Cairo.Context) -> Unit
+pub fn Path::to_repr(Self) -> @debug.Repr
+pub fn Path::to_str(Self) -> String
+pub fn Path::to_string(Self) -> String
+pub impl Eq for Path
+pub impl Hash for Path
+pub impl Show for Path
+pub impl @debug.Debug for Path
+pub impl @LinuxRuntime.BoxedClass for Path
+pub impl @LinuxRuntime.IsBoxed for Path
+
+pub struct PathBuilder(@LinuxRuntime.BoxedHandle)
+pub fn PathBuilder::add_circle(Self, @Graphene.Point, Float) -> Unit
+pub fn PathBuilder::add_layout(Self, &@Pango.IsLayout) -> Unit
+pub fn PathBuilder::add_path(Self, Path) -> Unit
+pub fn PathBuilder::add_rect(Self, @Graphene.Rect) -> Unit
+pub fn PathBuilder::add_reverse_path(Self, Path) -> Unit
+pub fn PathBuilder::add_rounded_rect(Self, RoundedRect) -> Unit
+pub fn PathBuilder::add_segment(Self, Path, PathPoint, PathPoint) -> Unit
+pub fn PathBuilder::arc_to(Self, Float, Float, Float, Float) -> Unit
+pub fn PathBuilder::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn PathBuilder::close(Self) -> Unit
+pub fn PathBuilder::conic_to(Self, Float, Float, Float, Float, Float) -> Unit
+pub fn PathBuilder::cubic_to(Self, Float, Float, Float, Float, Float, Float) -> Unit
+pub fn PathBuilder::current_point(Self) -> @Graphene.Point
+pub fn PathBuilder::equal(Self, Self) -> Bool
+pub fn PathBuilder::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn PathBuilder::hash(Self) -> Int32
+pub fn PathBuilder::hash_combine(Self, Hasher) -> Unit
+pub fn PathBuilder::html_arc_to(Self, Float, Float, Float, Float, Float) -> Unit
+pub fn PathBuilder::line_to(Self, Float, Float) -> Unit
+pub fn PathBuilder::move_to(Self, Float, Float) -> Unit
+pub fn PathBuilder::new() -> Self
+pub fn PathBuilder::not_equal(Self, Self) -> Bool
+pub fn PathBuilder::output(Self, &Logger) -> Unit
+pub fn PathBuilder::quad_to(Self, Float, Float, Float, Float) -> Unit
+pub fn PathBuilder::rel_arc_to(Self, Float, Float, Float, Float) -> Unit
+pub fn PathBuilder::rel_conic_to(Self, Float, Float, Float, Float, Float) -> Unit
+pub fn PathBuilder::rel_cubic_to(Self, Float, Float, Float, Float, Float, Float) -> Unit
+pub fn PathBuilder::rel_html_arc_to(Self, Float, Float, Float, Float, Float) -> Unit
+pub fn PathBuilder::rel_line_to(Self, Float, Float) -> Unit
+pub fn PathBuilder::rel_move_to(Self, Float, Float) -> Unit
+pub fn PathBuilder::rel_quad_to(Self, Float, Float, Float, Float) -> Unit
+pub fn PathBuilder::rel_svg_arc_to(Self, Float, Float, Float, Bool, Bool, Float, Float) -> Unit
+pub fn PathBuilder::static_gtype() -> @LinuxRuntime.GType
+pub fn PathBuilder::svg_arc_to(Self, Float, Float, Float, Bool, Bool, Float, Float) -> Unit
+pub fn PathBuilder::to_path(Self) -> Path
+pub fn PathBuilder::to_repr(Self) -> @debug.Repr
+pub fn PathBuilder::to_string(Self) -> String
+pub impl Eq for PathBuilder
+pub impl Hash for PathBuilder
+pub impl Show for PathBuilder
+pub impl @debug.Debug for PathBuilder
+pub impl @LinuxRuntime.BoxedClass for PathBuilder
+pub impl @LinuxRuntime.IsBoxed for PathBuilder
+
+pub(all) enum PathDirection {
+  FromStart
+  ToStart
+  ToEnd
+  FromEnd
+  Unknown(Int32)
+}
+pub fn PathDirection::equal(Self, Self) -> Bool
+pub fn PathDirection::from_raw(Int32) -> Self
+pub fn PathDirection::hash(Self) -> Int32
+pub fn PathDirection::hash_combine(Self, Hasher) -> Unit
+pub fn PathDirection::not_equal(Self, Self) -> Bool
+pub fn PathDirection::output(Self, &Logger) -> Unit
+pub fn PathDirection::to_raw(Self) -> Int32
+pub fn PathDirection::to_repr(Self) -> @debug.Repr
+pub fn PathDirection::to_string(Self) -> String
+pub impl Eq for PathDirection
+pub impl Hash for PathDirection
+pub impl Show for PathDirection
+pub impl @debug.Debug for PathDirection
+
+pub(all) struct PathForeachFlags {
+  raw : UInt32
+}
+pub fn PathForeachFlags::conic() -> Self
+pub fn PathForeachFlags::contains(Self, Self) -> Bool
+pub fn PathForeachFlags::cubic() -> Self
+pub fn PathForeachFlags::empty() -> Self
+pub fn PathForeachFlags::equal(Self, Self) -> Bool
+pub fn PathForeachFlags::from_raw(UInt32) -> Self
+pub fn PathForeachFlags::hash(Self) -> Int32
+pub fn PathForeachFlags::hash_combine(Self, Hasher) -> Unit
+pub fn PathForeachFlags::intersects(Self, Self) -> Bool
+pub fn PathForeachFlags::is_empty(Self) -> Bool
+pub fn PathForeachFlags::land(Self, Self) -> Self
+pub fn PathForeachFlags::lor(Self, Self) -> Self
+pub fn PathForeachFlags::lxor(Self, Self) -> Self
+pub fn PathForeachFlags::not_equal(Self, Self) -> Bool
+pub fn PathForeachFlags::only_lines() -> Self
+pub fn PathForeachFlags::output(Self, &Logger) -> Unit
+pub fn PathForeachFlags::quad() -> Self
+pub fn PathForeachFlags::to_repr(Self) -> @debug.Repr
+pub fn PathForeachFlags::to_string(Self) -> String
+pub fn PathForeachFlags::without(Self, Self) -> Self
+pub impl BitAnd for PathForeachFlags
+pub impl BitOr for PathForeachFlags
+pub impl BitXOr for PathForeachFlags
+pub impl Eq for PathForeachFlags
+pub impl Hash for PathForeachFlags
+pub impl Show for PathForeachFlags
+pub impl @debug.Debug for PathForeachFlags
+
+pub struct PathMeasure(@LinuxRuntime.BoxedHandle)
+pub fn PathMeasure::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn PathMeasure::equal(Self, Self) -> Bool
+pub fn PathMeasure::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn PathMeasure::get_point(Self, Float) -> PathPoint?
+pub fn PathMeasure::hash(Self) -> Int32
+pub fn PathMeasure::hash_combine(Self, Hasher) -> Unit
+pub fn PathMeasure::length(Self) -> Float
+pub fn PathMeasure::new(Path) -> Self
+pub fn PathMeasure::new_with_tolerance(Path, Float) -> Self
+pub fn PathMeasure::not_equal(Self, Self) -> Bool
+pub fn PathMeasure::output(Self, &Logger) -> Unit
+pub fn PathMeasure::path(Self) -> Path
+pub fn PathMeasure::static_gtype() -> @LinuxRuntime.GType
+pub fn PathMeasure::to_repr(Self) -> @debug.Repr
+pub fn PathMeasure::to_string(Self) -> String
+pub fn PathMeasure::tolerance(Self) -> Float
+pub impl Eq for PathMeasure
+pub impl Hash for PathMeasure
+pub impl Show for PathMeasure
+pub impl @debug.Debug for PathMeasure
+pub impl @LinuxRuntime.BoxedClass for PathMeasure
+pub impl @LinuxRuntime.IsBoxed for PathMeasure
+
+pub(all) enum PathOperation {
+  Move
+  Close
+  Line
+  Quad
+  Cubic
+  Conic
+  Unknown(Int32)
+}
+pub fn PathOperation::equal(Self, Self) -> Bool
+pub fn PathOperation::from_raw(Int32) -> Self
+pub fn PathOperation::hash(Self) -> Int32
+pub fn PathOperation::hash_combine(Self, Hasher) -> Unit
+pub fn PathOperation::not_equal(Self, Self) -> Bool
+pub fn PathOperation::output(Self, &Logger) -> Unit
+pub fn PathOperation::to_raw(Self) -> Int32
+pub fn PathOperation::to_repr(Self) -> @debug.Repr
+pub fn PathOperation::to_string(Self) -> String
+pub impl Eq for PathOperation
+pub impl Hash for PathOperation
+pub impl Show for PathOperation
+pub impl @debug.Debug for PathOperation
+
+pub struct PathPoint(@LinuxRuntime.BoxedHandle)
+pub fn PathPoint::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn PathPoint::compare(Self, Self) -> Int32
+pub fn PathPoint::copy(Self) -> Self
+pub fn PathPoint::equal(Self, Self) -> Bool
+pub fn PathPoint::equals(Self, Self) -> Bool
+pub fn PathPoint::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn PathPoint::get_curvature(Self, Path, PathDirection) -> (Float, @Graphene.Point)
+pub fn PathPoint::get_distance(Self, PathMeasure) -> Float
+pub fn PathPoint::get_position(Self, Path) -> @Graphene.Point
+pub fn PathPoint::get_rotation(Self, Path, PathDirection) -> Float
+pub fn PathPoint::get_tangent(Self, Path, PathDirection) -> @Graphene.Vec2
+pub fn PathPoint::hash(Self) -> Int32
+pub fn PathPoint::hash_combine(Self, Hasher) -> Unit
+pub fn PathPoint::new() -> Self
+pub fn PathPoint::not_equal(Self, Self) -> Bool
+pub fn PathPoint::output(Self, &Logger) -> Unit
+pub fn PathPoint::static_gtype() -> @LinuxRuntime.GType
+pub fn PathPoint::to_repr(Self) -> @debug.Repr
+pub fn PathPoint::to_string(Self) -> String
+pub impl Eq for PathPoint
+pub impl Hash for PathPoint
+pub impl Show for PathPoint
+pub impl @debug.Debug for PathPoint
+pub impl @LinuxRuntime.BoxedClass for PathPoint
+pub impl @LinuxRuntime.IsBoxed for PathPoint
+
+pub struct RadialGradientNode(@LinuxRuntime.BoxedHandle)
+pub fn RadialGradientNode::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn RadialGradientNode::as_gsk_radial_gradient_node(Self) -> Self
+pub fn RadialGradientNode::as_gsk_render_node(Self) -> RenderNode
+pub fn[S : IsRenderNode] RadialGradientNode::cast(S) -> Self?
+pub fn RadialGradientNode::center(Self) -> @Graphene.Point
+pub fn RadialGradientNode::end(Self) -> Float
+pub fn RadialGradientNode::equal(Self, Self) -> Bool
+pub fn RadialGradientNode::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn RadialGradientNode::hash(Self) -> Int32
+pub fn RadialGradientNode::hash_combine(Self, Hasher) -> Unit
+pub fn RadialGradientNode::hradius(Self) -> Float
+pub fn RadialGradientNode::n_color_stops(Self) -> UInt64
+pub fn RadialGradientNode::new(@Graphene.Rect, @Graphene.Point, Float, Float, Float, Float, ArrayView[ColorStop]) -> Self
+pub fn RadialGradientNode::not_equal(Self, Self) -> Bool
+pub fn RadialGradientNode::output(Self, &Logger) -> Unit
+pub fn RadialGradientNode::start(Self) -> Float
+pub fn RadialGradientNode::static_gtype() -> @LinuxRuntime.GType
+pub fn RadialGradientNode::to_repr(Self) -> @debug.Repr
+pub fn RadialGradientNode::to_string(Self) -> String
+pub fn RadialGradientNode::vradius(Self) -> Float
+pub impl Eq for RadialGradientNode
+pub impl Hash for RadialGradientNode
+pub impl Show for RadialGradientNode
+pub impl @debug.Debug for RadialGradientNode
+pub impl IsRadialGradientNode for RadialGradientNode
+pub impl IsRenderNode for RadialGradientNode
+pub impl @LinuxRuntime.BoxedClass for RadialGradientNode
+pub impl @LinuxRuntime.IsBoxed for RadialGradientNode
+
+pub struct RenderNode(@LinuxRuntime.BoxedHandle)
+pub fn RenderNode::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn RenderNode::as_gsk_render_node(Self) -> Self
+pub fn RenderNode::bounds(Self) -> @Graphene.Rect
+pub fn[S : IsRenderNode] RenderNode::cast(S) -> Self?
+pub fn RenderNode::clip_rect(Self, Float, Float, Float, Float) -> Self
+pub fn RenderNode::clip_rounded_rect(Self, RoundedRect) -> Self
+pub fn RenderNode::color_rect(Float, Float, Float, Float, Float, Float, Float, alpha? : Float) -> Self
+pub fn RenderNode::container(ArrayView[Self]) -> Self
+pub fn RenderNode::deserialize(Bytes, error_func? : (ParseLocation, ParseLocation, @GLib.GError) -> Unit) -> Self?
+pub fn RenderNode::draw(Self, @Cairo.Context) -> Unit
+pub fn RenderNode::equal(Self, Self) -> Bool
+pub fn RenderNode::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn RenderNode::hash(Self) -> Int32
+pub fn RenderNode::hash_combine(Self, Hasher) -> Unit
+pub fn RenderNode::inset_shadow(Float, Float, Float, Float, Float, Float, Float, Float, Float, Float, Float, spread? : Float, blur_radius? : Float) -> Self
+pub fn RenderNode::linear_gradient(Float, Float, Float, Float, Float, Float, Float, Float, ArrayView[ColorStop], radius? : Float) -> Self
+pub fn RenderNode::node_type(Self) -> RenderNodeType
+pub fn RenderNode::not_equal(Self, Self) -> Bool
+pub fn RenderNode::output(Self, &Logger) -> Unit
+pub fn RenderNode::outset_shadow(Float, Float, Float, Float, Float, Float, Float, Float, Float, Float, Float, spread? : Float, blur_radius? : Float) -> Self
+pub fn RenderNode::rounded_border(Float, Float, Float, Float, Float, Float, Float, Float, Float, alpha? : Float) -> Self
+pub fn RenderNode::rounded_color_rect(Float, Float, Float, Float, Float, Float, Float, Float, alpha? : Float) -> Self
+pub fn RenderNode::serialize(Self) -> Bytes
+pub fn RenderNode::static_gtype() -> @LinuxRuntime.GType
+pub fn RenderNode::to_repr(Self) -> @debug.Repr
+pub fn RenderNode::to_string(Self) -> String
+pub fn RenderNode::with_blur(Self, Float) -> Self
+pub fn RenderNode::with_opacity(Self, Float) -> Self
+pub fn RenderNode::with_shadow(Self, ArrayView[Shadow]) -> Self
+pub fn RenderNode::with_transform(Self, Transform) -> Self
+pub fn RenderNode::write_to_file(Self, String) -> Bool raise @LinuxRuntime.GError
+pub impl Eq for RenderNode
+pub impl Hash for RenderNode
+pub impl Show for RenderNode
+pub impl @debug.Debug for RenderNode
+pub impl IsRenderNode for RenderNode
+pub impl @LinuxRuntime.BoxedClass for RenderNode
+pub impl @LinuxRuntime.IsBoxed for RenderNode
+
+pub struct RenderNodeBuilder {
+  // private fields
+}
+pub fn RenderNodeBuilder::build(Self) -> RenderNode?
+pub fn RenderNodeBuilder::clear(Self) -> Unit
+pub fn RenderNodeBuilder::length(Self) -> Int32
+pub fn RenderNodeBuilder::new(capacity? : Int32) -> Self
+pub fn RenderNodeBuilder::push_border(Self, Float, Float, Float, Float, Float, Float, Float, Float, Float, alpha? : Float) -> Unit
+pub fn RenderNodeBuilder::push_card(Self, Float, Float, Float, Float, Float, @Gdk.RGBA, border_width? : Float, border_color? : @Gdk.RGBA, shadow_color? : @Gdk.RGBA, shadow_dx? : Float, shadow_dy? : Float, shadow_spread? : Float, shadow_blur? : Float) -> Unit
+pub fn RenderNodeBuilder::push_inset_shadow(Self, Float, Float, Float, Float, Float, Float, Float, Float, Float, Float, Float, spread? : Float, blur_radius? : Float) -> Unit
+pub fn RenderNodeBuilder::push_linear_gradient(Self, Float, Float, Float, Float, Float, Float, Float, Float, ArrayView[ColorStop], radius? : Float) -> Unit
+pub fn RenderNodeBuilder::push_node(Self, RenderNode) -> Unit
+pub fn RenderNodeBuilder::push_outset_shadow(Self, Float, Float, Float, Float, Float, Float, Float, Float, Float, Float, Float, spread? : Float, blur_radius? : Float) -> Unit
+pub fn RenderNodeBuilder::push_rect(Self, Float, Float, Float, Float, Float, Float, Float, alpha? : Float, radius? : Float) -> Unit
+pub fn RenderNodeBuilder::push_texture(Self, &@Gdk.IsTexture, Float, Float, Float, Float) -> Unit
+
+pub(all) enum RenderNodeType {
+  NotARenderNode
+  ContainerNode
+  CairoNode
+  ColorNode
+  LinearGradientNode
+  RepeatingLinearGradientNode
+  RadialGradientNode
+  RepeatingRadialGradientNode
+  ConicGradientNode
+  BorderNode
+  TextureNode
+  InsetShadowNode
+  OutsetShadowNode
+  TransformNode
+  OpacityNode
+  ColorMatrixNode
+  RepeatNode
+  ClipNode
+  RoundedClipNode
+  ShadowNode
+  BlendNode
+  CrossFadeNode
+  TextNode
+  BlurNode
+  DebugNode
+  GlShaderNode
+  TextureScaleNode
+  MaskNode
+  FillNode
+  StrokeNode
+  SubsurfaceNode
+  Unknown(Int32)
+}
+pub fn RenderNodeType::equal(Self, Self) -> Bool
+pub fn RenderNodeType::from_raw(Int32) -> Self
+pub fn RenderNodeType::hash(Self) -> Int32
+pub fn RenderNodeType::hash_combine(Self, Hasher) -> Unit
+pub fn RenderNodeType::not_equal(Self, Self) -> Bool
+pub fn RenderNodeType::output(Self, &Logger) -> Unit
+pub fn RenderNodeType::to_raw(Self) -> Int32
+pub fn RenderNodeType::to_repr(Self) -> @debug.Repr
+pub fn RenderNodeType::to_string(Self) -> String
+pub impl Eq for RenderNodeType
+pub impl Hash for RenderNodeType
+pub impl Show for RenderNodeType
+pub impl @debug.Debug for RenderNodeType
+
+pub struct Renderer(@LinuxRuntime.GObjectHandle)
+pub fn Renderer::addr(Self) -> UInt64
+pub fn Renderer::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn Renderer::as_gobject_object(Self) -> @GObject.Object
+pub fn Renderer::as_gsk_renderer(Self) -> Self
+pub fn Renderer::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn Renderer::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] Renderer::cast(S) -> Self?
+pub fn Renderer::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Renderer::equal(Self, Self) -> Bool
+pub fn Renderer::force_floating(Self) -> Unit
+pub fn Renderer::freeze_notify(Self) -> Unit
+pub fn Renderer::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn Renderer::get_property(Self, String, @GObject.Value) -> Unit
+pub fn Renderer::gir_is_floating(Self) -> Bool
+pub fn Renderer::hash(Self) -> Int32
+pub fn Renderer::hash_combine(Self, Hasher) -> Unit
+pub fn Renderer::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn Renderer::is_floating(Self) -> Bool
+pub fn Renderer::is_realized(Self) -> Bool
+pub fn Renderer::new_for_surface(&@Gdk.IsSurface) -> Self?
+pub fn Renderer::not_equal(Self, Self) -> Bool
+pub fn Renderer::notify(Self, String) -> Unit
+pub fn Renderer::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn Renderer::output(Self, &Logger) -> Unit
+pub fn Renderer::realize(Self, &@Gdk.IsSurface?) -> Bool raise @LinuxRuntime.GError
+pub fn Renderer::realize_for_display(Self, &@Gdk.IsDisplay) -> Bool raise @LinuxRuntime.GError
+pub fn Renderer::ref_(Self) -> @GObject.Object
+pub fn Renderer::ref_count(Self) -> Int32
+pub fn Renderer::ref_sink(Self) -> @GObject.Object
+pub fn Renderer::render(Self, RenderNode, region? : @Cairo.Region) -> Unit
+pub fn Renderer::render_texture(Self, RenderNode, viewport? : @Graphene.Rect) -> @Gdk.Texture
+pub fn Renderer::run_dispose(Self) -> Unit
+pub fn Renderer::set_property(Self, String, @GObject.Value) -> Unit
+pub fn Renderer::static_gtype() -> @LinuxRuntime.GType
+pub fn Renderer::surface(Self) -> @Gdk.Surface?
+pub fn Renderer::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn Renderer::thaw_notify(Self) -> Unit
+pub fn Renderer::to_repr(Self) -> @debug.Repr
+pub fn Renderer::to_string(Self) -> String
+pub fn Renderer::type_name(Self) -> String
+pub fn Renderer::unrealize(Self) -> Unit
+pub fn Renderer::unref(Self) -> Unit
+pub fn Renderer::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for Renderer
+pub impl Hash for Renderer
+pub impl Show for Renderer
+pub impl @debug.Debug for Renderer
+pub impl @GObject.IsObject for Renderer
+pub impl IsRenderer for Renderer
+pub impl @LinuxRuntime.GObjectClass for Renderer
+pub impl @LinuxRuntime.IsGObject for Renderer
+
+pub struct RepeatNode(@LinuxRuntime.BoxedHandle)
+pub fn RepeatNode::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn RepeatNode::as_gsk_render_node(Self) -> RenderNode
+pub fn RepeatNode::as_gsk_repeat_node(Self) -> Self
+pub fn[S : IsRenderNode] RepeatNode::cast(S) -> Self?
+pub fn RepeatNode::child(Self) -> RenderNode
+pub fn RepeatNode::child_bounds(Self) -> @Graphene.Rect
+pub fn RepeatNode::equal(Self, Self) -> Bool
+pub fn RepeatNode::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn RepeatNode::hash(Self) -> Int32
+pub fn RepeatNode::hash_combine(Self, Hasher) -> Unit
+pub fn RepeatNode::new(@Graphene.Rect, RenderNode, child_bounds? : @Graphene.Rect) -> Self
+pub fn RepeatNode::not_equal(Self, Self) -> Bool
+pub fn RepeatNode::output(Self, &Logger) -> Unit
+pub fn RepeatNode::static_gtype() -> @LinuxRuntime.GType
+pub fn RepeatNode::to_repr(Self) -> @debug.Repr
+pub fn RepeatNode::to_string(Self) -> String
+pub impl Eq for RepeatNode
+pub impl Hash for RepeatNode
+pub impl Show for RepeatNode
+pub impl @debug.Debug for RepeatNode
+pub impl IsRenderNode for RepeatNode
+pub impl IsRepeatNode for RepeatNode
+pub impl @LinuxRuntime.BoxedClass for RepeatNode
+pub impl @LinuxRuntime.IsBoxed for RepeatNode
+
+pub struct RepeatingLinearGradientNode(@LinuxRuntime.BoxedHandle)
+pub fn RepeatingLinearGradientNode::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn RepeatingLinearGradientNode::as_gsk_render_node(Self) -> RenderNode
+pub fn RepeatingLinearGradientNode::as_gsk_repeating_linear_gradient_node(Self) -> Self
+pub fn[S : IsRenderNode] RepeatingLinearGradientNode::cast(S) -> Self?
+pub fn RepeatingLinearGradientNode::equal(Self, Self) -> Bool
+pub fn RepeatingLinearGradientNode::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn RepeatingLinearGradientNode::hash(Self) -> Int32
+pub fn RepeatingLinearGradientNode::hash_combine(Self, Hasher) -> Unit
+pub fn RepeatingLinearGradientNode::new(@Graphene.Rect, @Graphene.Point, @Graphene.Point, ArrayView[ColorStop]) -> Self
+pub fn RepeatingLinearGradientNode::not_equal(Self, Self) -> Bool
+pub fn RepeatingLinearGradientNode::output(Self, &Logger) -> Unit
+pub fn RepeatingLinearGradientNode::static_gtype() -> @LinuxRuntime.GType
+pub fn RepeatingLinearGradientNode::to_repr(Self) -> @debug.Repr
+pub fn RepeatingLinearGradientNode::to_string(Self) -> String
+pub impl Eq for RepeatingLinearGradientNode
+pub impl Hash for RepeatingLinearGradientNode
+pub impl Show for RepeatingLinearGradientNode
+pub impl @debug.Debug for RepeatingLinearGradientNode
+pub impl IsRenderNode for RepeatingLinearGradientNode
+pub impl IsRepeatingLinearGradientNode for RepeatingLinearGradientNode
+pub impl @LinuxRuntime.BoxedClass for RepeatingLinearGradientNode
+pub impl @LinuxRuntime.IsBoxed for RepeatingLinearGradientNode
+
+pub struct RepeatingRadialGradientNode(@LinuxRuntime.BoxedHandle)
+pub fn RepeatingRadialGradientNode::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn RepeatingRadialGradientNode::as_gsk_render_node(Self) -> RenderNode
+pub fn RepeatingRadialGradientNode::as_gsk_repeating_radial_gradient_node(Self) -> Self
+pub fn[S : IsRenderNode] RepeatingRadialGradientNode::cast(S) -> Self?
+pub fn RepeatingRadialGradientNode::equal(Self, Self) -> Bool
+pub fn RepeatingRadialGradientNode::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn RepeatingRadialGradientNode::hash(Self) -> Int32
+pub fn RepeatingRadialGradientNode::hash_combine(Self, Hasher) -> Unit
+pub fn RepeatingRadialGradientNode::new(@Graphene.Rect, @Graphene.Point, Float, Float, Float, Float, ArrayView[ColorStop]) -> Self
+pub fn RepeatingRadialGradientNode::not_equal(Self, Self) -> Bool
+pub fn RepeatingRadialGradientNode::output(Self, &Logger) -> Unit
+pub fn RepeatingRadialGradientNode::static_gtype() -> @LinuxRuntime.GType
+pub fn RepeatingRadialGradientNode::to_repr(Self) -> @debug.Repr
+pub fn RepeatingRadialGradientNode::to_string(Self) -> String
+pub impl Eq for RepeatingRadialGradientNode
+pub impl Hash for RepeatingRadialGradientNode
+pub impl Show for RepeatingRadialGradientNode
+pub impl @debug.Debug for RepeatingRadialGradientNode
+pub impl IsRenderNode for RepeatingRadialGradientNode
+pub impl IsRepeatingRadialGradientNode for RepeatingRadialGradientNode
+pub impl @LinuxRuntime.BoxedClass for RepeatingRadialGradientNode
+pub impl @LinuxRuntime.IsBoxed for RepeatingRadialGradientNode
+
+pub struct RoundedClipNode(@LinuxRuntime.BoxedHandle)
+pub fn RoundedClipNode::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn RoundedClipNode::as_gsk_render_node(Self) -> RenderNode
+pub fn RoundedClipNode::as_gsk_rounded_clip_node(Self) -> Self
+pub fn[S : IsRenderNode] RoundedClipNode::cast(S) -> Self?
+pub fn RoundedClipNode::child(Self) -> RenderNode
+pub fn RoundedClipNode::clip(Self) -> RoundedRect
+pub fn RoundedClipNode::equal(Self, Self) -> Bool
+pub fn RoundedClipNode::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn RoundedClipNode::hash(Self) -> Int32
+pub fn RoundedClipNode::hash_combine(Self, Hasher) -> Unit
+pub fn RoundedClipNode::new(RenderNode, RoundedRect) -> Self
+pub fn RoundedClipNode::not_equal(Self, Self) -> Bool
+pub fn RoundedClipNode::output(Self, &Logger) -> Unit
+pub fn RoundedClipNode::static_gtype() -> @LinuxRuntime.GType
+pub fn RoundedClipNode::to_repr(Self) -> @debug.Repr
+pub fn RoundedClipNode::to_string(Self) -> String
+pub impl Eq for RoundedClipNode
+pub impl Hash for RoundedClipNode
+pub impl Show for RoundedClipNode
+pub impl @debug.Debug for RoundedClipNode
+pub impl IsRenderNode for RoundedClipNode
+pub impl IsRoundedClipNode for RoundedClipNode
+pub impl @LinuxRuntime.BoxedClass for RoundedClipNode
+pub impl @LinuxRuntime.IsBoxed for RoundedClipNode
+
+pub struct RoundedRect(@LinuxRuntime.BoxedHandle)
+pub fn RoundedRect::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn RoundedRect::contains_point(Self, @Graphene.Point) -> Bool
+pub fn RoundedRect::contains_rect(Self, @Graphene.Rect) -> Bool
+pub fn RoundedRect::equal(Self, Self) -> Bool
+pub fn RoundedRect::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn RoundedRect::from_radii(Float, Float, Float, Float, Float, Float, Float, Float) -> Self
+pub fn RoundedRect::from_rect(Float, Float, Float, Float, radius? : Float) -> Self
+pub fn RoundedRect::hash(Self) -> Int32
+pub fn RoundedRect::hash_combine(Self, Hasher) -> Unit
+pub fn RoundedRect::init_(Self, @Graphene.Rect, @Graphene.Size, @Graphene.Size, @Graphene.Size, @Graphene.Size) -> Self
+pub fn RoundedRect::init_copy(Self, Self) -> Self
+pub fn RoundedRect::init_from_rect(Self, @Graphene.Rect, Float) -> Self
+pub fn RoundedRect::intersects_rect(Self, @Graphene.Rect) -> Bool
+pub fn RoundedRect::is_rectilinear(Self) -> Bool
+pub fn RoundedRect::new() -> Self
+pub fn RoundedRect::normalize(Self) -> Self
+pub fn RoundedRect::not_equal(Self, Self) -> Bool
+pub fn RoundedRect::offset(Self, Float, Float) -> Self
+pub fn RoundedRect::output(Self, &Logger) -> Unit
+pub fn RoundedRect::shrink(Self, Float, Float, Float, Float) -> Self
+pub fn RoundedRect::to_repr(Self) -> @debug.Repr
+pub fn RoundedRect::to_string(Self) -> String
+pub impl Eq for RoundedRect
+pub impl Hash for RoundedRect
+pub impl Show for RoundedRect
+pub impl @debug.Debug for RoundedRect
+pub impl @LinuxRuntime.IsBoxed for RoundedRect
+
+pub(all) enum ScalingFilter {
+  Linear
+  Nearest
+  Trilinear
+  Unknown(Int32)
+}
+pub fn ScalingFilter::equal(Self, Self) -> Bool
+pub fn ScalingFilter::from_raw(Int32) -> Self
+pub fn ScalingFilter::hash(Self) -> Int32
+pub fn ScalingFilter::hash_combine(Self, Hasher) -> Unit
+pub fn ScalingFilter::not_equal(Self, Self) -> Bool
+pub fn ScalingFilter::output(Self, &Logger) -> Unit
+pub fn ScalingFilter::to_raw(Self) -> Int32
+pub fn ScalingFilter::to_repr(Self) -> @debug.Repr
+pub fn ScalingFilter::to_string(Self) -> String
+pub impl Eq for ScalingFilter
+pub impl Hash for ScalingFilter
+pub impl Show for ScalingFilter
+pub impl @debug.Debug for ScalingFilter
+
+pub(all) enum SerializationError {
+  UnsupportedFormat
+  UnsupportedVersion
+  InvalidData
+  Unknown(Int32)
+}
+pub fn SerializationError::equal(Self, Self) -> Bool
+pub fn SerializationError::from_raw(Int32) -> Self
+pub fn SerializationError::hash(Self) -> Int32
+pub fn SerializationError::hash_combine(Self, Hasher) -> Unit
+pub fn SerializationError::not_equal(Self, Self) -> Bool
+pub fn SerializationError::output(Self, &Logger) -> Unit
+pub fn SerializationError::quark() -> UInt32
+pub fn SerializationError::to_raw(Self) -> Int32
+pub fn SerializationError::to_repr(Self) -> @debug.Repr
+pub fn SerializationError::to_string(Self) -> String
+pub impl Eq for SerializationError
+pub impl Hash for SerializationError
+pub impl Show for SerializationError
+pub impl @debug.Debug for SerializationError
+
+pub struct ShaderArgsBuilder(@LinuxRuntime.BoxedHandle)
+pub fn ShaderArgsBuilder::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn ShaderArgsBuilder::equal(Self, Self) -> Bool
+pub fn ShaderArgsBuilder::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn ShaderArgsBuilder::hash(Self) -> Int32
+pub fn ShaderArgsBuilder::hash_combine(Self, Hasher) -> Unit
+pub fn ShaderArgsBuilder::new(&IsGLShader, initial_values? : Bytes) -> Self
+pub fn ShaderArgsBuilder::not_equal(Self, Self) -> Bool
+pub fn ShaderArgsBuilder::output(Self, &Logger) -> Unit
+pub fn ShaderArgsBuilder::set_bool(Self, Int32, Bool) -> Unit
+pub fn ShaderArgsBuilder::set_float(Self, Int32, Float) -> Unit
+pub fn ShaderArgsBuilder::set_int(Self, Int32, Int32) -> Unit
+pub fn ShaderArgsBuilder::set_uint(Self, Int32, UInt32) -> Unit
+pub fn ShaderArgsBuilder::set_vec2(Self, Int32, @Graphene.Vec2) -> Unit
+pub fn ShaderArgsBuilder::set_vec3(Self, Int32, @Graphene.Vec3) -> Unit
+pub fn ShaderArgsBuilder::set_vec4(Self, Int32, @Graphene.Vec4) -> Unit
+pub fn ShaderArgsBuilder::static_gtype() -> @LinuxRuntime.GType
+pub fn ShaderArgsBuilder::to_args(Self) -> Bytes
+pub fn ShaderArgsBuilder::to_repr(Self) -> @debug.Repr
+pub fn ShaderArgsBuilder::to_string(Self) -> String
+pub impl Eq for ShaderArgsBuilder
+pub impl Hash for ShaderArgsBuilder
+pub impl Show for ShaderArgsBuilder
+pub impl @debug.Debug for ShaderArgsBuilder
+pub impl @LinuxRuntime.BoxedClass for ShaderArgsBuilder
+pub impl @LinuxRuntime.IsBoxed for ShaderArgsBuilder
+
+pub struct Shadow(@LinuxRuntime.BoxedHandle)
+pub fn Shadow::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Shadow::dx(Self) -> Float
+pub fn Shadow::dy(Self) -> Float
+pub fn Shadow::equal(Self, Self) -> Bool
+pub fn Shadow::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Shadow::from_rgba(Float, Float, Float, Float, Float, Float, Float) -> Self
+pub fn Shadow::hash(Self) -> Int32
+pub fn Shadow::hash_combine(Self, Hasher) -> Unit
+pub fn Shadow::new() -> Self
+pub fn Shadow::not_equal(Self, Self) -> Bool
+pub fn Shadow::output(Self, &Logger) -> Unit
+pub fn Shadow::radius(Self) -> Float
+pub fn Shadow::rgba(Self) -> @Gdk.RGBA
+pub fn Shadow::to_repr(Self) -> @debug.Repr
+pub fn Shadow::to_string(Self) -> String
+pub fn Shadow::with_color(@Gdk.RGBA, Float, Float, Float) -> Self
+pub impl Eq for Shadow
+pub impl Hash for Shadow
+pub impl Show for Shadow
+pub impl @debug.Debug for Shadow
+pub impl @LinuxRuntime.IsBoxed for Shadow
+
+pub struct ShadowNode(@LinuxRuntime.BoxedHandle)
+pub fn ShadowNode::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn ShadowNode::as_gsk_render_node(Self) -> RenderNode
+pub fn ShadowNode::as_gsk_shadow_node(Self) -> Self
+pub fn[S : IsRenderNode] ShadowNode::cast(S) -> Self?
+pub fn ShadowNode::child(Self) -> RenderNode
+pub fn ShadowNode::equal(Self, Self) -> Bool
+pub fn ShadowNode::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn ShadowNode::get_shadow(Self, UInt64) -> Shadow
+pub fn ShadowNode::hash(Self) -> Int32
+pub fn ShadowNode::hash_combine(Self, Hasher) -> Unit
+pub fn ShadowNode::n_shadows(Self) -> UInt64
+pub fn ShadowNode::new(RenderNode, ArrayView[Shadow]) -> Self
+pub fn ShadowNode::not_equal(Self, Self) -> Bool
+pub fn ShadowNode::output(Self, &Logger) -> Unit
+pub fn ShadowNode::static_gtype() -> @LinuxRuntime.GType
+pub fn ShadowNode::to_repr(Self) -> @debug.Repr
+pub fn ShadowNode::to_string(Self) -> String
+pub impl Eq for ShadowNode
+pub impl Hash for ShadowNode
+pub impl Show for ShadowNode
+pub impl @debug.Debug for ShadowNode
+pub impl IsRenderNode for ShadowNode
+pub impl IsShadowNode for ShadowNode
+pub impl @LinuxRuntime.BoxedClass for ShadowNode
+pub impl @LinuxRuntime.IsBoxed for ShadowNode
+
+pub struct Stroke(@LinuxRuntime.BoxedHandle)
+pub fn Stroke::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Stroke::copy(Self) -> Self
+pub fn Stroke::dash(Self) -> Array[Float]
+pub fn Stroke::dash_offset(Self) -> Float
+pub fn Stroke::equal(Self, Self) -> Bool
+pub fn Stroke::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Stroke::hash(Self) -> Int32
+pub fn Stroke::hash_combine(Self, Hasher) -> Unit
+pub fn Stroke::line_cap(Self) -> LineCap
+pub fn Stroke::line_join(Self) -> LineJoin
+pub fn Stroke::line_width(Self) -> Float
+pub fn Stroke::miter_limit(Self) -> Float
+pub fn Stroke::new(Float) -> Self
+pub fn Stroke::not_equal(Self, Self) -> Bool
+pub fn Stroke::output(Self, &Logger) -> Unit
+pub fn Stroke::set_dash(Self, ArrayView[Float]?) -> Unit
+pub fn Stroke::set_dash_offset(Self, Float) -> Unit
+pub fn Stroke::set_line_cap(Self, LineCap) -> Unit
+pub fn Stroke::set_line_join(Self, LineJoin) -> Unit
+pub fn Stroke::set_line_width(Self, Float) -> Unit
+pub fn Stroke::set_miter_limit(Self, Float) -> Unit
+pub fn Stroke::static_gtype() -> @LinuxRuntime.GType
+pub fn Stroke::to_cairo(Self, @Cairo.Context) -> Unit
+pub fn Stroke::to_repr(Self) -> @debug.Repr
+pub fn Stroke::to_string(Self) -> String
+pub impl Eq for Stroke
+pub impl Hash for Stroke
+pub impl Show for Stroke
+pub impl @debug.Debug for Stroke
+pub impl @LinuxRuntime.BoxedClass for Stroke
+pub impl @LinuxRuntime.IsBoxed for Stroke
+
+pub struct StrokeNode(@LinuxRuntime.BoxedHandle)
+pub fn StrokeNode::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn StrokeNode::as_gsk_render_node(Self) -> RenderNode
+pub fn StrokeNode::as_gsk_stroke_node(Self) -> Self
+pub fn[S : IsRenderNode] StrokeNode::cast(S) -> Self?
+pub fn StrokeNode::child(Self) -> RenderNode
+pub fn StrokeNode::equal(Self, Self) -> Bool
+pub fn StrokeNode::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn StrokeNode::hash(Self) -> Int32
+pub fn StrokeNode::hash_combine(Self, Hasher) -> Unit
+pub fn StrokeNode::new(RenderNode, Path, Stroke) -> Self
+pub fn StrokeNode::not_equal(Self, Self) -> Bool
+pub fn StrokeNode::output(Self, &Logger) -> Unit
+pub fn StrokeNode::path(Self) -> Path
+pub fn StrokeNode::static_gtype() -> @LinuxRuntime.GType
+pub fn StrokeNode::stroke(Self) -> Stroke
+pub fn StrokeNode::to_repr(Self) -> @debug.Repr
+pub fn StrokeNode::to_string(Self) -> String
+pub impl Eq for StrokeNode
+pub impl Hash for StrokeNode
+pub impl Show for StrokeNode
+pub impl @debug.Debug for StrokeNode
+pub impl IsRenderNode for StrokeNode
+pub impl IsStrokeNode for StrokeNode
+pub impl @LinuxRuntime.BoxedClass for StrokeNode
+pub impl @LinuxRuntime.IsBoxed for StrokeNode
+
+pub struct SubsurfaceNode(@LinuxRuntime.BoxedHandle)
+pub fn SubsurfaceNode::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn SubsurfaceNode::as_gsk_render_node(Self) -> RenderNode
+pub fn SubsurfaceNode::as_gsk_subsurface_node(Self) -> Self
+pub fn[S : IsRenderNode] SubsurfaceNode::cast(S) -> Self?
+pub fn SubsurfaceNode::child(Self) -> RenderNode
+pub fn SubsurfaceNode::equal(Self, Self) -> Bool
+pub fn SubsurfaceNode::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn SubsurfaceNode::hash(Self) -> Int32
+pub fn SubsurfaceNode::hash_combine(Self, Hasher) -> Unit
+pub fn SubsurfaceNode::not_equal(Self, Self) -> Bool
+pub fn SubsurfaceNode::output(Self, &Logger) -> Unit
+pub fn SubsurfaceNode::static_gtype() -> @LinuxRuntime.GType
+pub fn SubsurfaceNode::to_repr(Self) -> @debug.Repr
+pub fn SubsurfaceNode::to_string(Self) -> String
+pub impl Eq for SubsurfaceNode
+pub impl Hash for SubsurfaceNode
+pub impl Show for SubsurfaceNode
+pub impl @debug.Debug for SubsurfaceNode
+pub impl IsRenderNode for SubsurfaceNode
+pub impl IsSubsurfaceNode for SubsurfaceNode
+pub impl @LinuxRuntime.BoxedClass for SubsurfaceNode
+pub impl @LinuxRuntime.IsBoxed for SubsurfaceNode
+
+pub struct TextNode(@LinuxRuntime.BoxedHandle)
+pub fn TextNode::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn TextNode::as_gsk_render_node(Self) -> RenderNode
+pub fn TextNode::as_gsk_text_node(Self) -> Self
+pub fn[S : IsRenderNode] TextNode::cast(S) -> Self?
+pub fn TextNode::color(Self) -> @Gdk.RGBA
+pub fn TextNode::equal(Self, Self) -> Bool
+pub fn TextNode::font(Self) -> @Pango.Font
+pub fn TextNode::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn TextNode::has_color_glyphs(Self) -> Bool
+pub fn TextNode::hash(Self) -> Int32
+pub fn TextNode::hash_combine(Self, Hasher) -> Unit
+pub fn TextNode::new(&@Pango.IsFont, @Pango.GlyphString, @Gdk.RGBA, @Graphene.Point) -> Self?
+pub fn TextNode::not_equal(Self, Self) -> Bool
+pub fn TextNode::num_glyphs(Self) -> UInt32
+pub fn TextNode::offset(Self) -> @Graphene.Point
+pub fn TextNode::output(Self, &Logger) -> Unit
+pub fn TextNode::static_gtype() -> @LinuxRuntime.GType
+pub fn TextNode::to_repr(Self) -> @debug.Repr
+pub fn TextNode::to_string(Self) -> String
+pub impl Eq for TextNode
+pub impl Hash for TextNode
+pub impl Show for TextNode
+pub impl @debug.Debug for TextNode
+pub impl IsRenderNode for TextNode
+pub impl IsTextNode for TextNode
+pub impl @LinuxRuntime.BoxedClass for TextNode
+pub impl @LinuxRuntime.IsBoxed for TextNode
+
+pub struct TextureNode(@LinuxRuntime.BoxedHandle)
+pub fn TextureNode::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn TextureNode::as_gsk_render_node(Self) -> RenderNode
+pub fn TextureNode::as_gsk_texture_node(Self) -> Self
+pub fn[S : IsRenderNode] TextureNode::cast(S) -> Self?
+pub fn TextureNode::equal(Self, Self) -> Bool
+pub fn TextureNode::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn TextureNode::hash(Self) -> Int32
+pub fn TextureNode::hash_combine(Self, Hasher) -> Unit
+pub fn TextureNode::new(&@Gdk.IsTexture, @Graphene.Rect) -> Self
+pub fn TextureNode::not_equal(Self, Self) -> Bool
+pub fn TextureNode::output(Self, &Logger) -> Unit
+pub fn TextureNode::static_gtype() -> @LinuxRuntime.GType
+pub fn TextureNode::texture(Self) -> @Gdk.Texture
+pub fn TextureNode::to_repr(Self) -> @debug.Repr
+pub fn TextureNode::to_string(Self) -> String
+pub impl Eq for TextureNode
+pub impl Hash for TextureNode
+pub impl Show for TextureNode
+pub impl @debug.Debug for TextureNode
+pub impl IsRenderNode for TextureNode
+pub impl IsTextureNode for TextureNode
+pub impl @LinuxRuntime.BoxedClass for TextureNode
+pub impl @LinuxRuntime.IsBoxed for TextureNode
+
+pub struct TextureScaleNode(@LinuxRuntime.BoxedHandle)
+pub fn TextureScaleNode::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn TextureScaleNode::as_gsk_render_node(Self) -> RenderNode
+pub fn TextureScaleNode::as_gsk_texture_scale_node(Self) -> Self
+pub fn[S : IsRenderNode] TextureScaleNode::cast(S) -> Self?
+pub fn TextureScaleNode::equal(Self, Self) -> Bool
+pub fn TextureScaleNode::filter(Self) -> ScalingFilter
+pub fn TextureScaleNode::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn TextureScaleNode::hash(Self) -> Int32
+pub fn TextureScaleNode::hash_combine(Self, Hasher) -> Unit
+pub fn TextureScaleNode::new(&@Gdk.IsTexture, @Graphene.Rect, ScalingFilter) -> Self
+pub fn TextureScaleNode::not_equal(Self, Self) -> Bool
+pub fn TextureScaleNode::output(Self, &Logger) -> Unit
+pub fn TextureScaleNode::static_gtype() -> @LinuxRuntime.GType
+pub fn TextureScaleNode::texture(Self) -> @Gdk.Texture
+pub fn TextureScaleNode::to_repr(Self) -> @debug.Repr
+pub fn TextureScaleNode::to_string(Self) -> String
+pub impl Eq for TextureScaleNode
+pub impl Hash for TextureScaleNode
+pub impl Show for TextureScaleNode
+pub impl @debug.Debug for TextureScaleNode
+pub impl IsRenderNode for TextureScaleNode
+pub impl IsTextureScaleNode for TextureScaleNode
+pub impl @LinuxRuntime.BoxedClass for TextureScaleNode
+pub impl @LinuxRuntime.IsBoxed for TextureScaleNode
+
+pub struct Transform(@LinuxRuntime.BoxedHandle)
+pub fn Transform::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Transform::category(Self) -> TransformCategory
+pub fn Transform::equal(Self, Self) -> Bool
+pub fn Transform::equals(Self, Self?) -> Bool
+pub fn Transform::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Transform::hash(Self) -> Int32
+pub fn Transform::hash_combine(Self, Hasher) -> Unit
+pub fn Transform::invert(Self) -> Self?
+pub fn Transform::matrix(Self, @Graphene.Matrix) -> Self
+pub fn Transform::new() -> Self
+pub fn Transform::not_equal(Self, Self) -> Bool
+pub fn Transform::output(Self, &Logger) -> Unit
+pub fn Transform::parse(String) -> Self?
+pub fn Transform::perspective(Self, Float) -> Self
+pub fn Transform::print(Self, @GLib.GString) -> Unit
+pub fn Transform::rotate(Self, Float) -> Self?
+pub fn Transform::rotate_3d(Self, Float, @Graphene.Vec3) -> Self?
+pub fn Transform::scale(Self, Float, Float) -> Self?
+pub fn Transform::scale_3d(Self, Float, Float, Float) -> Self?
+pub fn Transform::skew(Self, Float, Float) -> Self?
+pub fn Transform::static_gtype() -> @LinuxRuntime.GType
+pub fn Transform::to_2d(Self) -> (Float, Float, Float, Float, Float, Float)
+pub fn Transform::to_2d_components(Self) -> (Float, Float, Float, Float, Float, Float, Float)
+pub fn Transform::to_affine(Self) -> (Float, Float, Float, Float)
+pub fn Transform::to_matrix(Self) -> @Graphene.Matrix
+pub fn Transform::to_repr(Self) -> @debug.Repr
+pub fn Transform::to_str(Self) -> String
+pub fn Transform::to_string(Self) -> String
+pub fn Transform::to_translate(Self) -> (Float, Float)
+pub fn Transform::transform(Self, Self?) -> Self?
+pub fn Transform::transform_bounds(Self, @Graphene.Rect) -> @Graphene.Rect
+pub fn Transform::transform_point(Self, @Graphene.Point) -> @Graphene.Point
+pub fn Transform::translate(Self, @Graphene.Point) -> Self?
+pub fn Transform::translate_3d(Self, @Graphene.Point3D) -> Self?
+pub impl Eq for Transform
+pub impl Hash for Transform
+pub impl Show for Transform
+pub impl @debug.Debug for Transform
+pub impl @LinuxRuntime.BoxedClass for Transform
+pub impl @LinuxRuntime.IsBoxed for Transform
+
+pub(all) enum TransformCategory {
+  UnknownValue
+  Any
+  V3d
+  V2d
+  V2dAffine
+  V2dTranslate
+  Identity
+  Unknown(Int32)
+}
+pub fn TransformCategory::equal(Self, Self) -> Bool
+pub fn TransformCategory::from_raw(Int32) -> Self
+pub fn TransformCategory::hash(Self) -> Int32
+pub fn TransformCategory::hash_combine(Self, Hasher) -> Unit
+pub fn TransformCategory::not_equal(Self, Self) -> Bool
+pub fn TransformCategory::output(Self, &Logger) -> Unit
+pub fn TransformCategory::to_raw(Self) -> Int32
+pub fn TransformCategory::to_repr(Self) -> @debug.Repr
+pub fn TransformCategory::to_string(Self) -> String
+pub impl Eq for TransformCategory
+pub impl Hash for TransformCategory
+pub impl Show for TransformCategory
+pub impl @debug.Debug for TransformCategory
+
+pub struct TransformNode(@LinuxRuntime.BoxedHandle)
+pub fn TransformNode::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn TransformNode::as_gsk_render_node(Self) -> RenderNode
+pub fn TransformNode::as_gsk_transform_node(Self) -> Self
+pub fn[S : IsRenderNode] TransformNode::cast(S) -> Self?
+pub fn TransformNode::child(Self) -> RenderNode
+pub fn TransformNode::equal(Self, Self) -> Bool
+pub fn TransformNode::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn TransformNode::hash(Self) -> Int32
+pub fn TransformNode::hash_combine(Self, Hasher) -> Unit
+pub fn TransformNode::new(RenderNode, transform? : Transform) -> Self
+pub fn TransformNode::not_equal(Self, Self) -> Bool
+pub fn TransformNode::output(Self, &Logger) -> Unit
+pub fn TransformNode::static_gtype() -> @LinuxRuntime.GType
+pub fn TransformNode::to_repr(Self) -> @debug.Repr
+pub fn TransformNode::to_string(Self) -> String
+pub fn TransformNode::transform(Self) -> Transform
+pub impl Eq for TransformNode
+pub impl Hash for TransformNode
+pub impl Show for TransformNode
+pub impl @debug.Debug for TransformNode
+pub impl IsRenderNode for TransformNode
+pub impl IsTransformNode for TransformNode
+pub impl @LinuxRuntime.BoxedClass for TransformNode
+pub impl @LinuxRuntime.IsBoxed for TransformNode
+
+pub struct VulkanRenderer(@LinuxRuntime.GObjectHandle)
+pub fn VulkanRenderer::addr(Self) -> UInt64
+pub fn VulkanRenderer::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn VulkanRenderer::as_gobject_object(Self) -> @GObject.Object
+pub fn VulkanRenderer::as_gsk_renderer(Self) -> Renderer
+pub fn VulkanRenderer::as_gsk_vulkan_renderer(Self) -> Self
+pub fn VulkanRenderer::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn VulkanRenderer::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] VulkanRenderer::cast(S) -> Self?
+pub fn VulkanRenderer::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn VulkanRenderer::equal(Self, Self) -> Bool
+pub fn VulkanRenderer::force_floating(Self) -> Unit
+pub fn VulkanRenderer::freeze_notify(Self) -> Unit
+pub fn VulkanRenderer::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn VulkanRenderer::get_property(Self, String, @GObject.Value) -> Unit
+pub fn VulkanRenderer::gir_is_floating(Self) -> Bool
+pub fn VulkanRenderer::hash(Self) -> Int32
+pub fn VulkanRenderer::hash_combine(Self, Hasher) -> Unit
+pub fn VulkanRenderer::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn VulkanRenderer::is_floating(Self) -> Bool
+pub fn VulkanRenderer::is_realized(Self) -> Bool
+pub fn VulkanRenderer::new() -> Self
+pub fn VulkanRenderer::not_equal(Self, Self) -> Bool
+pub fn VulkanRenderer::notify(Self, String) -> Unit
+pub fn VulkanRenderer::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn VulkanRenderer::output(Self, &Logger) -> Unit
+pub fn VulkanRenderer::realize(Self, &@Gdk.IsSurface?) -> Bool raise @LinuxRuntime.GError
+pub fn VulkanRenderer::realize_for_display(Self, &@Gdk.IsDisplay) -> Bool raise @LinuxRuntime.GError
+pub fn VulkanRenderer::ref_(Self) -> @GObject.Object
+pub fn VulkanRenderer::ref_count(Self) -> Int32
+pub fn VulkanRenderer::ref_sink(Self) -> @GObject.Object
+pub fn VulkanRenderer::render(Self, RenderNode, region? : @Cairo.Region) -> Unit
+pub fn VulkanRenderer::render_texture(Self, RenderNode, viewport? : @Graphene.Rect) -> @Gdk.Texture
+pub fn VulkanRenderer::run_dispose(Self) -> Unit
+pub fn VulkanRenderer::set_property(Self, String, @GObject.Value) -> Unit
+pub fn VulkanRenderer::static_gtype() -> @LinuxRuntime.GType
+pub fn VulkanRenderer::surface(Self) -> @Gdk.Surface?
+pub fn VulkanRenderer::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn VulkanRenderer::thaw_notify(Self) -> Unit
+pub fn VulkanRenderer::to_repr(Self) -> @debug.Repr
+pub fn VulkanRenderer::to_string(Self) -> String
+pub fn VulkanRenderer::type_name(Self) -> String
+pub fn VulkanRenderer::unrealize(Self) -> Unit
+pub fn VulkanRenderer::unref(Self) -> Unit
+pub fn VulkanRenderer::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for VulkanRenderer
+pub impl Hash for VulkanRenderer
+pub impl Show for VulkanRenderer
+pub impl @debug.Debug for VulkanRenderer
+pub impl @GObject.IsObject for VulkanRenderer
+pub impl IsRenderer for VulkanRenderer
+pub impl IsVulkanRenderer for VulkanRenderer
+pub impl @LinuxRuntime.GObjectClass for VulkanRenderer
+pub impl @LinuxRuntime.IsGObject for VulkanRenderer
+
+// Type aliases
+
+// Traits
+pub(open) trait IsBlendNode : IsRenderNode {
+  fn as_gsk_blend_node(Self) -> BlendNode
+}
+
+pub(open) trait IsBlurNode : IsRenderNode {
+  fn as_gsk_blur_node(Self) -> BlurNode
+}
+
+pub(open) trait IsBorderNode : IsRenderNode {
+  fn as_gsk_border_node(Self) -> BorderNode
+}
+
+pub(open) trait IsBroadwayRenderer : IsRenderer {
+  fn as_gsk_broadway_renderer(Self) -> BroadwayRenderer
+}
+
+pub(open) trait IsCairoNode : IsRenderNode {
+  fn as_gsk_cairo_node(Self) -> CairoNode
+}
+
+pub(open) trait IsCairoRenderer : IsRenderer {
+  fn as_gsk_cairo_renderer(Self) -> CairoRenderer
+}
+
+pub(open) trait IsClipNode : IsRenderNode {
+  fn as_gsk_clip_node(Self) -> ClipNode
+}
+
+pub(open) trait IsColorMatrixNode : IsRenderNode {
+  fn as_gsk_color_matrix_node(Self) -> ColorMatrixNode
+}
+
+pub(open) trait IsColorNode : IsRenderNode {
+  fn as_gsk_color_node(Self) -> ColorNode
+}
+
+pub(open) trait IsConicGradientNode : IsRenderNode {
+  fn as_gsk_conic_gradient_node(Self) -> ConicGradientNode
+}
+
+pub(open) trait IsContainerNode : IsRenderNode {
+  fn as_gsk_container_node(Self) -> ContainerNode
+}
+
+pub(open) trait IsCrossFadeNode : IsRenderNode {
+  fn as_gsk_cross_fade_node(Self) -> CrossFadeNode
+}
+
+pub(open) trait IsDebugNode : IsRenderNode {
+  fn as_gsk_debug_node(Self) -> DebugNode
+}
+
+pub(open) trait IsFillNode : IsRenderNode {
+  fn as_gsk_fill_node(Self) -> FillNode
+}
+
+pub(open) trait IsGLRenderer : IsRenderer {
+  fn as_gsk_gl_renderer(Self) -> GLRenderer
+}
+
+pub(open) trait IsGLShader : @GObject.IsObject {
+  fn as_gsk_gl_shader(Self) -> GLShader
+  fn compile(Self, &IsRenderer) -> Bool raise @LinuxRuntime.GError = _
+  fn find_uniform_by_name(Self, String) -> Int32 = _
+  fn get_arg_bool(Self, Bytes, Int32) -> Bool = _
+  fn get_arg_float(Self, Bytes, Int32) -> Float = _
+  fn get_arg_int(Self, Bytes, Int32) -> Int32 = _
+  fn get_arg_uint(Self, Bytes, Int32) -> UInt32 = _
+  fn get_arg_vec2(Self, Bytes, Int32, @Graphene.Vec2) -> Unit = _
+  fn get_arg_vec3(Self, Bytes, Int32, @Graphene.Vec3) -> Unit = _
+  fn get_arg_vec4(Self, Bytes, Int32, @Graphene.Vec4) -> Unit = _
+  fn args_size(Self) -> UInt64 = _
+  fn n_textures(Self) -> Int32 = _
+  fn n_uniforms(Self) -> Int32 = _
+  fn resource(Self) -> String? = _
+  fn source(Self) -> Bytes = _
+  fn get_uniform_name(Self, Int32) -> String = _
+  fn get_uniform_offset(Self, Int32) -> Int32 = _
+  fn get_uniform_type(Self, Int32) -> GLUniformType = _
+}
+
+pub(open) trait IsGLShaderNode : IsRenderNode {
+  fn as_gsk_gl_shader_node(Self) -> GLShaderNode
+}
+
+pub(open) trait IsInsetShadowNode : IsRenderNode {
+  fn as_gsk_inset_shadow_node(Self) -> InsetShadowNode
+}
+
+pub(open) trait IsLinearGradientNode : IsRenderNode {
+  fn as_gsk_linear_gradient_node(Self) -> LinearGradientNode
+}
+
+pub(open) trait IsMaskNode : IsRenderNode {
+  fn as_gsk_mask_node(Self) -> MaskNode
+}
+
+pub(open) trait IsNglRenderer : IsRenderer {
+  fn as_gsk_ngl_renderer(Self) -> NglRenderer
+}
+
+pub(open) trait IsOpacityNode : IsRenderNode {
+  fn as_gsk_opacity_node(Self) -> OpacityNode
+}
+
+pub(open) trait IsOutsetShadowNode : IsRenderNode {
+  fn as_gsk_outset_shadow_node(Self) -> OutsetShadowNode
+}
+
+pub(open) trait IsRadialGradientNode : IsRenderNode {
+  fn as_gsk_radial_gradient_node(Self) -> RadialGradientNode
+}
+
+pub(open) trait IsRenderNode {
+  fn as_gsk_render_node(Self) -> RenderNode
+}
+
+pub(open) trait IsRenderer : @GObject.IsObject {
+  fn as_gsk_renderer(Self) -> Renderer
+  fn surface(Self) -> @Gdk.Surface? = _
+  fn is_realized(Self) -> Bool = _
+  fn realize(Self, &@Gdk.IsSurface?) -> Bool raise @LinuxRuntime.GError = _
+  fn realize_for_display(Self, &@Gdk.IsDisplay) -> Bool raise @LinuxRuntime.GError = _
+  fn render(Self, RenderNode, region? : @Cairo.Region) -> Unit = _
+  fn render_texture(Self, RenderNode, viewport? : @Graphene.Rect) -> @Gdk.Texture = _
+  fn unrealize(Self) -> Unit = _
+}
+
+pub(open) trait IsRepeatNode : IsRenderNode {
+  fn as_gsk_repeat_node(Self) -> RepeatNode
+}
+
+pub(open) trait IsRepeatingLinearGradientNode : IsRenderNode {
+  fn as_gsk_repeating_linear_gradient_node(Self) -> RepeatingLinearGradientNode
+}
+
+pub(open) trait IsRepeatingRadialGradientNode : IsRenderNode {
+  fn as_gsk_repeating_radial_gradient_node(Self) -> RepeatingRadialGradientNode
+}
+
+pub(open) trait IsRoundedClipNode : IsRenderNode {
+  fn as_gsk_rounded_clip_node(Self) -> RoundedClipNode
+}
+
+pub(open) trait IsShadowNode : IsRenderNode {
+  fn as_gsk_shadow_node(Self) -> ShadowNode
+}
+
+pub(open) trait IsStrokeNode : IsRenderNode {
+  fn as_gsk_stroke_node(Self) -> StrokeNode
+}
+
+pub(open) trait IsSubsurfaceNode : IsRenderNode {
+  fn as_gsk_subsurface_node(Self) -> SubsurfaceNode
+}
+
+pub(open) trait IsTextNode : IsRenderNode {
+  fn as_gsk_text_node(Self) -> TextNode
+}
+
+pub(open) trait IsTextureNode : IsRenderNode {
+  fn as_gsk_texture_node(Self) -> TextureNode
+}
+
+pub(open) trait IsTextureScaleNode : IsRenderNode {
+  fn as_gsk_texture_scale_node(Self) -> TextureScaleNode
+}
+
+pub(open) trait IsTransformNode : IsRenderNode {
+  fn as_gsk_transform_node(Self) -> TransformNode
+}
+
+pub(open) trait IsVulkanRenderer : IsRenderer {
+  fn as_gsk_vulkan_renderer(Self) -> VulkanRenderer
+}

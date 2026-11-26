@@ -1,0 +1,325 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/linux/Rsvg"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/linux/Cairo",
+  "opraying/linux/GObject",
+  "opraying/linux/GdkPixbuf",
+  "opraying/linux/Gio",
+  "opraying/linux/LinuxRuntime",
+}
+
+// Values
+pub const HANDLEFLAGS_FLAGS_NONE : UInt32 = 0
+
+pub const HANDLEFLAGS_FLAG_KEEP_IMAGE_DATA : UInt32 = 2
+
+pub const HANDLEFLAGS_FLAG_UNLIMITED : UInt32 = 1
+
+pub const MAJOR_VERSION : Int32 = 2
+
+pub const MICRO_VERSION : Int32 = 0
+
+pub const MINOR_VERSION : Int32 = 58
+
+pub const VERSION : String = "2.58.0"
+
+pub fn cleanup() -> Unit
+
+pub fn init_() -> Unit
+
+pub fn pixbuf_from_file(String) -> @GdkPixbuf.Pixbuf raise @LinuxRuntime.GError
+
+pub fn pixbuf_from_file_at_max_size(String, Int32, Int32) -> @GdkPixbuf.Pixbuf raise @LinuxRuntime.GError
+
+pub fn pixbuf_from_file_at_size(String, Int32, Int32) -> @GdkPixbuf.Pixbuf raise @LinuxRuntime.GError
+
+pub fn pixbuf_from_file_at_zoom(String, Double, Double) -> @GdkPixbuf.Pixbuf raise @LinuxRuntime.GError
+
+pub fn pixbuf_from_file_at_zoom_with_max(String, Double, Double, Int32, Int32) -> @GdkPixbuf.Pixbuf raise @LinuxRuntime.GError
+
+pub fn set_default_dpi(Double) -> Unit
+
+pub fn set_default_dpi_x_y(Double, Double) -> Unit
+
+pub fn term() -> Unit
+
+// Errors
+
+// Types and methods
+pub struct DimensionData(@LinuxRuntime.BoxedHandle)
+pub fn DimensionData::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn DimensionData::em(Self) -> Double
+pub fn DimensionData::equal(Self, Self) -> Bool
+pub fn DimensionData::ex(Self) -> Double
+pub fn DimensionData::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn DimensionData::hash(Self) -> Int32
+pub fn DimensionData::hash_combine(Self, Hasher) -> Unit
+pub fn DimensionData::height(Self) -> Int32
+pub fn DimensionData::new(width? : Int32, height? : Int32, em? : Double, ex? : Double) -> Self
+pub fn DimensionData::not_equal(Self, Self) -> Bool
+pub fn DimensionData::output(Self, &Logger) -> Unit
+pub fn DimensionData::set_em(Self, Double) -> Unit
+pub fn DimensionData::set_ex(Self, Double) -> Unit
+pub fn DimensionData::set_height(Self, Int32) -> Unit
+pub fn DimensionData::set_width(Self, Int32) -> Unit
+pub fn DimensionData::to_repr(Self) -> @debug.Repr
+pub fn DimensionData::to_string(Self) -> String
+pub fn DimensionData::width(Self) -> Int32
+pub impl Eq for DimensionData
+pub impl Hash for DimensionData
+pub impl Show for DimensionData
+pub impl @debug.Debug for DimensionData
+pub impl @LinuxRuntime.IsBoxed for DimensionData
+
+pub(all) enum GError {
+  Failed
+  Unknown(Int32)
+}
+pub fn GError::equal(Self, Self) -> Bool
+pub fn GError::from_raw(Int32) -> Self
+pub fn GError::hash(Self) -> Int32
+pub fn GError::hash_combine(Self, Hasher) -> Unit
+pub fn GError::not_equal(Self, Self) -> Bool
+pub fn GError::output(Self, &Logger) -> Unit
+pub fn GError::quark() -> UInt32
+pub fn GError::to_raw(Self) -> Int32
+pub fn GError::to_repr(Self) -> @debug.Repr
+pub fn GError::to_string(Self) -> String
+pub impl Eq for GError
+pub impl Hash for GError
+pub impl Show for GError
+pub impl @debug.Debug for GError
+
+pub(all) enum GUnit {
+  Percent
+  Px
+  Em
+  Ex
+  In
+  Cm
+  Mm
+  Pt
+  Pc
+  Ch
+  Unknown(Int32)
+}
+pub fn GUnit::equal(Self, Self) -> Bool
+pub fn GUnit::from_raw(Int32) -> Self
+pub fn GUnit::hash(Self) -> Int32
+pub fn GUnit::hash_combine(Self, Hasher) -> Unit
+pub fn GUnit::not_equal(Self, Self) -> Bool
+pub fn GUnit::output(Self, &Logger) -> Unit
+pub fn GUnit::to_raw(Self) -> Int32
+pub fn GUnit::to_repr(Self) -> @debug.Repr
+pub fn GUnit::to_string(Self) -> String
+pub impl Eq for GUnit
+pub impl Hash for GUnit
+pub impl Show for GUnit
+pub impl @debug.Debug for GUnit
+
+pub struct Handle(@LinuxRuntime.GObjectHandle)
+pub fn Handle::addr(Self) -> UInt64
+pub fn Handle::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn Handle::as_gobject_object(Self) -> @GObject.Object
+pub fn Handle::as_rsvg_handle(Self) -> Self
+pub fn Handle::base_uri(Self) -> String
+pub fn Handle::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn Handle::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] Handle::cast(S) -> Self?
+pub fn Handle::close(Self) -> Bool raise @LinuxRuntime.GError
+pub fn Handle::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Handle::desc(Self) -> String?
+pub fn Handle::dimensions(Self) -> DimensionData
+pub fn Handle::equal(Self, Self) -> Bool
+pub fn Handle::force_floating(Self) -> Unit
+pub fn Handle::free(Self) -> Unit
+pub fn Handle::freeze_notify(Self) -> Unit
+pub fn Handle::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn Handle::get_dimensions_sub(Self, String?) -> DimensionData?
+pub fn Handle::get_pixbuf_sub(Self, String?) -> @GdkPixbuf.Pixbuf?
+pub fn Handle::get_position_sub(Self, String?) -> PositionData?
+pub fn Handle::get_property(Self, String, @GObject.Value) -> Unit
+pub fn Handle::gir_is_floating(Self) -> Bool
+pub fn Handle::has_sub(Self, String) -> Bool
+pub fn Handle::hash(Self) -> Int32
+pub fn Handle::hash_combine(Self, Hasher) -> Unit
+pub fn Handle::internal_set_testing(Self, Bool) -> Unit
+pub fn Handle::intrinsic_dimensions(Self) -> (Bool, Length, Bool, Length, Bool, Rectangle)
+pub fn Handle::intrinsic_size_in_pixels(Self) -> (Double, Double)?
+pub fn Handle::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn Handle::is_floating(Self) -> Bool
+pub fn Handle::metadata(Self) -> String?
+pub fn Handle::new() -> Self
+pub fn Handle::new_from_data(Bytes) -> Self raise @LinuxRuntime.GError
+pub fn Handle::new_from_file(String) -> Self raise @LinuxRuntime.GError
+pub fn Handle::new_from_gfile_sync(&@Gio.IsFile, flags? : HandleFlags, cancellable? : &@Gio.IsCancellable) -> Self raise @LinuxRuntime.GError
+pub fn Handle::new_from_stream_sync(&@Gio.IsInputStream, base_file? : &@Gio.IsFile, flags? : HandleFlags, cancellable? : &@Gio.IsCancellable) -> Self raise @LinuxRuntime.GError
+pub fn Handle::new_with_flags(HandleFlags) -> Self
+pub fn Handle::not_equal(Self, Self) -> Bool
+pub fn Handle::notify(Self, String) -> Unit
+pub fn Handle::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn Handle::output(Self, &Logger) -> Unit
+pub fn Handle::pixbuf(Self) -> @GdkPixbuf.Pixbuf?
+pub fn Handle::read_stream_sync(Self, &@Gio.IsInputStream, cancellable? : &@Gio.IsCancellable) -> Bool raise @LinuxRuntime.GError
+pub fn Handle::ref_(Self) -> @GObject.Object
+pub fn Handle::ref_count(Self) -> Int32
+pub fn Handle::ref_sink(Self) -> @GObject.Object
+pub fn Handle::render_cairo(Self, @Cairo.Context) -> Bool
+pub fn Handle::render_cairo_sub(Self, @Cairo.Context, id? : String) -> Bool
+pub fn Handle::render_document(Self, @Cairo.Context, Rectangle) -> Bool raise @LinuxRuntime.GError
+pub fn Handle::render_element(Self, @Cairo.Context, String?, Rectangle) -> Bool raise @LinuxRuntime.GError
+pub fn Handle::render_layer(Self, @Cairo.Context, String?, Rectangle) -> Bool raise @LinuxRuntime.GError
+pub fn Handle::run_dispose(Self) -> Unit
+pub fn Handle::set_base_gfile(Self, &@Gio.IsFile) -> Unit
+pub fn Handle::set_base_uri(Self, String) -> Unit
+pub fn Handle::set_dpi(Self, Double) -> Unit
+pub fn Handle::set_dpi_x_y(Self, Double, Double) -> Unit
+pub fn Handle::set_property(Self, String, @GObject.Value) -> Unit
+pub fn Handle::set_stylesheet(Self, Bytes) -> Bool raise @LinuxRuntime.GError
+pub fn Handle::static_gtype() -> @LinuxRuntime.GType
+pub fn Handle::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn Handle::thaw_notify(Self) -> Unit
+pub fn Handle::title(Self) -> String?
+pub fn Handle::to_repr(Self) -> @debug.Repr
+pub fn Handle::to_string(Self) -> String
+pub fn Handle::type_name(Self) -> String
+pub fn Handle::unref(Self) -> Unit
+pub fn Handle::watch_closure(Self, @GObject.Closure) -> Unit
+pub fn Handle::write(Self, Bytes) -> Bool raise @LinuxRuntime.GError
+pub impl Eq for Handle
+pub impl Hash for Handle
+pub impl Show for Handle
+pub impl @debug.Debug for Handle
+pub impl @GObject.IsObject for Handle
+pub impl @LinuxRuntime.GObjectClass for Handle
+pub impl @LinuxRuntime.IsGObject for Handle
+pub impl IsHandle for Handle
+
+pub(all) struct HandleFlags {
+  raw : UInt32
+}
+pub fn HandleFlags::contains(Self, Self) -> Bool
+pub fn HandleFlags::empty() -> Self
+pub fn HandleFlags::equal(Self, Self) -> Bool
+pub fn HandleFlags::flag_keep_image_data() -> Self
+pub fn HandleFlags::flag_unlimited() -> Self
+pub fn HandleFlags::flags_none() -> Self
+pub fn HandleFlags::from_raw(UInt32) -> Self
+pub fn HandleFlags::hash(Self) -> Int32
+pub fn HandleFlags::hash_combine(Self, Hasher) -> Unit
+pub fn HandleFlags::intersects(Self, Self) -> Bool
+pub fn HandleFlags::is_empty(Self) -> Bool
+pub fn HandleFlags::land(Self, Self) -> Self
+pub fn HandleFlags::lor(Self, Self) -> Self
+pub fn HandleFlags::lxor(Self, Self) -> Self
+pub fn HandleFlags::not_equal(Self, Self) -> Bool
+pub fn HandleFlags::output(Self, &Logger) -> Unit
+pub fn HandleFlags::to_repr(Self) -> @debug.Repr
+pub fn HandleFlags::to_string(Self) -> String
+pub fn HandleFlags::without(Self, Self) -> Self
+pub impl BitAnd for HandleFlags
+pub impl BitOr for HandleFlags
+pub impl BitXOr for HandleFlags
+pub impl Eq for HandleFlags
+pub impl Hash for HandleFlags
+pub impl Show for HandleFlags
+pub impl @debug.Debug for HandleFlags
+
+pub struct Length(@LinuxRuntime.BoxedHandle)
+pub fn Length::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Length::equal(Self, Self) -> Bool
+pub fn Length::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Length::hash(Self) -> Int32
+pub fn Length::hash_combine(Self, Hasher) -> Unit
+pub fn Length::new() -> Self
+pub fn Length::not_equal(Self, Self) -> Bool
+pub fn Length::output(Self, &Logger) -> Unit
+pub fn Length::to_repr(Self) -> @debug.Repr
+pub fn Length::to_string(Self) -> String
+pub impl Eq for Length
+pub impl Hash for Length
+pub impl Show for Length
+pub impl @debug.Debug for Length
+pub impl @LinuxRuntime.IsBoxed for Length
+
+pub struct PositionData(@LinuxRuntime.BoxedHandle)
+pub fn PositionData::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn PositionData::equal(Self, Self) -> Bool
+pub fn PositionData::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn PositionData::hash(Self) -> Int32
+pub fn PositionData::hash_combine(Self, Hasher) -> Unit
+pub fn PositionData::new(x? : Int32, y? : Int32) -> Self
+pub fn PositionData::not_equal(Self, Self) -> Bool
+pub fn PositionData::output(Self, &Logger) -> Unit
+pub fn PositionData::set_x(Self, Int32) -> Unit
+pub fn PositionData::set_y(Self, Int32) -> Unit
+pub fn PositionData::to_repr(Self) -> @debug.Repr
+pub fn PositionData::to_string(Self) -> String
+pub fn PositionData::x(Self) -> Int32
+pub fn PositionData::y(Self) -> Int32
+pub impl Eq for PositionData
+pub impl Hash for PositionData
+pub impl Show for PositionData
+pub impl @debug.Debug for PositionData
+pub impl @LinuxRuntime.IsBoxed for PositionData
+
+pub struct Rectangle(@LinuxRuntime.BoxedHandle)
+pub fn Rectangle::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Rectangle::equal(Self, Self) -> Bool
+pub fn Rectangle::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Rectangle::hash(Self) -> Int32
+pub fn Rectangle::hash_combine(Self, Hasher) -> Unit
+pub fn Rectangle::height(Self) -> Double
+pub fn Rectangle::new(x? : Double, y? : Double, width? : Double, height? : Double) -> Self
+pub fn Rectangle::not_equal(Self, Self) -> Bool
+pub fn Rectangle::output(Self, &Logger) -> Unit
+pub fn Rectangle::set_height(Self, Double) -> Unit
+pub fn Rectangle::set_width(Self, Double) -> Unit
+pub fn Rectangle::set_x(Self, Double) -> Unit
+pub fn Rectangle::set_y(Self, Double) -> Unit
+pub fn Rectangle::to_repr(Self) -> @debug.Repr
+pub fn Rectangle::to_string(Self) -> String
+pub fn Rectangle::width(Self) -> Double
+pub fn Rectangle::x(Self) -> Double
+pub fn Rectangle::y(Self) -> Double
+pub impl Eq for Rectangle
+pub impl Hash for Rectangle
+pub impl Show for Rectangle
+pub impl @debug.Debug for Rectangle
+pub impl @LinuxRuntime.IsBoxed for Rectangle
+
+// Type aliases
+
+// Traits
+pub(open) trait IsHandle : @GObject.IsObject {
+  fn as_rsvg_handle(Self) -> Handle
+  fn close(Self) -> Bool raise @LinuxRuntime.GError = _
+  fn free(Self) -> Unit = _
+  fn base_uri(Self) -> String = _
+  fn desc(Self) -> String? = _
+  fn dimensions(Self) -> DimensionData = _
+  fn get_dimensions_sub(Self, String?) -> DimensionData? = _
+  fn intrinsic_dimensions(Self) -> (Bool, Length, Bool, Length, Bool, Rectangle) = _
+  fn intrinsic_size_in_pixels(Self) -> (Double, Double)? = _
+  fn metadata(Self) -> String? = _
+  fn pixbuf(Self) -> @GdkPixbuf.Pixbuf? = _
+  fn get_pixbuf_sub(Self, String?) -> @GdkPixbuf.Pixbuf? = _
+  fn get_position_sub(Self, String?) -> PositionData? = _
+  fn title(Self) -> String? = _
+  fn has_sub(Self, String) -> Bool = _
+  fn internal_set_testing(Self, Bool) -> Unit = _
+  fn read_stream_sync(Self, &@Gio.IsInputStream, cancellable? : &@Gio.IsCancellable) -> Bool raise @LinuxRuntime.GError = _
+  fn render_cairo(Self, @Cairo.Context) -> Bool = _
+  fn render_cairo_sub(Self, @Cairo.Context, id? : String) -> Bool = _
+  fn render_document(Self, @Cairo.Context, Rectangle) -> Bool raise @LinuxRuntime.GError = _
+  fn render_element(Self, @Cairo.Context, String?, Rectangle) -> Bool raise @LinuxRuntime.GError = _
+  fn render_layer(Self, @Cairo.Context, String?, Rectangle) -> Bool raise @LinuxRuntime.GError = _
+  fn set_base_gfile(Self, &@Gio.IsFile) -> Unit = _
+  fn set_base_uri(Self, String) -> Unit = _
+  fn set_dpi(Self, Double) -> Unit = _
+  fn set_dpi_x_y(Self, Double, Double) -> Unit = _
+  fn set_stylesheet(Self, Bytes) -> Bool raise @LinuxRuntime.GError = _
+  fn write(Self, Bytes) -> Bool raise @LinuxRuntime.GError = _
+}

@@ -1,0 +1,92 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/linux/Audio"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn is_alsa_available() -> Bool
+
+pub fn is_pulse_available() -> Bool
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub suberror AudioError {
+  AudioError(message~ : String)
+}
+pub fn AudioError::equal(Self, Self) -> Bool
+pub fn AudioError::not_equal(Self, Self) -> Bool
+pub fn AudioError::output(Self, &Logger) -> Unit
+pub fn AudioError::to_repr(Self) -> @debug.Repr
+pub fn AudioError::to_string(Self) -> String
+pub impl Show for AudioError
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum AudioBackend {
+  Auto
+  PulseAudio
+  Alsa
+  NullSink
+}
+pub fn AudioBackend::equal(Self, Self) -> Bool
+pub fn AudioBackend::not_equal(Self, Self) -> Bool
+pub fn AudioBackend::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct AudioClock {
+  state : AudioState
+  backend : AudioBackend
+  sample_rate : Int32
+  channels : Int32
+  played_frames : UInt64
+  written_frames : UInt64
+  buffered_frames : Int32
+  capacity_frames : Int32
+  underrun_count : UInt64
+  latency_us : UInt64
+}
+pub fn AudioClock::current_time_sec(Self) -> Double
+pub fn AudioClock::equal(Self, Self) -> Bool
+pub fn AudioClock::not_equal(Self, Self) -> Bool
+pub fn AudioClock::to_repr(Self) -> @debug.Repr
+
+pub struct AudioOutputStream {
+  // private fields
+}
+pub fn AudioOutputStream::available_frames(Self) -> Int32
+pub fn AudioOutputStream::backend(Self) -> AudioBackend
+pub fn AudioOutputStream::buffered_frames(Self) -> Int32
+pub fn AudioOutputStream::channels(Self) -> Int32
+pub fn AudioOutputStream::clear_buffer(Self) -> Unit
+pub fn AudioOutputStream::clock(Self) -> AudioClock
+pub fn AudioOutputStream::close(Self) -> Unit
+pub fn AudioOutputStream::current_time_sec(Self) -> Double
+pub fn AudioOutputStream::open(sample_rate? : Int32, channels? : Int32, buffer_frames? : Int32, prefer_backend? : AudioBackend, allow_null_fallback? : Bool, app_name? : String, stream_name? : String) -> Self raise AudioError
+pub fn AudioOutputStream::played_frames(Self) -> UInt64
+pub fn AudioOutputStream::push_f32_array(Self, ArrayView[Float]) -> Int32
+pub fn AudioOutputStream::push_f32_bytes(Self, Bytes) -> Int32
+pub fn AudioOutputStream::push_f32_samples(Self, FixedArray[Float], sample_count? : Int32) -> Int32
+pub fn AudioOutputStream::resume_(Self) -> Bool
+pub fn AudioOutputStream::sample_rate(Self) -> Int32
+pub fn AudioOutputStream::start(Self) -> Bool
+pub fn AudioOutputStream::state(Self) -> AudioState
+pub fn AudioOutputStream::suspend(Self) -> Bool
+pub fn AudioOutputStream::written_frames(Self) -> UInt64
+
+#derive(Eq, @debug.Debug)
+pub(all) enum AudioState {
+  Suspended
+  Running
+  Closed
+}
+pub fn AudioState::equal(Self, Self) -> Bool
+pub fn AudioState::not_equal(Self, Self) -> Bool
+pub fn AudioState::to_repr(Self) -> @debug.Repr
+
+type StreamHandle
+
+// Type aliases
+
+// Traits

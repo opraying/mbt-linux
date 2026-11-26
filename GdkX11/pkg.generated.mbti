@@ -1,0 +1,737 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/linux/GdkX11"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/linux/Cairo",
+  "opraying/linux/GLib",
+  "opraying/linux/GObject",
+  "opraying/linux/Gdk",
+  "opraying/linux/Gio",
+  "opraying/linux/LinuxRuntime",
+  "opraying/linux/Pango",
+}
+
+// Values
+pub fn display_get_screen(&IsX11Display) -> UInt64
+
+pub fn display_get_xdisplay(&IsX11Display) -> UInt64
+
+pub fn surface_get_xid(&IsX11Surface) -> UInt64
+
+pub fn x11_device_get_id(&IsX11DeviceXI2) -> Int32
+
+pub fn x11_device_manager_lookup(&IsX11DeviceManagerXI2, Int32) -> X11DeviceXI2?
+
+pub fn x11_free_compound_text(Byte) -> Unit
+
+pub fn x11_free_text_list(String) -> Unit
+
+pub fn x11_get_server_time(&IsX11Surface) -> UInt32
+
+pub fn x11_set_sm_client_id(String?) -> Unit
+
+// Errors
+
+// Types and methods
+pub struct X11AppLaunchContext(@LinuxRuntime.GObjectHandle)
+pub fn X11AppLaunchContext::addr(Self) -> UInt64
+pub fn X11AppLaunchContext::as_gdk_app_launch_context(Self) -> @Gdk.AppLaunchContext
+pub fn X11AppLaunchContext::as_gdkx11_x11_app_launch_context(Self) -> Self
+pub fn X11AppLaunchContext::as_gio_app_launch_context(Self) -> @Gio.AppLaunchContext
+pub fn X11AppLaunchContext::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn X11AppLaunchContext::as_gobject_object(Self) -> @GObject.Object
+pub fn X11AppLaunchContext::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn X11AppLaunchContext::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] X11AppLaunchContext::cast(S) -> Self?
+pub fn X11AppLaunchContext::connect_launch_failed(Self, (Self, String) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn X11AppLaunchContext::connect_launch_started(Self, (Self, @Gio.AppInfo, @GLib.Variant?) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn X11AppLaunchContext::connect_launched(Self, (Self, @Gio.AppInfo, @GLib.Variant) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn X11AppLaunchContext::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn X11AppLaunchContext::display(Self) -> @Gdk.Display
+pub fn X11AppLaunchContext::environment(Self) -> Array[String]
+pub fn X11AppLaunchContext::equal(Self, Self) -> Bool
+pub fn X11AppLaunchContext::force_floating(Self) -> Unit
+pub fn X11AppLaunchContext::freeze_notify(Self) -> Unit
+pub fn X11AppLaunchContext::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn X11AppLaunchContext::get_display(Self, &@Gio.IsAppInfo, @GLib.List) -> String?
+pub fn X11AppLaunchContext::get_property(Self, String, @GObject.Value) -> Unit
+pub fn X11AppLaunchContext::get_startup_notify_id(Self, &@Gio.IsAppInfo?, files? : @GLib.List) -> String?
+pub fn X11AppLaunchContext::gir_is_floating(Self) -> Bool
+pub fn X11AppLaunchContext::hash(Self) -> Int32
+pub fn X11AppLaunchContext::hash_combine(Self, Hasher) -> Unit
+pub fn X11AppLaunchContext::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn X11AppLaunchContext::is_floating(Self) -> Bool
+pub fn X11AppLaunchContext::launch_failed(Self, String) -> Unit
+pub fn X11AppLaunchContext::not_equal(Self, Self) -> Bool
+pub fn X11AppLaunchContext::notify(Self, String) -> Unit
+pub fn X11AppLaunchContext::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn X11AppLaunchContext::output(Self, &Logger) -> Unit
+pub fn X11AppLaunchContext::ref_(Self) -> @GObject.Object
+pub fn X11AppLaunchContext::ref_count(Self) -> Int32
+pub fn X11AppLaunchContext::ref_sink(Self) -> @GObject.Object
+pub fn X11AppLaunchContext::run_dispose(Self) -> Unit
+pub fn X11AppLaunchContext::set_desktop(Self, Int32) -> Unit
+pub fn X11AppLaunchContext::set_icon(Self, &@Gio.IsIcon?) -> Unit
+pub fn X11AppLaunchContext::set_icon_name(Self, String?) -> Unit
+pub fn X11AppLaunchContext::set_property(Self, String, @GObject.Value) -> Unit
+pub fn X11AppLaunchContext::set_timestamp(Self, UInt32) -> Unit
+pub fn X11AppLaunchContext::setenv(Self, String, String) -> Unit
+pub fn X11AppLaunchContext::static_gtype() -> @LinuxRuntime.GType
+pub fn X11AppLaunchContext::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn X11AppLaunchContext::thaw_notify(Self) -> Unit
+pub fn X11AppLaunchContext::to_repr(Self) -> @debug.Repr
+pub fn X11AppLaunchContext::to_string(Self) -> String
+pub fn X11AppLaunchContext::type_name(Self) -> String
+pub fn X11AppLaunchContext::unref(Self) -> Unit
+pub fn X11AppLaunchContext::unsetenv(Self, String) -> Unit
+pub fn X11AppLaunchContext::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for X11AppLaunchContext
+pub impl Hash for X11AppLaunchContext
+pub impl Show for X11AppLaunchContext
+pub impl @debug.Debug for X11AppLaunchContext
+pub impl @GObject.IsObject for X11AppLaunchContext
+pub impl @Gdk.IsAppLaunchContext for X11AppLaunchContext
+pub impl IsX11AppLaunchContext for X11AppLaunchContext
+pub impl @Gio.IsAppLaunchContext for X11AppLaunchContext
+pub impl @LinuxRuntime.GObjectClass for X11AppLaunchContext
+pub impl @LinuxRuntime.IsGObject for X11AppLaunchContext
+
+pub struct X11DeviceManagerXI2(@LinuxRuntime.GObjectHandle)
+pub fn X11DeviceManagerXI2::addr(Self) -> UInt64
+pub fn X11DeviceManagerXI2::as_gdkx11_x11_device_manager_xi2(Self) -> Self
+pub fn X11DeviceManagerXI2::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn X11DeviceManagerXI2::as_gobject_object(Self) -> @GObject.Object
+pub fn X11DeviceManagerXI2::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn X11DeviceManagerXI2::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] X11DeviceManagerXI2::cast(S) -> Self?
+pub fn X11DeviceManagerXI2::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn X11DeviceManagerXI2::equal(Self, Self) -> Bool
+pub fn X11DeviceManagerXI2::force_floating(Self) -> Unit
+pub fn X11DeviceManagerXI2::freeze_notify(Self) -> Unit
+pub fn X11DeviceManagerXI2::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn X11DeviceManagerXI2::get_property(Self, String, @GObject.Value) -> Unit
+pub fn X11DeviceManagerXI2::gir_is_floating(Self) -> Bool
+pub fn X11DeviceManagerXI2::hash(Self) -> Int32
+pub fn X11DeviceManagerXI2::hash_combine(Self, Hasher) -> Unit
+pub fn X11DeviceManagerXI2::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn X11DeviceManagerXI2::is_floating(Self) -> Bool
+pub fn X11DeviceManagerXI2::not_equal(Self, Self) -> Bool
+pub fn X11DeviceManagerXI2::notify(Self, String) -> Unit
+pub fn X11DeviceManagerXI2::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn X11DeviceManagerXI2::output(Self, &Logger) -> Unit
+pub fn X11DeviceManagerXI2::ref_(Self) -> @GObject.Object
+pub fn X11DeviceManagerXI2::ref_count(Self) -> Int32
+pub fn X11DeviceManagerXI2::ref_sink(Self) -> @GObject.Object
+pub fn X11DeviceManagerXI2::run_dispose(Self) -> Unit
+pub fn X11DeviceManagerXI2::set_property(Self, String, @GObject.Value) -> Unit
+pub fn X11DeviceManagerXI2::static_gtype() -> @LinuxRuntime.GType
+pub fn X11DeviceManagerXI2::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn X11DeviceManagerXI2::thaw_notify(Self) -> Unit
+pub fn X11DeviceManagerXI2::to_repr(Self) -> @debug.Repr
+pub fn X11DeviceManagerXI2::to_string(Self) -> String
+pub fn X11DeviceManagerXI2::type_name(Self) -> String
+pub fn X11DeviceManagerXI2::unref(Self) -> Unit
+pub fn X11DeviceManagerXI2::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for X11DeviceManagerXI2
+pub impl Hash for X11DeviceManagerXI2
+pub impl Show for X11DeviceManagerXI2
+pub impl @debug.Debug for X11DeviceManagerXI2
+pub impl @GObject.IsObject for X11DeviceManagerXI2
+pub impl IsX11DeviceManagerXI2 for X11DeviceManagerXI2
+pub impl @LinuxRuntime.GObjectClass for X11DeviceManagerXI2
+pub impl @LinuxRuntime.IsGObject for X11DeviceManagerXI2
+
+pub(all) enum X11DeviceType {
+  Logical
+  Physical
+  Floating
+  Unknown(Int32)
+}
+pub fn X11DeviceType::equal(Self, Self) -> Bool
+pub fn X11DeviceType::from_raw(Int32) -> Self
+pub fn X11DeviceType::hash(Self) -> Int32
+pub fn X11DeviceType::hash_combine(Self, Hasher) -> Unit
+pub fn X11DeviceType::not_equal(Self, Self) -> Bool
+pub fn X11DeviceType::output(Self, &Logger) -> Unit
+pub fn X11DeviceType::to_raw(Self) -> Int32
+pub fn X11DeviceType::to_repr(Self) -> @debug.Repr
+pub fn X11DeviceType::to_string(Self) -> String
+pub impl Eq for X11DeviceType
+pub impl Hash for X11DeviceType
+pub impl Show for X11DeviceType
+pub impl @debug.Debug for X11DeviceType
+
+pub struct X11DeviceXI2(@LinuxRuntime.GObjectHandle)
+pub fn X11DeviceXI2::addr(Self) -> UInt64
+pub fn X11DeviceXI2::as_gdk_device(Self) -> @Gdk.Device
+pub fn X11DeviceXI2::as_gdkx11_x11_device_xi2(Self) -> Self
+pub fn X11DeviceXI2::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn X11DeviceXI2::as_gobject_object(Self) -> @GObject.Object
+pub fn X11DeviceXI2::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn X11DeviceXI2::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn X11DeviceXI2::caps_lock_state(Self) -> Bool
+pub fn[S : @LinuxRuntime.IsGObject] X11DeviceXI2::cast(S) -> Self?
+pub fn X11DeviceXI2::connect_changed(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn X11DeviceXI2::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn X11DeviceXI2::connect_tool_changed(Self, (Self, @Gdk.DeviceTool) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn X11DeviceXI2::device_tool(Self) -> @Gdk.DeviceTool?
+pub fn X11DeviceXI2::direction(Self) -> @Pango.Direction
+pub fn X11DeviceXI2::display(Self) -> @Gdk.Display
+pub fn X11DeviceXI2::equal(Self, Self) -> Bool
+pub fn X11DeviceXI2::force_floating(Self) -> Unit
+pub fn X11DeviceXI2::freeze_notify(Self) -> Unit
+pub fn X11DeviceXI2::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn X11DeviceXI2::get_property(Self, String, @GObject.Value) -> Unit
+pub fn X11DeviceXI2::gir_is_floating(Self) -> Bool
+pub fn X11DeviceXI2::has_bidi_layouts(Self) -> Bool
+pub fn X11DeviceXI2::has_cursor(Self) -> Bool
+pub fn X11DeviceXI2::hash(Self) -> Int32
+pub fn X11DeviceXI2::hash_combine(Self, Hasher) -> Unit
+pub fn X11DeviceXI2::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn X11DeviceXI2::is_floating(Self) -> Bool
+pub fn X11DeviceXI2::modifier_state(Self) -> @Gdk.ModifierType
+pub fn X11DeviceXI2::name(Self) -> String
+pub fn X11DeviceXI2::not_equal(Self, Self) -> Bool
+pub fn X11DeviceXI2::notify(Self, String) -> Unit
+pub fn X11DeviceXI2::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn X11DeviceXI2::num_lock_state(Self) -> Bool
+pub fn X11DeviceXI2::num_touches(Self) -> UInt32
+pub fn X11DeviceXI2::output(Self, &Logger) -> Unit
+pub fn X11DeviceXI2::product_id(Self) -> String?
+pub fn X11DeviceXI2::ref_(Self) -> @GObject.Object
+pub fn X11DeviceXI2::ref_count(Self) -> Int32
+pub fn X11DeviceXI2::ref_sink(Self) -> @GObject.Object
+pub fn X11DeviceXI2::run_dispose(Self) -> Unit
+pub fn X11DeviceXI2::scroll_lock_state(Self) -> Bool
+pub fn X11DeviceXI2::seat(Self) -> @Gdk.Seat
+pub fn X11DeviceXI2::set_property(Self, String, @GObject.Value) -> Unit
+pub fn X11DeviceXI2::source(Self) -> @Gdk.InputSource
+pub fn X11DeviceXI2::static_gtype() -> @LinuxRuntime.GType
+pub fn X11DeviceXI2::surface_at_position(Self) -> (@Gdk.Surface?, Double, Double)
+pub fn X11DeviceXI2::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn X11DeviceXI2::thaw_notify(Self) -> Unit
+pub fn X11DeviceXI2::timestamp(Self) -> UInt32
+pub fn X11DeviceXI2::to_repr(Self) -> @debug.Repr
+pub fn X11DeviceXI2::to_string(Self) -> String
+pub fn X11DeviceXI2::type_name(Self) -> String
+pub fn X11DeviceXI2::unref(Self) -> Unit
+pub fn X11DeviceXI2::vendor_id(Self) -> String?
+pub fn X11DeviceXI2::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for X11DeviceXI2
+pub impl Hash for X11DeviceXI2
+pub impl Show for X11DeviceXI2
+pub impl @debug.Debug for X11DeviceXI2
+pub impl @GObject.IsObject for X11DeviceXI2
+pub impl @Gdk.IsDevice for X11DeviceXI2
+pub impl IsX11DeviceXI2 for X11DeviceXI2
+pub impl @LinuxRuntime.GObjectClass for X11DeviceXI2
+pub impl @LinuxRuntime.IsGObject for X11DeviceXI2
+
+pub struct X11Display(@LinuxRuntime.GObjectHandle)
+pub fn X11Display::addr(Self) -> UInt64
+pub fn X11Display::app_launch_context(Self) -> @Gdk.AppLaunchContext
+pub fn X11Display::as_gdk_display(Self) -> @Gdk.Display
+pub fn X11Display::as_gdkx11_x11_display(Self) -> Self
+pub fn X11Display::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn X11Display::as_gobject_object(Self) -> @GObject.Object
+pub fn X11Display::beep(Self) -> Unit
+pub fn X11Display::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn X11Display::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] X11Display::cast(S) -> Self?
+pub fn X11Display::clipboard(Self) -> @Gdk.Clipboard
+pub fn X11Display::close(Self) -> Unit
+pub fn X11Display::connect_closed(Self, (Self, Bool) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn X11Display::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn X11Display::connect_opened(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn X11Display::connect_seat_added(Self, (Self, @Gdk.Seat) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn X11Display::connect_seat_removed(Self, (Self, @Gdk.Seat) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn X11Display::connect_setting_changed(Self, (Self, String) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn X11Display::create_gl_context(Self) -> @Gdk.GLContext raise @LinuxRuntime.GError
+pub fn X11Display::default_group(Self) -> @Gdk.Surface
+pub fn X11Display::default_seat(Self) -> @Gdk.Seat?
+pub fn X11Display::device_is_grabbed(Self, &@Gdk.IsDevice) -> Bool
+pub fn X11Display::dmabuf_formats(Self) -> @Gdk.DmabufFormats
+pub fn X11Display::egl_display(Self) -> UInt64
+pub fn X11Display::egl_version(Self) -> (Int32, Int32)?
+pub fn X11Display::equal(Self, Self) -> Bool
+pub fn X11Display::error_trap_pop(Self) -> Int32
+pub fn X11Display::error_trap_pop_ignored(Self) -> Unit
+pub fn X11Display::error_trap_push(Self) -> Unit
+pub fn X11Display::flush(Self) -> Unit
+pub fn X11Display::force_floating(Self) -> Unit
+pub fn X11Display::freeze_notify(Self) -> Unit
+pub fn X11Display::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn X11Display::get_monitor_at_surface(Self, &@Gdk.IsSurface) -> @Gdk.Monitor?
+pub fn X11Display::get_property(Self, String, @GObject.Value) -> Unit
+pub fn X11Display::get_setting(Self, String, @GObject.Value) -> Bool
+pub fn X11Display::gir_is_floating(Self) -> Bool
+pub fn X11Display::glx_version(Self) -> (Int32, Int32)?
+pub fn X11Display::grab(Self) -> Unit
+pub fn X11Display::hash(Self) -> Int32
+pub fn X11Display::hash_combine(Self, Hasher) -> Unit
+pub fn X11Display::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn X11Display::is_closed(Self) -> Bool
+pub fn X11Display::is_composited(Self) -> Bool
+pub fn X11Display::is_floating(Self) -> Bool
+pub fn X11Display::is_rgba(Self) -> Bool
+pub fn X11Display::list_seats(Self) -> Array[@Gdk.Seat]
+pub fn X11Display::monitors(Self) -> @Gio.ListModel
+pub fn X11Display::name(Self) -> String
+pub fn X11Display::not_equal(Self, Self) -> Bool
+pub fn X11Display::notify(Self, String) -> Unit
+pub fn X11Display::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn X11Display::notify_startup_complete(Self, String) -> Unit
+pub fn X11Display::open_(String?) -> @Gdk.Display?
+pub fn X11Display::output(Self, &Logger) -> Unit
+pub fn X11Display::prepare_gl(Self) -> Bool raise @LinuxRuntime.GError
+pub fn X11Display::primary_clipboard(Self) -> @Gdk.Clipboard
+pub fn X11Display::primary_monitor(Self) -> @Gdk.Monitor
+pub fn X11Display::put_event(Self, @Gdk.Event) -> Unit
+pub fn X11Display::ref_(Self) -> @GObject.Object
+pub fn X11Display::ref_count(Self) -> Int32
+pub fn X11Display::ref_sink(Self) -> @GObject.Object
+pub fn X11Display::run_dispose(Self) -> Unit
+pub fn X11Display::screen(Self) -> X11Screen
+pub fn X11Display::set_cursor_theme(Self, String?, Int32) -> Unit
+pub fn X11Display::set_program_class(&@Gdk.IsDisplay, String) -> Unit
+pub fn X11Display::set_property(Self, String, @GObject.Value) -> Unit
+pub fn X11Display::set_startup_notification_id(Self, String) -> Unit
+pub fn X11Display::set_surface_scale(Self, Int32) -> Unit
+pub fn X11Display::startup_notification_id(Self) -> String
+pub fn X11Display::static_gtype() -> @LinuxRuntime.GType
+pub fn X11Display::supports_input_shapes(Self) -> Bool
+pub fn X11Display::supports_shadow_width(Self) -> Bool
+pub fn X11Display::sync(Self) -> Unit
+pub fn X11Display::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn X11Display::text_property_to_text_list(Self, String, Int32, Byte, Int32, String) -> Int32
+pub fn X11Display::thaw_notify(Self) -> Unit
+pub fn X11Display::to_repr(Self) -> @debug.Repr
+pub fn X11Display::to_string(Self) -> String
+pub fn X11Display::translate_key(Self, UInt32, @Gdk.ModifierType, Int32) -> (UInt32, Int32, Int32, @Gdk.ModifierType)?
+pub fn X11Display::type_name(Self) -> String
+pub fn X11Display::ungrab(Self) -> Unit
+pub fn X11Display::unref(Self) -> Unit
+pub fn X11Display::user_time(Self) -> UInt32
+pub fn X11Display::watch_closure(Self, @GObject.Closure) -> Unit
+pub fn X11Display::xdisplay(Self) -> UInt64
+pub fn X11Display::xrootwindow(Self) -> UInt64
+pub fn X11Display::xscreen(Self) -> UInt64
+pub impl Eq for X11Display
+pub impl Hash for X11Display
+pub impl Show for X11Display
+pub impl @debug.Debug for X11Display
+pub impl @GObject.IsObject for X11Display
+pub impl @Gdk.IsDisplay for X11Display
+pub impl IsX11Display for X11Display
+pub impl @LinuxRuntime.GObjectClass for X11Display
+pub impl @LinuxRuntime.IsGObject for X11Display
+
+pub struct X11Drag(@LinuxRuntime.GObjectHandle)
+pub fn X11Drag::actions(Self) -> @Gdk.DragAction
+pub fn X11Drag::addr(Self) -> UInt64
+pub fn X11Drag::as_gdk_drag(Self) -> @Gdk.Drag
+pub fn X11Drag::as_gdkx11_x11_drag(Self) -> Self
+pub fn X11Drag::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn X11Drag::as_gobject_object(Self) -> @GObject.Object
+pub fn X11Drag::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn X11Drag::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] X11Drag::cast(S) -> Self?
+pub fn X11Drag::connect_cancel(Self, (Self, @Gdk.DragCancelReason) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn X11Drag::connect_dnd_finished(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn X11Drag::connect_drop_performed(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn X11Drag::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn X11Drag::content(Self) -> @Gdk.ContentProvider
+pub fn X11Drag::device(Self) -> @Gdk.Device
+pub fn X11Drag::display(Self) -> @Gdk.Display
+pub fn X11Drag::drag_surface(Self) -> @Gdk.Surface?
+pub fn X11Drag::drop_done(Self, Bool) -> Unit
+pub fn X11Drag::equal(Self, Self) -> Bool
+pub fn X11Drag::force_floating(Self) -> Unit
+pub fn X11Drag::formats(Self) -> @Gdk.ContentFormats
+pub fn X11Drag::freeze_notify(Self) -> Unit
+pub fn X11Drag::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn X11Drag::get_property(Self, String, @GObject.Value) -> Unit
+pub fn X11Drag::gir_is_floating(Self) -> Bool
+pub fn X11Drag::hash(Self) -> Int32
+pub fn X11Drag::hash_combine(Self, Hasher) -> Unit
+pub fn X11Drag::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn X11Drag::is_floating(Self) -> Bool
+pub fn X11Drag::not_equal(Self, Self) -> Bool
+pub fn X11Drag::notify(Self, String) -> Unit
+pub fn X11Drag::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn X11Drag::output(Self, &Logger) -> Unit
+pub fn X11Drag::ref_(Self) -> @GObject.Object
+pub fn X11Drag::ref_count(Self) -> Int32
+pub fn X11Drag::ref_sink(Self) -> @GObject.Object
+pub fn X11Drag::run_dispose(Self) -> Unit
+pub fn X11Drag::selected_action(Self) -> @Gdk.DragAction
+pub fn X11Drag::set_hotspot(Self, Int32, Int32) -> Unit
+pub fn X11Drag::set_property(Self, String, @GObject.Value) -> Unit
+pub fn X11Drag::static_gtype() -> @LinuxRuntime.GType
+pub fn X11Drag::surface(Self) -> @Gdk.Surface
+pub fn X11Drag::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn X11Drag::thaw_notify(Self) -> Unit
+pub fn X11Drag::to_repr(Self) -> @debug.Repr
+pub fn X11Drag::to_string(Self) -> String
+pub fn X11Drag::type_name(Self) -> String
+pub fn X11Drag::unref(Self) -> Unit
+pub fn X11Drag::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for X11Drag
+pub impl Hash for X11Drag
+pub impl Show for X11Drag
+pub impl @debug.Debug for X11Drag
+pub impl @GObject.IsObject for X11Drag
+pub impl @Gdk.IsDrag for X11Drag
+pub impl IsX11Drag for X11Drag
+pub impl @LinuxRuntime.GObjectClass for X11Drag
+pub impl @LinuxRuntime.IsGObject for X11Drag
+
+pub struct X11GLContext(@LinuxRuntime.GObjectHandle)
+pub fn X11GLContext::addr(Self) -> UInt64
+pub fn X11GLContext::allowed_apis(Self) -> @Gdk.GLAPI
+pub fn X11GLContext::api(Self) -> @Gdk.GLAPI
+pub fn X11GLContext::as_gdk_draw_context(Self) -> @Gdk.DrawContext
+pub fn X11GLContext::as_gdk_gl_context(Self) -> @Gdk.GLContext
+pub fn X11GLContext::as_gdkx11_x11_gl_context(Self) -> Self
+pub fn X11GLContext::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn X11GLContext::as_gobject_object(Self) -> @GObject.Object
+pub fn X11GLContext::begin_frame(Self, @Cairo.Region) -> Unit
+pub fn X11GLContext::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn X11GLContext::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] X11GLContext::cast(S) -> Self?
+pub fn X11GLContext::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn X11GLContext::debug_enabled(Self) -> Bool
+pub fn X11GLContext::display(Self) -> @Gdk.Display?
+pub fn X11GLContext::end_frame(Self) -> Unit
+pub fn X11GLContext::equal(Self, Self) -> Bool
+pub fn X11GLContext::force_floating(Self) -> Unit
+pub fn X11GLContext::forward_compatible(Self) -> Bool
+pub fn X11GLContext::frame_region(Self) -> @Cairo.Region?
+pub fn X11GLContext::freeze_notify(Self) -> Unit
+pub fn X11GLContext::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn X11GLContext::get_property(Self, String, @GObject.Value) -> Unit
+pub fn X11GLContext::gir_is_floating(Self) -> Bool
+pub fn X11GLContext::hash(Self) -> Int32
+pub fn X11GLContext::hash_combine(Self, Hasher) -> Unit
+pub fn X11GLContext::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn X11GLContext::is_floating(Self) -> Bool
+pub fn X11GLContext::is_in_frame(Self) -> Bool
+pub fn X11GLContext::is_legacy(Self) -> Bool
+pub fn X11GLContext::is_shared(Self, &@Gdk.IsGLContext) -> Bool
+pub fn X11GLContext::make_current(Self) -> Unit
+pub fn X11GLContext::not_equal(Self, Self) -> Bool
+pub fn X11GLContext::notify(Self, String) -> Unit
+pub fn X11GLContext::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn X11GLContext::output(Self, &Logger) -> Unit
+pub fn X11GLContext::realize(Self) -> Bool raise @LinuxRuntime.GError
+pub fn X11GLContext::ref_(Self) -> @GObject.Object
+pub fn X11GLContext::ref_count(Self) -> Int32
+pub fn X11GLContext::ref_sink(Self) -> @GObject.Object
+pub fn X11GLContext::required_version(Self) -> (Int32, Int32)
+pub fn X11GLContext::run_dispose(Self) -> Unit
+pub fn X11GLContext::set_allowed_apis(Self, @Gdk.GLAPI) -> Unit
+pub fn X11GLContext::set_debug_enabled(Self, Bool) -> Unit
+pub fn X11GLContext::set_forward_compatible(Self, Bool) -> Unit
+pub fn X11GLContext::set_property(Self, String, @GObject.Value) -> Unit
+pub fn X11GLContext::set_required_version(Self, Int32, Int32) -> Unit
+pub fn X11GLContext::set_use_es(Self, Int32) -> Unit
+pub fn X11GLContext::shared_context(Self) -> @Gdk.GLContext?
+pub fn X11GLContext::static_gtype() -> @LinuxRuntime.GType
+pub fn X11GLContext::surface(Self) -> @Gdk.Surface?
+pub fn X11GLContext::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn X11GLContext::thaw_notify(Self) -> Unit
+pub fn X11GLContext::to_repr(Self) -> @debug.Repr
+pub fn X11GLContext::to_string(Self) -> String
+pub fn X11GLContext::type_name(Self) -> String
+pub fn X11GLContext::unref(Self) -> Unit
+pub fn X11GLContext::use_es(Self) -> Bool
+pub fn X11GLContext::version(Self) -> (Int32, Int32)
+pub fn X11GLContext::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for X11GLContext
+pub impl Hash for X11GLContext
+pub impl Show for X11GLContext
+pub impl @debug.Debug for X11GLContext
+pub impl @GObject.IsObject for X11GLContext
+pub impl @Gdk.IsDrawContext for X11GLContext
+pub impl @Gdk.IsGLContext for X11GLContext
+pub impl IsX11GLContext for X11GLContext
+pub impl @LinuxRuntime.GObjectClass for X11GLContext
+pub impl @LinuxRuntime.IsGObject for X11GLContext
+
+pub struct X11Monitor(@LinuxRuntime.GObjectHandle)
+pub fn X11Monitor::addr(Self) -> UInt64
+pub fn X11Monitor::as_gdk_monitor(Self) -> @Gdk.Monitor
+pub fn X11Monitor::as_gdkx11_x11_monitor(Self) -> Self
+pub fn X11Monitor::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn X11Monitor::as_gobject_object(Self) -> @GObject.Object
+pub fn X11Monitor::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn X11Monitor::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] X11Monitor::cast(S) -> Self?
+pub fn X11Monitor::connect_invalidate(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn X11Monitor::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn X11Monitor::connector(Self) -> String?
+pub fn X11Monitor::description(Self) -> String?
+pub fn X11Monitor::display(Self) -> @Gdk.Display
+pub fn X11Monitor::equal(Self, Self) -> Bool
+pub fn X11Monitor::force_floating(Self) -> Unit
+pub fn X11Monitor::freeze_notify(Self) -> Unit
+pub fn X11Monitor::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn X11Monitor::geometry(Self) -> @Gdk.Rectangle
+pub fn X11Monitor::get_property(Self, String, @GObject.Value) -> Unit
+pub fn X11Monitor::gir_is_floating(Self) -> Bool
+pub fn X11Monitor::hash(Self) -> Int32
+pub fn X11Monitor::hash_combine(Self, Hasher) -> Unit
+pub fn X11Monitor::height_mm(Self) -> Int32
+pub fn X11Monitor::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn X11Monitor::is_floating(Self) -> Bool
+pub fn X11Monitor::is_valid(Self) -> Bool
+pub fn X11Monitor::manufacturer(Self) -> String?
+pub fn X11Monitor::model(Self) -> String?
+pub fn X11Monitor::not_equal(Self, Self) -> Bool
+pub fn X11Monitor::notify(Self, String) -> Unit
+pub fn X11Monitor::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn X11Monitor::output(Self, &Logger) -> Unit
+pub fn X11Monitor::ref_(Self) -> @GObject.Object
+pub fn X11Monitor::ref_count(Self) -> Int32
+pub fn X11Monitor::ref_sink(Self) -> @GObject.Object
+pub fn X11Monitor::refresh_rate(Self) -> Int32
+pub fn X11Monitor::run_dispose(Self) -> Unit
+pub fn X11Monitor::scale(Self) -> Double
+pub fn X11Monitor::scale_factor(Self) -> Int32
+pub fn X11Monitor::set_property(Self, String, @GObject.Value) -> Unit
+pub fn X11Monitor::static_gtype() -> @LinuxRuntime.GType
+pub fn X11Monitor::subpixel_layout(Self) -> @Gdk.SubpixelLayout
+pub fn X11Monitor::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn X11Monitor::thaw_notify(Self) -> Unit
+pub fn X11Monitor::to_repr(Self) -> @debug.Repr
+pub fn X11Monitor::to_string(Self) -> String
+pub fn X11Monitor::type_name(Self) -> String
+pub fn X11Monitor::unref(Self) -> Unit
+pub fn X11Monitor::watch_closure(Self, @GObject.Closure) -> Unit
+pub fn X11Monitor::width_mm(Self) -> Int32
+pub fn X11Monitor::workarea(Self) -> @Gdk.Rectangle
+pub impl Eq for X11Monitor
+pub impl Hash for X11Monitor
+pub impl Show for X11Monitor
+pub impl @debug.Debug for X11Monitor
+pub impl @GObject.IsObject for X11Monitor
+pub impl @Gdk.IsMonitor for X11Monitor
+pub impl IsX11Monitor for X11Monitor
+pub impl @LinuxRuntime.GObjectClass for X11Monitor
+pub impl @LinuxRuntime.IsGObject for X11Monitor
+
+pub struct X11Screen(@LinuxRuntime.GObjectHandle)
+pub fn X11Screen::addr(Self) -> UInt64
+pub fn X11Screen::as_gdkx11_x11_screen(Self) -> Self
+pub fn X11Screen::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn X11Screen::as_gobject_object(Self) -> @GObject.Object
+pub fn X11Screen::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn X11Screen::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] X11Screen::cast(S) -> Self?
+pub fn X11Screen::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn X11Screen::connect_window_manager_changed(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn X11Screen::current_desktop(Self) -> UInt32
+pub fn X11Screen::equal(Self, Self) -> Bool
+pub fn X11Screen::force_floating(Self) -> Unit
+pub fn X11Screen::freeze_notify(Self) -> Unit
+pub fn X11Screen::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn X11Screen::get_property(Self, String, @GObject.Value) -> Unit
+pub fn X11Screen::gir_is_floating(Self) -> Bool
+pub fn X11Screen::hash(Self) -> Int32
+pub fn X11Screen::hash_combine(Self, Hasher) -> Unit
+pub fn X11Screen::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn X11Screen::is_floating(Self) -> Bool
+pub fn X11Screen::not_equal(Self, Self) -> Bool
+pub fn X11Screen::notify(Self, String) -> Unit
+pub fn X11Screen::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn X11Screen::number_of_desktops(Self) -> UInt32
+pub fn X11Screen::output(Self, &Logger) -> Unit
+pub fn X11Screen::ref_(Self) -> @GObject.Object
+pub fn X11Screen::ref_count(Self) -> Int32
+pub fn X11Screen::ref_sink(Self) -> @GObject.Object
+pub fn X11Screen::run_dispose(Self) -> Unit
+pub fn X11Screen::screen_number(Self) -> Int32
+pub fn X11Screen::set_property(Self, String, @GObject.Value) -> Unit
+pub fn X11Screen::static_gtype() -> @LinuxRuntime.GType
+pub fn X11Screen::supports_net_wm_hint(Self, String) -> Bool
+pub fn X11Screen::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn X11Screen::thaw_notify(Self) -> Unit
+pub fn X11Screen::to_repr(Self) -> @debug.Repr
+pub fn X11Screen::to_string(Self) -> String
+pub fn X11Screen::type_name(Self) -> String
+pub fn X11Screen::unref(Self) -> Unit
+pub fn X11Screen::watch_closure(Self, @GObject.Closure) -> Unit
+pub fn X11Screen::window_manager_name(Self) -> String
+pub fn X11Screen::x11_screen_number(Self) -> Int32
+pub impl Eq for X11Screen
+pub impl Hash for X11Screen
+pub impl Show for X11Screen
+pub impl @debug.Debug for X11Screen
+pub impl @GObject.IsObject for X11Screen
+pub impl IsX11Screen for X11Screen
+pub impl @LinuxRuntime.GObjectClass for X11Screen
+pub impl @LinuxRuntime.IsGObject for X11Screen
+
+pub struct X11Surface(@LinuxRuntime.GObjectHandle)
+pub fn X11Surface::addr(Self) -> UInt64
+pub fn X11Surface::as_gdk_surface(Self) -> @Gdk.Surface
+pub fn X11Surface::as_gdkx11_x11_surface(Self) -> Self
+pub fn X11Surface::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn X11Surface::as_gobject_object(Self) -> @GObject.Object
+pub fn X11Surface::beep(Self) -> Unit
+pub fn X11Surface::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn X11Surface::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] X11Surface::cast(S) -> Self?
+pub fn X11Surface::connect_enter_monitor(Self, (Self, @Gdk.Monitor) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn X11Surface::connect_event(Self, (Self, @Gdk.Event) -> Bool, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn X11Surface::connect_layout(Self, (Self, Int32, Int32) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn X11Surface::connect_leave_monitor(Self, (Self, @Gdk.Monitor) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn X11Surface::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn X11Surface::connect_render(Self, (@Gdk.Surface, @Cairo.Region) -> Bool, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn X11Surface::create_cairo_context(Self) -> @Gdk.CairoContext
+pub fn X11Surface::create_gl_context(Self) -> @Gdk.GLContext raise @LinuxRuntime.GError
+pub fn X11Surface::create_similar_surface(Self, @Cairo.Content, Int32, Int32) -> @Cairo.Surface
+pub fn X11Surface::create_vulkan_context(Self) -> @Gdk.VulkanContext raise @LinuxRuntime.GError
+pub fn X11Surface::cursor(Self) -> @Gdk.Cursor?
+pub fn X11Surface::desktop(Self) -> UInt32
+pub fn X11Surface::destroy(Self) -> Unit
+pub fn X11Surface::display(Self) -> @Gdk.Display
+pub fn X11Surface::equal(Self, Self) -> Bool
+pub fn X11Surface::force_floating(Self) -> Unit
+pub fn X11Surface::frame_clock(Self) -> @Gdk.FrameClock
+pub fn X11Surface::freeze_notify(Self) -> Unit
+pub fn X11Surface::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn X11Surface::get_device_cursor(Self, &@Gdk.IsDevice) -> @Gdk.Cursor?
+pub fn X11Surface::get_device_position(Self, &@Gdk.IsDevice) -> (Double, Double, @Gdk.ModifierType)?
+pub fn X11Surface::get_property(Self, String, @GObject.Value) -> Unit
+pub fn X11Surface::gir_is_floating(Self) -> Bool
+pub fn X11Surface::group(Self) -> @Gdk.Surface?
+pub fn X11Surface::hash(Self) -> Int32
+pub fn X11Surface::hash_combine(Self, Hasher) -> Unit
+pub fn X11Surface::height(Self) -> Int32
+pub fn X11Surface::hide(Self) -> Unit
+pub fn X11Surface::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn X11Surface::is_destroyed(Self) -> Bool
+pub fn X11Surface::is_floating(Self) -> Bool
+pub fn X11Surface::mapped(Self) -> Bool
+pub fn X11Surface::move_to_current_desktop(Self) -> Unit
+pub fn X11Surface::move_to_desktop(Self, UInt32) -> Unit
+pub fn X11Surface::not_equal(Self, Self) -> Bool
+pub fn X11Surface::notify(Self, String) -> Unit
+pub fn X11Surface::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn X11Surface::output(Self, &Logger) -> Unit
+pub fn X11Surface::queue_render(Self) -> Unit
+pub fn X11Surface::ref_(Self) -> @GObject.Object
+pub fn X11Surface::ref_count(Self) -> Int32
+pub fn X11Surface::ref_sink(Self) -> @GObject.Object
+pub fn X11Surface::request_layout(Self) -> Unit
+pub fn X11Surface::run_dispose(Self) -> Unit
+pub fn X11Surface::scale(Self) -> Double
+pub fn X11Surface::scale_factor(Self) -> Int32
+pub fn X11Surface::set_cursor(Self, &@Gdk.IsCursor?) -> Unit
+pub fn X11Surface::set_device_cursor(Self, &@Gdk.IsDevice, &@Gdk.IsCursor) -> Unit
+pub fn X11Surface::set_frame_sync_enabled(Self, Bool) -> Unit
+pub fn X11Surface::set_group(Self, &@Gdk.IsSurface) -> Unit
+pub fn X11Surface::set_input_region(Self, @Cairo.Region?) -> Unit
+pub fn X11Surface::set_opaque_region(Self, @Cairo.Region?) -> Unit
+pub fn X11Surface::set_property(Self, String, @GObject.Value) -> Unit
+pub fn X11Surface::set_skip_pager_hint(Self, Bool) -> Unit
+pub fn X11Surface::set_skip_taskbar_hint(Self, Bool) -> Unit
+pub fn X11Surface::set_theme_variant(Self, String) -> Unit
+pub fn X11Surface::set_urgency_hint(Self, Bool) -> Unit
+pub fn X11Surface::set_user_time(Self, UInt32) -> Unit
+pub fn X11Surface::set_utf8_property(Self, String, value? : String) -> Unit
+pub fn X11Surface::static_gtype() -> @LinuxRuntime.GType
+pub fn X11Surface::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn X11Surface::thaw_notify(Self) -> Unit
+pub fn X11Surface::to_repr(Self) -> @debug.Repr
+pub fn X11Surface::to_string(Self) -> String
+pub fn X11Surface::type_name(Self) -> String
+pub fn X11Surface::unref(Self) -> Unit
+pub fn X11Surface::watch_closure(Self, @GObject.Closure) -> Unit
+pub fn X11Surface::width(Self) -> Int32
+pub fn X11Surface::xid(Self) -> UInt64
+pub impl Eq for X11Surface
+pub impl Hash for X11Surface
+pub impl Show for X11Surface
+pub impl @debug.Debug for X11Surface
+pub impl @GObject.IsObject for X11Surface
+pub impl @Gdk.IsSurface for X11Surface
+pub impl IsX11Surface for X11Surface
+pub impl @LinuxRuntime.GObjectClass for X11Surface
+pub impl @LinuxRuntime.IsGObject for X11Surface
+
+// Type aliases
+
+// Traits
+pub(open) trait IsX11AppLaunchContext : @Gdk.IsAppLaunchContext {
+  fn as_gdkx11_x11_app_launch_context(Self) -> X11AppLaunchContext
+}
+
+pub(open) trait IsX11DeviceManagerXI2 : @GObject.IsObject {
+  fn as_gdkx11_x11_device_manager_xi2(Self) -> X11DeviceManagerXI2
+}
+
+pub(open) trait IsX11DeviceXI2 : @Gdk.IsDevice {
+  fn as_gdkx11_x11_device_xi2(Self) -> X11DeviceXI2
+}
+
+pub(open) trait IsX11Display : @Gdk.IsDisplay {
+  fn as_gdkx11_x11_display(Self) -> X11Display
+  fn error_trap_pop(Self) -> Int32 = _
+  fn error_trap_pop_ignored(Self) -> Unit = _
+  fn error_trap_push(Self) -> Unit = _
+  fn default_group(Self) -> @Gdk.Surface = _
+  fn egl_version(Self) -> (Int32, Int32)? = _
+  fn glx_version(Self) -> (Int32, Int32)? = _
+  fn primary_monitor(Self) -> @Gdk.Monitor = _
+  fn screen(Self) -> X11Screen = _
+  fn startup_notification_id(Self) -> String = _
+  fn user_time(Self) -> UInt32 = _
+  fn grab(Self) -> Unit = _
+  fn set_cursor_theme(Self, String?, Int32) -> Unit = _
+  fn set_startup_notification_id(Self, String) -> Unit = _
+  fn set_surface_scale(Self, Int32) -> Unit = _
+  fn text_property_to_text_list(Self, String, Int32, Byte, Int32, String) -> Int32 = _
+  fn ungrab(Self) -> Unit = _
+}
+
+pub(open) trait IsX11Drag : @Gdk.IsDrag {
+  fn as_gdkx11_x11_drag(Self) -> X11Drag
+}
+
+pub(open) trait IsX11GLContext : @Gdk.IsGLContext {
+  fn as_gdkx11_x11_gl_context(Self) -> X11GLContext
+}
+
+pub(open) trait IsX11Monitor : @Gdk.IsMonitor {
+  fn as_gdkx11_x11_monitor(Self) -> X11Monitor
+  fn workarea(Self) -> @Gdk.Rectangle = _
+}
+
+pub(open) trait IsX11Screen : @GObject.IsObject {
+  fn as_gdkx11_x11_screen(Self) -> X11Screen
+  fn current_desktop(Self) -> UInt32 = _
+  fn number_of_desktops(Self) -> UInt32 = _
+  fn screen_number(Self) -> Int32 = _
+  fn window_manager_name(Self) -> String = _
+  fn supports_net_wm_hint(Self, String) -> Bool = _
+  fn connect_window_manager_changed(Self, (X11Screen) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+}
+
+pub(open) trait IsX11Surface : @Gdk.IsSurface {
+  fn as_gdkx11_x11_surface(Self) -> X11Surface
+  fn desktop(Self) -> UInt32 = _
+  fn group(Self) -> @Gdk.Surface? = _
+  fn move_to_current_desktop(Self) -> Unit = _
+  fn move_to_desktop(Self, UInt32) -> Unit = _
+  fn set_frame_sync_enabled(Self, Bool) -> Unit = _
+  fn set_group(Self, &@Gdk.IsSurface) -> Unit = _
+  fn set_skip_pager_hint(Self, Bool) -> Unit = _
+  fn set_skip_taskbar_hint(Self, Bool) -> Unit = _
+  fn set_theme_variant(Self, String) -> Unit = _
+  fn set_urgency_hint(Self, Bool) -> Unit = _
+  fn set_user_time(Self, UInt32) -> Unit = _
+  fn set_utf8_property(Self, String, value? : String) -> Unit = _
+}

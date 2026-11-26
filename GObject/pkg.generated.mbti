@@ -1,0 +1,2001 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/linux/GObject"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/linux/GLib",
+  "opraying/linux/LinuxRuntime",
+}
+
+// Values
+pub const BINDINGFLAGS_BIDIRECTIONAL : UInt32 = 1
+
+pub const BINDINGFLAGS_DEFAULT : UInt32 = 0
+
+pub const BINDINGFLAGS_INVERT_BOOLEAN : UInt32 = 4
+
+pub const BINDINGFLAGS_SYNC_CREATE : UInt32 = 2
+
+pub const CONNECTFLAGS_AFTER : UInt32 = 1
+
+pub const CONNECTFLAGS_DEFAULT : UInt32 = 0
+
+pub const CONNECTFLAGS_SWAPPED : UInt32 = 2
+
+pub const IOCONDITION_ERR : UInt32 = 8
+
+pub const IOCONDITION_HUP : UInt32 = 16
+
+pub const IOCONDITION_IN : UInt32 = 1
+
+pub const IOCONDITION_NVAL : UInt32 = 32
+
+pub const IOCONDITION_OUT : UInt32 = 4
+
+pub const IOCONDITION_PRI : UInt32 = 2
+
+pub const PARAMFLAGS_CONSTRUCT : UInt32 = 4
+
+pub const PARAMFLAGS_CONSTRUCT_ONLY : UInt32 = 8
+
+pub const PARAMFLAGS_DEPRECATED : UInt32 = 2147483648
+
+pub const PARAMFLAGS_EXPLICIT_NOTIFY : UInt32 = 1073741824
+
+pub const PARAMFLAGS_LAX_VALIDATION : UInt32 = 16
+
+pub const PARAMFLAGS_PRIVATE : UInt32 = 32
+
+pub const PARAMFLAGS_READABLE : UInt32 = 1
+
+pub const PARAMFLAGS_READWRITE : UInt32 = 3
+
+pub const PARAMFLAGS_STATIC_BLURB : UInt32 = 128
+
+pub const PARAMFLAGS_STATIC_NAME : UInt32 = 32
+
+pub const PARAMFLAGS_STATIC_NICK : UInt32 = 64
+
+pub const PARAMFLAGS_WRITABLE : UInt32 = 2
+
+pub const PARAM_MASK : Int32 = 255
+
+pub const PARAM_STATIC_STRINGS : Int32 = 224
+
+pub const PARAM_USER_SHIFT : Int32 = 8
+
+pub const SIGNALFLAGS_ACCUMULATOR_FIRST_RUN : UInt32 = 131072
+
+pub const SIGNALFLAGS_ACTION : UInt32 = 32
+
+pub const SIGNALFLAGS_DEPRECATED : UInt32 = 256
+
+pub const SIGNALFLAGS_DETAILED : UInt32 = 16
+
+pub const SIGNALFLAGS_MUST_COLLECT : UInt32 = 128
+
+pub const SIGNALFLAGS_NO_HOOKS : UInt32 = 64
+
+pub const SIGNALFLAGS_NO_RECURSE : UInt32 = 8
+
+pub const SIGNALFLAGS_RUN_CLEANUP : UInt32 = 4
+
+pub const SIGNALFLAGS_RUN_FIRST : UInt32 = 1
+
+pub const SIGNALFLAGS_RUN_LAST : UInt32 = 2
+
+pub const SIGNALMATCHTYPE_CLOSURE : UInt32 = 4
+
+pub const SIGNALMATCHTYPE_DATA : UInt32 = 16
+
+pub const SIGNALMATCHTYPE_DETAIL : UInt32 = 2
+
+pub const SIGNALMATCHTYPE_FUNC : UInt32 = 8
+
+pub const SIGNALMATCHTYPE_ID : UInt32 = 1
+
+pub const SIGNALMATCHTYPE_UNBLOCKED : UInt32 = 32
+
+pub const SIGNAL_FLAGS_MASK : Int32 = 511
+
+pub const SIGNAL_MATCH_MASK : Int32 = 63
+
+pub const TYPEDEBUGFLAGS_INSTANCE_COUNT : UInt32 = 4
+
+pub const TYPEDEBUGFLAGS_MASK : UInt32 = 7
+
+pub const TYPEDEBUGFLAGS_NONE : UInt32 = 0
+
+pub const TYPEDEBUGFLAGS_OBJECTS : UInt32 = 1
+
+pub const TYPEDEBUGFLAGS_SIGNALS : UInt32 = 2
+
+pub const TYPEFLAGS_ABSTRACT : UInt32 = 16
+
+pub const TYPEFLAGS_DEPRECATED : UInt32 = 128
+
+pub const TYPEFLAGS_FINAL : UInt32 = 64
+
+pub const TYPEFLAGS_NONE : UInt32 = 0
+
+pub const TYPEFLAGS_VALUE_ABSTRACT : UInt32 = 32
+
+pub const TYPEFUNDAMENTALFLAGS_CLASSED : UInt32 = 1
+
+pub const TYPEFUNDAMENTALFLAGS_DEEP_DERIVABLE : UInt32 = 8
+
+pub const TYPEFUNDAMENTALFLAGS_DERIVABLE : UInt32 = 4
+
+pub const TYPEFUNDAMENTALFLAGS_INSTANTIATABLE : UInt32 = 2
+
+pub const TYPE_FUNDAMENTAL_MAX : Int32 = 1020
+
+pub const TYPE_FUNDAMENTAL_SHIFT : Int32 = 2
+
+pub const TYPE_RESERVED_BSE_FIRST : Int32 = 32
+
+pub const TYPE_RESERVED_BSE_LAST : Int32 = 48
+
+pub const TYPE_RESERVED_GLIB_FIRST : Int32 = 22
+
+pub const TYPE_RESERVED_GLIB_LAST : Int32 = 31
+
+pub const TYPE_RESERVED_USER_FIRST : Int32 = 49
+
+pub const VALUE_COLLECT_FORMAT_MAX_LENGTH : Int32 = 8
+
+pub const VALUE_INTERNED_STRING : Int32 = 268435456
+
+pub const VALUE_NOCOPY_CONTENTS : Int32 = 134217728
+
+pub fn bind_property(&IsObject, String, &IsObject, String, bidirectional? : Bool, sync_create? : Bool, invert_boolean? : Bool) -> Binding
+
+pub fn bind_property_sub(&IsObject, String, &IsObject, String, bidirectional? : Bool, sync_create? : Bool, invert_boolean? : Bool) -> @LinuxRuntime.Subscription
+
+pub fn enum_get_value(EnumClass, Int32) -> EnumValue?
+
+pub fn enum_get_value_by_name(EnumClass, String) -> EnumValue?
+
+pub fn enum_get_value_by_nick(EnumClass, String) -> EnumValue?
+
+pub fn enum_to_string(@LinuxRuntime.GType, Int32) -> String
+
+pub fn flags_get_first_value(FlagsClass, UInt32) -> FlagsValue?
+
+pub fn flags_get_value_by_name(FlagsClass, String) -> FlagsValue?
+
+pub fn flags_get_value_by_nick(FlagsClass, String) -> FlagsValue?
+
+pub fn flags_to_string(@LinuxRuntime.GType, UInt32) -> String
+
+pub fn gtype_get_type() -> @LinuxRuntime.GType
+
+pub fn on_notify(&IsObject, property? : String, (Object, ParamSpec) -> Unit, after? : Bool) -> @LinuxRuntime.Subscription
+
+pub fn param_spec_boolean(String, String?, String?, Bool, flags? : ParamFlags) -> ParamSpec
+
+pub fn param_spec_boxed(String, String?, String?, @LinuxRuntime.GType, flags? : ParamFlags) -> ParamSpec
+
+pub fn param_spec_char(String, String?, String?, Int32, Int32, Int32, flags? : ParamFlags) -> ParamSpec
+
+pub fn param_spec_double(String, String?, String?, Double, Double, Double, flags? : ParamFlags) -> ParamSpec
+
+pub fn param_spec_enum(String, String?, String?, @LinuxRuntime.GType, Int32, flags? : ParamFlags) -> ParamSpec
+
+pub fn param_spec_flags(String, String?, String?, @LinuxRuntime.GType, UInt32, ParamFlags) -> ParamSpec
+
+pub fn param_spec_float(String, String?, String?, Float, Float, Float, flags? : ParamFlags) -> ParamSpec
+
+pub fn param_spec_gtype(String, String?, String?, @LinuxRuntime.GType, flags? : ParamFlags) -> ParamSpec
+
+pub fn param_spec_int(String, String?, String?, Int32, Int32, Int32, flags? : ParamFlags) -> ParamSpec
+
+pub fn param_spec_int64(String, String?, String?, Int64, Int64, Int64, flags? : ParamFlags) -> ParamSpec
+
+pub fn param_spec_long(String, String?, String?, Int64, Int64, Int64, flags? : ParamFlags) -> ParamSpec
+
+pub fn param_spec_object(String, String?, String?, @LinuxRuntime.GType, flags? : ParamFlags) -> ParamSpec
+
+pub fn param_spec_param(String, String?, String?, @LinuxRuntime.GType, flags? : ParamFlags) -> ParamSpec
+
+pub fn param_spec_pointer(String, nick? : String, blurb? : String, flags? : ParamFlags) -> ParamSpec
+
+pub fn param_spec_string(String, nick? : String, blurb? : String, default_value? : String, flags? : ParamFlags) -> ParamSpec
+
+pub fn param_spec_uchar(String, String?, String?, Byte, Byte, Byte, flags? : ParamFlags) -> ParamSpec
+
+pub fn param_spec_uint(String, String?, String?, UInt32, UInt32, UInt32, flags? : ParamFlags) -> ParamSpec
+
+pub fn param_spec_uint64(String, String?, String?, UInt64, UInt64, UInt64, flags? : ParamFlags) -> ParamSpec
+
+pub fn param_spec_ulong(String, String?, String?, UInt64, UInt64, UInt64, flags? : ParamFlags) -> ParamSpec
+
+pub fn param_spec_unichar(String, String?, String?, UInt32, flags? : ParamFlags) -> ParamSpec
+
+pub fn param_spec_variant(String, String?, String?, @GLib.VariantType, default_value? : @GLib.Variant, flags? : ParamFlags) -> ParamSpec
+
+pub fn param_value_convert(ParamSpec, Value, Value, Bool) -> Bool
+
+pub fn param_value_defaults(ParamSpec, Value) -> Bool
+
+pub fn param_value_is_valid(ParamSpec, Value) -> Bool
+
+pub fn param_value_set_default(ParamSpec, Value) -> Unit
+
+pub fn param_value_validate(ParamSpec, Value) -> Bool
+
+pub fn param_values_cmp(ParamSpec, Value, Value) -> Int32
+
+pub fn pointer_type_register_static(String) -> @LinuxRuntime.GType
+
+pub fn signal_connect_closure(&IsObject, String, Closure, Bool) -> @LinuxRuntime.SignalHandlerId
+
+pub fn signal_connect_closure_by_id(&IsObject, UInt32, UInt32, Closure, Bool) -> @LinuxRuntime.SignalHandlerId
+
+pub fn signal_get_invocation_hint(&IsObject) -> SignalInvocationHint?
+
+pub fn signal_handler_block(&IsObject, @LinuxRuntime.SignalHandlerId) -> Unit
+
+pub fn signal_handler_disconnect(&IsObject, @LinuxRuntime.SignalHandlerId) -> Unit
+
+pub fn signal_handler_is_connected(&IsObject, @LinuxRuntime.SignalHandlerId) -> Bool
+
+pub fn signal_handler_unblock(&IsObject, @LinuxRuntime.SignalHandlerId) -> Unit
+
+pub fn signal_handlers_destroy(&IsObject) -> Unit
+
+pub fn signal_has_handler_pending(&IsObject, UInt32, UInt32, Bool) -> Bool
+
+pub fn signal_is_valid_name(String) -> Bool
+
+pub fn signal_lookup(String, @LinuxRuntime.GType) -> UInt32
+
+pub fn signal_name(UInt32) -> String?
+
+pub fn signal_override_class_closure(UInt32, @LinuxRuntime.GType, Closure) -> Unit
+
+pub fn signal_parse_name(String, @LinuxRuntime.GType, Bool) -> (UInt32, UInt32)?
+
+pub fn signal_query(UInt32) -> SignalQuery
+
+pub fn signal_remove_emission_hook(UInt32, UInt64) -> Unit
+
+pub fn signal_stop_emission(&IsObject, UInt32, UInt32) -> Unit
+
+pub fn signal_stop_emission_by_name(&IsObject, String) -> Unit
+
+pub fn signal_type_cclosure_new(@LinuxRuntime.GType, UInt32) -> Closure
+
+pub fn strdup_value_contents(Value) -> String
+
+pub fn type_add_class_private(@LinuxRuntime.GType, UInt64) -> Unit
+
+pub fn type_add_instance_private(@LinuxRuntime.GType, UInt64) -> Int32
+
+pub fn type_add_interface_dynamic(@LinuxRuntime.GType, @LinuxRuntime.GType, &IsTypePlugin) -> Unit
+
+pub fn type_check_class_is_a(TypeClass, @LinuxRuntime.GType) -> Bool
+
+pub fn type_check_instance(TypeInstance) -> Bool
+
+pub fn type_check_instance_is_a(TypeInstance, @LinuxRuntime.GType) -> Bool
+
+pub fn type_check_instance_is_fundamentally_a(TypeInstance, @LinuxRuntime.GType) -> Bool
+
+pub fn type_check_is_value_type(@LinuxRuntime.GType) -> Bool
+
+pub fn type_check_value(Value) -> Bool
+
+pub fn type_check_value_holds(Value, @LinuxRuntime.GType) -> Bool
+
+pub fn type_children(@LinuxRuntime.GType) -> Array[@LinuxRuntime.GType]
+
+pub fn type_default_interface_peek(@LinuxRuntime.GType) -> TypeInterface
+
+pub fn type_default_interface_ref(@LinuxRuntime.GType) -> TypeInterface
+
+pub fn type_default_interface_unref(TypeInterface) -> Unit
+
+pub fn type_depth(@LinuxRuntime.GType) -> UInt32
+
+pub fn type_ensure(@LinuxRuntime.GType) -> Unit
+
+pub fn type_free_instance(TypeInstance) -> Unit
+
+pub fn type_from_name(String) -> @LinuxRuntime.GType
+
+pub fn type_fundamental(@LinuxRuntime.GType) -> @LinuxRuntime.GType
+
+pub fn type_fundamental_next() -> @LinuxRuntime.GType
+
+pub fn type_get_instance_count(@LinuxRuntime.GType) -> Int32
+
+pub fn type_get_plugin(@LinuxRuntime.GType) -> TypePlugin
+
+pub fn type_get_type_registration_serial() -> UInt32
+
+pub fn type_init() -> Unit
+
+pub fn type_init_with_debug_flags(TypeDebugFlags) -> Unit
+
+pub fn type_interfaces(@LinuxRuntime.GType) -> Array[@LinuxRuntime.GType]
+
+pub fn type_is_a(@LinuxRuntime.GType, @LinuxRuntime.GType) -> Bool
+
+pub fn type_name(@LinuxRuntime.GType) -> String?
+
+pub fn type_name_from_class(TypeClass) -> String
+
+pub fn type_name_from_instance(TypeInstance) -> String
+
+pub fn type_next_base(@LinuxRuntime.GType, @LinuxRuntime.GType) -> @LinuxRuntime.GType
+
+pub fn type_parent(@LinuxRuntime.GType) -> @LinuxRuntime.GType
+
+pub fn type_qname(@LinuxRuntime.GType) -> UInt32
+
+pub fn type_query(@LinuxRuntime.GType) -> TypeQuery
+
+pub fn type_register_dynamic(@LinuxRuntime.GType, String, &IsTypePlugin, flags? : TypeFlags) -> @LinuxRuntime.GType
+
+pub fn type_test_flags(@LinuxRuntime.GType, UInt32) -> Bool
+
+pub fn variant_get_gtype() -> @LinuxRuntime.GType
+
+pub fn[T : IsObject, R] with_freeze_notify(T, () -> R raise?) -> R raise?
+
+// Errors
+
+// Types and methods
+pub struct Binding(@LinuxRuntime.GObjectHandle)
+pub fn Binding::addr(Self) -> UInt64
+pub fn Binding::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn Binding::as_gobject_binding(Self) -> Self
+pub fn Binding::as_gobject_object(Self) -> Object
+pub fn Binding::bind_property(Self, String, &IsObject, String, flags? : BindingFlags) -> Self
+pub fn Binding::bind_property_with_closures(Self, String, &IsObject, String, BindingFlags, Closure, Closure) -> Self
+pub fn[S : @LinuxRuntime.IsGObject] Binding::cast(S) -> Self?
+pub fn Binding::connect_notify(Self, (Self, ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Binding::dup_source(Self) -> Object?
+pub fn Binding::dup_target(Self) -> Object?
+pub fn Binding::equal(Self, Self) -> Bool
+pub fn Binding::flags(Self) -> BindingFlags
+pub fn Binding::force_floating(Self) -> Unit
+pub fn Binding::freeze_notify(Self) -> Unit
+pub fn Binding::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn Binding::get_property(Self, String, Value) -> Unit
+pub fn Binding::gir_is_floating(Self) -> Bool
+pub fn Binding::hash(Self) -> Int32
+pub fn Binding::hash_combine(Self, Hasher) -> Unit
+pub fn Binding::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn Binding::is_floating(Self) -> Bool
+pub fn Binding::not_equal(Self, Self) -> Bool
+pub fn Binding::notify(Self, String) -> Unit
+pub fn Binding::notify_by_pspec(Self, ParamSpec) -> Unit
+pub fn Binding::output(Self, &Logger) -> Unit
+pub fn Binding::ref_(Self) -> Object
+pub fn Binding::ref_count(Self) -> Int32
+pub fn Binding::ref_sink(Self) -> Object
+pub fn Binding::run_dispose(Self) -> Unit
+pub fn Binding::set_property(Self, String, Value) -> Unit
+pub fn Binding::source(Self) -> Object?
+pub fn Binding::source_property(Self) -> String
+pub fn Binding::static_gtype() -> @LinuxRuntime.GType
+pub fn Binding::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn Binding::target(Self) -> Object?
+pub fn Binding::target_property(Self) -> String
+pub fn Binding::thaw_notify(Self) -> Unit
+pub fn Binding::to_repr(Self) -> @debug.Repr
+pub fn Binding::to_string(Self) -> String
+pub fn Binding::to_subscription(Self) -> @LinuxRuntime.Subscription
+pub fn Binding::type_name(Self) -> String
+pub fn Binding::unbind(Self) -> Unit
+pub fn Binding::unref(Self) -> Unit
+pub fn Binding::watch_closure(Self, Closure) -> Unit
+pub impl Eq for Binding
+pub impl Hash for Binding
+pub impl Show for Binding
+pub impl @debug.Debug for Binding
+pub impl IsBinding for Binding
+pub impl IsObject for Binding
+pub impl @LinuxRuntime.GObjectClass for Binding
+pub impl @LinuxRuntime.IsGObject for Binding
+
+pub(all) struct BindingFlags {
+  raw : UInt32
+}
+pub fn BindingFlags::bidirectional() -> Self
+pub fn BindingFlags::contains(Self, Self) -> Bool
+pub fn BindingFlags::default() -> Self
+pub fn BindingFlags::empty() -> Self
+pub fn BindingFlags::equal(Self, Self) -> Bool
+pub fn BindingFlags::from_raw(UInt32) -> Self
+pub fn BindingFlags::hash(Self) -> Int32
+pub fn BindingFlags::hash_combine(Self, Hasher) -> Unit
+pub fn BindingFlags::intersects(Self, Self) -> Bool
+pub fn BindingFlags::invert_boolean() -> Self
+pub fn BindingFlags::is_empty(Self) -> Bool
+pub fn BindingFlags::land(Self, Self) -> Self
+pub fn BindingFlags::lor(Self, Self) -> Self
+pub fn BindingFlags::lxor(Self, Self) -> Self
+pub fn BindingFlags::not_equal(Self, Self) -> Bool
+pub fn BindingFlags::output(Self, &Logger) -> Unit
+pub fn BindingFlags::sync_create() -> Self
+pub fn BindingFlags::to_repr(Self) -> @debug.Repr
+pub fn BindingFlags::to_string(Self) -> String
+pub fn BindingFlags::without(Self, Self) -> Self
+pub impl BitAnd for BindingFlags
+pub impl BitOr for BindingFlags
+pub impl BitXOr for BindingFlags
+pub impl Eq for BindingFlags
+pub impl Hash for BindingFlags
+pub impl Show for BindingFlags
+pub impl @debug.Debug for BindingFlags
+
+pub struct BindingGroup(@LinuxRuntime.GObjectHandle)
+pub fn BindingGroup::addr(Self) -> UInt64
+pub fn BindingGroup::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn BindingGroup::as_gobject_binding_group(Self) -> Self
+pub fn BindingGroup::as_gobject_object(Self) -> Object
+pub fn BindingGroup::bind(Self, String, &IsObject, String, flags? : BindingFlags) -> Unit
+pub fn BindingGroup::bind_property(Self, String, &IsObject, String, flags? : BindingFlags) -> Binding
+pub fn BindingGroup::bind_property_with_closures(Self, String, &IsObject, String, BindingFlags, Closure, Closure) -> Binding
+pub fn BindingGroup::bind_with_closures(Self, String, &IsObject, String, flags? : BindingFlags, transform_to? : Closure, transform_from? : Closure) -> Unit
+pub fn[S : @LinuxRuntime.IsGObject] BindingGroup::cast(S) -> Self?
+pub fn BindingGroup::connect_notify(Self, (Self, ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn BindingGroup::dup_source(Self) -> Object?
+pub fn BindingGroup::equal(Self, Self) -> Bool
+pub fn BindingGroup::force_floating(Self) -> Unit
+pub fn BindingGroup::freeze_notify(Self) -> Unit
+pub fn BindingGroup::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn BindingGroup::get_property(Self, String, Value) -> Unit
+pub fn BindingGroup::gir_is_floating(Self) -> Bool
+pub fn BindingGroup::hash(Self) -> Int32
+pub fn BindingGroup::hash_combine(Self, Hasher) -> Unit
+pub fn BindingGroup::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn BindingGroup::is_floating(Self) -> Bool
+pub fn BindingGroup::new() -> Self
+pub fn BindingGroup::not_equal(Self, Self) -> Bool
+pub fn BindingGroup::notify(Self, String) -> Unit
+pub fn BindingGroup::notify_by_pspec(Self, ParamSpec) -> Unit
+pub fn BindingGroup::output(Self, &Logger) -> Unit
+pub fn BindingGroup::ref_(Self) -> Object
+pub fn BindingGroup::ref_count(Self) -> Int32
+pub fn BindingGroup::ref_sink(Self) -> Object
+pub fn BindingGroup::run_dispose(Self) -> Unit
+pub fn BindingGroup::set_property(Self, String, Value) -> Unit
+pub fn BindingGroup::set_source(Self, &IsObject?) -> Unit
+pub fn BindingGroup::static_gtype() -> @LinuxRuntime.GType
+pub fn BindingGroup::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn BindingGroup::thaw_notify(Self) -> Unit
+pub fn BindingGroup::to_repr(Self) -> @debug.Repr
+pub fn BindingGroup::to_string(Self) -> String
+pub fn BindingGroup::type_name(Self) -> String
+pub fn BindingGroup::unref(Self) -> Unit
+pub fn BindingGroup::watch_closure(Self, Closure) -> Unit
+pub impl Eq for BindingGroup
+pub impl Hash for BindingGroup
+pub impl Show for BindingGroup
+pub impl @debug.Debug for BindingGroup
+pub impl IsBindingGroup for BindingGroup
+pub impl IsObject for BindingGroup
+pub impl @LinuxRuntime.GObjectClass for BindingGroup
+pub impl @LinuxRuntime.IsGObject for BindingGroup
+
+pub struct Closure(@LinuxRuntime.BoxedHandle)
+pub fn Closure::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Closure::equal(Self, Self) -> Bool
+pub fn Closure::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Closure::hash(Self) -> Int32
+pub fn Closure::hash_combine(Self, Hasher) -> Unit
+pub fn Closure::invalidate(Self) -> Unit
+pub fn Closure::new((Array[Value]) -> Value?) -> Self
+pub fn Closure::new_object(UInt32, &IsObject) -> Self
+pub fn Closure::not_equal(Self, Self) -> Bool
+pub fn Closure::output(Self, &Logger) -> Unit
+pub fn Closure::sink(Self) -> Unit
+pub fn Closure::static_gtype() -> @LinuxRuntime.GType
+pub fn Closure::to_repr(Self) -> @debug.Repr
+pub fn Closure::to_string(Self) -> String
+pub impl Eq for Closure
+pub impl Hash for Closure
+pub impl Show for Closure
+pub impl @debug.Debug for Closure
+pub impl @LinuxRuntime.BoxedClass for Closure
+pub impl @LinuxRuntime.IsBoxed for Closure
+
+pub(all) struct ConnectFlags {
+  raw : UInt32
+}
+pub fn ConnectFlags::after() -> Self
+pub fn ConnectFlags::contains(Self, Self) -> Bool
+pub fn ConnectFlags::default() -> Self
+pub fn ConnectFlags::empty() -> Self
+pub fn ConnectFlags::equal(Self, Self) -> Bool
+pub fn ConnectFlags::from_raw(UInt32) -> Self
+pub fn ConnectFlags::hash(Self) -> Int32
+pub fn ConnectFlags::hash_combine(Self, Hasher) -> Unit
+pub fn ConnectFlags::intersects(Self, Self) -> Bool
+pub fn ConnectFlags::is_empty(Self) -> Bool
+pub fn ConnectFlags::land(Self, Self) -> Self
+pub fn ConnectFlags::lor(Self, Self) -> Self
+pub fn ConnectFlags::lxor(Self, Self) -> Self
+pub fn ConnectFlags::not_equal(Self, Self) -> Bool
+pub fn ConnectFlags::output(Self, &Logger) -> Unit
+pub fn ConnectFlags::swapped() -> Self
+pub fn ConnectFlags::to_repr(Self) -> @debug.Repr
+pub fn ConnectFlags::to_string(Self) -> String
+pub fn ConnectFlags::without(Self, Self) -> Self
+pub impl BitAnd for ConnectFlags
+pub impl BitOr for ConnectFlags
+pub impl BitXOr for ConnectFlags
+pub impl Eq for ConnectFlags
+pub impl Hash for ConnectFlags
+pub impl Show for ConnectFlags
+pub impl @debug.Debug for ConnectFlags
+
+pub struct EnumClass(@LinuxRuntime.BoxedHandle)
+pub fn EnumClass::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn EnumClass::equal(Self, Self) -> Bool
+pub fn EnumClass::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn EnumClass::hash(Self) -> Int32
+pub fn EnumClass::hash_combine(Self, Hasher) -> Unit
+pub fn EnumClass::new() -> Self
+pub fn EnumClass::not_equal(Self, Self) -> Bool
+pub fn EnumClass::output(Self, &Logger) -> Unit
+pub fn EnumClass::to_repr(Self) -> @debug.Repr
+pub fn EnumClass::to_string(Self) -> String
+pub impl Eq for EnumClass
+pub impl Hash for EnumClass
+pub impl Show for EnumClass
+pub impl @debug.Debug for EnumClass
+pub impl @LinuxRuntime.IsBoxed for EnumClass
+
+pub struct EnumValue(@LinuxRuntime.BoxedHandle)
+pub fn EnumValue::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn EnumValue::equal(Self, Self) -> Bool
+pub fn EnumValue::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn EnumValue::hash(Self) -> Int32
+pub fn EnumValue::hash_combine(Self, Hasher) -> Unit
+pub fn EnumValue::new() -> Self
+pub fn EnumValue::not_equal(Self, Self) -> Bool
+pub fn EnumValue::output(Self, &Logger) -> Unit
+pub fn EnumValue::to_repr(Self) -> @debug.Repr
+pub fn EnumValue::to_string(Self) -> String
+pub impl Eq for EnumValue
+pub impl Hash for EnumValue
+pub impl Show for EnumValue
+pub impl @debug.Debug for EnumValue
+pub impl @LinuxRuntime.IsBoxed for EnumValue
+
+pub struct FlagsClass(@LinuxRuntime.BoxedHandle)
+pub fn FlagsClass::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn FlagsClass::equal(Self, Self) -> Bool
+pub fn FlagsClass::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn FlagsClass::hash(Self) -> Int32
+pub fn FlagsClass::hash_combine(Self, Hasher) -> Unit
+pub fn FlagsClass::new() -> Self
+pub fn FlagsClass::not_equal(Self, Self) -> Bool
+pub fn FlagsClass::output(Self, &Logger) -> Unit
+pub fn FlagsClass::to_repr(Self) -> @debug.Repr
+pub fn FlagsClass::to_string(Self) -> String
+pub impl Eq for FlagsClass
+pub impl Hash for FlagsClass
+pub impl Show for FlagsClass
+pub impl @debug.Debug for FlagsClass
+pub impl @LinuxRuntime.IsBoxed for FlagsClass
+
+pub struct FlagsValue(@LinuxRuntime.BoxedHandle)
+pub fn FlagsValue::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn FlagsValue::equal(Self, Self) -> Bool
+pub fn FlagsValue::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn FlagsValue::hash(Self) -> Int32
+pub fn FlagsValue::hash_combine(Self, Hasher) -> Unit
+pub fn FlagsValue::new() -> Self
+pub fn FlagsValue::not_equal(Self, Self) -> Bool
+pub fn FlagsValue::output(Self, &Logger) -> Unit
+pub fn FlagsValue::to_repr(Self) -> @debug.Repr
+pub fn FlagsValue::to_string(Self) -> String
+pub impl Eq for FlagsValue
+pub impl Hash for FlagsValue
+pub impl Show for FlagsValue
+pub impl @debug.Debug for FlagsValue
+pub impl @LinuxRuntime.IsBoxed for FlagsValue
+
+pub(all) struct IOCondition {
+  raw : UInt32
+}
+pub fn IOCondition::contains(Self, Self) -> Bool
+pub fn IOCondition::empty() -> Self
+pub fn IOCondition::equal(Self, Self) -> Bool
+pub fn IOCondition::err() -> Self
+pub fn IOCondition::from_raw(UInt32) -> Self
+pub fn IOCondition::hash(Self) -> Int32
+pub fn IOCondition::hash_combine(Self, Hasher) -> Unit
+pub fn IOCondition::hup() -> Self
+pub fn IOCondition::in_() -> Self
+pub fn IOCondition::intersects(Self, Self) -> Bool
+pub fn IOCondition::is_empty(Self) -> Bool
+pub fn IOCondition::land(Self, Self) -> Self
+pub fn IOCondition::lor(Self, Self) -> Self
+pub fn IOCondition::lxor(Self, Self) -> Self
+pub fn IOCondition::not_equal(Self, Self) -> Bool
+pub fn IOCondition::nval() -> Self
+pub fn IOCondition::out() -> Self
+pub fn IOCondition::output(Self, &Logger) -> Unit
+pub fn IOCondition::pri() -> Self
+pub fn IOCondition::to_repr(Self) -> @debug.Repr
+pub fn IOCondition::to_string(Self) -> String
+pub fn IOCondition::without(Self, Self) -> Self
+pub impl BitAnd for IOCondition
+pub impl BitOr for IOCondition
+pub impl BitXOr for IOCondition
+pub impl Eq for IOCondition
+pub impl Hash for IOCondition
+pub impl Show for IOCondition
+pub impl @debug.Debug for IOCondition
+
+pub struct InitiallyUnowned(@LinuxRuntime.GObjectHandle)
+pub fn InitiallyUnowned::addr(Self) -> UInt64
+pub fn InitiallyUnowned::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn InitiallyUnowned::as_gobject_initially_unowned(Self) -> Self
+pub fn InitiallyUnowned::as_gobject_object(Self) -> Object
+pub fn InitiallyUnowned::bind_property(Self, String, &IsObject, String, flags? : BindingFlags) -> Binding
+pub fn InitiallyUnowned::bind_property_with_closures(Self, String, &IsObject, String, BindingFlags, Closure, Closure) -> Binding
+pub fn[S : @LinuxRuntime.IsGObject] InitiallyUnowned::cast(S) -> Self?
+pub fn InitiallyUnowned::connect_notify(Self, (Self, ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn InitiallyUnowned::equal(Self, Self) -> Bool
+pub fn InitiallyUnowned::force_floating(Self) -> Unit
+pub fn InitiallyUnowned::freeze_notify(Self) -> Unit
+pub fn InitiallyUnowned::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn InitiallyUnowned::get_property(Self, String, Value) -> Unit
+pub fn InitiallyUnowned::gir_is_floating(Self) -> Bool
+pub fn InitiallyUnowned::hash(Self) -> Int32
+pub fn InitiallyUnowned::hash_combine(Self, Hasher) -> Unit
+pub fn InitiallyUnowned::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn InitiallyUnowned::is_floating(Self) -> Bool
+pub fn InitiallyUnowned::not_equal(Self, Self) -> Bool
+pub fn InitiallyUnowned::notify(Self, String) -> Unit
+pub fn InitiallyUnowned::notify_by_pspec(Self, ParamSpec) -> Unit
+pub fn InitiallyUnowned::output(Self, &Logger) -> Unit
+pub fn InitiallyUnowned::ref_(Self) -> Object
+pub fn InitiallyUnowned::ref_count(Self) -> Int32
+pub fn InitiallyUnowned::ref_sink(Self) -> Object
+pub fn InitiallyUnowned::run_dispose(Self) -> Unit
+pub fn InitiallyUnowned::set_property(Self, String, Value) -> Unit
+pub fn InitiallyUnowned::static_gtype() -> @LinuxRuntime.GType
+pub fn InitiallyUnowned::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn InitiallyUnowned::thaw_notify(Self) -> Unit
+pub fn InitiallyUnowned::to_repr(Self) -> @debug.Repr
+pub fn InitiallyUnowned::to_string(Self) -> String
+pub fn InitiallyUnowned::type_name(Self) -> String
+pub fn InitiallyUnowned::unref(Self) -> Unit
+pub fn InitiallyUnowned::watch_closure(Self, Closure) -> Unit
+pub impl Eq for InitiallyUnowned
+pub impl Hash for InitiallyUnowned
+pub impl Show for InitiallyUnowned
+pub impl @debug.Debug for InitiallyUnowned
+pub impl IsInitiallyUnowned for InitiallyUnowned
+pub impl IsObject for InitiallyUnowned
+pub impl @LinuxRuntime.GObjectClass for InitiallyUnowned
+pub impl @LinuxRuntime.IsGObject for InitiallyUnowned
+
+pub struct Object(@LinuxRuntime.GObjectHandle)
+pub fn Object::addr(Self) -> UInt64
+pub fn Object::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn Object::as_gobject_object(Self) -> Self
+pub fn Object::bind_property(Self, String, &IsObject, String, flags? : BindingFlags) -> Binding
+pub fn Object::bind_property_with_closures(Self, String, &IsObject, String, BindingFlags, Closure, Closure) -> Binding
+pub fn[S : @LinuxRuntime.IsGObject] Object::cast(S) -> Self?
+pub fn Object::connect_notify(Self, (Self, ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Object::equal(Self, Self) -> Bool
+pub fn Object::force_floating(Self) -> Unit
+pub fn Object::freeze_notify(Self) -> Unit
+pub fn Object::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn Object::get_property(Self, String, Value) -> Unit
+pub fn Object::gir_is_floating(Self) -> Bool
+pub fn Object::hash(Self) -> Int32
+pub fn Object::hash_combine(Self, Hasher) -> Unit
+pub fn Object::interface_find_property(TypeInterface, String) -> ParamSpec
+pub fn Object::interface_install_property(TypeInterface, ParamSpec) -> Unit
+pub fn Object::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn Object::is_floating(Self) -> Bool
+pub fn Object::new_with_prop_values(@LinuxRuntime.GType, ArrayView[(String, @LinuxRuntime.SubclassPropValue)]) -> Self
+pub fn Object::new_with_props(@LinuxRuntime.GType, ArrayView[(String, Value)]) -> Self
+pub fn Object::not_equal(Self, Self) -> Bool
+pub fn Object::notify(Self, String) -> Unit
+pub fn Object::notify_by_pspec(Self, ParamSpec) -> Unit
+pub fn Object::output(Self, &Logger) -> Unit
+pub fn Object::ref_(Self) -> Self
+pub fn Object::ref_count(Self) -> Int32
+pub fn Object::ref_sink(Self) -> Self
+pub fn Object::run_dispose(Self) -> Unit
+pub fn Object::set_property(Self, String, Value) -> Unit
+pub fn Object::static_gtype() -> @LinuxRuntime.GType
+pub fn Object::subclass(String) -> @LinuxRuntime.SubclassBuilder
+pub fn Object::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn Object::thaw_notify(Self) -> Unit
+pub fn Object::to_repr(Self) -> @debug.Repr
+pub fn Object::to_string(Self) -> String
+pub fn Object::type_name(Self) -> String
+pub fn Object::unref(Self) -> Unit
+pub fn Object::watch_closure(Self, Closure) -> Unit
+pub impl Eq for Object
+pub impl Hash for Object
+pub impl Show for Object
+pub impl @debug.Debug for Object
+pub impl IsObject for Object
+pub impl @LinuxRuntime.GObjectClass for Object
+pub impl @LinuxRuntime.IsGObject for Object
+
+pub struct ObjectConstructParam(@LinuxRuntime.BoxedHandle)
+pub fn ObjectConstructParam::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn ObjectConstructParam::equal(Self, Self) -> Bool
+pub fn ObjectConstructParam::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn ObjectConstructParam::hash(Self) -> Int32
+pub fn ObjectConstructParam::hash_combine(Self, Hasher) -> Unit
+pub fn ObjectConstructParam::new() -> Self
+pub fn ObjectConstructParam::not_equal(Self, Self) -> Bool
+pub fn ObjectConstructParam::output(Self, &Logger) -> Unit
+pub fn ObjectConstructParam::to_repr(Self) -> @debug.Repr
+pub fn ObjectConstructParam::to_string(Self) -> String
+pub impl Eq for ObjectConstructParam
+pub impl Hash for ObjectConstructParam
+pub impl Show for ObjectConstructParam
+pub impl @debug.Debug for ObjectConstructParam
+pub impl @LinuxRuntime.IsBoxed for ObjectConstructParam
+
+pub(all) struct ParamFlags {
+  raw : UInt32
+}
+pub fn ParamFlags::construct() -> Self
+pub fn ParamFlags::construct_only() -> Self
+pub fn ParamFlags::contains(Self, Self) -> Bool
+pub fn ParamFlags::deprecated() -> Self
+pub fn ParamFlags::empty() -> Self
+pub fn ParamFlags::equal(Self, Self) -> Bool
+pub fn ParamFlags::explicit_notify() -> Self
+pub fn ParamFlags::from_raw(UInt32) -> Self
+pub fn ParamFlags::hash(Self) -> Int32
+pub fn ParamFlags::hash_combine(Self, Hasher) -> Unit
+pub fn ParamFlags::intersects(Self, Self) -> Bool
+pub fn ParamFlags::is_empty(Self) -> Bool
+pub fn ParamFlags::land(Self, Self) -> Self
+pub fn ParamFlags::lax_validation() -> Self
+pub fn ParamFlags::lor(Self, Self) -> Self
+pub fn ParamFlags::lxor(Self, Self) -> Self
+pub fn ParamFlags::not_equal(Self, Self) -> Bool
+pub fn ParamFlags::output(Self, &Logger) -> Unit
+pub fn ParamFlags::private() -> Self
+pub fn ParamFlags::readable() -> Self
+pub fn ParamFlags::readwrite() -> Self
+pub fn ParamFlags::static_blurb() -> Self
+pub fn ParamFlags::static_name() -> Self
+pub fn ParamFlags::static_nick() -> Self
+pub fn ParamFlags::to_repr(Self) -> @debug.Repr
+pub fn ParamFlags::to_string(Self) -> String
+pub fn ParamFlags::without(Self, Self) -> Self
+pub fn ParamFlags::writable() -> Self
+pub impl BitAnd for ParamFlags
+pub impl BitOr for ParamFlags
+pub impl BitXOr for ParamFlags
+pub impl Eq for ParamFlags
+pub impl Hash for ParamFlags
+pub impl Show for ParamFlags
+pub impl @debug.Debug for ParamFlags
+
+pub struct ParamSpec(@LinuxRuntime.BoxedHandle)
+pub fn ParamSpec::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn ParamSpec::as_gobject_param_spec(Self) -> Self
+pub fn ParamSpec::blurb(Self) -> String?
+pub fn ParamSpec::default_value(Self) -> Value
+pub fn ParamSpec::equal(Self, Self) -> Bool
+pub fn ParamSpec::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn ParamSpec::hash(Self) -> Int32
+pub fn ParamSpec::hash_combine(Self, Hasher) -> Unit
+pub fn ParamSpec::is_valid_name(String) -> Bool
+pub fn ParamSpec::name(Self) -> String
+pub fn ParamSpec::name_quark(Self) -> UInt32
+pub fn ParamSpec::nick(Self) -> String
+pub fn ParamSpec::not_equal(Self, Self) -> Bool
+pub fn ParamSpec::output(Self, &Logger) -> Unit
+pub fn ParamSpec::redirect_target(Self) -> Self?
+pub fn ParamSpec::sink(Self) -> Unit
+pub fn ParamSpec::to_repr(Self) -> @debug.Repr
+pub fn ParamSpec::to_string(Self) -> String
+pub impl Eq for ParamSpec
+pub impl Hash for ParamSpec
+pub impl Show for ParamSpec
+pub impl @debug.Debug for ParamSpec
+pub impl IsParamSpec for ParamSpec
+pub impl @LinuxRuntime.IsBoxed for ParamSpec
+
+pub struct ParamSpecBoolean(@LinuxRuntime.BoxedHandle)
+pub fn ParamSpecBoolean::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn ParamSpecBoolean::as_gobject_param_spec(Self) -> ParamSpec
+pub fn ParamSpecBoolean::as_gobject_param_spec_boolean(Self) -> Self
+pub fn ParamSpecBoolean::equal(Self, Self) -> Bool
+pub fn ParamSpecBoolean::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn ParamSpecBoolean::hash(Self) -> Int32
+pub fn ParamSpecBoolean::hash_combine(Self, Hasher) -> Unit
+pub fn ParamSpecBoolean::not_equal(Self, Self) -> Bool
+pub fn ParamSpecBoolean::output(Self, &Logger) -> Unit
+pub fn ParamSpecBoolean::to_repr(Self) -> @debug.Repr
+pub fn ParamSpecBoolean::to_string(Self) -> String
+pub impl Eq for ParamSpecBoolean
+pub impl Hash for ParamSpecBoolean
+pub impl Show for ParamSpecBoolean
+pub impl @debug.Debug for ParamSpecBoolean
+pub impl IsParamSpec for ParamSpecBoolean
+pub impl IsParamSpecBoolean for ParamSpecBoolean
+pub impl @LinuxRuntime.IsBoxed for ParamSpecBoolean
+
+pub struct ParamSpecBoxed(@LinuxRuntime.BoxedHandle)
+pub fn ParamSpecBoxed::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn ParamSpecBoxed::as_gobject_param_spec(Self) -> ParamSpec
+pub fn ParamSpecBoxed::as_gobject_param_spec_boxed(Self) -> Self
+pub fn ParamSpecBoxed::equal(Self, Self) -> Bool
+pub fn ParamSpecBoxed::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn ParamSpecBoxed::hash(Self) -> Int32
+pub fn ParamSpecBoxed::hash_combine(Self, Hasher) -> Unit
+pub fn ParamSpecBoxed::not_equal(Self, Self) -> Bool
+pub fn ParamSpecBoxed::output(Self, &Logger) -> Unit
+pub fn ParamSpecBoxed::to_repr(Self) -> @debug.Repr
+pub fn ParamSpecBoxed::to_string(Self) -> String
+pub impl Eq for ParamSpecBoxed
+pub impl Hash for ParamSpecBoxed
+pub impl Show for ParamSpecBoxed
+pub impl @debug.Debug for ParamSpecBoxed
+pub impl IsParamSpec for ParamSpecBoxed
+pub impl IsParamSpecBoxed for ParamSpecBoxed
+pub impl @LinuxRuntime.IsBoxed for ParamSpecBoxed
+
+pub struct ParamSpecChar(@LinuxRuntime.BoxedHandle)
+pub fn ParamSpecChar::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn ParamSpecChar::as_gobject_param_spec(Self) -> ParamSpec
+pub fn ParamSpecChar::as_gobject_param_spec_char(Self) -> Self
+pub fn ParamSpecChar::equal(Self, Self) -> Bool
+pub fn ParamSpecChar::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn ParamSpecChar::hash(Self) -> Int32
+pub fn ParamSpecChar::hash_combine(Self, Hasher) -> Unit
+pub fn ParamSpecChar::not_equal(Self, Self) -> Bool
+pub fn ParamSpecChar::output(Self, &Logger) -> Unit
+pub fn ParamSpecChar::to_repr(Self) -> @debug.Repr
+pub fn ParamSpecChar::to_string(Self) -> String
+pub impl Eq for ParamSpecChar
+pub impl Hash for ParamSpecChar
+pub impl Show for ParamSpecChar
+pub impl @debug.Debug for ParamSpecChar
+pub impl IsParamSpec for ParamSpecChar
+pub impl IsParamSpecChar for ParamSpecChar
+pub impl @LinuxRuntime.IsBoxed for ParamSpecChar
+
+pub struct ParamSpecDouble(@LinuxRuntime.BoxedHandle)
+pub fn ParamSpecDouble::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn ParamSpecDouble::as_gobject_param_spec(Self) -> ParamSpec
+pub fn ParamSpecDouble::as_gobject_param_spec_double(Self) -> Self
+pub fn ParamSpecDouble::equal(Self, Self) -> Bool
+pub fn ParamSpecDouble::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn ParamSpecDouble::hash(Self) -> Int32
+pub fn ParamSpecDouble::hash_combine(Self, Hasher) -> Unit
+pub fn ParamSpecDouble::not_equal(Self, Self) -> Bool
+pub fn ParamSpecDouble::output(Self, &Logger) -> Unit
+pub fn ParamSpecDouble::to_repr(Self) -> @debug.Repr
+pub fn ParamSpecDouble::to_string(Self) -> String
+pub impl Eq for ParamSpecDouble
+pub impl Hash for ParamSpecDouble
+pub impl Show for ParamSpecDouble
+pub impl @debug.Debug for ParamSpecDouble
+pub impl IsParamSpec for ParamSpecDouble
+pub impl IsParamSpecDouble for ParamSpecDouble
+pub impl @LinuxRuntime.IsBoxed for ParamSpecDouble
+
+pub struct ParamSpecEnum(@LinuxRuntime.BoxedHandle)
+pub fn ParamSpecEnum::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn ParamSpecEnum::as_gobject_param_spec(Self) -> ParamSpec
+pub fn ParamSpecEnum::as_gobject_param_spec_enum(Self) -> Self
+pub fn ParamSpecEnum::equal(Self, Self) -> Bool
+pub fn ParamSpecEnum::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn ParamSpecEnum::hash(Self) -> Int32
+pub fn ParamSpecEnum::hash_combine(Self, Hasher) -> Unit
+pub fn ParamSpecEnum::not_equal(Self, Self) -> Bool
+pub fn ParamSpecEnum::output(Self, &Logger) -> Unit
+pub fn ParamSpecEnum::to_repr(Self) -> @debug.Repr
+pub fn ParamSpecEnum::to_string(Self) -> String
+pub impl Eq for ParamSpecEnum
+pub impl Hash for ParamSpecEnum
+pub impl Show for ParamSpecEnum
+pub impl @debug.Debug for ParamSpecEnum
+pub impl IsParamSpec for ParamSpecEnum
+pub impl IsParamSpecEnum for ParamSpecEnum
+pub impl @LinuxRuntime.IsBoxed for ParamSpecEnum
+
+pub struct ParamSpecFlags(@LinuxRuntime.BoxedHandle)
+pub fn ParamSpecFlags::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn ParamSpecFlags::as_gobject_param_spec(Self) -> ParamSpec
+pub fn ParamSpecFlags::as_gobject_param_spec_flags(Self) -> Self
+pub fn ParamSpecFlags::equal(Self, Self) -> Bool
+pub fn ParamSpecFlags::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn ParamSpecFlags::hash(Self) -> Int32
+pub fn ParamSpecFlags::hash_combine(Self, Hasher) -> Unit
+pub fn ParamSpecFlags::not_equal(Self, Self) -> Bool
+pub fn ParamSpecFlags::output(Self, &Logger) -> Unit
+pub fn ParamSpecFlags::to_repr(Self) -> @debug.Repr
+pub fn ParamSpecFlags::to_string(Self) -> String
+pub impl Eq for ParamSpecFlags
+pub impl Hash for ParamSpecFlags
+pub impl Show for ParamSpecFlags
+pub impl @debug.Debug for ParamSpecFlags
+pub impl IsParamSpec for ParamSpecFlags
+pub impl IsParamSpecFlags for ParamSpecFlags
+pub impl @LinuxRuntime.IsBoxed for ParamSpecFlags
+
+pub struct ParamSpecFloat(@LinuxRuntime.BoxedHandle)
+pub fn ParamSpecFloat::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn ParamSpecFloat::as_gobject_param_spec(Self) -> ParamSpec
+pub fn ParamSpecFloat::as_gobject_param_spec_float(Self) -> Self
+pub fn ParamSpecFloat::equal(Self, Self) -> Bool
+pub fn ParamSpecFloat::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn ParamSpecFloat::hash(Self) -> Int32
+pub fn ParamSpecFloat::hash_combine(Self, Hasher) -> Unit
+pub fn ParamSpecFloat::not_equal(Self, Self) -> Bool
+pub fn ParamSpecFloat::output(Self, &Logger) -> Unit
+pub fn ParamSpecFloat::to_repr(Self) -> @debug.Repr
+pub fn ParamSpecFloat::to_string(Self) -> String
+pub impl Eq for ParamSpecFloat
+pub impl Hash for ParamSpecFloat
+pub impl Show for ParamSpecFloat
+pub impl @debug.Debug for ParamSpecFloat
+pub impl IsParamSpec for ParamSpecFloat
+pub impl IsParamSpecFloat for ParamSpecFloat
+pub impl @LinuxRuntime.IsBoxed for ParamSpecFloat
+
+pub struct ParamSpecGType(@LinuxRuntime.BoxedHandle)
+pub fn ParamSpecGType::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn ParamSpecGType::as_gobject_param_spec(Self) -> ParamSpec
+pub fn ParamSpecGType::as_gobject_param_spec_g_type(Self) -> Self
+pub fn ParamSpecGType::equal(Self, Self) -> Bool
+pub fn ParamSpecGType::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn ParamSpecGType::hash(Self) -> Int32
+pub fn ParamSpecGType::hash_combine(Self, Hasher) -> Unit
+pub fn ParamSpecGType::not_equal(Self, Self) -> Bool
+pub fn ParamSpecGType::output(Self, &Logger) -> Unit
+pub fn ParamSpecGType::to_repr(Self) -> @debug.Repr
+pub fn ParamSpecGType::to_string(Self) -> String
+pub impl Eq for ParamSpecGType
+pub impl Hash for ParamSpecGType
+pub impl Show for ParamSpecGType
+pub impl @debug.Debug for ParamSpecGType
+pub impl IsParamSpec for ParamSpecGType
+pub impl IsParamSpecGType for ParamSpecGType
+pub impl @LinuxRuntime.IsBoxed for ParamSpecGType
+
+pub struct ParamSpecInt(@LinuxRuntime.BoxedHandle)
+pub fn ParamSpecInt::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn ParamSpecInt::as_gobject_param_spec(Self) -> ParamSpec
+pub fn ParamSpecInt::as_gobject_param_spec_int(Self) -> Self
+pub fn ParamSpecInt::equal(Self, Self) -> Bool
+pub fn ParamSpecInt::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn ParamSpecInt::hash(Self) -> Int32
+pub fn ParamSpecInt::hash_combine(Self, Hasher) -> Unit
+pub fn ParamSpecInt::not_equal(Self, Self) -> Bool
+pub fn ParamSpecInt::output(Self, &Logger) -> Unit
+pub fn ParamSpecInt::to_repr(Self) -> @debug.Repr
+pub fn ParamSpecInt::to_string(Self) -> String
+pub impl Eq for ParamSpecInt
+pub impl Hash for ParamSpecInt
+pub impl Show for ParamSpecInt
+pub impl @debug.Debug for ParamSpecInt
+pub impl IsParamSpec for ParamSpecInt
+pub impl IsParamSpecInt for ParamSpecInt
+pub impl @LinuxRuntime.IsBoxed for ParamSpecInt
+
+pub struct ParamSpecInt64(@LinuxRuntime.BoxedHandle)
+pub fn ParamSpecInt64::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn ParamSpecInt64::as_gobject_param_spec(Self) -> ParamSpec
+pub fn ParamSpecInt64::as_gobject_param_spec_int64(Self) -> Self
+pub fn ParamSpecInt64::equal(Self, Self) -> Bool
+pub fn ParamSpecInt64::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn ParamSpecInt64::hash(Self) -> Int32
+pub fn ParamSpecInt64::hash_combine(Self, Hasher) -> Unit
+pub fn ParamSpecInt64::not_equal(Self, Self) -> Bool
+pub fn ParamSpecInt64::output(Self, &Logger) -> Unit
+pub fn ParamSpecInt64::to_repr(Self) -> @debug.Repr
+pub fn ParamSpecInt64::to_string(Self) -> String
+pub impl Eq for ParamSpecInt64
+pub impl Hash for ParamSpecInt64
+pub impl Show for ParamSpecInt64
+pub impl @debug.Debug for ParamSpecInt64
+pub impl IsParamSpec for ParamSpecInt64
+pub impl IsParamSpecInt64 for ParamSpecInt64
+pub impl @LinuxRuntime.IsBoxed for ParamSpecInt64
+
+pub struct ParamSpecLong(@LinuxRuntime.BoxedHandle)
+pub fn ParamSpecLong::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn ParamSpecLong::as_gobject_param_spec(Self) -> ParamSpec
+pub fn ParamSpecLong::as_gobject_param_spec_long(Self) -> Self
+pub fn ParamSpecLong::equal(Self, Self) -> Bool
+pub fn ParamSpecLong::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn ParamSpecLong::hash(Self) -> Int32
+pub fn ParamSpecLong::hash_combine(Self, Hasher) -> Unit
+pub fn ParamSpecLong::not_equal(Self, Self) -> Bool
+pub fn ParamSpecLong::output(Self, &Logger) -> Unit
+pub fn ParamSpecLong::to_repr(Self) -> @debug.Repr
+pub fn ParamSpecLong::to_string(Self) -> String
+pub impl Eq for ParamSpecLong
+pub impl Hash for ParamSpecLong
+pub impl Show for ParamSpecLong
+pub impl @debug.Debug for ParamSpecLong
+pub impl IsParamSpec for ParamSpecLong
+pub impl IsParamSpecLong for ParamSpecLong
+pub impl @LinuxRuntime.IsBoxed for ParamSpecLong
+
+pub struct ParamSpecObject(@LinuxRuntime.BoxedHandle)
+pub fn ParamSpecObject::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn ParamSpecObject::as_gobject_param_spec(Self) -> ParamSpec
+pub fn ParamSpecObject::as_gobject_param_spec_object(Self) -> Self
+pub fn ParamSpecObject::equal(Self, Self) -> Bool
+pub fn ParamSpecObject::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn ParamSpecObject::hash(Self) -> Int32
+pub fn ParamSpecObject::hash_combine(Self, Hasher) -> Unit
+pub fn ParamSpecObject::not_equal(Self, Self) -> Bool
+pub fn ParamSpecObject::output(Self, &Logger) -> Unit
+pub fn ParamSpecObject::to_repr(Self) -> @debug.Repr
+pub fn ParamSpecObject::to_string(Self) -> String
+pub impl Eq for ParamSpecObject
+pub impl Hash for ParamSpecObject
+pub impl Show for ParamSpecObject
+pub impl @debug.Debug for ParamSpecObject
+pub impl IsParamSpec for ParamSpecObject
+pub impl IsParamSpecObject for ParamSpecObject
+pub impl @LinuxRuntime.IsBoxed for ParamSpecObject
+
+pub struct ParamSpecOverride(@LinuxRuntime.BoxedHandle)
+pub fn ParamSpecOverride::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn ParamSpecOverride::as_gobject_param_spec(Self) -> ParamSpec
+pub fn ParamSpecOverride::as_gobject_param_spec_override(Self) -> Self
+pub fn ParamSpecOverride::equal(Self, Self) -> Bool
+pub fn ParamSpecOverride::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn ParamSpecOverride::hash(Self) -> Int32
+pub fn ParamSpecOverride::hash_combine(Self, Hasher) -> Unit
+pub fn ParamSpecOverride::not_equal(Self, Self) -> Bool
+pub fn ParamSpecOverride::output(Self, &Logger) -> Unit
+pub fn ParamSpecOverride::to_repr(Self) -> @debug.Repr
+pub fn ParamSpecOverride::to_string(Self) -> String
+pub impl Eq for ParamSpecOverride
+pub impl Hash for ParamSpecOverride
+pub impl Show for ParamSpecOverride
+pub impl @debug.Debug for ParamSpecOverride
+pub impl IsParamSpec for ParamSpecOverride
+pub impl IsParamSpecOverride for ParamSpecOverride
+pub impl @LinuxRuntime.IsBoxed for ParamSpecOverride
+
+pub struct ParamSpecParam(@LinuxRuntime.BoxedHandle)
+pub fn ParamSpecParam::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn ParamSpecParam::as_gobject_param_spec(Self) -> ParamSpec
+pub fn ParamSpecParam::as_gobject_param_spec_param(Self) -> Self
+pub fn ParamSpecParam::equal(Self, Self) -> Bool
+pub fn ParamSpecParam::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn ParamSpecParam::hash(Self) -> Int32
+pub fn ParamSpecParam::hash_combine(Self, Hasher) -> Unit
+pub fn ParamSpecParam::not_equal(Self, Self) -> Bool
+pub fn ParamSpecParam::output(Self, &Logger) -> Unit
+pub fn ParamSpecParam::to_repr(Self) -> @debug.Repr
+pub fn ParamSpecParam::to_string(Self) -> String
+pub impl Eq for ParamSpecParam
+pub impl Hash for ParamSpecParam
+pub impl Show for ParamSpecParam
+pub impl @debug.Debug for ParamSpecParam
+pub impl IsParamSpec for ParamSpecParam
+pub impl IsParamSpecParam for ParamSpecParam
+pub impl @LinuxRuntime.IsBoxed for ParamSpecParam
+
+pub struct ParamSpecPointer(@LinuxRuntime.BoxedHandle)
+pub fn ParamSpecPointer::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn ParamSpecPointer::as_gobject_param_spec(Self) -> ParamSpec
+pub fn ParamSpecPointer::as_gobject_param_spec_pointer(Self) -> Self
+pub fn ParamSpecPointer::equal(Self, Self) -> Bool
+pub fn ParamSpecPointer::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn ParamSpecPointer::hash(Self) -> Int32
+pub fn ParamSpecPointer::hash_combine(Self, Hasher) -> Unit
+pub fn ParamSpecPointer::not_equal(Self, Self) -> Bool
+pub fn ParamSpecPointer::output(Self, &Logger) -> Unit
+pub fn ParamSpecPointer::to_repr(Self) -> @debug.Repr
+pub fn ParamSpecPointer::to_string(Self) -> String
+pub impl Eq for ParamSpecPointer
+pub impl Hash for ParamSpecPointer
+pub impl Show for ParamSpecPointer
+pub impl @debug.Debug for ParamSpecPointer
+pub impl IsParamSpec for ParamSpecPointer
+pub impl IsParamSpecPointer for ParamSpecPointer
+pub impl @LinuxRuntime.IsBoxed for ParamSpecPointer
+
+pub struct ParamSpecString(@LinuxRuntime.BoxedHandle)
+pub fn ParamSpecString::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn ParamSpecString::as_gobject_param_spec(Self) -> ParamSpec
+pub fn ParamSpecString::as_gobject_param_spec_string(Self) -> Self
+pub fn ParamSpecString::equal(Self, Self) -> Bool
+pub fn ParamSpecString::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn ParamSpecString::hash(Self) -> Int32
+pub fn ParamSpecString::hash_combine(Self, Hasher) -> Unit
+pub fn ParamSpecString::not_equal(Self, Self) -> Bool
+pub fn ParamSpecString::output(Self, &Logger) -> Unit
+pub fn ParamSpecString::to_repr(Self) -> @debug.Repr
+pub fn ParamSpecString::to_string(Self) -> String
+pub impl Eq for ParamSpecString
+pub impl Hash for ParamSpecString
+pub impl Show for ParamSpecString
+pub impl @debug.Debug for ParamSpecString
+pub impl IsParamSpec for ParamSpecString
+pub impl IsParamSpecString for ParamSpecString
+pub impl @LinuxRuntime.IsBoxed for ParamSpecString
+
+pub struct ParamSpecUChar(@LinuxRuntime.BoxedHandle)
+pub fn ParamSpecUChar::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn ParamSpecUChar::as_gobject_param_spec(Self) -> ParamSpec
+pub fn ParamSpecUChar::as_gobject_param_spec_u_char(Self) -> Self
+pub fn ParamSpecUChar::equal(Self, Self) -> Bool
+pub fn ParamSpecUChar::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn ParamSpecUChar::hash(Self) -> Int32
+pub fn ParamSpecUChar::hash_combine(Self, Hasher) -> Unit
+pub fn ParamSpecUChar::not_equal(Self, Self) -> Bool
+pub fn ParamSpecUChar::output(Self, &Logger) -> Unit
+pub fn ParamSpecUChar::to_repr(Self) -> @debug.Repr
+pub fn ParamSpecUChar::to_string(Self) -> String
+pub impl Eq for ParamSpecUChar
+pub impl Hash for ParamSpecUChar
+pub impl Show for ParamSpecUChar
+pub impl @debug.Debug for ParamSpecUChar
+pub impl IsParamSpec for ParamSpecUChar
+pub impl IsParamSpecUChar for ParamSpecUChar
+pub impl @LinuxRuntime.IsBoxed for ParamSpecUChar
+
+pub struct ParamSpecUInt(@LinuxRuntime.BoxedHandle)
+pub fn ParamSpecUInt::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn ParamSpecUInt::as_gobject_param_spec(Self) -> ParamSpec
+pub fn ParamSpecUInt::as_gobject_param_spec_u_int(Self) -> Self
+pub fn ParamSpecUInt::equal(Self, Self) -> Bool
+pub fn ParamSpecUInt::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn ParamSpecUInt::hash(Self) -> Int32
+pub fn ParamSpecUInt::hash_combine(Self, Hasher) -> Unit
+pub fn ParamSpecUInt::not_equal(Self, Self) -> Bool
+pub fn ParamSpecUInt::output(Self, &Logger) -> Unit
+pub fn ParamSpecUInt::to_repr(Self) -> @debug.Repr
+pub fn ParamSpecUInt::to_string(Self) -> String
+pub impl Eq for ParamSpecUInt
+pub impl Hash for ParamSpecUInt
+pub impl Show for ParamSpecUInt
+pub impl @debug.Debug for ParamSpecUInt
+pub impl IsParamSpec for ParamSpecUInt
+pub impl IsParamSpecUInt for ParamSpecUInt
+pub impl @LinuxRuntime.IsBoxed for ParamSpecUInt
+
+pub struct ParamSpecUInt64(@LinuxRuntime.BoxedHandle)
+pub fn ParamSpecUInt64::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn ParamSpecUInt64::as_gobject_param_spec(Self) -> ParamSpec
+pub fn ParamSpecUInt64::as_gobject_param_spec_u_int64(Self) -> Self
+pub fn ParamSpecUInt64::equal(Self, Self) -> Bool
+pub fn ParamSpecUInt64::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn ParamSpecUInt64::hash(Self) -> Int32
+pub fn ParamSpecUInt64::hash_combine(Self, Hasher) -> Unit
+pub fn ParamSpecUInt64::not_equal(Self, Self) -> Bool
+pub fn ParamSpecUInt64::output(Self, &Logger) -> Unit
+pub fn ParamSpecUInt64::to_repr(Self) -> @debug.Repr
+pub fn ParamSpecUInt64::to_string(Self) -> String
+pub impl Eq for ParamSpecUInt64
+pub impl Hash for ParamSpecUInt64
+pub impl Show for ParamSpecUInt64
+pub impl @debug.Debug for ParamSpecUInt64
+pub impl IsParamSpec for ParamSpecUInt64
+pub impl IsParamSpecUInt64 for ParamSpecUInt64
+pub impl @LinuxRuntime.IsBoxed for ParamSpecUInt64
+
+pub struct ParamSpecULong(@LinuxRuntime.BoxedHandle)
+pub fn ParamSpecULong::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn ParamSpecULong::as_gobject_param_spec(Self) -> ParamSpec
+pub fn ParamSpecULong::as_gobject_param_spec_u_long(Self) -> Self
+pub fn ParamSpecULong::equal(Self, Self) -> Bool
+pub fn ParamSpecULong::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn ParamSpecULong::hash(Self) -> Int32
+pub fn ParamSpecULong::hash_combine(Self, Hasher) -> Unit
+pub fn ParamSpecULong::not_equal(Self, Self) -> Bool
+pub fn ParamSpecULong::output(Self, &Logger) -> Unit
+pub fn ParamSpecULong::to_repr(Self) -> @debug.Repr
+pub fn ParamSpecULong::to_string(Self) -> String
+pub impl Eq for ParamSpecULong
+pub impl Hash for ParamSpecULong
+pub impl Show for ParamSpecULong
+pub impl @debug.Debug for ParamSpecULong
+pub impl IsParamSpec for ParamSpecULong
+pub impl IsParamSpecULong for ParamSpecULong
+pub impl @LinuxRuntime.IsBoxed for ParamSpecULong
+
+pub struct ParamSpecUnichar(@LinuxRuntime.BoxedHandle)
+pub fn ParamSpecUnichar::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn ParamSpecUnichar::as_gobject_param_spec(Self) -> ParamSpec
+pub fn ParamSpecUnichar::as_gobject_param_spec_unichar(Self) -> Self
+pub fn ParamSpecUnichar::equal(Self, Self) -> Bool
+pub fn ParamSpecUnichar::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn ParamSpecUnichar::hash(Self) -> Int32
+pub fn ParamSpecUnichar::hash_combine(Self, Hasher) -> Unit
+pub fn ParamSpecUnichar::not_equal(Self, Self) -> Bool
+pub fn ParamSpecUnichar::output(Self, &Logger) -> Unit
+pub fn ParamSpecUnichar::to_repr(Self) -> @debug.Repr
+pub fn ParamSpecUnichar::to_string(Self) -> String
+pub impl Eq for ParamSpecUnichar
+pub impl Hash for ParamSpecUnichar
+pub impl Show for ParamSpecUnichar
+pub impl @debug.Debug for ParamSpecUnichar
+pub impl IsParamSpec for ParamSpecUnichar
+pub impl IsParamSpecUnichar for ParamSpecUnichar
+pub impl @LinuxRuntime.IsBoxed for ParamSpecUnichar
+
+pub struct ParamSpecValueArray(@LinuxRuntime.BoxedHandle)
+pub fn ParamSpecValueArray::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn ParamSpecValueArray::as_gobject_param_spec(Self) -> ParamSpec
+pub fn ParamSpecValueArray::as_gobject_param_spec_value_array(Self) -> Self
+pub fn ParamSpecValueArray::equal(Self, Self) -> Bool
+pub fn ParamSpecValueArray::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn ParamSpecValueArray::hash(Self) -> Int32
+pub fn ParamSpecValueArray::hash_combine(Self, Hasher) -> Unit
+pub fn ParamSpecValueArray::not_equal(Self, Self) -> Bool
+pub fn ParamSpecValueArray::output(Self, &Logger) -> Unit
+pub fn ParamSpecValueArray::to_repr(Self) -> @debug.Repr
+pub fn ParamSpecValueArray::to_string(Self) -> String
+pub impl Eq for ParamSpecValueArray
+pub impl Hash for ParamSpecValueArray
+pub impl Show for ParamSpecValueArray
+pub impl @debug.Debug for ParamSpecValueArray
+pub impl IsParamSpec for ParamSpecValueArray
+pub impl IsParamSpecValueArray for ParamSpecValueArray
+pub impl @LinuxRuntime.IsBoxed for ParamSpecValueArray
+
+pub struct ParamSpecVariant(@LinuxRuntime.BoxedHandle)
+pub fn ParamSpecVariant::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn ParamSpecVariant::as_gobject_param_spec(Self) -> ParamSpec
+pub fn ParamSpecVariant::as_gobject_param_spec_variant(Self) -> Self
+pub fn ParamSpecVariant::equal(Self, Self) -> Bool
+pub fn ParamSpecVariant::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn ParamSpecVariant::hash(Self) -> Int32
+pub fn ParamSpecVariant::hash_combine(Self, Hasher) -> Unit
+pub fn ParamSpecVariant::not_equal(Self, Self) -> Bool
+pub fn ParamSpecVariant::output(Self, &Logger) -> Unit
+pub fn ParamSpecVariant::to_repr(Self) -> @debug.Repr
+pub fn ParamSpecVariant::to_string(Self) -> String
+pub impl Eq for ParamSpecVariant
+pub impl Hash for ParamSpecVariant
+pub impl Show for ParamSpecVariant
+pub impl @debug.Debug for ParamSpecVariant
+pub impl IsParamSpec for ParamSpecVariant
+pub impl IsParamSpecVariant for ParamSpecVariant
+pub impl @LinuxRuntime.IsBoxed for ParamSpecVariant
+
+pub(all) struct SignalFlags {
+  raw : UInt32
+}
+pub fn SignalFlags::accumulator_first_run() -> Self
+pub fn SignalFlags::action() -> Self
+pub fn SignalFlags::contains(Self, Self) -> Bool
+pub fn SignalFlags::deprecated() -> Self
+pub fn SignalFlags::detailed() -> Self
+pub fn SignalFlags::empty() -> Self
+pub fn SignalFlags::equal(Self, Self) -> Bool
+pub fn SignalFlags::from_raw(UInt32) -> Self
+pub fn SignalFlags::hash(Self) -> Int32
+pub fn SignalFlags::hash_combine(Self, Hasher) -> Unit
+pub fn SignalFlags::intersects(Self, Self) -> Bool
+pub fn SignalFlags::is_empty(Self) -> Bool
+pub fn SignalFlags::land(Self, Self) -> Self
+pub fn SignalFlags::lor(Self, Self) -> Self
+pub fn SignalFlags::lxor(Self, Self) -> Self
+pub fn SignalFlags::must_collect() -> Self
+pub fn SignalFlags::no_hooks() -> Self
+pub fn SignalFlags::no_recurse() -> Self
+pub fn SignalFlags::not_equal(Self, Self) -> Bool
+pub fn SignalFlags::output(Self, &Logger) -> Unit
+pub fn SignalFlags::run_cleanup() -> Self
+pub fn SignalFlags::run_first() -> Self
+pub fn SignalFlags::run_last() -> Self
+pub fn SignalFlags::to_repr(Self) -> @debug.Repr
+pub fn SignalFlags::to_string(Self) -> String
+pub fn SignalFlags::without(Self, Self) -> Self
+pub impl BitAnd for SignalFlags
+pub impl BitOr for SignalFlags
+pub impl BitXOr for SignalFlags
+pub impl Eq for SignalFlags
+pub impl Hash for SignalFlags
+pub impl Show for SignalFlags
+pub impl @debug.Debug for SignalFlags
+
+pub struct SignalGroup(@LinuxRuntime.GObjectHandle)
+pub fn SignalGroup::addr(Self) -> UInt64
+pub fn SignalGroup::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn SignalGroup::as_gobject_object(Self) -> Object
+pub fn SignalGroup::as_gobject_signal_group(Self) -> Self
+pub fn SignalGroup::bind_property(Self, String, &IsObject, String, flags? : BindingFlags) -> Binding
+pub fn SignalGroup::bind_property_with_closures(Self, String, &IsObject, String, BindingFlags, Closure, Closure) -> Binding
+pub fn SignalGroup::block(Self) -> Unit
+pub fn[S : @LinuxRuntime.IsGObject] SignalGroup::cast(S) -> Self?
+pub fn SignalGroup::connect_bind(Self, (Self, Object) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn SignalGroup::connect_closure(Self, String, Closure, Bool) -> Unit
+pub fn SignalGroup::connect_data(Self, String, ConnectFlags, () -> Unit) -> Unit
+pub fn SignalGroup::connect_notify(Self, (Self, ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn SignalGroup::connect_unbind(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn SignalGroup::dup_target(Self) -> Object?
+pub fn SignalGroup::equal(Self, Self) -> Bool
+pub fn SignalGroup::force_floating(Self) -> Unit
+pub fn SignalGroup::freeze_notify(Self) -> Unit
+pub fn SignalGroup::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn SignalGroup::get_property(Self, String, Value) -> Unit
+pub fn SignalGroup::gir_is_floating(Self) -> Bool
+pub fn SignalGroup::hash(Self) -> Int32
+pub fn SignalGroup::hash_combine(Self, Hasher) -> Unit
+pub fn SignalGroup::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn SignalGroup::is_floating(Self) -> Bool
+pub fn SignalGroup::new(@LinuxRuntime.GType) -> Self
+pub fn SignalGroup::not_equal(Self, Self) -> Bool
+pub fn SignalGroup::notify(Self, String) -> Unit
+pub fn SignalGroup::notify_by_pspec(Self, ParamSpec) -> Unit
+pub fn SignalGroup::output(Self, &Logger) -> Unit
+pub fn SignalGroup::ref_(Self) -> Object
+pub fn SignalGroup::ref_count(Self) -> Int32
+pub fn SignalGroup::ref_sink(Self) -> Object
+pub fn SignalGroup::run_dispose(Self) -> Unit
+pub fn SignalGroup::set_property(Self, String, Value) -> Unit
+pub fn SignalGroup::set_target(Self, &IsObject?) -> Unit
+pub fn SignalGroup::static_gtype() -> @LinuxRuntime.GType
+pub fn SignalGroup::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn SignalGroup::thaw_notify(Self) -> Unit
+pub fn SignalGroup::to_repr(Self) -> @debug.Repr
+pub fn SignalGroup::to_string(Self) -> String
+pub fn SignalGroup::type_name(Self) -> String
+pub fn SignalGroup::unblock(Self) -> Unit
+pub fn SignalGroup::unref(Self) -> Unit
+pub fn SignalGroup::watch_closure(Self, Closure) -> Unit
+pub impl Eq for SignalGroup
+pub impl Hash for SignalGroup
+pub impl Show for SignalGroup
+pub impl @debug.Debug for SignalGroup
+pub impl IsObject for SignalGroup
+pub impl IsSignalGroup for SignalGroup
+pub impl @LinuxRuntime.GObjectClass for SignalGroup
+pub impl @LinuxRuntime.IsGObject for SignalGroup
+
+pub struct SignalInvocationHint(@LinuxRuntime.BoxedHandle)
+pub fn SignalInvocationHint::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn SignalInvocationHint::equal(Self, Self) -> Bool
+pub fn SignalInvocationHint::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn SignalInvocationHint::hash(Self) -> Int32
+pub fn SignalInvocationHint::hash_combine(Self, Hasher) -> Unit
+pub fn SignalInvocationHint::new() -> Self
+pub fn SignalInvocationHint::not_equal(Self, Self) -> Bool
+pub fn SignalInvocationHint::output(Self, &Logger) -> Unit
+pub fn SignalInvocationHint::to_repr(Self) -> @debug.Repr
+pub fn SignalInvocationHint::to_string(Self) -> String
+pub impl Eq for SignalInvocationHint
+pub impl Hash for SignalInvocationHint
+pub impl Show for SignalInvocationHint
+pub impl @debug.Debug for SignalInvocationHint
+pub impl @LinuxRuntime.IsBoxed for SignalInvocationHint
+
+pub(all) struct SignalMatchType {
+  raw : UInt32
+}
+pub fn SignalMatchType::closure() -> Self
+pub fn SignalMatchType::contains(Self, Self) -> Bool
+pub fn SignalMatchType::data() -> Self
+pub fn SignalMatchType::detail() -> Self
+pub fn SignalMatchType::empty() -> Self
+pub fn SignalMatchType::equal(Self, Self) -> Bool
+pub fn SignalMatchType::from_raw(UInt32) -> Self
+pub fn SignalMatchType::func() -> Self
+pub fn SignalMatchType::hash(Self) -> Int32
+pub fn SignalMatchType::hash_combine(Self, Hasher) -> Unit
+pub fn SignalMatchType::id() -> Self
+pub fn SignalMatchType::intersects(Self, Self) -> Bool
+pub fn SignalMatchType::is_empty(Self) -> Bool
+pub fn SignalMatchType::land(Self, Self) -> Self
+pub fn SignalMatchType::lor(Self, Self) -> Self
+pub fn SignalMatchType::lxor(Self, Self) -> Self
+pub fn SignalMatchType::not_equal(Self, Self) -> Bool
+pub fn SignalMatchType::output(Self, &Logger) -> Unit
+pub fn SignalMatchType::to_repr(Self) -> @debug.Repr
+pub fn SignalMatchType::to_string(Self) -> String
+pub fn SignalMatchType::unblocked() -> Self
+pub fn SignalMatchType::without(Self, Self) -> Self
+pub impl BitAnd for SignalMatchType
+pub impl BitOr for SignalMatchType
+pub impl BitXOr for SignalMatchType
+pub impl Eq for SignalMatchType
+pub impl Hash for SignalMatchType
+pub impl Show for SignalMatchType
+pub impl @debug.Debug for SignalMatchType
+
+pub struct SignalQuery(@LinuxRuntime.BoxedHandle)
+pub fn SignalQuery::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn SignalQuery::equal(Self, Self) -> Bool
+pub fn SignalQuery::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn SignalQuery::hash(Self) -> Int32
+pub fn SignalQuery::hash_combine(Self, Hasher) -> Unit
+pub fn SignalQuery::new() -> Self
+pub fn SignalQuery::not_equal(Self, Self) -> Bool
+pub fn SignalQuery::output(Self, &Logger) -> Unit
+pub fn SignalQuery::to_repr(Self) -> @debug.Repr
+pub fn SignalQuery::to_string(Self) -> String
+pub impl Eq for SignalQuery
+pub impl Hash for SignalQuery
+pub impl Show for SignalQuery
+pub impl @debug.Debug for SignalQuery
+pub impl @LinuxRuntime.IsBoxed for SignalQuery
+
+pub struct TypeClass(@LinuxRuntime.BoxedHandle)
+pub fn TypeClass::add_private(Self, UInt64) -> Unit
+pub fn TypeClass::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn TypeClass::equal(Self, Self) -> Bool
+pub fn TypeClass::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn TypeClass::hash(Self) -> Int32
+pub fn TypeClass::hash_combine(Self, Hasher) -> Unit
+pub fn TypeClass::new() -> Self
+pub fn TypeClass::not_equal(Self, Self) -> Bool
+pub fn TypeClass::output(Self, &Logger) -> Unit
+pub fn TypeClass::peek(@LinuxRuntime.GType) -> Self?
+pub fn TypeClass::peek_parent(Self) -> Self
+pub fn TypeClass::peek_static(@LinuxRuntime.GType) -> Self?
+pub fn TypeClass::ref_(@LinuxRuntime.GType) -> Self
+pub fn TypeClass::to_repr(Self) -> @debug.Repr
+pub fn TypeClass::to_string(Self) -> String
+pub impl Eq for TypeClass
+pub impl Hash for TypeClass
+pub impl Show for TypeClass
+pub impl @debug.Debug for TypeClass
+pub impl @LinuxRuntime.IsBoxed for TypeClass
+
+pub(all) struct TypeDebugFlags {
+  raw : UInt32
+}
+pub fn TypeDebugFlags::contains(Self, Self) -> Bool
+pub fn TypeDebugFlags::empty() -> Self
+pub fn TypeDebugFlags::equal(Self, Self) -> Bool
+pub fn TypeDebugFlags::from_raw(UInt32) -> Self
+pub fn TypeDebugFlags::hash(Self) -> Int32
+pub fn TypeDebugFlags::hash_combine(Self, Hasher) -> Unit
+pub fn TypeDebugFlags::instance_count() -> Self
+pub fn TypeDebugFlags::intersects(Self, Self) -> Bool
+pub fn TypeDebugFlags::is_empty(Self) -> Bool
+pub fn TypeDebugFlags::land(Self, Self) -> Self
+pub fn TypeDebugFlags::lor(Self, Self) -> Self
+pub fn TypeDebugFlags::lxor(Self, Self) -> Self
+pub fn TypeDebugFlags::mask() -> Self
+pub fn TypeDebugFlags::none() -> Self
+pub fn TypeDebugFlags::not_equal(Self, Self) -> Bool
+pub fn TypeDebugFlags::objects() -> Self
+pub fn TypeDebugFlags::output(Self, &Logger) -> Unit
+pub fn TypeDebugFlags::signals() -> Self
+pub fn TypeDebugFlags::to_repr(Self) -> @debug.Repr
+pub fn TypeDebugFlags::to_string(Self) -> String
+pub fn TypeDebugFlags::without(Self, Self) -> Self
+pub impl BitAnd for TypeDebugFlags
+pub impl BitOr for TypeDebugFlags
+pub impl BitXOr for TypeDebugFlags
+pub impl Eq for TypeDebugFlags
+pub impl Hash for TypeDebugFlags
+pub impl Show for TypeDebugFlags
+pub impl @debug.Debug for TypeDebugFlags
+
+pub(all) struct TypeFlags {
+  raw : UInt32
+}
+pub fn TypeFlags::abstract_() -> Self
+pub fn TypeFlags::contains(Self, Self) -> Bool
+pub fn TypeFlags::deprecated() -> Self
+pub fn TypeFlags::empty() -> Self
+pub fn TypeFlags::equal(Self, Self) -> Bool
+pub fn TypeFlags::final_() -> Self
+pub fn TypeFlags::from_raw(UInt32) -> Self
+pub fn TypeFlags::hash(Self) -> Int32
+pub fn TypeFlags::hash_combine(Self, Hasher) -> Unit
+pub fn TypeFlags::intersects(Self, Self) -> Bool
+pub fn TypeFlags::is_empty(Self) -> Bool
+pub fn TypeFlags::land(Self, Self) -> Self
+pub fn TypeFlags::lor(Self, Self) -> Self
+pub fn TypeFlags::lxor(Self, Self) -> Self
+pub fn TypeFlags::none() -> Self
+pub fn TypeFlags::not_equal(Self, Self) -> Bool
+pub fn TypeFlags::output(Self, &Logger) -> Unit
+pub fn TypeFlags::to_repr(Self) -> @debug.Repr
+pub fn TypeFlags::to_string(Self) -> String
+pub fn TypeFlags::value_abstract() -> Self
+pub fn TypeFlags::without(Self, Self) -> Self
+pub impl BitAnd for TypeFlags
+pub impl BitOr for TypeFlags
+pub impl BitXOr for TypeFlags
+pub impl Eq for TypeFlags
+pub impl Hash for TypeFlags
+pub impl Show for TypeFlags
+pub impl @debug.Debug for TypeFlags
+
+pub(all) struct TypeFundamentalFlags {
+  raw : UInt32
+}
+pub fn TypeFundamentalFlags::classed() -> Self
+pub fn TypeFundamentalFlags::contains(Self, Self) -> Bool
+pub fn TypeFundamentalFlags::deep_derivable() -> Self
+pub fn TypeFundamentalFlags::derivable() -> Self
+pub fn TypeFundamentalFlags::empty() -> Self
+pub fn TypeFundamentalFlags::equal(Self, Self) -> Bool
+pub fn TypeFundamentalFlags::from_raw(UInt32) -> Self
+pub fn TypeFundamentalFlags::hash(Self) -> Int32
+pub fn TypeFundamentalFlags::hash_combine(Self, Hasher) -> Unit
+pub fn TypeFundamentalFlags::instantiatable() -> Self
+pub fn TypeFundamentalFlags::intersects(Self, Self) -> Bool
+pub fn TypeFundamentalFlags::is_empty(Self) -> Bool
+pub fn TypeFundamentalFlags::land(Self, Self) -> Self
+pub fn TypeFundamentalFlags::lor(Self, Self) -> Self
+pub fn TypeFundamentalFlags::lxor(Self, Self) -> Self
+pub fn TypeFundamentalFlags::not_equal(Self, Self) -> Bool
+pub fn TypeFundamentalFlags::output(Self, &Logger) -> Unit
+pub fn TypeFundamentalFlags::to_repr(Self) -> @debug.Repr
+pub fn TypeFundamentalFlags::to_string(Self) -> String
+pub fn TypeFundamentalFlags::without(Self, Self) -> Self
+pub impl BitAnd for TypeFundamentalFlags
+pub impl BitOr for TypeFundamentalFlags
+pub impl BitXOr for TypeFundamentalFlags
+pub impl Eq for TypeFundamentalFlags
+pub impl Hash for TypeFundamentalFlags
+pub impl Show for TypeFundamentalFlags
+pub impl @debug.Debug for TypeFundamentalFlags
+
+pub struct TypeFundamentalInfo(@LinuxRuntime.BoxedHandle)
+pub fn TypeFundamentalInfo::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn TypeFundamentalInfo::equal(Self, Self) -> Bool
+pub fn TypeFundamentalInfo::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn TypeFundamentalInfo::hash(Self) -> Int32
+pub fn TypeFundamentalInfo::hash_combine(Self, Hasher) -> Unit
+pub fn TypeFundamentalInfo::new() -> Self
+pub fn TypeFundamentalInfo::not_equal(Self, Self) -> Bool
+pub fn TypeFundamentalInfo::output(Self, &Logger) -> Unit
+pub fn TypeFundamentalInfo::to_repr(Self) -> @debug.Repr
+pub fn TypeFundamentalInfo::to_string(Self) -> String
+pub impl Eq for TypeFundamentalInfo
+pub impl Hash for TypeFundamentalInfo
+pub impl Show for TypeFundamentalInfo
+pub impl @debug.Debug for TypeFundamentalInfo
+pub impl @LinuxRuntime.IsBoxed for TypeFundamentalInfo
+
+pub struct TypeInstance(@LinuxRuntime.BoxedHandle)
+pub fn TypeInstance::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn TypeInstance::equal(Self, Self) -> Bool
+pub fn TypeInstance::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn TypeInstance::hash(Self) -> Int32
+pub fn TypeInstance::hash_combine(Self, Hasher) -> Unit
+pub fn TypeInstance::new() -> Self
+pub fn TypeInstance::not_equal(Self, Self) -> Bool
+pub fn TypeInstance::output(Self, &Logger) -> Unit
+pub fn TypeInstance::to_repr(Self) -> @debug.Repr
+pub fn TypeInstance::to_string(Self) -> String
+pub impl Eq for TypeInstance
+pub impl Hash for TypeInstance
+pub impl Show for TypeInstance
+pub impl @debug.Debug for TypeInstance
+pub impl @LinuxRuntime.IsBoxed for TypeInstance
+
+pub struct TypeInterface(@LinuxRuntime.BoxedHandle)
+pub fn TypeInterface::add_prerequisite(@LinuxRuntime.GType, @LinuxRuntime.GType) -> Unit
+pub fn TypeInterface::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn TypeInterface::equal(Self, Self) -> Bool
+pub fn TypeInterface::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn TypeInterface::get_plugin(@LinuxRuntime.GType, @LinuxRuntime.GType) -> TypePlugin
+pub fn TypeInterface::hash(Self) -> Int32
+pub fn TypeInterface::hash_combine(Self, Hasher) -> Unit
+pub fn TypeInterface::instantiatable_prerequisite(@LinuxRuntime.GType) -> @LinuxRuntime.GType
+pub fn TypeInterface::new() -> Self
+pub fn TypeInterface::not_equal(Self, Self) -> Bool
+pub fn TypeInterface::output(Self, &Logger) -> Unit
+pub fn TypeInterface::peek(TypeClass, @LinuxRuntime.GType) -> Self?
+pub fn TypeInterface::peek_parent(Self) -> Self?
+pub fn TypeInterface::prerequisites(@LinuxRuntime.GType) -> Array[@LinuxRuntime.GType]
+pub fn TypeInterface::to_repr(Self) -> @debug.Repr
+pub fn TypeInterface::to_string(Self) -> String
+pub impl Eq for TypeInterface
+pub impl Hash for TypeInterface
+pub impl Show for TypeInterface
+pub impl @debug.Debug for TypeInterface
+pub impl @LinuxRuntime.IsBoxed for TypeInterface
+
+pub struct TypeModule(@LinuxRuntime.GObjectHandle)
+pub fn TypeModule::addr(Self) -> UInt64
+pub fn TypeModule::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn TypeModule::as_gobject_object(Self) -> Object
+pub fn TypeModule::as_gobject_type_module(Self) -> Self
+pub fn TypeModule::as_gobject_type_plugin(Self) -> TypePlugin
+pub fn TypeModule::bind_property(Self, String, &IsObject, String, flags? : BindingFlags) -> Binding
+pub fn TypeModule::bind_property_with_closures(Self, String, &IsObject, String, BindingFlags, Closure, Closure) -> Binding
+pub fn[S : @LinuxRuntime.IsGObject] TypeModule::cast(S) -> Self?
+pub fn TypeModule::connect_notify(Self, (Self, ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn TypeModule::equal(Self, Self) -> Bool
+pub fn TypeModule::force_floating(Self) -> Unit
+pub fn TypeModule::freeze_notify(Self) -> Unit
+pub fn TypeModule::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn TypeModule::get_property(Self, String, Value) -> Unit
+pub fn TypeModule::gir_is_floating(Self) -> Bool
+pub fn TypeModule::hash(Self) -> Int32
+pub fn TypeModule::hash_combine(Self, Hasher) -> Unit
+pub fn TypeModule::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn TypeModule::is_floating(Self) -> Bool
+pub fn TypeModule::not_equal(Self, Self) -> Bool
+pub fn TypeModule::notify(Self, String) -> Unit
+pub fn TypeModule::notify_by_pspec(Self, ParamSpec) -> Unit
+pub fn TypeModule::output(Self, &Logger) -> Unit
+pub fn TypeModule::ref_(Self) -> Object
+pub fn TypeModule::ref_count(Self) -> Int32
+pub fn TypeModule::ref_sink(Self) -> Object
+pub fn TypeModule::run_dispose(Self) -> Unit
+pub fn TypeModule::set_name(Self, String) -> Unit
+pub fn TypeModule::set_property(Self, String, Value) -> Unit
+pub fn TypeModule::static_gtype() -> @LinuxRuntime.GType
+pub fn TypeModule::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn TypeModule::thaw_notify(Self) -> Unit
+pub fn TypeModule::to_repr(Self) -> @debug.Repr
+pub fn TypeModule::to_string(Self) -> String
+pub fn TypeModule::type_name(Self) -> String
+pub fn TypeModule::unref(Self) -> Unit
+pub fn TypeModule::unuse(Self) -> Unit
+pub fn TypeModule::use_(Self) -> Bool
+pub fn TypeModule::watch_closure(Self, Closure) -> Unit
+pub impl Eq for TypeModule
+pub impl Hash for TypeModule
+pub impl Show for TypeModule
+pub impl @debug.Debug for TypeModule
+pub impl IsObject for TypeModule
+pub impl IsTypeModule for TypeModule
+pub impl IsTypePlugin for TypeModule
+pub impl @LinuxRuntime.GObjectClass for TypeModule
+pub impl @LinuxRuntime.IsGObject for TypeModule
+
+pub struct TypePlugin(@LinuxRuntime.GObjectHandle)
+pub fn TypePlugin::addr(Self) -> UInt64
+pub fn TypePlugin::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn TypePlugin::as_gobject_type_plugin(Self) -> Self
+pub fn[S : @LinuxRuntime.IsGObject] TypePlugin::cast(S) -> Self?
+pub fn TypePlugin::equal(Self, Self) -> Bool
+pub fn TypePlugin::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn TypePlugin::hash(Self) -> Int32
+pub fn TypePlugin::hash_combine(Self, Hasher) -> Unit
+pub fn TypePlugin::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn TypePlugin::is_floating(Self) -> Bool
+pub fn TypePlugin::not_equal(Self, Self) -> Bool
+pub fn TypePlugin::output(Self, &Logger) -> Unit
+pub fn TypePlugin::ref_count(Self) -> Int32
+pub fn TypePlugin::static_gtype() -> @LinuxRuntime.GType
+pub fn TypePlugin::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn TypePlugin::to_repr(Self) -> @debug.Repr
+pub fn TypePlugin::to_string(Self) -> String
+pub fn TypePlugin::type_name(Self) -> String
+pub fn TypePlugin::unuse(Self) -> Unit
+pub fn TypePlugin::use_(Self) -> Unit
+pub impl Eq for TypePlugin
+pub impl Hash for TypePlugin
+pub impl Show for TypePlugin
+pub impl @debug.Debug for TypePlugin
+pub impl IsTypePlugin for TypePlugin
+pub impl @LinuxRuntime.GObjectClass for TypePlugin
+pub impl @LinuxRuntime.IsGObject for TypePlugin
+
+pub struct TypeQuery(@LinuxRuntime.BoxedHandle)
+pub fn TypeQuery::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn TypeQuery::equal(Self, Self) -> Bool
+pub fn TypeQuery::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn TypeQuery::hash(Self) -> Int32
+pub fn TypeQuery::hash_combine(Self, Hasher) -> Unit
+pub fn TypeQuery::new() -> Self
+pub fn TypeQuery::not_equal(Self, Self) -> Bool
+pub fn TypeQuery::output(Self, &Logger) -> Unit
+pub fn TypeQuery::to_repr(Self) -> @debug.Repr
+pub fn TypeQuery::to_string(Self) -> String
+pub impl Eq for TypeQuery
+pub impl Hash for TypeQuery
+pub impl Show for TypeQuery
+pub impl @debug.Debug for TypeQuery
+pub impl @LinuxRuntime.IsBoxed for TypeQuery
+
+pub struct Value(@LinuxRuntime.BoxedHandle)
+pub fn Value::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Value::boolean(Self) -> Bool
+pub fn Value::copy(Self, Self) -> Unit
+pub fn Value::double(Self) -> Double
+pub fn[T : @LinuxRuntime.BoxedClass] Value::dup_boxed(Self) -> T?
+pub fn Value::dup_object(Self) -> Object?
+pub fn Value::dup_string(Self) -> String?
+pub fn Value::dup_variant(Self) -> @GLib.Variant?
+pub fn Value::equal(Self, Self) -> Bool
+pub fn Value::fits_pointer(Self) -> Bool
+pub fn Value::flags(Self) -> UInt32
+pub fn Value::float(Self) -> Float
+pub fn Value::from_bool(Bool) -> Self
+pub fn Value::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Value::from_double(Double) -> Self
+pub fn Value::from_enum(@LinuxRuntime.GType, Int32) -> Self
+pub fn Value::from_flags(@LinuxRuntime.GType, UInt32) -> Self
+pub fn Value::from_float(Float) -> Self
+pub fn Value::from_int(Int32) -> Self
+pub fn Value::from_int64(Int64) -> Self
+pub fn Value::from_object(&IsObject?) -> Self
+pub fn Value::from_string(String?) -> Self
+pub fn Value::from_uint(UInt32) -> Self
+pub fn Value::from_uint64(UInt64) -> Self
+pub fn Value::from_variant(@GLib.Variant?) -> Self
+pub fn[T : @LinuxRuntime.BoxedClass] Value::get_boxed(Self) -> T?
+pub fn Value::get_enum(Self) -> Int32
+pub fn Value::get_flags(Self) -> UInt32
+pub fn Value::get_object(Self) -> Object?
+pub fn Value::get_variant(Self) -> @GLib.Variant?
+pub fn Value::gtype(Self) -> @LinuxRuntime.GType
+pub fn Value::hash(Self) -> Int32
+pub fn Value::hash_combine(Self, Hasher) -> Unit
+pub fn Value::init_(Self, @LinuxRuntime.GType) -> Self
+pub fn Value::init_from_instance(Self, TypeInstance) -> Unit
+pub fn Value::int(Self) -> Int32
+pub fn Value::int64(Self) -> Int64
+pub fn Value::long(Self) -> Int64
+pub fn Value::new(@LinuxRuntime.GType) -> Self
+pub fn Value::not_equal(Self, Self) -> Bool
+pub fn Value::object(Self) -> Object?
+pub fn[T : @LinuxRuntime.BoxedClass] Value::of_boxed(T) -> Self
+pub fn Value::output(Self, &Logger) -> Unit
+pub fn Value::param(Self) -> ParamSpec
+pub fn Value::reset(Self) -> Self
+pub fn Value::schar(Self) -> Int32
+pub fn Value::set_boolean(Self, Bool) -> Unit
+pub fn Value::set_boxed(Self, &@LinuxRuntime.IsBoxed?) -> Unit
+pub fn Value::set_double(Self, Double) -> Unit
+pub fn Value::set_enum(Self, Int32) -> Unit
+pub fn Value::set_flags(Self, UInt32) -> Unit
+pub fn Value::set_float(Self, Float) -> Unit
+pub fn Value::set_gtype(Self, @LinuxRuntime.GType) -> Unit
+pub fn Value::set_int(Self, Int32) -> Unit
+pub fn Value::set_int64(Self, Int64) -> Unit
+pub fn Value::set_interned_string(Self, String?) -> Unit
+pub fn Value::set_long(Self, Int64) -> Unit
+pub fn Value::set_object(Self, &IsObject?) -> Unit
+pub fn Value::set_param(Self, ParamSpec?) -> Unit
+pub fn Value::set_schar(Self, Int32) -> Unit
+pub fn Value::set_static_string(Self, String?) -> Unit
+pub fn Value::set_string(Self, String?) -> Unit
+pub fn Value::set_string_take_ownership(Self, String?) -> Unit
+pub fn Value::set_uchar(Self, Byte) -> Unit
+pub fn Value::set_uint(Self, UInt32) -> Unit
+pub fn Value::set_uint64(Self, UInt64) -> Unit
+pub fn Value::set_ulong(Self, UInt64) -> Unit
+pub fn Value::set_variant(Self, @GLib.Variant?) -> Unit
+pub fn Value::static_gtype() -> @LinuxRuntime.GType
+pub fn Value::steal_string(Self) -> String?
+pub fn Value::string(Self) -> String?
+pub fn Value::take_variant(Self, @GLib.Variant?) -> Unit
+pub fn Value::to_repr(Self) -> @debug.Repr
+pub fn Value::to_string(Self) -> String
+pub fn Value::transform(Self, Self) -> Bool
+pub fn Value::type_compatible(@LinuxRuntime.GType, @LinuxRuntime.GType) -> Bool
+pub fn Value::type_transformable(@LinuxRuntime.GType, @LinuxRuntime.GType) -> Bool
+pub fn Value::uchar(Self) -> Byte
+pub fn Value::uint(Self) -> UInt32
+pub fn Value::uint64(Self) -> UInt64
+pub fn Value::ulong(Self) -> UInt64
+pub fn Value::unset(Self) -> Unit
+pub fn Value::value_type(Self) -> @LinuxRuntime.GType
+pub fn Value::variant(Self) -> @GLib.Variant?
+pub impl Eq for Value
+pub impl Hash for Value
+pub impl Show for Value
+pub impl @debug.Debug for Value
+pub impl @LinuxRuntime.BoxedClass for Value
+pub impl @LinuxRuntime.IsBoxed for Value
+
+pub struct ValueArray(@LinuxRuntime.BoxedHandle)
+pub fn ValueArray::append(Self, Value?) -> Self
+pub fn ValueArray::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn ValueArray::copy(Self) -> Self
+pub fn ValueArray::equal(Self, Self) -> Bool
+pub fn ValueArray::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn ValueArray::get_nth(Self, UInt32) -> Value
+pub fn ValueArray::hash(Self) -> Int32
+pub fn ValueArray::hash_combine(Self, Hasher) -> Unit
+pub fn ValueArray::insert(Self, UInt32, value? : Value) -> Self
+pub fn ValueArray::new(UInt32) -> Self
+pub fn ValueArray::not_equal(Self, Self) -> Bool
+pub fn ValueArray::output(Self, &Logger) -> Unit
+pub fn ValueArray::prepend(Self, Value?) -> Self
+pub fn ValueArray::remove(Self, UInt32) -> Self
+pub fn ValueArray::static_gtype() -> @LinuxRuntime.GType
+pub fn ValueArray::to_repr(Self) -> @debug.Repr
+pub fn ValueArray::to_string(Self) -> String
+pub impl Eq for ValueArray
+pub impl Hash for ValueArray
+pub impl Show for ValueArray
+pub impl @debug.Debug for ValueArray
+pub impl @LinuxRuntime.BoxedClass for ValueArray
+pub impl @LinuxRuntime.IsBoxed for ValueArray
+
+pub struct WeakRef(@LinuxRuntime.BoxedHandle)
+pub fn WeakRef::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn WeakRef::equal(Self, Self) -> Bool
+pub fn WeakRef::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn WeakRef::hash(Self) -> Int32
+pub fn WeakRef::hash_combine(Self, Hasher) -> Unit
+pub fn WeakRef::new() -> Self
+pub fn WeakRef::not_equal(Self, Self) -> Bool
+pub fn WeakRef::output(Self, &Logger) -> Unit
+pub fn WeakRef::to_repr(Self) -> @debug.Repr
+pub fn WeakRef::to_string(Self) -> String
+pub impl Eq for WeakRef
+pub impl Hash for WeakRef
+pub impl Show for WeakRef
+pub impl @debug.Debug for WeakRef
+pub impl @LinuxRuntime.IsBoxed for WeakRef
+
+// Type aliases
+
+// Traits
+pub(open) trait IsBinding : IsObject {
+  fn as_gobject_binding(Self) -> Binding
+  fn dup_source(Self) -> Object? = _
+  fn dup_target(Self) -> Object? = _
+  fn flags(Self) -> BindingFlags = _
+  fn source(Self) -> Object? = _
+  fn source_property(Self) -> String = _
+  fn target(Self) -> Object? = _
+  fn target_property(Self) -> String = _
+  fn unbind(Self) -> Unit = _
+}
+
+pub(open) trait IsBindingGroup : IsObject {
+  fn as_gobject_binding_group(Self) -> BindingGroup
+  fn bind(Self, String, &IsObject, String, flags? : BindingFlags) -> Unit = _
+  fn bind_with_closures(Self, String, &IsObject, String, flags? : BindingFlags, transform_to? : Closure, transform_from? : Closure) -> Unit = _
+  fn dup_source(Self) -> Object? = _
+  fn set_source(Self, &IsObject?) -> Unit = _
+}
+
+pub(open) trait IsInitiallyUnowned : IsObject {
+  fn as_gobject_initially_unowned(Self) -> InitiallyUnowned
+}
+
+pub(open) trait IsObject : @LinuxRuntime.IsGObject {
+  fn as_gobject_object(Self) -> Object
+  fn bind_property(Self, String, &IsObject, String, flags? : BindingFlags) -> Binding = _
+  fn bind_property_with_closures(Self, String, &IsObject, String, BindingFlags, Closure, Closure) -> Binding = _
+  fn force_floating(Self) -> Unit = _
+  fn freeze_notify(Self) -> Unit = _
+  fn get_property(Self, String, Value) -> Unit = _
+  fn gir_is_floating(Self) -> Bool = _
+  fn notify(Self, String) -> Unit = _
+  fn notify_by_pspec(Self, ParamSpec) -> Unit = _
+  fn ref_(Self) -> Object = _
+  fn ref_sink(Self) -> Object = _
+  fn run_dispose(Self) -> Unit = _
+  fn set_property(Self, String, Value) -> Unit = _
+  fn thaw_notify(Self) -> Unit = _
+  fn unref(Self) -> Unit = _
+  fn watch_closure(Self, Closure) -> Unit = _
+  fn connect_notify(Self, (Object, ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+}
+
+pub(open) trait IsParamSpec {
+  fn as_gobject_param_spec(Self) -> ParamSpec
+}
+
+pub(open) trait IsParamSpecBoolean : IsParamSpec {
+  fn as_gobject_param_spec_boolean(Self) -> ParamSpecBoolean
+}
+
+pub(open) trait IsParamSpecBoxed : IsParamSpec {
+  fn as_gobject_param_spec_boxed(Self) -> ParamSpecBoxed
+}
+
+pub(open) trait IsParamSpecChar : IsParamSpec {
+  fn as_gobject_param_spec_char(Self) -> ParamSpecChar
+}
+
+pub(open) trait IsParamSpecDouble : IsParamSpec {
+  fn as_gobject_param_spec_double(Self) -> ParamSpecDouble
+}
+
+pub(open) trait IsParamSpecEnum : IsParamSpec {
+  fn as_gobject_param_spec_enum(Self) -> ParamSpecEnum
+}
+
+pub(open) trait IsParamSpecFlags : IsParamSpec {
+  fn as_gobject_param_spec_flags(Self) -> ParamSpecFlags
+}
+
+pub(open) trait IsParamSpecFloat : IsParamSpec {
+  fn as_gobject_param_spec_float(Self) -> ParamSpecFloat
+}
+
+pub(open) trait IsParamSpecGType : IsParamSpec {
+  fn as_gobject_param_spec_g_type(Self) -> ParamSpecGType
+}
+
+pub(open) trait IsParamSpecInt : IsParamSpec {
+  fn as_gobject_param_spec_int(Self) -> ParamSpecInt
+}
+
+pub(open) trait IsParamSpecInt64 : IsParamSpec {
+  fn as_gobject_param_spec_int64(Self) -> ParamSpecInt64
+}
+
+pub(open) trait IsParamSpecLong : IsParamSpec {
+  fn as_gobject_param_spec_long(Self) -> ParamSpecLong
+}
+
+pub(open) trait IsParamSpecObject : IsParamSpec {
+  fn as_gobject_param_spec_object(Self) -> ParamSpecObject
+}
+
+pub(open) trait IsParamSpecOverride : IsParamSpec {
+  fn as_gobject_param_spec_override(Self) -> ParamSpecOverride
+}
+
+pub(open) trait IsParamSpecParam : IsParamSpec {
+  fn as_gobject_param_spec_param(Self) -> ParamSpecParam
+}
+
+pub(open) trait IsParamSpecPointer : IsParamSpec {
+  fn as_gobject_param_spec_pointer(Self) -> ParamSpecPointer
+}
+
+pub(open) trait IsParamSpecString : IsParamSpec {
+  fn as_gobject_param_spec_string(Self) -> ParamSpecString
+}
+
+pub(open) trait IsParamSpecUChar : IsParamSpec {
+  fn as_gobject_param_spec_u_char(Self) -> ParamSpecUChar
+}
+
+pub(open) trait IsParamSpecUInt : IsParamSpec {
+  fn as_gobject_param_spec_u_int(Self) -> ParamSpecUInt
+}
+
+pub(open) trait IsParamSpecUInt64 : IsParamSpec {
+  fn as_gobject_param_spec_u_int64(Self) -> ParamSpecUInt64
+}
+
+pub(open) trait IsParamSpecULong : IsParamSpec {
+  fn as_gobject_param_spec_u_long(Self) -> ParamSpecULong
+}
+
+pub(open) trait IsParamSpecUnichar : IsParamSpec {
+  fn as_gobject_param_spec_unichar(Self) -> ParamSpecUnichar
+}
+
+pub(open) trait IsParamSpecValueArray : IsParamSpec {
+  fn as_gobject_param_spec_value_array(Self) -> ParamSpecValueArray
+}
+
+pub(open) trait IsParamSpecVariant : IsParamSpec {
+  fn as_gobject_param_spec_variant(Self) -> ParamSpecVariant
+}
+
+pub(open) trait IsSignalGroup : IsObject {
+  fn as_gobject_signal_group(Self) -> SignalGroup
+  fn block(Self) -> Unit = _
+  fn connect_closure(Self, String, Closure, Bool) -> Unit = _
+  fn connect_data(Self, String, ConnectFlags, () -> Unit) -> Unit = _
+  fn dup_target(Self) -> Object? = _
+  fn set_target(Self, &IsObject?) -> Unit = _
+  fn unblock(Self) -> Unit = _
+  fn connect_bind(Self, (SignalGroup, Object) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_unbind(Self, (SignalGroup) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+}
+
+pub(open) trait IsTypeModule : IsObject {
+  fn as_gobject_type_module(Self) -> TypeModule
+  fn set_name(Self, String) -> Unit = _
+  fn unuse(Self) -> Unit = _
+  fn use_(Self) -> Bool = _
+}
+
+pub(open) trait IsTypePlugin : @LinuxRuntime.IsGObject {
+  fn as_gobject_type_plugin(Self) -> TypePlugin
+  fn unuse(Self) -> Unit = _
+  fn use_(Self) -> Unit = _
+}

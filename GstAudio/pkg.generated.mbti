@@ -1,0 +1,3314 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/linux/GstAudio"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/linux/GLib",
+  "opraying/linux/GObject",
+  "opraying/linux/Gst",
+  "opraying/linux/GstBase",
+  "opraying/linux/LinuxRuntime",
+}
+
+// Values
+pub const AUDIOCHANNELMIXERFLAGS_NONE : UInt32 = 0
+
+pub const AUDIOCHANNELMIXERFLAGS_NON_INTERLEAVED_IN : UInt32 = 1
+
+pub const AUDIOCHANNELMIXERFLAGS_NON_INTERLEAVED_OUT : UInt32 = 2
+
+pub const AUDIOCHANNELMIXERFLAGS_UNPOSITIONED_IN : UInt32 = 4
+
+pub const AUDIOCHANNELMIXERFLAGS_UNPOSITIONED_OUT : UInt32 = 8
+
+pub const AUDIOCONVERTERFLAGS_IN_WRITABLE : UInt32 = 1
+
+pub const AUDIOCONVERTERFLAGS_NONE : UInt32 = 0
+
+pub const AUDIOCONVERTERFLAGS_VARIABLE_RATE : UInt32 = 2
+
+pub const AUDIOFLAGS_NONE : UInt32 = 0
+
+pub const AUDIOFLAGS_UNPOSITIONED : UInt32 = 1
+
+pub const AUDIOFORMATFLAGS_COMPLEX : UInt32 = 16
+
+pub const AUDIOFORMATFLAGS_FLOAT : UInt32 = 2
+
+pub const AUDIOFORMATFLAGS_INTEGER : UInt32 = 1
+
+pub const AUDIOFORMATFLAGS_SIGNED : UInt32 = 4
+
+pub const AUDIOFORMATFLAGS_UNPACK : UInt32 = 32
+
+pub const AUDIOPACKFLAGS_NONE : UInt32 = 0
+
+pub const AUDIOPACKFLAGS_TRUNCATE_RANGE : UInt32 = 1
+
+pub const AUDIOQUANTIZEFLAGS_NONE : UInt32 = 0
+
+pub const AUDIOQUANTIZEFLAGS_NON_INTERLEAVED : UInt32 = 1
+
+pub const AUDIORESAMPLERFLAGS_NONE : UInt32 = 0
+
+pub const AUDIORESAMPLERFLAGS_NON_INTERLEAVED_IN : UInt32 = 1
+
+pub const AUDIORESAMPLERFLAGS_NON_INTERLEAVED_OUT : UInt32 = 2
+
+pub const AUDIORESAMPLERFLAGS_VARIABLE_RATE : UInt32 = 4
+
+pub const AUDIO_CHANNELS_RANGE : String = "(int) [ 1, max ]"
+
+pub const AUDIO_CONVERTER_OPT_DITHER_METHOD : String = "GstAudioConverter.dither-method"
+
+pub const AUDIO_CONVERTER_OPT_DITHER_THRESHOLD : String = "GstAudioConverter.dither-threshold"
+
+pub const AUDIO_CONVERTER_OPT_MIX_MATRIX : String = "GstAudioConverter.mix-matrix"
+
+pub const AUDIO_CONVERTER_OPT_NOISE_SHAPING_METHOD : String = "GstAudioConverter.noise-shaping-method"
+
+pub const AUDIO_CONVERTER_OPT_QUANTIZATION : String = "GstAudioConverter.quantization"
+
+pub const AUDIO_CONVERTER_OPT_RESAMPLER_METHOD : String = "GstAudioConverter.resampler-method"
+
+pub const AUDIO_DECODER_MAX_ERRORS : Int32 = -1
+
+pub const AUDIO_DECODER_SINK_NAME : String = "sink"
+
+pub const AUDIO_DECODER_SRC_NAME : String = "src"
+
+pub const AUDIO_DEF_CHANNELS : Int32 = 2
+
+pub const AUDIO_DEF_FORMAT : String = "S16LE"
+
+pub const AUDIO_DEF_RATE : Int32 = 44100
+
+pub const AUDIO_ENCODER_SINK_NAME : String = "sink"
+
+pub const AUDIO_ENCODER_SRC_NAME : String = "src"
+
+pub const AUDIO_FORMATS_ALL : String = "{ F64BE, F64LE, F32BE, F32LE, S32BE, S32LE, U32BE, U32LE, S24_32BE, S24_32LE, U24_32BE, U24_32LE, S24BE, S24LE, U24BE, U24LE, S20BE, S20LE, U20BE, U20LE, S18BE, S18LE, U18BE, U18LE, S16BE, S16LE, U16BE, U16LE, S8, U8 }"
+
+pub const AUDIO_RATE_RANGE : String = "(int) [ 1, max ]"
+
+pub const AUDIO_RESAMPLER_OPT_CUBIC_B : String = "GstAudioResampler.cubic-b"
+
+pub const AUDIO_RESAMPLER_OPT_CUBIC_C : String = "GstAudioResampler.cubic-c"
+
+pub const AUDIO_RESAMPLER_OPT_CUTOFF : String = "GstAudioResampler.cutoff"
+
+pub const AUDIO_RESAMPLER_OPT_FILTER_INTERPOLATION : String = "GstAudioResampler.filter-interpolation"
+
+pub const AUDIO_RESAMPLER_OPT_FILTER_MODE : String = "GstAudioResampler.filter-mode"
+
+pub const AUDIO_RESAMPLER_OPT_FILTER_MODE_THRESHOLD : String = "GstAudioResampler.filter-mode-threshold"
+
+pub const AUDIO_RESAMPLER_OPT_FILTER_OVERSAMPLE : String = "GstAudioResampler.filter-oversample"
+
+pub const AUDIO_RESAMPLER_OPT_MAX_PHASE_ERROR : String = "GstAudioResampler.max-phase-error"
+
+pub const AUDIO_RESAMPLER_OPT_N_TAPS : String = "GstAudioResampler.n-taps"
+
+pub const AUDIO_RESAMPLER_OPT_STOP_ATTENUATION : String = "GstAudioResampler.stop-attenutation"
+
+pub const AUDIO_RESAMPLER_OPT_TRANSITION_BANDWIDTH : String = "GstAudioResampler.transition-bandwidth"
+
+pub const AUDIO_RESAMPLER_QUALITY_DEFAULT : Int32 = 4
+
+pub const AUDIO_RESAMPLER_QUALITY_MAX : Int32 = 10
+
+pub const AUDIO_RESAMPLER_QUALITY_MIN : Int32 = 0
+
+pub const DSD_FORMATS_ALL : String = "{ DSDU32BE, DSDU16BE, DSDU8, DSDU32LE, DSDU16LE }"
+
+pub const DSD_MEDIA_TYPE : String = "audio/x-dsd"
+
+pub const DSD_SILENCE_PATTERN_BYTE : Int32 = 105
+
+pub const META_TAG_AUDIO_CHANNELS_STR : String = "channels"
+
+pub const META_TAG_AUDIO_RATE_STR : String = "rate"
+
+pub const META_TAG_AUDIO_STR : String = "audio"
+
+pub const META_TAG_DSD_PLANE_OFFSETS_STR : String = "dsdplaneoffsets"
+
+pub fn audio_channel_get_fallback_mask(Int32) -> UInt64
+
+pub fn audio_channel_positions_from_mask(UInt64, ArrayView[AudioChannelPosition]) -> Bool
+
+pub fn audio_channel_positions_to_mask(ArrayView[AudioChannelPosition], Bool) -> UInt64?
+
+pub fn audio_channel_positions_to_string(ArrayView[AudioChannelPosition]) -> String
+
+pub fn audio_channel_positions_to_valid_order(ArrayView[AudioChannelPosition]) -> Bool
+
+pub fn audio_check_valid_channel_positions(ArrayView[AudioChannelPosition], Bool) -> Bool
+
+pub fn audio_clipping_meta_api_get_type() -> @LinuxRuntime.GType
+
+pub fn audio_downmix_meta_api_get_type() -> @LinuxRuntime.GType
+
+pub fn audio_format_info_get_type() -> @LinuxRuntime.GType
+
+pub fn audio_get_channel_reorder_map(ArrayView[AudioChannelPosition], ArrayView[AudioChannelPosition], ArrayView[Int32]) -> Bool
+
+pub fn audio_iec61937_frame_size(AudioRingBufferSpec) -> UInt32
+
+pub fn audio_iec61937_payload(Bytes, Bytes, AudioRingBufferSpec, Int32) -> Bool
+
+pub fn audio_level_meta_api_get_type() -> @LinuxRuntime.GType
+
+pub fn audio_make_raw_caps(ArrayView[AudioFormat]?, AudioLayout) -> @Gst.Caps
+
+pub fn audio_meta_api_get_type() -> @LinuxRuntime.GType
+
+pub fn audio_reorder_channels(Bytes, AudioFormat, ArrayView[AudioChannelPosition], ArrayView[AudioChannelPosition]) -> Bool
+
+pub fn buffer_add_audio_clipping_meta(@Gst.Buffer, @Gst.Format, UInt64, UInt64) -> AudioClippingMeta
+
+pub fn buffer_add_audio_downmix_meta(@Gst.Buffer, ArrayView[AudioChannelPosition], ArrayView[AudioChannelPosition], Float) -> AudioDownmixMeta
+
+pub fn buffer_add_audio_level_meta(@Gst.Buffer, Byte, Bool) -> AudioLevelMeta?
+
+pub fn buffer_get_audio_downmix_meta_for_channels(@Gst.Buffer, ArrayView[AudioChannelPosition]) -> AudioDownmixMeta
+
+pub fn buffer_get_audio_level_meta(@Gst.Buffer) -> AudioLevelMeta?
+
+pub fn dsd_convert(Byte, Byte, DsdFormat, DsdFormat, AudioLayout, AudioLayout, UInt64, UInt64, UInt64, Int32, Bool) -> Unit
+
+pub fn dsd_plane_offset_meta_api_get_type() -> @LinuxRuntime.GType
+
+// Errors
+
+// Types and methods
+pub struct AudioAggregator(@LinuxRuntime.GObjectHandle)
+pub fn AudioAggregator::abort_state(Self) -> Unit
+pub fn AudioAggregator::add_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn AudioAggregator::add_pad(Self, &@Gst.IsPad) -> Bool
+pub fn AudioAggregator::add_property_deep_notify_watch(Self, String?, Bool) -> UInt64
+pub fn AudioAggregator::add_property_notify_watch(Self, String?, Bool) -> UInt64
+pub fn AudioAggregator::addr(Self) -> UInt64
+pub fn AudioAggregator::allocator(Self) -> (@Gst.Allocator, @Gst.AllocationParams)
+pub fn AudioAggregator::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn AudioAggregator::as_gobject_initially_unowned(Self) -> @GObject.InitiallyUnowned
+pub fn AudioAggregator::as_gobject_object(Self) -> @GObject.Object
+pub fn AudioAggregator::as_gst_element(Self) -> @Gst.Element
+pub fn AudioAggregator::as_gst_object(Self) -> @Gst.Object
+pub fn AudioAggregator::as_gstaudio_audio_aggregator(Self) -> Self
+pub fn AudioAggregator::as_gstbase_aggregator(Self) -> @GstBase.Aggregator
+pub fn AudioAggregator::base_time(Self) -> UInt64
+pub fn AudioAggregator::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn AudioAggregator::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn AudioAggregator::buffer_pool(Self) -> @Gst.BufferPool?
+pub fn AudioAggregator::bus(Self) -> @Gst.Bus?
+pub fn AudioAggregator::call_async(Self, (@Gst.Element) -> Unit) -> Unit
+pub fn[S : @LinuxRuntime.IsGObject] AudioAggregator::cast(S) -> Self?
+pub fn AudioAggregator::change_state(Self, @Gst.StateChange) -> @Gst.StateChangeReturn
+pub fn AudioAggregator::clock(Self) -> @Gst.Clock?
+pub fn AudioAggregator::connect_deep_notify(Self, (Self, @Gst.Object, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioAggregator::connect_no_more_pads(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioAggregator::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioAggregator::connect_pad_added(Self, (Self, @Gst.Pad) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioAggregator::connect_pad_removed(Self, (Self, @Gst.Pad) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioAggregator::connect_samples_selected(Self, (Self, @Gst.Segment, UInt64, UInt64, UInt64, @Gst.Structure?) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioAggregator::continue_state(Self, @Gst.StateChangeReturn) -> @Gst.StateChangeReturn
+pub fn AudioAggregator::control_rate(Self) -> UInt64
+pub fn AudioAggregator::create_all_pads(Self) -> Unit
+pub fn AudioAggregator::current_clock_time(Self) -> UInt64
+pub fn AudioAggregator::current_running_time(Self) -> UInt64
+pub fn AudioAggregator::decorate_stream_id(Self, String) -> String
+pub fn AudioAggregator::default_error(Self, @GLib.GError, debug? : String) -> Unit
+pub fn AudioAggregator::equal(Self, Self) -> Bool
+pub fn AudioAggregator::factory(Self) -> @Gst.ElementFactory?
+pub fn AudioAggregator::force_floating(Self) -> Unit
+pub fn AudioAggregator::force_live(Self) -> Bool
+pub fn AudioAggregator::foreach_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn AudioAggregator::foreach_sink_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn AudioAggregator::foreach_src_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn AudioAggregator::freeze_notify(Self) -> Unit
+pub fn AudioAggregator::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn AudioAggregator::get_compatible_pad(Self, &@Gst.IsPad, caps? : @Gst.Caps) -> @Gst.Pad?
+pub fn AudioAggregator::get_compatible_pad_template(Self, &@Gst.IsPadTemplate) -> @Gst.PadTemplate?
+pub fn AudioAggregator::get_context(Self, String) -> @Gst.Context?
+pub fn AudioAggregator::get_context_unlocked(Self, String) -> @Gst.Context?
+pub fn AudioAggregator::get_control_binding(Self, String) -> @Gst.ControlBinding?
+pub fn AudioAggregator::get_metadata(Self, String) -> String
+pub fn AudioAggregator::get_pad_template(Self, String) -> @Gst.PadTemplate?
+pub fn AudioAggregator::get_property(Self, String, @GObject.Value) -> Unit
+pub fn AudioAggregator::get_request_pad(Self, String) -> @Gst.Pad?
+pub fn AudioAggregator::get_state(Self, UInt64) -> (@Gst.StateChangeReturn, @Gst.State, @Gst.State)
+pub fn AudioAggregator::get_static_pad(Self, String) -> @Gst.Pad?
+pub fn AudioAggregator::get_value(Self, String, UInt64) -> @GObject.Value?
+pub fn AudioAggregator::gir_is_floating(Self) -> Bool
+pub fn AudioAggregator::has_active_control_bindings(Self) -> Bool
+pub fn AudioAggregator::has_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn AudioAggregator::has_as_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn AudioAggregator::has_as_parent(Self, &@Gst.IsObject) -> Bool
+pub fn AudioAggregator::hash(Self) -> Int32
+pub fn AudioAggregator::hash_combine(Self, Hasher) -> Unit
+pub fn AudioAggregator::ignore_inactive_pads(Self) -> Bool
+pub fn AudioAggregator::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn AudioAggregator::is_floating(Self) -> Bool
+pub fn AudioAggregator::is_locked_state(Self) -> Bool
+pub fn AudioAggregator::iterate_pads(Self) -> @Gst.Iterator
+pub fn AudioAggregator::iterate_sink_pads(Self) -> @Gst.Iterator
+pub fn AudioAggregator::iterate_src_pads(Self) -> @Gst.Iterator
+pub fn AudioAggregator::latency(Self) -> UInt64
+pub fn AudioAggregator::link(Self, &@Gst.IsElement) -> Bool
+pub fn AudioAggregator::link_filtered(Self, &@Gst.IsElement, filter? : @Gst.Caps) -> Bool
+pub fn AudioAggregator::link_pads(Self, String?, &@Gst.IsElement, destpadname? : String) -> Bool
+pub fn AudioAggregator::link_pads_filtered(Self, String?, &@Gst.IsElement, destpadname? : String, filter? : @Gst.Caps) -> Bool
+pub fn AudioAggregator::link_pads_full(Self, String?, &@Gst.IsElement, destpadname? : String, flags? : @Gst.PadLinkCheck) -> Bool
+pub fn AudioAggregator::lost_state(Self) -> Unit
+pub fn AudioAggregator::name(Self) -> String?
+pub fn AudioAggregator::negotiate(Self) -> Bool
+pub fn AudioAggregator::no_more_pads(Self) -> Unit
+pub fn AudioAggregator::not_equal(Self, Self) -> Bool
+pub fn AudioAggregator::notify(Self, String) -> Unit
+pub fn AudioAggregator::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn AudioAggregator::output(Self, &Logger) -> Unit
+pub fn AudioAggregator::pad_template_list(Self) -> Array[@Gst.PadTemplate]
+pub fn AudioAggregator::parent(Self) -> @Gst.Object?
+pub fn AudioAggregator::path_string(Self) -> String
+pub fn AudioAggregator::peek_next_sample(Self, &@GstBase.IsAggregatorPad) -> @Gst.Sample?
+pub fn AudioAggregator::post_message(Self, @Gst.Message) -> Bool
+pub fn AudioAggregator::provide_clock(Self) -> @Gst.Clock?
+pub fn AudioAggregator::query(Self, @Gst.Query) -> Bool
+pub fn AudioAggregator::query_convert(Self, @Gst.Format, Int64, @Gst.Format) -> Int64?
+pub fn AudioAggregator::query_duration(Self, @Gst.Format) -> Int64?
+pub fn AudioAggregator::query_position(Self, @Gst.Format) -> Int64?
+pub fn AudioAggregator::ref_(Self) -> @Gst.Object
+pub fn AudioAggregator::ref_count(Self) -> Int32
+pub fn AudioAggregator::ref_sink(Self) -> @GObject.Object
+pub fn AudioAggregator::release_request_pad(Self, &@Gst.IsPad) -> Unit
+pub fn AudioAggregator::remove_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn AudioAggregator::remove_pad(Self, &@Gst.IsPad) -> Bool
+pub fn AudioAggregator::remove_property_notify_watch(Self, UInt64) -> Unit
+pub fn AudioAggregator::request_pad(Self, &@Gst.IsPadTemplate, name? : String, caps? : @Gst.Caps) -> @Gst.Pad?
+pub fn AudioAggregator::request_pad_simple(Self, String) -> @Gst.Pad?
+pub fn AudioAggregator::run_dispose(Self) -> Unit
+pub fn AudioAggregator::seek(Self, Double, @Gst.Format, @Gst.SeekFlags, @Gst.SeekType, Int64, @Gst.SeekType, Int64) -> Bool
+pub fn AudioAggregator::seek_simple(Self, @Gst.Format, @Gst.SeekFlags, Int64) -> Bool
+pub fn AudioAggregator::selected_samples(Self, UInt64, UInt64, UInt64, info? : @Gst.Structure) -> Unit
+pub fn AudioAggregator::set_base_time(Self, UInt64) -> Unit
+pub fn AudioAggregator::set_bus(Self, &@Gst.IsBus?) -> Unit
+pub fn AudioAggregator::set_clock(Self, &@Gst.IsClock?) -> Bool
+pub fn AudioAggregator::set_context(Self, @Gst.Context) -> Unit
+pub fn AudioAggregator::set_control_binding_disabled(Self, String, Bool) -> Unit
+pub fn AudioAggregator::set_control_bindings_disabled(Self, Bool) -> Unit
+pub fn AudioAggregator::set_control_rate(Self, UInt64) -> Unit
+pub fn AudioAggregator::set_force_live(Self, Bool) -> Unit
+pub fn AudioAggregator::set_ignore_inactive_pads(Self, Bool) -> Unit
+pub fn AudioAggregator::set_latency(Self, UInt64, UInt64) -> Unit
+pub fn AudioAggregator::set_locked_state(Self, Bool) -> Bool
+pub fn AudioAggregator::set_name(Self, String?) -> Bool
+pub fn AudioAggregator::set_parent(Self, &@Gst.IsObject) -> Bool
+pub fn AudioAggregator::set_property(Self, String, @GObject.Value) -> Unit
+pub fn AudioAggregator::set_sink_caps(Self, &IsAudioAggregatorPad, @Gst.Caps) -> Unit
+pub fn AudioAggregator::set_src_caps(Self, @Gst.Caps) -> Unit
+pub fn AudioAggregator::set_start_time(Self, UInt64) -> Unit
+pub fn AudioAggregator::set_state(Self, @Gst.State) -> @Gst.StateChangeReturn
+pub fn AudioAggregator::simple_get_next_time(Self) -> UInt64
+pub fn AudioAggregator::start_time(Self) -> UInt64
+pub fn AudioAggregator::static_gtype() -> @LinuxRuntime.GType
+pub fn AudioAggregator::suggest_next_sync(Self) -> UInt64
+pub fn AudioAggregator::sync_state_with_parent(Self) -> Bool
+pub fn AudioAggregator::sync_values(Self, UInt64) -> Bool
+pub fn AudioAggregator::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn AudioAggregator::thaw_notify(Self) -> Unit
+pub fn AudioAggregator::to_repr(Self) -> @debug.Repr
+pub fn AudioAggregator::to_string(Self) -> String
+pub fn AudioAggregator::type_name(Self) -> String
+pub fn AudioAggregator::unlink(Self, &@Gst.IsElement) -> Unit
+pub fn AudioAggregator::unlink_pads(Self, String, &@Gst.IsElement, String) -> Unit
+pub fn AudioAggregator::unparent(Self) -> Unit
+pub fn AudioAggregator::unref(Self) -> Unit
+pub fn AudioAggregator::update_segment(Self, @Gst.Segment) -> Unit
+pub fn AudioAggregator::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for AudioAggregator
+pub impl Hash for AudioAggregator
+pub impl Show for AudioAggregator
+pub impl @debug.Debug for AudioAggregator
+pub impl @GObject.IsInitiallyUnowned for AudioAggregator
+pub impl @GObject.IsObject for AudioAggregator
+pub impl @Gst.IsElement for AudioAggregator
+pub impl @Gst.IsObject for AudioAggregator
+pub impl IsAudioAggregator for AudioAggregator
+pub impl @GstBase.IsAggregator for AudioAggregator
+pub impl @LinuxRuntime.GObjectClass for AudioAggregator
+pub impl @LinuxRuntime.IsGObject for AudioAggregator
+
+pub struct AudioAggregatorConvertPad(@LinuxRuntime.GObjectHandle)
+pub fn AudioAggregatorConvertPad::activate_mode(Self, @Gst.PadMode, Bool) -> Bool
+pub fn AudioAggregatorConvertPad::add_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn AudioAggregatorConvertPad::addr(Self) -> UInt64
+pub fn AudioAggregatorConvertPad::allowed_caps(Self) -> @Gst.Caps?
+pub fn AudioAggregatorConvertPad::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn AudioAggregatorConvertPad::as_gobject_initially_unowned(Self) -> @GObject.InitiallyUnowned
+pub fn AudioAggregatorConvertPad::as_gobject_object(Self) -> @GObject.Object
+pub fn AudioAggregatorConvertPad::as_gst_object(Self) -> @Gst.Object
+pub fn AudioAggregatorConvertPad::as_gst_pad(Self) -> @Gst.Pad
+pub fn AudioAggregatorConvertPad::as_gstaudio_audio_aggregator_convert_pad(Self) -> Self
+pub fn AudioAggregatorConvertPad::as_gstaudio_audio_aggregator_pad(Self) -> AudioAggregatorPad
+pub fn AudioAggregatorConvertPad::as_gstbase_aggregator_pad(Self) -> @GstBase.AggregatorPad
+pub fn AudioAggregatorConvertPad::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn AudioAggregatorConvertPad::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn AudioAggregatorConvertPad::can_link(Self, &@Gst.IsPad) -> Bool
+pub fn[S : @LinuxRuntime.IsGObject] AudioAggregatorConvertPad::cast(S) -> Self?
+pub fn AudioAggregatorConvertPad::check_reconfigure(Self) -> Bool
+pub fn AudioAggregatorConvertPad::connect_buffer_consumed(Self, (Self, @Gst.Buffer) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioAggregatorConvertPad::connect_deep_notify(Self, (Self, @Gst.Object, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioAggregatorConvertPad::connect_linked(Self, (Self, @Gst.Pad) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioAggregatorConvertPad::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioAggregatorConvertPad::connect_unlinked(Self, (Self, @Gst.Pad) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioAggregatorConvertPad::control_rate(Self) -> UInt64
+pub fn AudioAggregatorConvertPad::create_stream_id(Self, &@Gst.IsElement, stream_id? : String) -> String
+pub fn AudioAggregatorConvertPad::current_caps(Self) -> @Gst.Caps?
+pub fn AudioAggregatorConvertPad::default_error(Self, @GLib.GError, debug? : String) -> Unit
+pub fn AudioAggregatorConvertPad::direction(Self) -> @Gst.PadDirection
+pub fn AudioAggregatorConvertPad::drop_buffer(Self) -> Bool
+pub fn AudioAggregatorConvertPad::equal(Self, Self) -> Bool
+pub fn AudioAggregatorConvertPad::force_floating(Self) -> Unit
+pub fn AudioAggregatorConvertPad::forward(Self, (@Gst.Pad) -> Bool) -> Bool
+pub fn AudioAggregatorConvertPad::freeze_notify(Self) -> Unit
+pub fn AudioAggregatorConvertPad::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn AudioAggregatorConvertPad::get_control_binding(Self, String) -> @Gst.ControlBinding?
+pub fn AudioAggregatorConvertPad::get_property(Self, String, @GObject.Value) -> Unit
+pub fn AudioAggregatorConvertPad::get_range(Self, UInt64, UInt32) -> (@Gst.FlowReturn, @Gst.Buffer)
+pub fn AudioAggregatorConvertPad::get_sticky_event(Self, @Gst.EventType, UInt32) -> @Gst.Event?
+pub fn AudioAggregatorConvertPad::get_value(Self, String, UInt64) -> @GObject.Value?
+pub fn AudioAggregatorConvertPad::gir_is_floating(Self) -> Bool
+pub fn AudioAggregatorConvertPad::has_active_control_bindings(Self) -> Bool
+pub fn AudioAggregatorConvertPad::has_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn AudioAggregatorConvertPad::has_as_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn AudioAggregatorConvertPad::has_as_parent(Self, &@Gst.IsObject) -> Bool
+pub fn AudioAggregatorConvertPad::has_buffer(Self) -> Bool
+pub fn AudioAggregatorConvertPad::has_current_caps(Self) -> Bool
+pub fn AudioAggregatorConvertPad::hash(Self) -> Int32
+pub fn AudioAggregatorConvertPad::hash_combine(Self, Hasher) -> Unit
+pub fn AudioAggregatorConvertPad::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn AudioAggregatorConvertPad::is_active(Self) -> Bool
+pub fn AudioAggregatorConvertPad::is_blocked(Self) -> Bool
+pub fn AudioAggregatorConvertPad::is_blocking(Self) -> Bool
+pub fn AudioAggregatorConvertPad::is_eos(Self) -> Bool
+pub fn AudioAggregatorConvertPad::is_floating(Self) -> Bool
+pub fn AudioAggregatorConvertPad::is_inactive(Self) -> Bool
+pub fn AudioAggregatorConvertPad::is_linked(Self) -> Bool
+pub fn AudioAggregatorConvertPad::iterate_internal_links(Self) -> @Gst.Iterator?
+pub fn AudioAggregatorConvertPad::iterate_internal_links_default(Self, &@Gst.IsObject?) -> @Gst.Iterator?
+pub fn AudioAggregatorConvertPad::last_flow_return(Self) -> @Gst.FlowReturn
+pub fn AudioAggregatorConvertPad::link(Self, &@Gst.IsPad) -> @Gst.PadLinkReturn
+pub fn AudioAggregatorConvertPad::link_full(Self, &@Gst.IsPad, flags? : @Gst.PadLinkCheck) -> @Gst.PadLinkReturn
+pub fn AudioAggregatorConvertPad::link_maybe_ghosting(Self, &@Gst.IsPad) -> Bool
+pub fn AudioAggregatorConvertPad::link_maybe_ghosting_full(Self, &@Gst.IsPad, flags? : @Gst.PadLinkCheck) -> Bool
+pub fn AudioAggregatorConvertPad::mark_reconfigure(Self) -> Unit
+pub fn AudioAggregatorConvertPad::name(Self) -> String?
+pub fn AudioAggregatorConvertPad::needs_reconfigure(Self) -> Bool
+pub fn AudioAggregatorConvertPad::not_equal(Self, Self) -> Bool
+pub fn AudioAggregatorConvertPad::notify(Self, String) -> Unit
+pub fn AudioAggregatorConvertPad::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn AudioAggregatorConvertPad::offset(Self) -> Int64
+pub fn AudioAggregatorConvertPad::output(Self, &Logger) -> Unit
+pub fn AudioAggregatorConvertPad::pad_template(Self) -> @Gst.PadTemplate?
+pub fn AudioAggregatorConvertPad::pad_template_caps(Self) -> @Gst.Caps
+pub fn AudioAggregatorConvertPad::parent(Self) -> @Gst.Object?
+pub fn AudioAggregatorConvertPad::parent_element(Self) -> @Gst.Element?
+pub fn AudioAggregatorConvertPad::path_string(Self) -> String
+pub fn AudioAggregatorConvertPad::pause_task(Self) -> Bool
+pub fn AudioAggregatorConvertPad::peek_buffer(Self) -> @Gst.Buffer?
+pub fn AudioAggregatorConvertPad::peer(Self) -> @Gst.Pad?
+pub fn AudioAggregatorConvertPad::peer_query(Self, @Gst.Query) -> Bool
+pub fn AudioAggregatorConvertPad::peer_query_accept_caps(Self, @Gst.Caps) -> Bool
+pub fn AudioAggregatorConvertPad::peer_query_caps(Self, @Gst.Caps?) -> @Gst.Caps
+pub fn AudioAggregatorConvertPad::peer_query_convert(Self, @Gst.Format, Int64, @Gst.Format) -> Int64?
+pub fn AudioAggregatorConvertPad::peer_query_duration(Self, @Gst.Format) -> Int64?
+pub fn AudioAggregatorConvertPad::peer_query_position(Self, @Gst.Format) -> Int64?
+pub fn AudioAggregatorConvertPad::pop_buffer(Self) -> @Gst.Buffer?
+pub fn AudioAggregatorConvertPad::proxy_query_accept_caps(Self, @Gst.Query) -> Bool
+pub fn AudioAggregatorConvertPad::proxy_query_caps(Self, @Gst.Query) -> Bool
+pub fn AudioAggregatorConvertPad::pull_range(Self, UInt64, UInt32) -> (@Gst.FlowReturn, @Gst.Buffer)
+pub fn AudioAggregatorConvertPad::query(Self, @Gst.Query) -> Bool
+pub fn AudioAggregatorConvertPad::query_accept_caps(Self, @Gst.Caps) -> Bool
+pub fn AudioAggregatorConvertPad::query_caps(Self, @Gst.Caps?) -> @Gst.Caps
+pub fn AudioAggregatorConvertPad::query_convert(Self, @Gst.Format, Int64, @Gst.Format) -> Int64?
+pub fn AudioAggregatorConvertPad::query_default(Self, &@Gst.IsObject?, @Gst.Query) -> Bool
+pub fn AudioAggregatorConvertPad::query_duration(Self, @Gst.Format) -> Int64?
+pub fn AudioAggregatorConvertPad::query_position(Self, @Gst.Format) -> Int64?
+pub fn AudioAggregatorConvertPad::ref_(Self) -> @Gst.Object
+pub fn AudioAggregatorConvertPad::ref_count(Self) -> Int32
+pub fn AudioAggregatorConvertPad::ref_sink(Self) -> @GObject.Object
+pub fn AudioAggregatorConvertPad::remove_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn AudioAggregatorConvertPad::remove_probe(Self, UInt64) -> Unit
+pub fn AudioAggregatorConvertPad::run_dispose(Self) -> Unit
+pub fn AudioAggregatorConvertPad::set_activate_function_full(Self, (@Gst.Pad, @Gst.Object) -> Bool) -> Unit
+pub fn AudioAggregatorConvertPad::set_activatemode_function_full(Self, (@Gst.Pad, @Gst.Object, @Gst.PadMode, Bool) -> Bool) -> Unit
+pub fn AudioAggregatorConvertPad::set_active(Self, Bool) -> Bool
+pub fn AudioAggregatorConvertPad::set_control_binding_disabled(Self, String, Bool) -> Unit
+pub fn AudioAggregatorConvertPad::set_control_bindings_disabled(Self, Bool) -> Unit
+pub fn AudioAggregatorConvertPad::set_control_rate(Self, UInt64) -> Unit
+pub fn AudioAggregatorConvertPad::set_event_function_full(Self, (@Gst.Pad, @Gst.Object?, @Gst.Event) -> Bool) -> Unit
+pub fn AudioAggregatorConvertPad::set_name(Self, String?) -> Bool
+pub fn AudioAggregatorConvertPad::set_offset(Self, Int64) -> Unit
+pub fn AudioAggregatorConvertPad::set_parent(Self, &@Gst.IsObject) -> Bool
+pub fn AudioAggregatorConvertPad::set_property(Self, String, @GObject.Value) -> Unit
+pub fn AudioAggregatorConvertPad::set_query_function_full(Self, (@Gst.Pad, @Gst.Object?, @Gst.Query) -> Bool) -> Unit
+pub fn AudioAggregatorConvertPad::set_unlink_function_full(Self, (@Gst.Pad, @Gst.Object?) -> Unit) -> Unit
+pub fn AudioAggregatorConvertPad::single_internal_link(Self) -> @Gst.Pad?
+pub fn AudioAggregatorConvertPad::start_task(Self, () -> Unit) -> Bool
+pub fn AudioAggregatorConvertPad::static_gtype() -> @LinuxRuntime.GType
+pub fn AudioAggregatorConvertPad::sticky_events_foreach(Self, (@Gst.Pad, @Gst.Event?) -> Bool) -> Unit
+pub fn AudioAggregatorConvertPad::stop_task(Self) -> Bool
+pub fn AudioAggregatorConvertPad::store_sticky_event(Self, @Gst.Event) -> @Gst.FlowReturn
+pub fn AudioAggregatorConvertPad::stream(Self) -> @Gst.Stream?
+pub fn AudioAggregatorConvertPad::stream_id(Self) -> String?
+pub fn AudioAggregatorConvertPad::suggest_next_sync(Self) -> UInt64
+pub fn AudioAggregatorConvertPad::sync_values(Self, UInt64) -> Bool
+pub fn AudioAggregatorConvertPad::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn AudioAggregatorConvertPad::task_state(Self) -> @Gst.TaskState
+pub fn AudioAggregatorConvertPad::thaw_notify(Self) -> Unit
+pub fn AudioAggregatorConvertPad::to_repr(Self) -> @debug.Repr
+pub fn AudioAggregatorConvertPad::to_string(Self) -> String
+pub fn AudioAggregatorConvertPad::type_name(Self) -> String
+pub fn AudioAggregatorConvertPad::unlink(Self, &@Gst.IsPad) -> Bool
+pub fn AudioAggregatorConvertPad::unparent(Self) -> Unit
+pub fn AudioAggregatorConvertPad::unref(Self) -> Unit
+pub fn AudioAggregatorConvertPad::use_fixed_caps(Self) -> Unit
+pub fn AudioAggregatorConvertPad::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for AudioAggregatorConvertPad
+pub impl Hash for AudioAggregatorConvertPad
+pub impl Show for AudioAggregatorConvertPad
+pub impl @debug.Debug for AudioAggregatorConvertPad
+pub impl @GObject.IsInitiallyUnowned for AudioAggregatorConvertPad
+pub impl @GObject.IsObject for AudioAggregatorConvertPad
+pub impl @Gst.IsObject for AudioAggregatorConvertPad
+pub impl @Gst.IsPad for AudioAggregatorConvertPad
+pub impl IsAudioAggregatorConvertPad for AudioAggregatorConvertPad
+pub impl IsAudioAggregatorPad for AudioAggregatorConvertPad
+pub impl @GstBase.IsAggregatorPad for AudioAggregatorConvertPad
+pub impl @LinuxRuntime.GObjectClass for AudioAggregatorConvertPad
+pub impl @LinuxRuntime.IsGObject for AudioAggregatorConvertPad
+
+pub struct AudioAggregatorPad(@LinuxRuntime.GObjectHandle)
+pub fn AudioAggregatorPad::activate_mode(Self, @Gst.PadMode, Bool) -> Bool
+pub fn AudioAggregatorPad::add_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn AudioAggregatorPad::addr(Self) -> UInt64
+pub fn AudioAggregatorPad::allowed_caps(Self) -> @Gst.Caps?
+pub fn AudioAggregatorPad::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn AudioAggregatorPad::as_gobject_initially_unowned(Self) -> @GObject.InitiallyUnowned
+pub fn AudioAggregatorPad::as_gobject_object(Self) -> @GObject.Object
+pub fn AudioAggregatorPad::as_gst_object(Self) -> @Gst.Object
+pub fn AudioAggregatorPad::as_gst_pad(Self) -> @Gst.Pad
+pub fn AudioAggregatorPad::as_gstaudio_audio_aggregator_pad(Self) -> Self
+pub fn AudioAggregatorPad::as_gstbase_aggregator_pad(Self) -> @GstBase.AggregatorPad
+pub fn AudioAggregatorPad::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn AudioAggregatorPad::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn AudioAggregatorPad::can_link(Self, &@Gst.IsPad) -> Bool
+pub fn[S : @LinuxRuntime.IsGObject] AudioAggregatorPad::cast(S) -> Self?
+pub fn AudioAggregatorPad::check_reconfigure(Self) -> Bool
+pub fn AudioAggregatorPad::connect_buffer_consumed(Self, (Self, @Gst.Buffer) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioAggregatorPad::connect_deep_notify(Self, (Self, @Gst.Object, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioAggregatorPad::connect_linked(Self, (Self, @Gst.Pad) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioAggregatorPad::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioAggregatorPad::connect_unlinked(Self, (Self, @Gst.Pad) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioAggregatorPad::control_rate(Self) -> UInt64
+pub fn AudioAggregatorPad::create_stream_id(Self, &@Gst.IsElement, stream_id? : String) -> String
+pub fn AudioAggregatorPad::current_caps(Self) -> @Gst.Caps?
+pub fn AudioAggregatorPad::default_error(Self, @GLib.GError, debug? : String) -> Unit
+pub fn AudioAggregatorPad::direction(Self) -> @Gst.PadDirection
+pub fn AudioAggregatorPad::drop_buffer(Self) -> Bool
+pub fn AudioAggregatorPad::equal(Self, Self) -> Bool
+pub fn AudioAggregatorPad::force_floating(Self) -> Unit
+pub fn AudioAggregatorPad::forward(Self, (@Gst.Pad) -> Bool) -> Bool
+pub fn AudioAggregatorPad::freeze_notify(Self) -> Unit
+pub fn AudioAggregatorPad::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn AudioAggregatorPad::get_control_binding(Self, String) -> @Gst.ControlBinding?
+pub fn AudioAggregatorPad::get_property(Self, String, @GObject.Value) -> Unit
+pub fn AudioAggregatorPad::get_range(Self, UInt64, UInt32) -> (@Gst.FlowReturn, @Gst.Buffer)
+pub fn AudioAggregatorPad::get_sticky_event(Self, @Gst.EventType, UInt32) -> @Gst.Event?
+pub fn AudioAggregatorPad::get_value(Self, String, UInt64) -> @GObject.Value?
+pub fn AudioAggregatorPad::gir_is_floating(Self) -> Bool
+pub fn AudioAggregatorPad::has_active_control_bindings(Self) -> Bool
+pub fn AudioAggregatorPad::has_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn AudioAggregatorPad::has_as_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn AudioAggregatorPad::has_as_parent(Self, &@Gst.IsObject) -> Bool
+pub fn AudioAggregatorPad::has_buffer(Self) -> Bool
+pub fn AudioAggregatorPad::has_current_caps(Self) -> Bool
+pub fn AudioAggregatorPad::hash(Self) -> Int32
+pub fn AudioAggregatorPad::hash_combine(Self, Hasher) -> Unit
+pub fn AudioAggregatorPad::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn AudioAggregatorPad::is_active(Self) -> Bool
+pub fn AudioAggregatorPad::is_blocked(Self) -> Bool
+pub fn AudioAggregatorPad::is_blocking(Self) -> Bool
+pub fn AudioAggregatorPad::is_eos(Self) -> Bool
+pub fn AudioAggregatorPad::is_floating(Self) -> Bool
+pub fn AudioAggregatorPad::is_inactive(Self) -> Bool
+pub fn AudioAggregatorPad::is_linked(Self) -> Bool
+pub fn AudioAggregatorPad::iterate_internal_links(Self) -> @Gst.Iterator?
+pub fn AudioAggregatorPad::iterate_internal_links_default(Self, &@Gst.IsObject?) -> @Gst.Iterator?
+pub fn AudioAggregatorPad::last_flow_return(Self) -> @Gst.FlowReturn
+pub fn AudioAggregatorPad::link(Self, &@Gst.IsPad) -> @Gst.PadLinkReturn
+pub fn AudioAggregatorPad::link_full(Self, &@Gst.IsPad, flags? : @Gst.PadLinkCheck) -> @Gst.PadLinkReturn
+pub fn AudioAggregatorPad::link_maybe_ghosting(Self, &@Gst.IsPad) -> Bool
+pub fn AudioAggregatorPad::link_maybe_ghosting_full(Self, &@Gst.IsPad, flags? : @Gst.PadLinkCheck) -> Bool
+pub fn AudioAggregatorPad::mark_reconfigure(Self) -> Unit
+pub fn AudioAggregatorPad::name(Self) -> String?
+pub fn AudioAggregatorPad::needs_reconfigure(Self) -> Bool
+pub fn AudioAggregatorPad::not_equal(Self, Self) -> Bool
+pub fn AudioAggregatorPad::notify(Self, String) -> Unit
+pub fn AudioAggregatorPad::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn AudioAggregatorPad::offset(Self) -> Int64
+pub fn AudioAggregatorPad::output(Self, &Logger) -> Unit
+pub fn AudioAggregatorPad::pad_template(Self) -> @Gst.PadTemplate?
+pub fn AudioAggregatorPad::pad_template_caps(Self) -> @Gst.Caps
+pub fn AudioAggregatorPad::parent(Self) -> @Gst.Object?
+pub fn AudioAggregatorPad::parent_element(Self) -> @Gst.Element?
+pub fn AudioAggregatorPad::path_string(Self) -> String
+pub fn AudioAggregatorPad::pause_task(Self) -> Bool
+pub fn AudioAggregatorPad::peek_buffer(Self) -> @Gst.Buffer?
+pub fn AudioAggregatorPad::peer(Self) -> @Gst.Pad?
+pub fn AudioAggregatorPad::peer_query(Self, @Gst.Query) -> Bool
+pub fn AudioAggregatorPad::peer_query_accept_caps(Self, @Gst.Caps) -> Bool
+pub fn AudioAggregatorPad::peer_query_caps(Self, @Gst.Caps?) -> @Gst.Caps
+pub fn AudioAggregatorPad::peer_query_convert(Self, @Gst.Format, Int64, @Gst.Format) -> Int64?
+pub fn AudioAggregatorPad::peer_query_duration(Self, @Gst.Format) -> Int64?
+pub fn AudioAggregatorPad::peer_query_position(Self, @Gst.Format) -> Int64?
+pub fn AudioAggregatorPad::pop_buffer(Self) -> @Gst.Buffer?
+pub fn AudioAggregatorPad::proxy_query_accept_caps(Self, @Gst.Query) -> Bool
+pub fn AudioAggregatorPad::proxy_query_caps(Self, @Gst.Query) -> Bool
+pub fn AudioAggregatorPad::pull_range(Self, UInt64, UInt32) -> (@Gst.FlowReturn, @Gst.Buffer)
+pub fn AudioAggregatorPad::query(Self, @Gst.Query) -> Bool
+pub fn AudioAggregatorPad::query_accept_caps(Self, @Gst.Caps) -> Bool
+pub fn AudioAggregatorPad::query_caps(Self, @Gst.Caps?) -> @Gst.Caps
+pub fn AudioAggregatorPad::query_convert(Self, @Gst.Format, Int64, @Gst.Format) -> Int64?
+pub fn AudioAggregatorPad::query_default(Self, &@Gst.IsObject?, @Gst.Query) -> Bool
+pub fn AudioAggregatorPad::query_duration(Self, @Gst.Format) -> Int64?
+pub fn AudioAggregatorPad::query_position(Self, @Gst.Format) -> Int64?
+pub fn AudioAggregatorPad::ref_(Self) -> @Gst.Object
+pub fn AudioAggregatorPad::ref_count(Self) -> Int32
+pub fn AudioAggregatorPad::ref_sink(Self) -> @GObject.Object
+pub fn AudioAggregatorPad::remove_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn AudioAggregatorPad::remove_probe(Self, UInt64) -> Unit
+pub fn AudioAggregatorPad::run_dispose(Self) -> Unit
+pub fn AudioAggregatorPad::set_activate_function_full(Self, (@Gst.Pad, @Gst.Object) -> Bool) -> Unit
+pub fn AudioAggregatorPad::set_activatemode_function_full(Self, (@Gst.Pad, @Gst.Object, @Gst.PadMode, Bool) -> Bool) -> Unit
+pub fn AudioAggregatorPad::set_active(Self, Bool) -> Bool
+pub fn AudioAggregatorPad::set_control_binding_disabled(Self, String, Bool) -> Unit
+pub fn AudioAggregatorPad::set_control_bindings_disabled(Self, Bool) -> Unit
+pub fn AudioAggregatorPad::set_control_rate(Self, UInt64) -> Unit
+pub fn AudioAggregatorPad::set_event_function_full(Self, (@Gst.Pad, @Gst.Object?, @Gst.Event) -> Bool) -> Unit
+pub fn AudioAggregatorPad::set_name(Self, String?) -> Bool
+pub fn AudioAggregatorPad::set_offset(Self, Int64) -> Unit
+pub fn AudioAggregatorPad::set_parent(Self, &@Gst.IsObject) -> Bool
+pub fn AudioAggregatorPad::set_property(Self, String, @GObject.Value) -> Unit
+pub fn AudioAggregatorPad::set_query_function_full(Self, (@Gst.Pad, @Gst.Object?, @Gst.Query) -> Bool) -> Unit
+pub fn AudioAggregatorPad::set_unlink_function_full(Self, (@Gst.Pad, @Gst.Object?) -> Unit) -> Unit
+pub fn AudioAggregatorPad::single_internal_link(Self) -> @Gst.Pad?
+pub fn AudioAggregatorPad::start_task(Self, () -> Unit) -> Bool
+pub fn AudioAggregatorPad::static_gtype() -> @LinuxRuntime.GType
+pub fn AudioAggregatorPad::sticky_events_foreach(Self, (@Gst.Pad, @Gst.Event?) -> Bool) -> Unit
+pub fn AudioAggregatorPad::stop_task(Self) -> Bool
+pub fn AudioAggregatorPad::store_sticky_event(Self, @Gst.Event) -> @Gst.FlowReturn
+pub fn AudioAggregatorPad::stream(Self) -> @Gst.Stream?
+pub fn AudioAggregatorPad::stream_id(Self) -> String?
+pub fn AudioAggregatorPad::suggest_next_sync(Self) -> UInt64
+pub fn AudioAggregatorPad::sync_values(Self, UInt64) -> Bool
+pub fn AudioAggregatorPad::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn AudioAggregatorPad::task_state(Self) -> @Gst.TaskState
+pub fn AudioAggregatorPad::thaw_notify(Self) -> Unit
+pub fn AudioAggregatorPad::to_repr(Self) -> @debug.Repr
+pub fn AudioAggregatorPad::to_string(Self) -> String
+pub fn AudioAggregatorPad::type_name(Self) -> String
+pub fn AudioAggregatorPad::unlink(Self, &@Gst.IsPad) -> Bool
+pub fn AudioAggregatorPad::unparent(Self) -> Unit
+pub fn AudioAggregatorPad::unref(Self) -> Unit
+pub fn AudioAggregatorPad::use_fixed_caps(Self) -> Unit
+pub fn AudioAggregatorPad::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for AudioAggregatorPad
+pub impl Hash for AudioAggregatorPad
+pub impl Show for AudioAggregatorPad
+pub impl @debug.Debug for AudioAggregatorPad
+pub impl @GObject.IsInitiallyUnowned for AudioAggregatorPad
+pub impl @GObject.IsObject for AudioAggregatorPad
+pub impl @Gst.IsObject for AudioAggregatorPad
+pub impl @Gst.IsPad for AudioAggregatorPad
+pub impl IsAudioAggregatorPad for AudioAggregatorPad
+pub impl @GstBase.IsAggregatorPad for AudioAggregatorPad
+pub impl @LinuxRuntime.GObjectClass for AudioAggregatorPad
+pub impl @LinuxRuntime.IsGObject for AudioAggregatorPad
+
+pub struct AudioBaseSink(@LinuxRuntime.GObjectHandle)
+pub fn AudioBaseSink::abort_state(Self) -> Unit
+pub fn AudioBaseSink::add_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn AudioBaseSink::add_pad(Self, &@Gst.IsPad) -> Bool
+pub fn AudioBaseSink::add_property_deep_notify_watch(Self, String?, Bool) -> UInt64
+pub fn AudioBaseSink::add_property_notify_watch(Self, String?, Bool) -> UInt64
+pub fn AudioBaseSink::addr(Self) -> UInt64
+pub fn AudioBaseSink::alignment_threshold(Self) -> UInt64
+pub fn AudioBaseSink::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn AudioBaseSink::as_gobject_initially_unowned(Self) -> @GObject.InitiallyUnowned
+pub fn AudioBaseSink::as_gobject_object(Self) -> @GObject.Object
+pub fn AudioBaseSink::as_gst_element(Self) -> @Gst.Element
+pub fn AudioBaseSink::as_gst_object(Self) -> @Gst.Object
+pub fn AudioBaseSink::as_gstaudio_audio_base_sink(Self) -> Self
+pub fn AudioBaseSink::as_gstbase_base_sink(Self) -> @GstBase.BaseSink
+pub fn AudioBaseSink::base_time(Self) -> UInt64
+pub fn AudioBaseSink::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn AudioBaseSink::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn AudioBaseSink::blocksize(Self) -> UInt32
+pub fn AudioBaseSink::bus(Self) -> @Gst.Bus?
+pub fn AudioBaseSink::call_async(Self, (@Gst.Element) -> Unit) -> Unit
+pub fn[S : @LinuxRuntime.IsGObject] AudioBaseSink::cast(S) -> Self?
+pub fn AudioBaseSink::change_state(Self, @Gst.StateChange) -> @Gst.StateChangeReturn
+pub fn AudioBaseSink::clock(Self) -> @Gst.Clock?
+pub fn AudioBaseSink::connect_deep_notify(Self, (Self, @Gst.Object, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioBaseSink::connect_no_more_pads(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioBaseSink::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioBaseSink::connect_pad_added(Self, (Self, @Gst.Pad) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioBaseSink::connect_pad_removed(Self, (Self, @Gst.Pad) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioBaseSink::continue_state(Self, @Gst.StateChangeReturn) -> @Gst.StateChangeReturn
+pub fn AudioBaseSink::control_rate(Self) -> UInt64
+pub fn AudioBaseSink::create_all_pads(Self) -> Unit
+pub fn AudioBaseSink::create_ringbuffer(Self) -> AudioRingBuffer?
+pub fn AudioBaseSink::current_clock_time(Self) -> UInt64
+pub fn AudioBaseSink::current_running_time(Self) -> UInt64
+pub fn AudioBaseSink::decorate_stream_id(Self, String) -> String
+pub fn AudioBaseSink::default_error(Self, @GLib.GError, debug? : String) -> Unit
+pub fn AudioBaseSink::discont_wait(Self) -> UInt64
+pub fn AudioBaseSink::do_preroll(Self, @Gst.MiniObject) -> @Gst.FlowReturn
+pub fn AudioBaseSink::drift_tolerance(Self) -> Int64
+pub fn AudioBaseSink::drop_out_of_segment(Self) -> Bool
+pub fn AudioBaseSink::equal(Self, Self) -> Bool
+pub fn AudioBaseSink::factory(Self) -> @Gst.ElementFactory?
+pub fn AudioBaseSink::force_floating(Self) -> Unit
+pub fn AudioBaseSink::foreach_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn AudioBaseSink::foreach_sink_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn AudioBaseSink::foreach_src_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn AudioBaseSink::freeze_notify(Self) -> Unit
+pub fn AudioBaseSink::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn AudioBaseSink::get_compatible_pad(Self, &@Gst.IsPad, caps? : @Gst.Caps) -> @Gst.Pad?
+pub fn AudioBaseSink::get_compatible_pad_template(Self, &@Gst.IsPadTemplate) -> @Gst.PadTemplate?
+pub fn AudioBaseSink::get_context(Self, String) -> @Gst.Context?
+pub fn AudioBaseSink::get_context_unlocked(Self, String) -> @Gst.Context?
+pub fn AudioBaseSink::get_control_binding(Self, String) -> @Gst.ControlBinding?
+pub fn AudioBaseSink::get_metadata(Self, String) -> String
+pub fn AudioBaseSink::get_pad_template(Self, String) -> @Gst.PadTemplate?
+pub fn AudioBaseSink::get_property(Self, String, @GObject.Value) -> Unit
+pub fn AudioBaseSink::get_request_pad(Self, String) -> @Gst.Pad?
+pub fn AudioBaseSink::get_state(Self, UInt64) -> (@Gst.StateChangeReturn, @Gst.State, @Gst.State)
+pub fn AudioBaseSink::get_static_pad(Self, String) -> @Gst.Pad?
+pub fn AudioBaseSink::get_value(Self, String, UInt64) -> @GObject.Value?
+pub fn AudioBaseSink::gir_is_floating(Self) -> Bool
+pub fn AudioBaseSink::has_active_control_bindings(Self) -> Bool
+pub fn AudioBaseSink::has_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn AudioBaseSink::has_as_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn AudioBaseSink::has_as_parent(Self, &@Gst.IsObject) -> Bool
+pub fn AudioBaseSink::hash(Self) -> Int32
+pub fn AudioBaseSink::hash_combine(Self, Hasher) -> Unit
+pub fn AudioBaseSink::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn AudioBaseSink::is_async_enabled(Self) -> Bool
+pub fn AudioBaseSink::is_floating(Self) -> Bool
+pub fn AudioBaseSink::is_last_sample_enabled(Self) -> Bool
+pub fn AudioBaseSink::is_locked_state(Self) -> Bool
+pub fn AudioBaseSink::is_qos_enabled(Self) -> Bool
+pub fn AudioBaseSink::iterate_pads(Self) -> @Gst.Iterator
+pub fn AudioBaseSink::iterate_sink_pads(Self) -> @Gst.Iterator
+pub fn AudioBaseSink::iterate_src_pads(Self) -> @Gst.Iterator
+pub fn AudioBaseSink::last_sample(Self) -> @Gst.Sample?
+pub fn AudioBaseSink::latency(Self) -> UInt64
+pub fn AudioBaseSink::link(Self, &@Gst.IsElement) -> Bool
+pub fn AudioBaseSink::link_filtered(Self, &@Gst.IsElement, filter? : @Gst.Caps) -> Bool
+pub fn AudioBaseSink::link_pads(Self, String?, &@Gst.IsElement, destpadname? : String) -> Bool
+pub fn AudioBaseSink::link_pads_filtered(Self, String?, &@Gst.IsElement, destpadname? : String, filter? : @Gst.Caps) -> Bool
+pub fn AudioBaseSink::link_pads_full(Self, String?, &@Gst.IsElement, destpadname? : String, flags? : @Gst.PadLinkCheck) -> Bool
+pub fn AudioBaseSink::lost_state(Self) -> Unit
+pub fn AudioBaseSink::max_bitrate(Self) -> UInt64
+pub fn AudioBaseSink::max_lateness(Self) -> Int64
+pub fn AudioBaseSink::name(Self) -> String?
+pub fn AudioBaseSink::no_more_pads(Self) -> Unit
+pub fn AudioBaseSink::not_equal(Self, Self) -> Bool
+pub fn AudioBaseSink::notify(Self, String) -> Unit
+pub fn AudioBaseSink::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn AudioBaseSink::output(Self, &Logger) -> Unit
+pub fn AudioBaseSink::pad_template_list(Self) -> Array[@Gst.PadTemplate]
+pub fn AudioBaseSink::parent(Self) -> @Gst.Object?
+pub fn AudioBaseSink::path_string(Self) -> String
+pub fn AudioBaseSink::post_message(Self, @Gst.Message) -> Bool
+pub fn AudioBaseSink::processing_deadline(Self) -> UInt64
+pub fn AudioBaseSink::provide_clock(Self) -> Bool
+pub fn AudioBaseSink::query(Self, @Gst.Query) -> Bool
+pub fn AudioBaseSink::query_convert(Self, @Gst.Format, Int64, @Gst.Format) -> Int64?
+pub fn AudioBaseSink::query_duration(Self, @Gst.Format) -> Int64?
+pub fn AudioBaseSink::query_latency(Self) -> (Bool, Bool, UInt64, UInt64)?
+pub fn AudioBaseSink::query_position(Self, @Gst.Format) -> Int64?
+pub fn AudioBaseSink::ref_(Self) -> @Gst.Object
+pub fn AudioBaseSink::ref_count(Self) -> Int32
+pub fn AudioBaseSink::ref_sink(Self) -> @GObject.Object
+pub fn AudioBaseSink::release_request_pad(Self, &@Gst.IsPad) -> Unit
+pub fn AudioBaseSink::remove_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn AudioBaseSink::remove_pad(Self, &@Gst.IsPad) -> Bool
+pub fn AudioBaseSink::remove_property_notify_watch(Self, UInt64) -> Unit
+pub fn AudioBaseSink::render_delay(Self) -> UInt64
+pub fn AudioBaseSink::report_device_failure(Self) -> Unit
+pub fn AudioBaseSink::request_pad(Self, &@Gst.IsPadTemplate, name? : String, caps? : @Gst.Caps) -> @Gst.Pad?
+pub fn AudioBaseSink::request_pad_simple(Self, String) -> @Gst.Pad?
+pub fn AudioBaseSink::run_dispose(Self) -> Unit
+pub fn AudioBaseSink::seek(Self, Double, @Gst.Format, @Gst.SeekFlags, @Gst.SeekType, Int64, @Gst.SeekType, Int64) -> Bool
+pub fn AudioBaseSink::seek_simple(Self, @Gst.Format, @Gst.SeekFlags, Int64) -> Bool
+pub fn AudioBaseSink::set_alignment_threshold(Self, UInt64) -> Unit
+pub fn AudioBaseSink::set_async_enabled(Self, Bool) -> Unit
+pub fn AudioBaseSink::set_base_time(Self, UInt64) -> Unit
+pub fn AudioBaseSink::set_blocksize(Self, UInt32) -> Unit
+pub fn AudioBaseSink::set_bus(Self, &@Gst.IsBus?) -> Unit
+pub fn AudioBaseSink::set_clock(Self, &@Gst.IsClock?) -> Bool
+pub fn AudioBaseSink::set_context(Self, @Gst.Context) -> Unit
+pub fn AudioBaseSink::set_control_binding_disabled(Self, String, Bool) -> Unit
+pub fn AudioBaseSink::set_control_bindings_disabled(Self, Bool) -> Unit
+pub fn AudioBaseSink::set_control_rate(Self, UInt64) -> Unit
+pub fn AudioBaseSink::set_custom_slaving_callback(Self, (Self, UInt64, UInt64, Int64, AudioBaseSinkDiscontReason) -> Unit) -> Unit
+pub fn AudioBaseSink::set_discont_wait(Self, UInt64) -> Unit
+pub fn AudioBaseSink::set_drift_tolerance(Self, Int64) -> Unit
+pub fn AudioBaseSink::set_drop_out_of_segment(Self, Bool) -> Unit
+pub fn AudioBaseSink::set_last_sample_enabled(Self, Bool) -> Unit
+pub fn AudioBaseSink::set_locked_state(Self, Bool) -> Bool
+pub fn AudioBaseSink::set_max_bitrate(Self, UInt64) -> Unit
+pub fn AudioBaseSink::set_max_lateness(Self, Int64) -> Unit
+pub fn AudioBaseSink::set_name(Self, String?) -> Bool
+pub fn AudioBaseSink::set_parent(Self, &@Gst.IsObject) -> Bool
+pub fn AudioBaseSink::set_processing_deadline(Self, UInt64) -> Unit
+pub fn AudioBaseSink::set_property(Self, String, @GObject.Value) -> Unit
+pub fn AudioBaseSink::set_provide_clock(Self, Bool) -> Unit
+pub fn AudioBaseSink::set_qos_enabled(Self, Bool) -> Unit
+pub fn AudioBaseSink::set_render_delay(Self, UInt64) -> Unit
+pub fn AudioBaseSink::set_slave_method(Self, AudioBaseSinkSlaveMethod) -> Unit
+pub fn AudioBaseSink::set_start_time(Self, UInt64) -> Unit
+pub fn AudioBaseSink::set_state(Self, @Gst.State) -> @Gst.StateChangeReturn
+pub fn AudioBaseSink::set_sync(Self, Bool) -> Unit
+pub fn AudioBaseSink::set_throttle_time(Self, UInt64) -> Unit
+pub fn AudioBaseSink::set_ts_offset(Self, Int64) -> Unit
+pub fn AudioBaseSink::slave_method(Self) -> AudioBaseSinkSlaveMethod
+pub fn AudioBaseSink::start_time(Self) -> UInt64
+pub fn AudioBaseSink::static_gtype() -> @LinuxRuntime.GType
+pub fn AudioBaseSink::stats(Self) -> @Gst.Structure
+pub fn AudioBaseSink::suggest_next_sync(Self) -> UInt64
+pub fn AudioBaseSink::sync(Self) -> Bool
+pub fn AudioBaseSink::sync_state_with_parent(Self) -> Bool
+pub fn AudioBaseSink::sync_values(Self, UInt64) -> Bool
+pub fn AudioBaseSink::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn AudioBaseSink::thaw_notify(Self) -> Unit
+pub fn AudioBaseSink::throttle_time(Self) -> UInt64
+pub fn AudioBaseSink::to_repr(Self) -> @debug.Repr
+pub fn AudioBaseSink::to_string(Self) -> String
+pub fn AudioBaseSink::ts_offset(Self) -> Int64
+pub fn AudioBaseSink::type_name(Self) -> String
+pub fn AudioBaseSink::unlink(Self, &@Gst.IsElement) -> Unit
+pub fn AudioBaseSink::unlink_pads(Self, String, &@Gst.IsElement, String) -> Unit
+pub fn AudioBaseSink::unparent(Self) -> Unit
+pub fn AudioBaseSink::unref(Self) -> Unit
+pub fn AudioBaseSink::wait(Self, UInt64) -> (@Gst.FlowReturn, Int64)
+pub fn AudioBaseSink::wait_clock(Self, UInt64) -> (@Gst.ClockReturn, Int64)
+pub fn AudioBaseSink::wait_preroll(Self) -> @Gst.FlowReturn
+pub fn AudioBaseSink::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for AudioBaseSink
+pub impl Hash for AudioBaseSink
+pub impl Show for AudioBaseSink
+pub impl @debug.Debug for AudioBaseSink
+pub impl @GObject.IsInitiallyUnowned for AudioBaseSink
+pub impl @GObject.IsObject for AudioBaseSink
+pub impl @Gst.IsElement for AudioBaseSink
+pub impl @Gst.IsObject for AudioBaseSink
+pub impl IsAudioBaseSink for AudioBaseSink
+pub impl @GstBase.IsBaseSink for AudioBaseSink
+pub impl @LinuxRuntime.GObjectClass for AudioBaseSink
+pub impl @LinuxRuntime.IsGObject for AudioBaseSink
+
+pub(all) enum AudioBaseSinkDiscontReason {
+  NoDiscont
+  NewCaps
+  Flush
+  SyncLatency
+  Alignment
+  DeviceFailure
+  Unknown(Int32)
+}
+pub fn AudioBaseSinkDiscontReason::equal(Self, Self) -> Bool
+pub fn AudioBaseSinkDiscontReason::from_raw(Int32) -> Self
+pub fn AudioBaseSinkDiscontReason::hash(Self) -> Int32
+pub fn AudioBaseSinkDiscontReason::hash_combine(Self, Hasher) -> Unit
+pub fn AudioBaseSinkDiscontReason::not_equal(Self, Self) -> Bool
+pub fn AudioBaseSinkDiscontReason::output(Self, &Logger) -> Unit
+pub fn AudioBaseSinkDiscontReason::to_raw(Self) -> Int32
+pub fn AudioBaseSinkDiscontReason::to_repr(Self) -> @debug.Repr
+pub fn AudioBaseSinkDiscontReason::to_string(Self) -> String
+pub impl Eq for AudioBaseSinkDiscontReason
+pub impl Hash for AudioBaseSinkDiscontReason
+pub impl Show for AudioBaseSinkDiscontReason
+pub impl @debug.Debug for AudioBaseSinkDiscontReason
+
+pub(all) enum AudioBaseSinkSlaveMethod {
+  Resample
+  Skew
+  None
+  Custom
+  Unknown(Int32)
+}
+pub fn AudioBaseSinkSlaveMethod::equal(Self, Self) -> Bool
+pub fn AudioBaseSinkSlaveMethod::from_raw(Int32) -> Self
+pub fn AudioBaseSinkSlaveMethod::hash(Self) -> Int32
+pub fn AudioBaseSinkSlaveMethod::hash_combine(Self, Hasher) -> Unit
+pub fn AudioBaseSinkSlaveMethod::not_equal(Self, Self) -> Bool
+pub fn AudioBaseSinkSlaveMethod::output(Self, &Logger) -> Unit
+pub fn AudioBaseSinkSlaveMethod::to_raw(Self) -> Int32
+pub fn AudioBaseSinkSlaveMethod::to_repr(Self) -> @debug.Repr
+pub fn AudioBaseSinkSlaveMethod::to_string(Self) -> String
+pub impl Eq for AudioBaseSinkSlaveMethod
+pub impl Hash for AudioBaseSinkSlaveMethod
+pub impl Show for AudioBaseSinkSlaveMethod
+pub impl @debug.Debug for AudioBaseSinkSlaveMethod
+
+pub struct AudioBaseSrc(@LinuxRuntime.GObjectHandle)
+pub fn AudioBaseSrc::abort_state(Self) -> Unit
+pub fn AudioBaseSrc::add_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn AudioBaseSrc::add_pad(Self, &@Gst.IsPad) -> Bool
+pub fn AudioBaseSrc::add_property_deep_notify_watch(Self, String?, Bool) -> UInt64
+pub fn AudioBaseSrc::add_property_notify_watch(Self, String?, Bool) -> UInt64
+pub fn AudioBaseSrc::addr(Self) -> UInt64
+pub fn AudioBaseSrc::allocator(Self) -> (@Gst.Allocator, @Gst.AllocationParams)
+pub fn AudioBaseSrc::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn AudioBaseSrc::as_gobject_initially_unowned(Self) -> @GObject.InitiallyUnowned
+pub fn AudioBaseSrc::as_gobject_object(Self) -> @GObject.Object
+pub fn AudioBaseSrc::as_gst_element(Self) -> @Gst.Element
+pub fn AudioBaseSrc::as_gst_object(Self) -> @Gst.Object
+pub fn AudioBaseSrc::as_gstaudio_audio_base_src(Self) -> Self
+pub fn AudioBaseSrc::as_gstbase_base_src(Self) -> @GstBase.BaseSrc
+pub fn AudioBaseSrc::as_gstbase_push_src(Self) -> @GstBase.PushSrc
+pub fn AudioBaseSrc::base_time(Self) -> UInt64
+pub fn AudioBaseSrc::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn AudioBaseSrc::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn AudioBaseSrc::blocksize(Self) -> UInt32
+pub fn AudioBaseSrc::buffer_pool(Self) -> @Gst.BufferPool?
+pub fn AudioBaseSrc::bus(Self) -> @Gst.Bus?
+pub fn AudioBaseSrc::call_async(Self, (@Gst.Element) -> Unit) -> Unit
+pub fn[S : @LinuxRuntime.IsGObject] AudioBaseSrc::cast(S) -> Self?
+pub fn AudioBaseSrc::change_state(Self, @Gst.StateChange) -> @Gst.StateChangeReturn
+pub fn AudioBaseSrc::clock(Self) -> @Gst.Clock?
+pub fn AudioBaseSrc::connect_deep_notify(Self, (Self, @Gst.Object, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioBaseSrc::connect_no_more_pads(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioBaseSrc::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioBaseSrc::connect_pad_added(Self, (Self, @Gst.Pad) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioBaseSrc::connect_pad_removed(Self, (Self, @Gst.Pad) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioBaseSrc::continue_state(Self, @Gst.StateChangeReturn) -> @Gst.StateChangeReturn
+pub fn AudioBaseSrc::control_rate(Self) -> UInt64
+pub fn AudioBaseSrc::create_all_pads(Self) -> Unit
+pub fn AudioBaseSrc::create_ringbuffer(Self) -> AudioRingBuffer?
+pub fn AudioBaseSrc::current_clock_time(Self) -> UInt64
+pub fn AudioBaseSrc::current_running_time(Self) -> UInt64
+pub fn AudioBaseSrc::decorate_stream_id(Self, String) -> String
+pub fn AudioBaseSrc::default_error(Self, @GLib.GError, debug? : String) -> Unit
+pub fn AudioBaseSrc::do_timestamp(Self) -> Bool
+pub fn AudioBaseSrc::equal(Self, Self) -> Bool
+pub fn AudioBaseSrc::factory(Self) -> @Gst.ElementFactory?
+pub fn AudioBaseSrc::force_floating(Self) -> Unit
+pub fn AudioBaseSrc::foreach_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn AudioBaseSrc::foreach_sink_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn AudioBaseSrc::foreach_src_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn AudioBaseSrc::freeze_notify(Self) -> Unit
+pub fn AudioBaseSrc::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn AudioBaseSrc::get_compatible_pad(Self, &@Gst.IsPad, caps? : @Gst.Caps) -> @Gst.Pad?
+pub fn AudioBaseSrc::get_compatible_pad_template(Self, &@Gst.IsPadTemplate) -> @Gst.PadTemplate?
+pub fn AudioBaseSrc::get_context(Self, String) -> @Gst.Context?
+pub fn AudioBaseSrc::get_context_unlocked(Self, String) -> @Gst.Context?
+pub fn AudioBaseSrc::get_control_binding(Self, String) -> @Gst.ControlBinding?
+pub fn AudioBaseSrc::get_metadata(Self, String) -> String
+pub fn AudioBaseSrc::get_pad_template(Self, String) -> @Gst.PadTemplate?
+pub fn AudioBaseSrc::get_property(Self, String, @GObject.Value) -> Unit
+pub fn AudioBaseSrc::get_request_pad(Self, String) -> @Gst.Pad?
+pub fn AudioBaseSrc::get_state(Self, UInt64) -> (@Gst.StateChangeReturn, @Gst.State, @Gst.State)
+pub fn AudioBaseSrc::get_static_pad(Self, String) -> @Gst.Pad?
+pub fn AudioBaseSrc::get_value(Self, String, UInt64) -> @GObject.Value?
+pub fn AudioBaseSrc::gir_is_floating(Self) -> Bool
+pub fn AudioBaseSrc::has_active_control_bindings(Self) -> Bool
+pub fn AudioBaseSrc::has_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn AudioBaseSrc::has_as_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn AudioBaseSrc::has_as_parent(Self, &@Gst.IsObject) -> Bool
+pub fn AudioBaseSrc::hash(Self) -> Int32
+pub fn AudioBaseSrc::hash_combine(Self, Hasher) -> Unit
+pub fn AudioBaseSrc::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn AudioBaseSrc::is_async(Self) -> Bool
+pub fn AudioBaseSrc::is_floating(Self) -> Bool
+pub fn AudioBaseSrc::is_live(Self) -> Bool
+pub fn AudioBaseSrc::is_locked_state(Self) -> Bool
+pub fn AudioBaseSrc::iterate_pads(Self) -> @Gst.Iterator
+pub fn AudioBaseSrc::iterate_sink_pads(Self) -> @Gst.Iterator
+pub fn AudioBaseSrc::iterate_src_pads(Self) -> @Gst.Iterator
+pub fn AudioBaseSrc::link(Self, &@Gst.IsElement) -> Bool
+pub fn AudioBaseSrc::link_filtered(Self, &@Gst.IsElement, filter? : @Gst.Caps) -> Bool
+pub fn AudioBaseSrc::link_pads(Self, String?, &@Gst.IsElement, destpadname? : String) -> Bool
+pub fn AudioBaseSrc::link_pads_filtered(Self, String?, &@Gst.IsElement, destpadname? : String, filter? : @Gst.Caps) -> Bool
+pub fn AudioBaseSrc::link_pads_full(Self, String?, &@Gst.IsElement, destpadname? : String, flags? : @Gst.PadLinkCheck) -> Bool
+pub fn AudioBaseSrc::lost_state(Self) -> Unit
+pub fn AudioBaseSrc::name(Self) -> String?
+pub fn AudioBaseSrc::negotiate(Self) -> Bool
+pub fn AudioBaseSrc::new_seamless_segment(Self, Int64, Int64, Int64) -> Bool
+pub fn AudioBaseSrc::new_segment(Self, @Gst.Segment) -> Bool
+pub fn AudioBaseSrc::no_more_pads(Self) -> Unit
+pub fn AudioBaseSrc::not_equal(Self, Self) -> Bool
+pub fn AudioBaseSrc::notify(Self, String) -> Unit
+pub fn AudioBaseSrc::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn AudioBaseSrc::output(Self, &Logger) -> Unit
+pub fn AudioBaseSrc::pad_template_list(Self) -> Array[@Gst.PadTemplate]
+pub fn AudioBaseSrc::parent(Self) -> @Gst.Object?
+pub fn AudioBaseSrc::path_string(Self) -> String
+pub fn AudioBaseSrc::post_message(Self, @Gst.Message) -> Bool
+pub fn AudioBaseSrc::provide_clock(Self) -> Bool
+pub fn AudioBaseSrc::push_segment(Self, @Gst.Segment) -> Bool
+pub fn AudioBaseSrc::query(Self, @Gst.Query) -> Bool
+pub fn AudioBaseSrc::query_convert(Self, @Gst.Format, Int64, @Gst.Format) -> Int64?
+pub fn AudioBaseSrc::query_duration(Self, @Gst.Format) -> Int64?
+pub fn AudioBaseSrc::query_latency(Self) -> (Bool, UInt64, UInt64)?
+pub fn AudioBaseSrc::query_position(Self, @Gst.Format) -> Int64?
+pub fn AudioBaseSrc::ref_(Self) -> @Gst.Object
+pub fn AudioBaseSrc::ref_count(Self) -> Int32
+pub fn AudioBaseSrc::ref_sink(Self) -> @GObject.Object
+pub fn AudioBaseSrc::release_request_pad(Self, &@Gst.IsPad) -> Unit
+pub fn AudioBaseSrc::remove_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn AudioBaseSrc::remove_pad(Self, &@Gst.IsPad) -> Bool
+pub fn AudioBaseSrc::remove_property_notify_watch(Self, UInt64) -> Unit
+pub fn AudioBaseSrc::request_pad(Self, &@Gst.IsPadTemplate, name? : String, caps? : @Gst.Caps) -> @Gst.Pad?
+pub fn AudioBaseSrc::request_pad_simple(Self, String) -> @Gst.Pad?
+pub fn AudioBaseSrc::run_dispose(Self) -> Unit
+pub fn AudioBaseSrc::seek(Self, Double, @Gst.Format, @Gst.SeekFlags, @Gst.SeekType, Int64, @Gst.SeekType, Int64) -> Bool
+pub fn AudioBaseSrc::seek_simple(Self, @Gst.Format, @Gst.SeekFlags, Int64) -> Bool
+pub fn AudioBaseSrc::set_async(Self, Bool) -> Unit
+pub fn AudioBaseSrc::set_automatic_eos(Self, Bool) -> Unit
+pub fn AudioBaseSrc::set_base_time(Self, UInt64) -> Unit
+pub fn AudioBaseSrc::set_blocksize(Self, UInt32) -> Unit
+pub fn AudioBaseSrc::set_bus(Self, &@Gst.IsBus?) -> Unit
+pub fn AudioBaseSrc::set_caps(Self, @Gst.Caps) -> Bool
+pub fn AudioBaseSrc::set_clock(Self, &@Gst.IsClock?) -> Bool
+pub fn AudioBaseSrc::set_context(Self, @Gst.Context) -> Unit
+pub fn AudioBaseSrc::set_control_binding_disabled(Self, String, Bool) -> Unit
+pub fn AudioBaseSrc::set_control_bindings_disabled(Self, Bool) -> Unit
+pub fn AudioBaseSrc::set_control_rate(Self, UInt64) -> Unit
+pub fn AudioBaseSrc::set_do_timestamp(Self, Bool) -> Unit
+pub fn AudioBaseSrc::set_dynamic_size(Self, Bool) -> Unit
+pub fn AudioBaseSrc::set_format(Self, @Gst.Format) -> Unit
+pub fn AudioBaseSrc::set_live(Self, Bool) -> Unit
+pub fn AudioBaseSrc::set_locked_state(Self, Bool) -> Bool
+pub fn AudioBaseSrc::set_name(Self, String?) -> Bool
+pub fn AudioBaseSrc::set_parent(Self, &@Gst.IsObject) -> Bool
+pub fn AudioBaseSrc::set_property(Self, String, @GObject.Value) -> Unit
+pub fn AudioBaseSrc::set_provide_clock(Self, Bool) -> Unit
+pub fn AudioBaseSrc::set_slave_method(Self, AudioBaseSrcSlaveMethod) -> Unit
+pub fn AudioBaseSrc::set_start_time(Self, UInt64) -> Unit
+pub fn AudioBaseSrc::set_state(Self, @Gst.State) -> @Gst.StateChangeReturn
+pub fn AudioBaseSrc::slave_method(Self) -> AudioBaseSrcSlaveMethod
+pub fn AudioBaseSrc::start_complete(Self, @Gst.FlowReturn) -> Unit
+pub fn AudioBaseSrc::start_time(Self) -> UInt64
+pub fn AudioBaseSrc::start_wait(Self) -> @Gst.FlowReturn
+pub fn AudioBaseSrc::static_gtype() -> @LinuxRuntime.GType
+pub fn AudioBaseSrc::suggest_next_sync(Self) -> UInt64
+pub fn AudioBaseSrc::sync_state_with_parent(Self) -> Bool
+pub fn AudioBaseSrc::sync_values(Self, UInt64) -> Bool
+pub fn AudioBaseSrc::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn AudioBaseSrc::thaw_notify(Self) -> Unit
+pub fn AudioBaseSrc::to_repr(Self) -> @debug.Repr
+pub fn AudioBaseSrc::to_string(Self) -> String
+pub fn AudioBaseSrc::type_name(Self) -> String
+pub fn AudioBaseSrc::unlink(Self, &@Gst.IsElement) -> Unit
+pub fn AudioBaseSrc::unlink_pads(Self, String, &@Gst.IsElement, String) -> Unit
+pub fn AudioBaseSrc::unparent(Self) -> Unit
+pub fn AudioBaseSrc::unref(Self) -> Unit
+pub fn AudioBaseSrc::wait_playing(Self) -> @Gst.FlowReturn
+pub fn AudioBaseSrc::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for AudioBaseSrc
+pub impl Hash for AudioBaseSrc
+pub impl Show for AudioBaseSrc
+pub impl @debug.Debug for AudioBaseSrc
+pub impl @GObject.IsInitiallyUnowned for AudioBaseSrc
+pub impl @GObject.IsObject for AudioBaseSrc
+pub impl @Gst.IsElement for AudioBaseSrc
+pub impl @Gst.IsObject for AudioBaseSrc
+pub impl IsAudioBaseSrc for AudioBaseSrc
+pub impl @GstBase.IsBaseSrc for AudioBaseSrc
+pub impl @GstBase.IsPushSrc for AudioBaseSrc
+pub impl @LinuxRuntime.GObjectClass for AudioBaseSrc
+pub impl @LinuxRuntime.IsGObject for AudioBaseSrc
+
+pub(all) enum AudioBaseSrcSlaveMethod {
+  Resample
+  ReTimestamp
+  Skew
+  None
+  Unknown(Int32)
+}
+pub fn AudioBaseSrcSlaveMethod::equal(Self, Self) -> Bool
+pub fn AudioBaseSrcSlaveMethod::from_raw(Int32) -> Self
+pub fn AudioBaseSrcSlaveMethod::hash(Self) -> Int32
+pub fn AudioBaseSrcSlaveMethod::hash_combine(Self, Hasher) -> Unit
+pub fn AudioBaseSrcSlaveMethod::not_equal(Self, Self) -> Bool
+pub fn AudioBaseSrcSlaveMethod::output(Self, &Logger) -> Unit
+pub fn AudioBaseSrcSlaveMethod::to_raw(Self) -> Int32
+pub fn AudioBaseSrcSlaveMethod::to_repr(Self) -> @debug.Repr
+pub fn AudioBaseSrcSlaveMethod::to_string(Self) -> String
+pub impl Eq for AudioBaseSrcSlaveMethod
+pub impl Hash for AudioBaseSrcSlaveMethod
+pub impl Show for AudioBaseSrcSlaveMethod
+pub impl @debug.Debug for AudioBaseSrcSlaveMethod
+
+pub struct AudioBuffer(@LinuxRuntime.BoxedHandle)
+pub fn AudioBuffer::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn AudioBuffer::equal(Self, Self) -> Bool
+pub fn AudioBuffer::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn AudioBuffer::hash(Self) -> Int32
+pub fn AudioBuffer::hash_combine(Self, Hasher) -> Unit
+pub fn AudioBuffer::map(AudioInfo, @Gst.Buffer, flags? : @Gst.MapFlags) -> Self?
+pub fn AudioBuffer::new() -> Self
+pub fn AudioBuffer::not_equal(Self, Self) -> Bool
+pub fn AudioBuffer::output(Self, &Logger) -> Unit
+pub fn AudioBuffer::reorder_channels(@Gst.Buffer, AudioFormat, ArrayView[AudioChannelPosition], ArrayView[AudioChannelPosition]) -> Bool
+pub fn AudioBuffer::to_repr(Self) -> @debug.Repr
+pub fn AudioBuffer::to_string(Self) -> String
+pub fn AudioBuffer::unmap(Self) -> Unit
+pub impl Eq for AudioBuffer
+pub impl Hash for AudioBuffer
+pub impl Show for AudioBuffer
+pub impl @debug.Debug for AudioBuffer
+pub impl @LinuxRuntime.IsBoxed for AudioBuffer
+
+pub struct AudioCdSrc(@LinuxRuntime.GObjectHandle)
+pub fn AudioCdSrc::abort_state(Self) -> Unit
+pub fn AudioCdSrc::add_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn AudioCdSrc::add_pad(Self, &@Gst.IsPad) -> Bool
+pub fn AudioCdSrc::add_property_deep_notify_watch(Self, String?, Bool) -> UInt64
+pub fn AudioCdSrc::add_property_notify_watch(Self, String?, Bool) -> UInt64
+pub fn AudioCdSrc::add_track(Self, AudioCdSrcTrack) -> Bool
+pub fn AudioCdSrc::addr(Self) -> UInt64
+pub fn AudioCdSrc::allocator(Self) -> (@Gst.Allocator, @Gst.AllocationParams)
+pub fn AudioCdSrc::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn AudioCdSrc::as_gobject_initially_unowned(Self) -> @GObject.InitiallyUnowned
+pub fn AudioCdSrc::as_gobject_object(Self) -> @GObject.Object
+pub fn AudioCdSrc::as_gst_element(Self) -> @Gst.Element
+pub fn AudioCdSrc::as_gst_object(Self) -> @Gst.Object
+pub fn AudioCdSrc::as_gst_uri_handler(Self) -> @Gst.URIHandler
+pub fn AudioCdSrc::as_gstaudio_audio_cd_src(Self) -> Self
+pub fn AudioCdSrc::as_gstbase_base_src(Self) -> @GstBase.BaseSrc
+pub fn AudioCdSrc::as_gstbase_push_src(Self) -> @GstBase.PushSrc
+pub fn AudioCdSrc::base_time(Self) -> UInt64
+pub fn AudioCdSrc::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn AudioCdSrc::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn AudioCdSrc::blocksize(Self) -> UInt32
+pub fn AudioCdSrc::buffer_pool(Self) -> @Gst.BufferPool?
+pub fn AudioCdSrc::bus(Self) -> @Gst.Bus?
+pub fn AudioCdSrc::call_async(Self, (@Gst.Element) -> Unit) -> Unit
+pub fn[S : @LinuxRuntime.IsGObject] AudioCdSrc::cast(S) -> Self?
+pub fn AudioCdSrc::change_state(Self, @Gst.StateChange) -> @Gst.StateChangeReturn
+pub fn AudioCdSrc::clock(Self) -> @Gst.Clock?
+pub fn AudioCdSrc::connect_deep_notify(Self, (Self, @Gst.Object, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioCdSrc::connect_no_more_pads(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioCdSrc::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioCdSrc::connect_pad_added(Self, (Self, @Gst.Pad) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioCdSrc::connect_pad_removed(Self, (Self, @Gst.Pad) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioCdSrc::continue_state(Self, @Gst.StateChangeReturn) -> @Gst.StateChangeReturn
+pub fn AudioCdSrc::control_rate(Self) -> UInt64
+pub fn AudioCdSrc::create_all_pads(Self) -> Unit
+pub fn AudioCdSrc::current_clock_time(Self) -> UInt64
+pub fn AudioCdSrc::current_running_time(Self) -> UInt64
+pub fn AudioCdSrc::decorate_stream_id(Self, String) -> String
+pub fn AudioCdSrc::default_error(Self, @GLib.GError, debug? : String) -> Unit
+pub fn AudioCdSrc::do_timestamp(Self) -> Bool
+pub fn AudioCdSrc::equal(Self, Self) -> Bool
+pub fn AudioCdSrc::factory(Self) -> @Gst.ElementFactory?
+pub fn AudioCdSrc::force_floating(Self) -> Unit
+pub fn AudioCdSrc::foreach_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn AudioCdSrc::foreach_sink_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn AudioCdSrc::foreach_src_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn AudioCdSrc::freeze_notify(Self) -> Unit
+pub fn AudioCdSrc::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn AudioCdSrc::get_compatible_pad(Self, &@Gst.IsPad, caps? : @Gst.Caps) -> @Gst.Pad?
+pub fn AudioCdSrc::get_compatible_pad_template(Self, &@Gst.IsPadTemplate) -> @Gst.PadTemplate?
+pub fn AudioCdSrc::get_context(Self, String) -> @Gst.Context?
+pub fn AudioCdSrc::get_context_unlocked(Self, String) -> @Gst.Context?
+pub fn AudioCdSrc::get_control_binding(Self, String) -> @Gst.ControlBinding?
+pub fn AudioCdSrc::get_metadata(Self, String) -> String
+pub fn AudioCdSrc::get_pad_template(Self, String) -> @Gst.PadTemplate?
+pub fn AudioCdSrc::get_property(Self, String, @GObject.Value) -> Unit
+pub fn AudioCdSrc::get_request_pad(Self, String) -> @Gst.Pad?
+pub fn AudioCdSrc::get_state(Self, UInt64) -> (@Gst.StateChangeReturn, @Gst.State, @Gst.State)
+pub fn AudioCdSrc::get_static_pad(Self, String) -> @Gst.Pad?
+pub fn AudioCdSrc::get_value(Self, String, UInt64) -> @GObject.Value?
+pub fn AudioCdSrc::gir_is_floating(Self) -> Bool
+pub fn AudioCdSrc::has_active_control_bindings(Self) -> Bool
+pub fn AudioCdSrc::has_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn AudioCdSrc::has_as_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn AudioCdSrc::has_as_parent(Self, &@Gst.IsObject) -> Bool
+pub fn AudioCdSrc::hash(Self) -> Int32
+pub fn AudioCdSrc::hash_combine(Self, Hasher) -> Unit
+pub fn AudioCdSrc::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn AudioCdSrc::is_async(Self) -> Bool
+pub fn AudioCdSrc::is_floating(Self) -> Bool
+pub fn AudioCdSrc::is_live(Self) -> Bool
+pub fn AudioCdSrc::is_locked_state(Self) -> Bool
+pub fn AudioCdSrc::iterate_pads(Self) -> @Gst.Iterator
+pub fn AudioCdSrc::iterate_sink_pads(Self) -> @Gst.Iterator
+pub fn AudioCdSrc::iterate_src_pads(Self) -> @Gst.Iterator
+pub fn AudioCdSrc::link(Self, &@Gst.IsElement) -> Bool
+pub fn AudioCdSrc::link_filtered(Self, &@Gst.IsElement, filter? : @Gst.Caps) -> Bool
+pub fn AudioCdSrc::link_pads(Self, String?, &@Gst.IsElement, destpadname? : String) -> Bool
+pub fn AudioCdSrc::link_pads_filtered(Self, String?, &@Gst.IsElement, destpadname? : String, filter? : @Gst.Caps) -> Bool
+pub fn AudioCdSrc::link_pads_full(Self, String?, &@Gst.IsElement, destpadname? : String, flags? : @Gst.PadLinkCheck) -> Bool
+pub fn AudioCdSrc::lost_state(Self) -> Unit
+pub fn AudioCdSrc::name(Self) -> String?
+pub fn AudioCdSrc::negotiate(Self) -> Bool
+pub fn AudioCdSrc::new_seamless_segment(Self, Int64, Int64, Int64) -> Bool
+pub fn AudioCdSrc::new_segment(Self, @Gst.Segment) -> Bool
+pub fn AudioCdSrc::no_more_pads(Self) -> Unit
+pub fn AudioCdSrc::not_equal(Self, Self) -> Bool
+pub fn AudioCdSrc::notify(Self, String) -> Unit
+pub fn AudioCdSrc::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn AudioCdSrc::output(Self, &Logger) -> Unit
+pub fn AudioCdSrc::pad_template_list(Self) -> Array[@Gst.PadTemplate]
+pub fn AudioCdSrc::parent(Self) -> @Gst.Object?
+pub fn AudioCdSrc::path_string(Self) -> String
+pub fn AudioCdSrc::post_message(Self, @Gst.Message) -> Bool
+pub fn AudioCdSrc::protocols(Self) -> Array[String]?
+pub fn AudioCdSrc::provide_clock(Self) -> @Gst.Clock?
+pub fn AudioCdSrc::push_segment(Self, @Gst.Segment) -> Bool
+pub fn AudioCdSrc::query(Self, @Gst.Query) -> Bool
+pub fn AudioCdSrc::query_convert(Self, @Gst.Format, Int64, @Gst.Format) -> Int64?
+pub fn AudioCdSrc::query_duration(Self, @Gst.Format) -> Int64?
+pub fn AudioCdSrc::query_latency(Self) -> (Bool, UInt64, UInt64)?
+pub fn AudioCdSrc::query_position(Self, @Gst.Format) -> Int64?
+pub fn AudioCdSrc::ref_(Self) -> @Gst.Object
+pub fn AudioCdSrc::ref_count(Self) -> Int32
+pub fn AudioCdSrc::ref_sink(Self) -> @GObject.Object
+pub fn AudioCdSrc::release_request_pad(Self, &@Gst.IsPad) -> Unit
+pub fn AudioCdSrc::remove_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn AudioCdSrc::remove_pad(Self, &@Gst.IsPad) -> Bool
+pub fn AudioCdSrc::remove_property_notify_watch(Self, UInt64) -> Unit
+pub fn AudioCdSrc::request_pad(Self, &@Gst.IsPadTemplate, name? : String, caps? : @Gst.Caps) -> @Gst.Pad?
+pub fn AudioCdSrc::request_pad_simple(Self, String) -> @Gst.Pad?
+pub fn AudioCdSrc::run_dispose(Self) -> Unit
+pub fn AudioCdSrc::seek(Self, Double, @Gst.Format, @Gst.SeekFlags, @Gst.SeekType, Int64, @Gst.SeekType, Int64) -> Bool
+pub fn AudioCdSrc::seek_simple(Self, @Gst.Format, @Gst.SeekFlags, Int64) -> Bool
+pub fn AudioCdSrc::set_async(Self, Bool) -> Unit
+pub fn AudioCdSrc::set_automatic_eos(Self, Bool) -> Unit
+pub fn AudioCdSrc::set_base_time(Self, UInt64) -> Unit
+pub fn AudioCdSrc::set_blocksize(Self, UInt32) -> Unit
+pub fn AudioCdSrc::set_bus(Self, &@Gst.IsBus?) -> Unit
+pub fn AudioCdSrc::set_caps(Self, @Gst.Caps) -> Bool
+pub fn AudioCdSrc::set_clock(Self, &@Gst.IsClock?) -> Bool
+pub fn AudioCdSrc::set_context(Self, @Gst.Context) -> Unit
+pub fn AudioCdSrc::set_control_binding_disabled(Self, String, Bool) -> Unit
+pub fn AudioCdSrc::set_control_bindings_disabled(Self, Bool) -> Unit
+pub fn AudioCdSrc::set_control_rate(Self, UInt64) -> Unit
+pub fn AudioCdSrc::set_do_timestamp(Self, Bool) -> Unit
+pub fn AudioCdSrc::set_dynamic_size(Self, Bool) -> Unit
+pub fn AudioCdSrc::set_format(Self, @Gst.Format) -> Unit
+pub fn AudioCdSrc::set_live(Self, Bool) -> Unit
+pub fn AudioCdSrc::set_locked_state(Self, Bool) -> Bool
+pub fn AudioCdSrc::set_name(Self, String?) -> Bool
+pub fn AudioCdSrc::set_parent(Self, &@Gst.IsObject) -> Bool
+pub fn AudioCdSrc::set_property(Self, String, @GObject.Value) -> Unit
+pub fn AudioCdSrc::set_start_time(Self, UInt64) -> Unit
+pub fn AudioCdSrc::set_state(Self, @Gst.State) -> @Gst.StateChangeReturn
+pub fn AudioCdSrc::set_uri(Self, String) -> Bool raise @LinuxRuntime.GError
+pub fn AudioCdSrc::start_complete(Self, @Gst.FlowReturn) -> Unit
+pub fn AudioCdSrc::start_time(Self) -> UInt64
+pub fn AudioCdSrc::start_wait(Self) -> @Gst.FlowReturn
+pub fn AudioCdSrc::static_gtype() -> @LinuxRuntime.GType
+pub fn AudioCdSrc::suggest_next_sync(Self) -> UInt64
+pub fn AudioCdSrc::sync_state_with_parent(Self) -> Bool
+pub fn AudioCdSrc::sync_values(Self, UInt64) -> Bool
+pub fn AudioCdSrc::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn AudioCdSrc::thaw_notify(Self) -> Unit
+pub fn AudioCdSrc::to_repr(Self) -> @debug.Repr
+pub fn AudioCdSrc::to_string(Self) -> String
+pub fn AudioCdSrc::type_name(Self) -> String
+pub fn AudioCdSrc::unlink(Self, &@Gst.IsElement) -> Unit
+pub fn AudioCdSrc::unlink_pads(Self, String, &@Gst.IsElement, String) -> Unit
+pub fn AudioCdSrc::unparent(Self) -> Unit
+pub fn AudioCdSrc::unref(Self) -> Unit
+pub fn AudioCdSrc::uri(Self) -> String?
+pub fn AudioCdSrc::uri_type(Self) -> @Gst.URIType
+pub fn AudioCdSrc::wait_playing(Self) -> @Gst.FlowReturn
+pub fn AudioCdSrc::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for AudioCdSrc
+pub impl Hash for AudioCdSrc
+pub impl Show for AudioCdSrc
+pub impl @debug.Debug for AudioCdSrc
+pub impl @GObject.IsInitiallyUnowned for AudioCdSrc
+pub impl @GObject.IsObject for AudioCdSrc
+pub impl @Gst.IsElement for AudioCdSrc
+pub impl @Gst.IsObject for AudioCdSrc
+pub impl @Gst.IsURIHandler for AudioCdSrc
+pub impl IsAudioCdSrc for AudioCdSrc
+pub impl @GstBase.IsBaseSrc for AudioCdSrc
+pub impl @GstBase.IsPushSrc for AudioCdSrc
+pub impl @LinuxRuntime.GObjectClass for AudioCdSrc
+pub impl @LinuxRuntime.IsGObject for AudioCdSrc
+
+pub(all) enum AudioCdSrcMode {
+  Normal
+  Continuous
+  Unknown(Int32)
+}
+pub fn AudioCdSrcMode::equal(Self, Self) -> Bool
+pub fn AudioCdSrcMode::from_raw(Int32) -> Self
+pub fn AudioCdSrcMode::hash(Self) -> Int32
+pub fn AudioCdSrcMode::hash_combine(Self, Hasher) -> Unit
+pub fn AudioCdSrcMode::not_equal(Self, Self) -> Bool
+pub fn AudioCdSrcMode::output(Self, &Logger) -> Unit
+pub fn AudioCdSrcMode::to_raw(Self) -> Int32
+pub fn AudioCdSrcMode::to_repr(Self) -> @debug.Repr
+pub fn AudioCdSrcMode::to_string(Self) -> String
+pub impl Eq for AudioCdSrcMode
+pub impl Hash for AudioCdSrcMode
+pub impl Show for AudioCdSrcMode
+pub impl @debug.Debug for AudioCdSrcMode
+
+pub struct AudioCdSrcTrack(@LinuxRuntime.BoxedHandle)
+pub fn AudioCdSrcTrack::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn AudioCdSrcTrack::equal(Self, Self) -> Bool
+pub fn AudioCdSrcTrack::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn AudioCdSrcTrack::hash(Self) -> Int32
+pub fn AudioCdSrcTrack::hash_combine(Self, Hasher) -> Unit
+pub fn AudioCdSrcTrack::new() -> Self
+pub fn AudioCdSrcTrack::not_equal(Self, Self) -> Bool
+pub fn AudioCdSrcTrack::output(Self, &Logger) -> Unit
+pub fn AudioCdSrcTrack::to_repr(Self) -> @debug.Repr
+pub fn AudioCdSrcTrack::to_string(Self) -> String
+pub impl Eq for AudioCdSrcTrack
+pub impl Hash for AudioCdSrcTrack
+pub impl Show for AudioCdSrcTrack
+pub impl @debug.Debug for AudioCdSrcTrack
+pub impl @LinuxRuntime.IsBoxed for AudioCdSrcTrack
+
+pub(all) struct AudioChannelMixerFlags {
+  raw : UInt32
+}
+pub fn AudioChannelMixerFlags::contains(Self, Self) -> Bool
+pub fn AudioChannelMixerFlags::empty() -> Self
+pub fn AudioChannelMixerFlags::equal(Self, Self) -> Bool
+pub fn AudioChannelMixerFlags::from_raw(UInt32) -> Self
+pub fn AudioChannelMixerFlags::hash(Self) -> Int32
+pub fn AudioChannelMixerFlags::hash_combine(Self, Hasher) -> Unit
+pub fn AudioChannelMixerFlags::intersects(Self, Self) -> Bool
+pub fn AudioChannelMixerFlags::is_empty(Self) -> Bool
+pub fn AudioChannelMixerFlags::land(Self, Self) -> Self
+pub fn AudioChannelMixerFlags::lor(Self, Self) -> Self
+pub fn AudioChannelMixerFlags::lxor(Self, Self) -> Self
+pub fn AudioChannelMixerFlags::non_interleaved_in() -> Self
+pub fn AudioChannelMixerFlags::non_interleaved_out() -> Self
+pub fn AudioChannelMixerFlags::none() -> Self
+pub fn AudioChannelMixerFlags::not_equal(Self, Self) -> Bool
+pub fn AudioChannelMixerFlags::output(Self, &Logger) -> Unit
+pub fn AudioChannelMixerFlags::to_repr(Self) -> @debug.Repr
+pub fn AudioChannelMixerFlags::to_string(Self) -> String
+pub fn AudioChannelMixerFlags::unpositioned_in() -> Self
+pub fn AudioChannelMixerFlags::unpositioned_out() -> Self
+pub fn AudioChannelMixerFlags::without(Self, Self) -> Self
+pub impl BitAnd for AudioChannelMixerFlags
+pub impl BitOr for AudioChannelMixerFlags
+pub impl BitXOr for AudioChannelMixerFlags
+pub impl Eq for AudioChannelMixerFlags
+pub impl Hash for AudioChannelMixerFlags
+pub impl Show for AudioChannelMixerFlags
+pub impl @debug.Debug for AudioChannelMixerFlags
+
+pub(all) enum AudioChannelPosition {
+  None
+  Mono
+  Invalid
+  FrontLeft
+  FrontRight
+  FrontCenter
+  Lfe1
+  RearLeft
+  RearRight
+  FrontLeftOfCenter
+  FrontRightOfCenter
+  RearCenter
+  Lfe2
+  SideLeft
+  SideRight
+  TopFrontLeft
+  TopFrontRight
+  TopFrontCenter
+  TopCenter
+  TopRearLeft
+  TopRearRight
+  TopSideLeft
+  TopSideRight
+  TopRearCenter
+  BottomFrontCenter
+  BottomFrontLeft
+  BottomFrontRight
+  WideLeft
+  WideRight
+  SurroundLeft
+  SurroundRight
+  Unknown(Int32)
+}
+pub fn AudioChannelPosition::equal(Self, Self) -> Bool
+pub fn AudioChannelPosition::from_raw(Int32) -> Self
+pub fn AudioChannelPosition::hash(Self) -> Int32
+pub fn AudioChannelPosition::hash_combine(Self, Hasher) -> Unit
+pub fn AudioChannelPosition::not_equal(Self, Self) -> Bool
+pub fn AudioChannelPosition::output(Self, &Logger) -> Unit
+pub fn AudioChannelPosition::to_raw(Self) -> Int32
+pub fn AudioChannelPosition::to_repr(Self) -> @debug.Repr
+pub fn AudioChannelPosition::to_string(Self) -> String
+pub impl Eq for AudioChannelPosition
+pub impl Hash for AudioChannelPosition
+pub impl Show for AudioChannelPosition
+pub impl @debug.Debug for AudioChannelPosition
+
+pub struct AudioClippingMeta(@LinuxRuntime.BoxedHandle)
+pub fn AudioClippingMeta::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn AudioClippingMeta::equal(Self, Self) -> Bool
+pub fn AudioClippingMeta::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn AudioClippingMeta::hash(Self) -> Int32
+pub fn AudioClippingMeta::hash_combine(Self, Hasher) -> Unit
+pub fn AudioClippingMeta::new() -> Self
+pub fn AudioClippingMeta::not_equal(Self, Self) -> Bool
+pub fn AudioClippingMeta::output(Self, &Logger) -> Unit
+pub fn AudioClippingMeta::to_repr(Self) -> @debug.Repr
+pub fn AudioClippingMeta::to_string(Self) -> String
+pub impl Eq for AudioClippingMeta
+pub impl Hash for AudioClippingMeta
+pub impl Show for AudioClippingMeta
+pub impl @debug.Debug for AudioClippingMeta
+pub impl @LinuxRuntime.IsBoxed for AudioClippingMeta
+
+pub struct AudioClock(@LinuxRuntime.GObjectHandle)
+pub fn AudioClock::add_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn AudioClock::add_observation(Self, UInt64, UInt64) -> Double?
+pub fn AudioClock::add_observation_unapplied(Self, UInt64, UInt64) -> (Double, UInt64, UInt64, UInt64, UInt64)?
+pub fn AudioClock::addr(Self) -> UInt64
+pub fn AudioClock::adjust(Self, UInt64) -> UInt64
+pub fn AudioClock::adjust_unlocked(Self, UInt64) -> UInt64
+pub fn AudioClock::adjust_with_calibration(Self, UInt64, UInt64, UInt64, UInt64, UInt64) -> UInt64
+pub fn AudioClock::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn AudioClock::as_gobject_initially_unowned(Self) -> @GObject.InitiallyUnowned
+pub fn AudioClock::as_gobject_object(Self) -> @GObject.Object
+pub fn AudioClock::as_gst_clock(Self) -> @Gst.Clock
+pub fn AudioClock::as_gst_object(Self) -> @Gst.Object
+pub fn AudioClock::as_gst_system_clock(Self) -> @Gst.SystemClock
+pub fn AudioClock::as_gstaudio_audio_clock(Self) -> Self
+pub fn AudioClock::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn AudioClock::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn AudioClock::calibration(Self) -> (UInt64, UInt64, UInt64, UInt64)
+pub fn[S : @LinuxRuntime.IsGObject] AudioClock::cast(S) -> Self?
+pub fn AudioClock::connect_deep_notify(Self, (Self, @Gst.Object, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioClock::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioClock::connect_synced(Self, (Self, Bool) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioClock::control_rate(Self) -> UInt64
+pub fn AudioClock::default_error(Self, @GLib.GError, debug? : String) -> Unit
+pub fn AudioClock::equal(Self, Self) -> Bool
+pub fn AudioClock::force_floating(Self) -> Unit
+pub fn AudioClock::freeze_notify(Self) -> Unit
+pub fn AudioClock::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn AudioClock::get_control_binding(Self, String) -> @Gst.ControlBinding?
+pub fn AudioClock::get_property(Self, String, @GObject.Value) -> Unit
+pub fn AudioClock::get_value(Self, String, UInt64) -> @GObject.Value?
+pub fn AudioClock::gir_is_floating(Self) -> Bool
+pub fn AudioClock::has_active_control_bindings(Self) -> Bool
+pub fn AudioClock::has_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn AudioClock::has_as_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn AudioClock::has_as_parent(Self, &@Gst.IsObject) -> Bool
+pub fn AudioClock::hash(Self) -> Int32
+pub fn AudioClock::hash_combine(Self, Hasher) -> Unit
+pub fn AudioClock::internal_time(Self) -> UInt64
+pub fn AudioClock::invalidate(Self) -> Unit
+pub fn AudioClock::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn AudioClock::is_floating(Self) -> Bool
+pub fn AudioClock::is_synced(Self) -> Bool
+pub fn AudioClock::master(Self) -> @Gst.Clock?
+pub fn AudioClock::name(Self) -> String?
+pub fn AudioClock::not_equal(Self, Self) -> Bool
+pub fn AudioClock::notify(Self, String) -> Unit
+pub fn AudioClock::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn AudioClock::output(Self, &Logger) -> Unit
+pub fn AudioClock::parent(Self) -> @Gst.Object?
+pub fn AudioClock::path_string(Self) -> String
+pub fn AudioClock::ref_(Self) -> @Gst.Object
+pub fn AudioClock::ref_count(Self) -> Int32
+pub fn AudioClock::ref_sink(Self) -> @GObject.Object
+pub fn AudioClock::remove_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn AudioClock::reset(Self, UInt64) -> Unit
+pub fn AudioClock::resolution(Self) -> UInt64
+pub fn AudioClock::run_dispose(Self) -> Unit
+pub fn AudioClock::set_calibration(Self, UInt64, UInt64, UInt64, UInt64) -> Unit
+pub fn AudioClock::set_control_binding_disabled(Self, String, Bool) -> Unit
+pub fn AudioClock::set_control_bindings_disabled(Self, Bool) -> Unit
+pub fn AudioClock::set_control_rate(Self, UInt64) -> Unit
+pub fn AudioClock::set_master(Self, &@Gst.IsClock?) -> Bool
+pub fn AudioClock::set_name(Self, String?) -> Bool
+pub fn AudioClock::set_parent(Self, &@Gst.IsObject) -> Bool
+pub fn AudioClock::set_property(Self, String, @GObject.Value) -> Unit
+pub fn AudioClock::set_resolution(Self, UInt64) -> UInt64
+pub fn AudioClock::set_synced(Self, Bool) -> Unit
+pub fn AudioClock::set_timeout(Self, UInt64) -> Unit
+pub fn AudioClock::static_gtype() -> @LinuxRuntime.GType
+pub fn AudioClock::suggest_next_sync(Self) -> UInt64
+pub fn AudioClock::sync_values(Self, UInt64) -> Bool
+pub fn AudioClock::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn AudioClock::thaw_notify(Self) -> Unit
+pub fn AudioClock::time(Self) -> UInt64
+pub fn AudioClock::timeout(Self) -> UInt64
+pub fn AudioClock::to_repr(Self) -> @debug.Repr
+pub fn AudioClock::to_string(Self) -> String
+pub fn AudioClock::type_name(Self) -> String
+pub fn AudioClock::unadjust_unlocked(Self, UInt64) -> UInt64
+pub fn AudioClock::unadjust_with_calibration(Self, UInt64, UInt64, UInt64, UInt64, UInt64) -> UInt64
+pub fn AudioClock::unparent(Self) -> Unit
+pub fn AudioClock::unref(Self) -> Unit
+pub fn AudioClock::wait_for_sync(Self, UInt64) -> Bool
+pub fn AudioClock::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for AudioClock
+pub impl Hash for AudioClock
+pub impl Show for AudioClock
+pub impl @debug.Debug for AudioClock
+pub impl @GObject.IsInitiallyUnowned for AudioClock
+pub impl @GObject.IsObject for AudioClock
+pub impl @Gst.IsClock for AudioClock
+pub impl @Gst.IsObject for AudioClock
+pub impl @Gst.IsSystemClock for AudioClock
+pub impl IsAudioClock for AudioClock
+pub impl @LinuxRuntime.GObjectClass for AudioClock
+pub impl @LinuxRuntime.IsGObject for AudioClock
+
+pub struct AudioConverter(@LinuxRuntime.BoxedHandle)
+pub fn AudioConverter::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn AudioConverter::config(Self) -> (@Gst.Structure, Int32, Int32)
+pub fn AudioConverter::equal(Self, Self) -> Bool
+pub fn AudioConverter::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn AudioConverter::get_in_frames(Self, UInt64) -> UInt64
+pub fn AudioConverter::get_out_frames(Self, UInt64) -> UInt64
+pub fn AudioConverter::hash(Self) -> Int32
+pub fn AudioConverter::hash_combine(Self, Hasher) -> Unit
+pub fn AudioConverter::is_passthrough(Self) -> Bool
+pub fn AudioConverter::max_latency(Self) -> UInt64
+pub fn AudioConverter::new(AudioConverterFlags, AudioInfo, AudioInfo, config? : @Gst.Structure) -> Self?
+pub fn AudioConverter::not_equal(Self, Self) -> Bool
+pub fn AudioConverter::output(Self, &Logger) -> Unit
+pub fn AudioConverter::reset(Self) -> Unit
+pub fn AudioConverter::static_gtype() -> @LinuxRuntime.GType
+pub fn AudioConverter::supports_inplace(Self) -> Bool
+pub fn AudioConverter::to_repr(Self) -> @debug.Repr
+pub fn AudioConverter::to_string(Self) -> String
+pub fn AudioConverter::update_config(Self, Int32, Int32, config? : @Gst.Structure) -> Bool
+pub impl Eq for AudioConverter
+pub impl Hash for AudioConverter
+pub impl Show for AudioConverter
+pub impl @debug.Debug for AudioConverter
+pub impl @LinuxRuntime.BoxedClass for AudioConverter
+pub impl @LinuxRuntime.IsBoxed for AudioConverter
+
+pub(all) struct AudioConverterFlags {
+  raw : UInt32
+}
+pub fn AudioConverterFlags::contains(Self, Self) -> Bool
+pub fn AudioConverterFlags::empty() -> Self
+pub fn AudioConverterFlags::equal(Self, Self) -> Bool
+pub fn AudioConverterFlags::from_raw(UInt32) -> Self
+pub fn AudioConverterFlags::hash(Self) -> Int32
+pub fn AudioConverterFlags::hash_combine(Self, Hasher) -> Unit
+pub fn AudioConverterFlags::in_writable() -> Self
+pub fn AudioConverterFlags::intersects(Self, Self) -> Bool
+pub fn AudioConverterFlags::is_empty(Self) -> Bool
+pub fn AudioConverterFlags::land(Self, Self) -> Self
+pub fn AudioConverterFlags::lor(Self, Self) -> Self
+pub fn AudioConverterFlags::lxor(Self, Self) -> Self
+pub fn AudioConverterFlags::none() -> Self
+pub fn AudioConverterFlags::not_equal(Self, Self) -> Bool
+pub fn AudioConverterFlags::output(Self, &Logger) -> Unit
+pub fn AudioConverterFlags::to_repr(Self) -> @debug.Repr
+pub fn AudioConverterFlags::to_string(Self) -> String
+pub fn AudioConverterFlags::variable_rate() -> Self
+pub fn AudioConverterFlags::without(Self, Self) -> Self
+pub impl BitAnd for AudioConverterFlags
+pub impl BitOr for AudioConverterFlags
+pub impl BitXOr for AudioConverterFlags
+pub impl Eq for AudioConverterFlags
+pub impl Hash for AudioConverterFlags
+pub impl Show for AudioConverterFlags
+pub impl @debug.Debug for AudioConverterFlags
+
+pub struct AudioDecoder(@LinuxRuntime.GObjectHandle)
+pub fn AudioDecoder::abort_state(Self) -> Unit
+pub fn AudioDecoder::add_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn AudioDecoder::add_pad(Self, &@Gst.IsPad) -> Bool
+pub fn AudioDecoder::add_property_deep_notify_watch(Self, String?, Bool) -> UInt64
+pub fn AudioDecoder::add_property_notify_watch(Self, String?, Bool) -> UInt64
+pub fn AudioDecoder::addr(Self) -> UInt64
+pub fn AudioDecoder::allocate_output_buffer(Self, UInt64) -> @Gst.Buffer
+pub fn AudioDecoder::allocator(Self) -> (@Gst.Allocator, @Gst.AllocationParams)
+pub fn AudioDecoder::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn AudioDecoder::as_gobject_initially_unowned(Self) -> @GObject.InitiallyUnowned
+pub fn AudioDecoder::as_gobject_object(Self) -> @GObject.Object
+pub fn AudioDecoder::as_gst_element(Self) -> @Gst.Element
+pub fn AudioDecoder::as_gst_object(Self) -> @Gst.Object
+pub fn AudioDecoder::as_gstaudio_audio_decoder(Self) -> Self
+pub fn AudioDecoder::audio_info(Self) -> AudioInfo
+pub fn AudioDecoder::base_time(Self) -> UInt64
+pub fn AudioDecoder::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn AudioDecoder::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn AudioDecoder::bus(Self) -> @Gst.Bus?
+pub fn AudioDecoder::call_async(Self, (@Gst.Element) -> Unit) -> Unit
+pub fn[S : @LinuxRuntime.IsGObject] AudioDecoder::cast(S) -> Self?
+pub fn AudioDecoder::change_state(Self, @Gst.StateChange) -> @Gst.StateChangeReturn
+pub fn AudioDecoder::clock(Self) -> @Gst.Clock?
+pub fn AudioDecoder::connect_deep_notify(Self, (Self, @Gst.Object, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioDecoder::connect_no_more_pads(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioDecoder::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioDecoder::connect_pad_added(Self, (Self, @Gst.Pad) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioDecoder::connect_pad_removed(Self, (Self, @Gst.Pad) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioDecoder::continue_state(Self, @Gst.StateChangeReturn) -> @Gst.StateChangeReturn
+pub fn AudioDecoder::control_rate(Self) -> UInt64
+pub fn AudioDecoder::create_all_pads(Self) -> Unit
+pub fn AudioDecoder::current_clock_time(Self) -> UInt64
+pub fn AudioDecoder::current_running_time(Self) -> UInt64
+pub fn AudioDecoder::decorate_stream_id(Self, String) -> String
+pub fn AudioDecoder::default_error(Self, @GLib.GError, debug? : String) -> Unit
+pub fn AudioDecoder::delay(Self) -> Int32
+pub fn AudioDecoder::drainable(Self) -> Bool
+pub fn AudioDecoder::equal(Self, Self) -> Bool
+pub fn AudioDecoder::estimate_rate(Self) -> Int32
+pub fn AudioDecoder::factory(Self) -> @Gst.ElementFactory?
+pub fn AudioDecoder::force_floating(Self) -> Unit
+pub fn AudioDecoder::foreach_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn AudioDecoder::foreach_sink_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn AudioDecoder::foreach_src_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn AudioDecoder::freeze_notify(Self) -> Unit
+pub fn AudioDecoder::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn AudioDecoder::get_compatible_pad(Self, &@Gst.IsPad, caps? : @Gst.Caps) -> @Gst.Pad?
+pub fn AudioDecoder::get_compatible_pad_template(Self, &@Gst.IsPadTemplate) -> @Gst.PadTemplate?
+pub fn AudioDecoder::get_context(Self, String) -> @Gst.Context?
+pub fn AudioDecoder::get_context_unlocked(Self, String) -> @Gst.Context?
+pub fn AudioDecoder::get_control_binding(Self, String) -> @Gst.ControlBinding?
+pub fn AudioDecoder::get_metadata(Self, String) -> String
+pub fn AudioDecoder::get_pad_template(Self, String) -> @Gst.PadTemplate?
+pub fn AudioDecoder::get_property(Self, String, @GObject.Value) -> Unit
+pub fn AudioDecoder::get_request_pad(Self, String) -> @Gst.Pad?
+pub fn AudioDecoder::get_state(Self, UInt64) -> (@Gst.StateChangeReturn, @Gst.State, @Gst.State)
+pub fn AudioDecoder::get_static_pad(Self, String) -> @Gst.Pad?
+pub fn AudioDecoder::get_value(Self, String, UInt64) -> @GObject.Value?
+pub fn AudioDecoder::gir_is_floating(Self) -> Bool
+pub fn AudioDecoder::has_active_control_bindings(Self) -> Bool
+pub fn AudioDecoder::has_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn AudioDecoder::has_as_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn AudioDecoder::has_as_parent(Self, &@Gst.IsObject) -> Bool
+pub fn AudioDecoder::hash(Self) -> Int32
+pub fn AudioDecoder::hash_combine(Self, Hasher) -> Unit
+pub fn AudioDecoder::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn AudioDecoder::is_floating(Self) -> Bool
+pub fn AudioDecoder::is_locked_state(Self) -> Bool
+pub fn AudioDecoder::iterate_pads(Self) -> @Gst.Iterator
+pub fn AudioDecoder::iterate_sink_pads(Self) -> @Gst.Iterator
+pub fn AudioDecoder::iterate_src_pads(Self) -> @Gst.Iterator
+pub fn AudioDecoder::latency(Self) -> (UInt64, UInt64)
+pub fn AudioDecoder::link(Self, &@Gst.IsElement) -> Bool
+pub fn AudioDecoder::link_filtered(Self, &@Gst.IsElement, filter? : @Gst.Caps) -> Bool
+pub fn AudioDecoder::link_pads(Self, String?, &@Gst.IsElement, destpadname? : String) -> Bool
+pub fn AudioDecoder::link_pads_filtered(Self, String?, &@Gst.IsElement, destpadname? : String, filter? : @Gst.Caps) -> Bool
+pub fn AudioDecoder::link_pads_full(Self, String?, &@Gst.IsElement, destpadname? : String, flags? : @Gst.PadLinkCheck) -> Bool
+pub fn AudioDecoder::lost_state(Self) -> Unit
+pub fn AudioDecoder::max_errors(Self) -> Int32
+pub fn AudioDecoder::merge_tags(Self, @Gst.TagList?, @Gst.TagMergeMode) -> Unit
+pub fn AudioDecoder::min_latency(Self) -> UInt64
+pub fn AudioDecoder::name(Self) -> String?
+pub fn AudioDecoder::needs_format(Self) -> Bool
+pub fn AudioDecoder::negotiate(Self) -> Bool
+pub fn AudioDecoder::no_more_pads(Self) -> Unit
+pub fn AudioDecoder::not_equal(Self, Self) -> Bool
+pub fn AudioDecoder::notify(Self, String) -> Unit
+pub fn AudioDecoder::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn AudioDecoder::output(Self, &Logger) -> Unit
+pub fn AudioDecoder::pad_template_list(Self) -> Array[@Gst.PadTemplate]
+pub fn AudioDecoder::parent(Self) -> @Gst.Object?
+pub fn AudioDecoder::parse_state(Self) -> (Bool, Bool)
+pub fn AudioDecoder::path_string(Self) -> String
+pub fn AudioDecoder::plc(Self) -> Bool
+pub fn AudioDecoder::plc_aware(Self) -> Int32
+pub fn AudioDecoder::post_message(Self, @Gst.Message) -> Bool
+pub fn AudioDecoder::provide_clock(Self) -> @Gst.Clock?
+pub fn AudioDecoder::proxy_getcaps(Self, @Gst.Caps?, filter? : @Gst.Caps) -> @Gst.Caps
+pub fn AudioDecoder::query(Self, @Gst.Query) -> Bool
+pub fn AudioDecoder::query_convert(Self, @Gst.Format, Int64, @Gst.Format) -> Int64?
+pub fn AudioDecoder::query_duration(Self, @Gst.Format) -> Int64?
+pub fn AudioDecoder::query_position(Self, @Gst.Format) -> Int64?
+pub fn AudioDecoder::ref_(Self) -> @Gst.Object
+pub fn AudioDecoder::ref_count(Self) -> Int32
+pub fn AudioDecoder::ref_sink(Self) -> @GObject.Object
+pub fn AudioDecoder::release_request_pad(Self, &@Gst.IsPad) -> Unit
+pub fn AudioDecoder::remove_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn AudioDecoder::remove_pad(Self, &@Gst.IsPad) -> Bool
+pub fn AudioDecoder::remove_property_notify_watch(Self, UInt64) -> Unit
+pub fn AudioDecoder::request_pad(Self, &@Gst.IsPadTemplate, name? : String, caps? : @Gst.Caps) -> @Gst.Pad?
+pub fn AudioDecoder::request_pad_simple(Self, String) -> @Gst.Pad?
+pub fn AudioDecoder::run_dispose(Self) -> Unit
+pub fn AudioDecoder::seek(Self, Double, @Gst.Format, @Gst.SeekFlags, @Gst.SeekType, Int64, @Gst.SeekType, Int64) -> Bool
+pub fn AudioDecoder::seek_simple(Self, @Gst.Format, @Gst.SeekFlags, Int64) -> Bool
+pub fn AudioDecoder::set_allocation_caps(Self, @Gst.Caps?) -> Unit
+pub fn AudioDecoder::set_base_time(Self, UInt64) -> Unit
+pub fn AudioDecoder::set_bus(Self, &@Gst.IsBus?) -> Unit
+pub fn AudioDecoder::set_clock(Self, &@Gst.IsClock?) -> Bool
+pub fn AudioDecoder::set_context(Self, @Gst.Context) -> Unit
+pub fn AudioDecoder::set_control_binding_disabled(Self, String, Bool) -> Unit
+pub fn AudioDecoder::set_control_bindings_disabled(Self, Bool) -> Unit
+pub fn AudioDecoder::set_control_rate(Self, UInt64) -> Unit
+pub fn AudioDecoder::set_drainable(Self, Bool) -> Unit
+pub fn AudioDecoder::set_estimate_rate(Self, Bool) -> Unit
+pub fn AudioDecoder::set_latency(Self, UInt64, UInt64) -> Unit
+pub fn AudioDecoder::set_locked_state(Self, Bool) -> Bool
+pub fn AudioDecoder::set_max_errors(Self, Int32) -> Unit
+pub fn AudioDecoder::set_min_latency(Self, UInt64) -> Unit
+pub fn AudioDecoder::set_name(Self, String?) -> Bool
+pub fn AudioDecoder::set_needs_format(Self, Bool) -> Unit
+pub fn AudioDecoder::set_output_caps(Self, @Gst.Caps) -> Bool
+pub fn AudioDecoder::set_output_format(Self, AudioInfo) -> Bool
+pub fn AudioDecoder::set_parent(Self, &@Gst.IsObject) -> Bool
+pub fn AudioDecoder::set_plc(Self, Bool) -> Unit
+pub fn AudioDecoder::set_plc_aware(Self, Bool) -> Unit
+pub fn AudioDecoder::set_property(Self, String, @GObject.Value) -> Unit
+pub fn AudioDecoder::set_start_time(Self, UInt64) -> Unit
+pub fn AudioDecoder::set_state(Self, @Gst.State) -> @Gst.StateChangeReturn
+pub fn AudioDecoder::set_tolerance(Self, UInt64) -> Unit
+pub fn AudioDecoder::set_use_default_pad_acceptcaps(Self, Bool) -> Unit
+pub fn AudioDecoder::start_time(Self) -> UInt64
+pub fn AudioDecoder::static_gtype() -> @LinuxRuntime.GType
+pub fn AudioDecoder::suggest_next_sync(Self) -> UInt64
+pub fn AudioDecoder::sync_state_with_parent(Self) -> Bool
+pub fn AudioDecoder::sync_values(Self, UInt64) -> Bool
+pub fn AudioDecoder::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn AudioDecoder::thaw_notify(Self) -> Unit
+pub fn AudioDecoder::to_repr(Self) -> @debug.Repr
+pub fn AudioDecoder::to_string(Self) -> String
+pub fn AudioDecoder::tolerance(Self) -> UInt64
+pub fn AudioDecoder::type_name(Self) -> String
+pub fn AudioDecoder::unlink(Self, &@Gst.IsElement) -> Unit
+pub fn AudioDecoder::unlink_pads(Self, String, &@Gst.IsElement, String) -> Unit
+pub fn AudioDecoder::unparent(Self) -> Unit
+pub fn AudioDecoder::unref(Self) -> Unit
+pub fn AudioDecoder::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for AudioDecoder
+pub impl Hash for AudioDecoder
+pub impl Show for AudioDecoder
+pub impl @debug.Debug for AudioDecoder
+pub impl @GObject.IsInitiallyUnowned for AudioDecoder
+pub impl @GObject.IsObject for AudioDecoder
+pub impl @Gst.IsElement for AudioDecoder
+pub impl @Gst.IsObject for AudioDecoder
+pub impl IsAudioDecoder for AudioDecoder
+pub impl @LinuxRuntime.GObjectClass for AudioDecoder
+pub impl @LinuxRuntime.IsGObject for AudioDecoder
+
+pub(all) enum AudioDitherMethod {
+  None
+  Rpdf
+  Tpdf
+  TpdfHf
+  Unknown(Int32)
+}
+pub fn AudioDitherMethod::equal(Self, Self) -> Bool
+pub fn AudioDitherMethod::from_raw(Int32) -> Self
+pub fn AudioDitherMethod::hash(Self) -> Int32
+pub fn AudioDitherMethod::hash_combine(Self, Hasher) -> Unit
+pub fn AudioDitherMethod::not_equal(Self, Self) -> Bool
+pub fn AudioDitherMethod::output(Self, &Logger) -> Unit
+pub fn AudioDitherMethod::to_raw(Self) -> Int32
+pub fn AudioDitherMethod::to_repr(Self) -> @debug.Repr
+pub fn AudioDitherMethod::to_string(Self) -> String
+pub impl Eq for AudioDitherMethod
+pub impl Hash for AudioDitherMethod
+pub impl Show for AudioDitherMethod
+pub impl @debug.Debug for AudioDitherMethod
+
+pub struct AudioDownmixMeta(@LinuxRuntime.BoxedHandle)
+pub fn AudioDownmixMeta::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn AudioDownmixMeta::equal(Self, Self) -> Bool
+pub fn AudioDownmixMeta::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn AudioDownmixMeta::hash(Self) -> Int32
+pub fn AudioDownmixMeta::hash_combine(Self, Hasher) -> Unit
+pub fn AudioDownmixMeta::new() -> Self
+pub fn AudioDownmixMeta::not_equal(Self, Self) -> Bool
+pub fn AudioDownmixMeta::output(Self, &Logger) -> Unit
+pub fn AudioDownmixMeta::to_repr(Self) -> @debug.Repr
+pub fn AudioDownmixMeta::to_string(Self) -> String
+pub impl Eq for AudioDownmixMeta
+pub impl Hash for AudioDownmixMeta
+pub impl Show for AudioDownmixMeta
+pub impl @debug.Debug for AudioDownmixMeta
+pub impl @LinuxRuntime.IsBoxed for AudioDownmixMeta
+
+pub struct AudioEncoder(@LinuxRuntime.GObjectHandle)
+pub fn AudioEncoder::abort_state(Self) -> Unit
+pub fn AudioEncoder::add_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn AudioEncoder::add_pad(Self, &@Gst.IsPad) -> Bool
+pub fn AudioEncoder::add_property_deep_notify_watch(Self, String?, Bool) -> UInt64
+pub fn AudioEncoder::add_property_notify_watch(Self, String?, Bool) -> UInt64
+pub fn AudioEncoder::addr(Self) -> UInt64
+pub fn AudioEncoder::allocate_output_buffer(Self, UInt64) -> @Gst.Buffer
+pub fn AudioEncoder::allocator(Self) -> (@Gst.Allocator, @Gst.AllocationParams)
+pub fn AudioEncoder::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn AudioEncoder::as_gobject_initially_unowned(Self) -> @GObject.InitiallyUnowned
+pub fn AudioEncoder::as_gobject_object(Self) -> @GObject.Object
+pub fn AudioEncoder::as_gst_element(Self) -> @Gst.Element
+pub fn AudioEncoder::as_gst_object(Self) -> @Gst.Object
+pub fn AudioEncoder::as_gst_preset(Self) -> @Gst.Preset
+pub fn AudioEncoder::as_gstaudio_audio_encoder(Self) -> Self
+pub fn AudioEncoder::audio_info(Self) -> AudioInfo
+pub fn AudioEncoder::base_time(Self) -> UInt64
+pub fn AudioEncoder::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn AudioEncoder::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn AudioEncoder::bus(Self) -> @Gst.Bus?
+pub fn AudioEncoder::call_async(Self, (@Gst.Element) -> Unit) -> Unit
+pub fn[S : @LinuxRuntime.IsGObject] AudioEncoder::cast(S) -> Self?
+pub fn AudioEncoder::change_state(Self, @Gst.StateChange) -> @Gst.StateChangeReturn
+pub fn AudioEncoder::clock(Self) -> @Gst.Clock?
+pub fn AudioEncoder::connect_deep_notify(Self, (Self, @Gst.Object, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioEncoder::connect_no_more_pads(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioEncoder::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioEncoder::connect_pad_added(Self, (Self, @Gst.Pad) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioEncoder::connect_pad_removed(Self, (Self, @Gst.Pad) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioEncoder::continue_state(Self, @Gst.StateChangeReturn) -> @Gst.StateChangeReturn
+pub fn AudioEncoder::control_rate(Self) -> UInt64
+pub fn AudioEncoder::create_all_pads(Self) -> Unit
+pub fn AudioEncoder::current_clock_time(Self) -> UInt64
+pub fn AudioEncoder::current_running_time(Self) -> UInt64
+pub fn AudioEncoder::decorate_stream_id(Self, String) -> String
+pub fn AudioEncoder::default_error(Self, @GLib.GError, debug? : String) -> Unit
+pub fn AudioEncoder::delete_preset(Self, String) -> Bool
+pub fn AudioEncoder::drainable(Self) -> Bool
+pub fn AudioEncoder::equal(Self, Self) -> Bool
+pub fn AudioEncoder::factory(Self) -> @Gst.ElementFactory?
+pub fn AudioEncoder::force_floating(Self) -> Unit
+pub fn AudioEncoder::foreach_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn AudioEncoder::foreach_sink_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn AudioEncoder::foreach_src_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn AudioEncoder::frame_max(Self) -> Int32
+pub fn AudioEncoder::frame_samples_max(Self) -> Int32
+pub fn AudioEncoder::frame_samples_min(Self) -> Int32
+pub fn AudioEncoder::freeze_notify(Self) -> Unit
+pub fn AudioEncoder::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn AudioEncoder::get_compatible_pad(Self, &@Gst.IsPad, caps? : @Gst.Caps) -> @Gst.Pad?
+pub fn AudioEncoder::get_compatible_pad_template(Self, &@Gst.IsPadTemplate) -> @Gst.PadTemplate?
+pub fn AudioEncoder::get_context(Self, String) -> @Gst.Context?
+pub fn AudioEncoder::get_context_unlocked(Self, String) -> @Gst.Context?
+pub fn AudioEncoder::get_control_binding(Self, String) -> @Gst.ControlBinding?
+pub fn AudioEncoder::get_meta(Self, String, String) -> String?
+pub fn AudioEncoder::get_metadata(Self, String) -> String
+pub fn AudioEncoder::get_pad_template(Self, String) -> @Gst.PadTemplate?
+pub fn AudioEncoder::get_property(Self, String, @GObject.Value) -> Unit
+pub fn AudioEncoder::get_request_pad(Self, String) -> @Gst.Pad?
+pub fn AudioEncoder::get_state(Self, UInt64) -> (@Gst.StateChangeReturn, @Gst.State, @Gst.State)
+pub fn AudioEncoder::get_static_pad(Self, String) -> @Gst.Pad?
+pub fn AudioEncoder::get_value(Self, String, UInt64) -> @GObject.Value?
+pub fn AudioEncoder::gir_is_floating(Self) -> Bool
+pub fn AudioEncoder::hard_min(Self) -> Bool
+pub fn AudioEncoder::hard_resync(Self) -> Bool
+pub fn AudioEncoder::has_active_control_bindings(Self) -> Bool
+pub fn AudioEncoder::has_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn AudioEncoder::has_as_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn AudioEncoder::has_as_parent(Self, &@Gst.IsObject) -> Bool
+pub fn AudioEncoder::hash(Self) -> Int32
+pub fn AudioEncoder::hash_combine(Self, Hasher) -> Unit
+pub fn AudioEncoder::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn AudioEncoder::is_editable(Self) -> Bool
+pub fn AudioEncoder::is_floating(Self) -> Bool
+pub fn AudioEncoder::is_locked_state(Self) -> Bool
+pub fn AudioEncoder::iterate_pads(Self) -> @Gst.Iterator
+pub fn AudioEncoder::iterate_sink_pads(Self) -> @Gst.Iterator
+pub fn AudioEncoder::iterate_src_pads(Self) -> @Gst.Iterator
+pub fn AudioEncoder::latency(Self) -> (UInt64, UInt64)
+pub fn AudioEncoder::link(Self, &@Gst.IsElement) -> Bool
+pub fn AudioEncoder::link_filtered(Self, &@Gst.IsElement, filter? : @Gst.Caps) -> Bool
+pub fn AudioEncoder::link_pads(Self, String?, &@Gst.IsElement, destpadname? : String) -> Bool
+pub fn AudioEncoder::link_pads_filtered(Self, String?, &@Gst.IsElement, destpadname? : String, filter? : @Gst.Caps) -> Bool
+pub fn AudioEncoder::link_pads_full(Self, String?, &@Gst.IsElement, destpadname? : String, flags? : @Gst.PadLinkCheck) -> Bool
+pub fn AudioEncoder::load_preset(Self, String) -> Bool
+pub fn AudioEncoder::lookahead(Self) -> Int32
+pub fn AudioEncoder::lost_state(Self) -> Unit
+pub fn AudioEncoder::mark_granule(Self) -> Bool
+pub fn AudioEncoder::merge_tags(Self, @Gst.TagList?, @Gst.TagMergeMode) -> Unit
+pub fn AudioEncoder::name(Self) -> String?
+pub fn AudioEncoder::negotiate(Self) -> Bool
+pub fn AudioEncoder::no_more_pads(Self) -> Unit
+pub fn AudioEncoder::not_equal(Self, Self) -> Bool
+pub fn AudioEncoder::notify(Self, String) -> Unit
+pub fn AudioEncoder::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn AudioEncoder::output(Self, &Logger) -> Unit
+pub fn AudioEncoder::pad_template_list(Self) -> Array[@Gst.PadTemplate]
+pub fn AudioEncoder::parent(Self) -> @Gst.Object?
+pub fn AudioEncoder::path_string(Self) -> String
+pub fn AudioEncoder::perfect_timestamp(Self) -> Bool
+pub fn AudioEncoder::post_message(Self, @Gst.Message) -> Bool
+pub fn AudioEncoder::preset_names(Self) -> Array[String]
+pub fn AudioEncoder::property_names(Self) -> Array[String]
+pub fn AudioEncoder::provide_clock(Self) -> @Gst.Clock?
+pub fn AudioEncoder::proxy_getcaps(Self, @Gst.Caps?, filter? : @Gst.Caps) -> @Gst.Caps
+pub fn AudioEncoder::query(Self, @Gst.Query) -> Bool
+pub fn AudioEncoder::query_convert(Self, @Gst.Format, Int64, @Gst.Format) -> Int64?
+pub fn AudioEncoder::query_duration(Self, @Gst.Format) -> Int64?
+pub fn AudioEncoder::query_position(Self, @Gst.Format) -> Int64?
+pub fn AudioEncoder::ref_(Self) -> @Gst.Object
+pub fn AudioEncoder::ref_count(Self) -> Int32
+pub fn AudioEncoder::ref_sink(Self) -> @GObject.Object
+pub fn AudioEncoder::release_request_pad(Self, &@Gst.IsPad) -> Unit
+pub fn AudioEncoder::remove_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn AudioEncoder::remove_pad(Self, &@Gst.IsPad) -> Bool
+pub fn AudioEncoder::remove_property_notify_watch(Self, UInt64) -> Unit
+pub fn AudioEncoder::rename_preset(Self, String, String) -> Bool
+pub fn AudioEncoder::request_pad(Self, &@Gst.IsPadTemplate, name? : String, caps? : @Gst.Caps) -> @Gst.Pad?
+pub fn AudioEncoder::request_pad_simple(Self, String) -> @Gst.Pad?
+pub fn AudioEncoder::run_dispose(Self) -> Unit
+pub fn AudioEncoder::save_preset(Self, String) -> Bool
+pub fn AudioEncoder::seek(Self, Double, @Gst.Format, @Gst.SeekFlags, @Gst.SeekType, Int64, @Gst.SeekType, Int64) -> Bool
+pub fn AudioEncoder::seek_simple(Self, @Gst.Format, @Gst.SeekFlags, Int64) -> Bool
+pub fn AudioEncoder::set_allocation_caps(Self, @Gst.Caps?) -> Unit
+pub fn AudioEncoder::set_base_time(Self, UInt64) -> Unit
+pub fn AudioEncoder::set_bus(Self, &@Gst.IsBus?) -> Unit
+pub fn AudioEncoder::set_clock(Self, &@Gst.IsClock?) -> Bool
+pub fn AudioEncoder::set_context(Self, @Gst.Context) -> Unit
+pub fn AudioEncoder::set_control_binding_disabled(Self, String, Bool) -> Unit
+pub fn AudioEncoder::set_control_bindings_disabled(Self, Bool) -> Unit
+pub fn AudioEncoder::set_control_rate(Self, UInt64) -> Unit
+pub fn AudioEncoder::set_drainable(Self, Bool) -> Unit
+pub fn AudioEncoder::set_frame_max(Self, Int32) -> Unit
+pub fn AudioEncoder::set_frame_samples_max(Self, Int32) -> Unit
+pub fn AudioEncoder::set_frame_samples_min(Self, Int32) -> Unit
+pub fn AudioEncoder::set_hard_min(Self, Bool) -> Unit
+pub fn AudioEncoder::set_hard_resync(Self, Bool) -> Unit
+pub fn AudioEncoder::set_headers(Self, @GLib.List) -> Unit
+pub fn AudioEncoder::set_latency(Self, UInt64, UInt64) -> Unit
+pub fn AudioEncoder::set_locked_state(Self, Bool) -> Bool
+pub fn AudioEncoder::set_lookahead(Self, Int32) -> Unit
+pub fn AudioEncoder::set_mark_granule(Self, Bool) -> Unit
+pub fn AudioEncoder::set_meta(Self, String, String, value? : String) -> Bool
+pub fn AudioEncoder::set_name(Self, String?) -> Bool
+pub fn AudioEncoder::set_output_format(Self, @Gst.Caps) -> Bool
+pub fn AudioEncoder::set_parent(Self, &@Gst.IsObject) -> Bool
+pub fn AudioEncoder::set_perfect_timestamp(Self, Bool) -> Unit
+pub fn AudioEncoder::set_property(Self, String, @GObject.Value) -> Unit
+pub fn AudioEncoder::set_start_time(Self, UInt64) -> Unit
+pub fn AudioEncoder::set_state(Self, @Gst.State) -> @Gst.StateChangeReturn
+pub fn AudioEncoder::set_tolerance(Self, UInt64) -> Unit
+pub fn AudioEncoder::start_time(Self) -> UInt64
+pub fn AudioEncoder::static_gtype() -> @LinuxRuntime.GType
+pub fn AudioEncoder::suggest_next_sync(Self) -> UInt64
+pub fn AudioEncoder::sync_state_with_parent(Self) -> Bool
+pub fn AudioEncoder::sync_values(Self, UInt64) -> Bool
+pub fn AudioEncoder::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn AudioEncoder::thaw_notify(Self) -> Unit
+pub fn AudioEncoder::to_repr(Self) -> @debug.Repr
+pub fn AudioEncoder::to_string(Self) -> String
+pub fn AudioEncoder::tolerance(Self) -> UInt64
+pub fn AudioEncoder::type_name(Self) -> String
+pub fn AudioEncoder::unlink(Self, &@Gst.IsElement) -> Unit
+pub fn AudioEncoder::unlink_pads(Self, String, &@Gst.IsElement, String) -> Unit
+pub fn AudioEncoder::unparent(Self) -> Unit
+pub fn AudioEncoder::unref(Self) -> Unit
+pub fn AudioEncoder::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for AudioEncoder
+pub impl Hash for AudioEncoder
+pub impl Show for AudioEncoder
+pub impl @debug.Debug for AudioEncoder
+pub impl @GObject.IsInitiallyUnowned for AudioEncoder
+pub impl @GObject.IsObject for AudioEncoder
+pub impl @Gst.IsElement for AudioEncoder
+pub impl @Gst.IsObject for AudioEncoder
+pub impl @Gst.IsPreset for AudioEncoder
+pub impl IsAudioEncoder for AudioEncoder
+pub impl @LinuxRuntime.GObjectClass for AudioEncoder
+pub impl @LinuxRuntime.IsGObject for AudioEncoder
+
+pub struct AudioFilter(@LinuxRuntime.GObjectHandle)
+pub fn AudioFilter::abort_state(Self) -> Unit
+pub fn AudioFilter::add_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn AudioFilter::add_pad(Self, &@Gst.IsPad) -> Bool
+pub fn AudioFilter::add_property_deep_notify_watch(Self, String?, Bool) -> UInt64
+pub fn AudioFilter::add_property_notify_watch(Self, String?, Bool) -> UInt64
+pub fn AudioFilter::addr(Self) -> UInt64
+pub fn AudioFilter::allocator(Self) -> (@Gst.Allocator, @Gst.AllocationParams)
+pub fn AudioFilter::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn AudioFilter::as_gobject_initially_unowned(Self) -> @GObject.InitiallyUnowned
+pub fn AudioFilter::as_gobject_object(Self) -> @GObject.Object
+pub fn AudioFilter::as_gst_element(Self) -> @Gst.Element
+pub fn AudioFilter::as_gst_object(Self) -> @Gst.Object
+pub fn AudioFilter::as_gstaudio_audio_filter(Self) -> Self
+pub fn AudioFilter::as_gstbase_base_transform(Self) -> @GstBase.BaseTransform
+pub fn AudioFilter::base_time(Self) -> UInt64
+pub fn AudioFilter::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn AudioFilter::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn AudioFilter::buffer_pool(Self) -> @Gst.BufferPool?
+pub fn AudioFilter::bus(Self) -> @Gst.Bus?
+pub fn AudioFilter::call_async(Self, (@Gst.Element) -> Unit) -> Unit
+pub fn[S : @LinuxRuntime.IsGObject] AudioFilter::cast(S) -> Self?
+pub fn AudioFilter::change_state(Self, @Gst.StateChange) -> @Gst.StateChangeReturn
+pub fn AudioFilter::clock(Self) -> @Gst.Clock?
+pub fn AudioFilter::connect_deep_notify(Self, (Self, @Gst.Object, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioFilter::connect_no_more_pads(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioFilter::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioFilter::connect_pad_added(Self, (Self, @Gst.Pad) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioFilter::connect_pad_removed(Self, (Self, @Gst.Pad) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioFilter::continue_state(Self, @Gst.StateChangeReturn) -> @Gst.StateChangeReturn
+pub fn AudioFilter::control_rate(Self) -> UInt64
+pub fn AudioFilter::create_all_pads(Self) -> Unit
+pub fn AudioFilter::current_clock_time(Self) -> UInt64
+pub fn AudioFilter::current_running_time(Self) -> UInt64
+pub fn AudioFilter::decorate_stream_id(Self, String) -> String
+pub fn AudioFilter::default_error(Self, @GLib.GError, debug? : String) -> Unit
+pub fn AudioFilter::equal(Self, Self) -> Bool
+pub fn AudioFilter::factory(Self) -> @Gst.ElementFactory?
+pub fn AudioFilter::force_floating(Self) -> Unit
+pub fn AudioFilter::foreach_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn AudioFilter::foreach_sink_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn AudioFilter::foreach_src_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn AudioFilter::freeze_notify(Self) -> Unit
+pub fn AudioFilter::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn AudioFilter::get_compatible_pad(Self, &@Gst.IsPad, caps? : @Gst.Caps) -> @Gst.Pad?
+pub fn AudioFilter::get_compatible_pad_template(Self, &@Gst.IsPadTemplate) -> @Gst.PadTemplate?
+pub fn AudioFilter::get_context(Self, String) -> @Gst.Context?
+pub fn AudioFilter::get_context_unlocked(Self, String) -> @Gst.Context?
+pub fn AudioFilter::get_control_binding(Self, String) -> @Gst.ControlBinding?
+pub fn AudioFilter::get_metadata(Self, String) -> String
+pub fn AudioFilter::get_pad_template(Self, String) -> @Gst.PadTemplate?
+pub fn AudioFilter::get_property(Self, String, @GObject.Value) -> Unit
+pub fn AudioFilter::get_request_pad(Self, String) -> @Gst.Pad?
+pub fn AudioFilter::get_state(Self, UInt64) -> (@Gst.StateChangeReturn, @Gst.State, @Gst.State)
+pub fn AudioFilter::get_static_pad(Self, String) -> @Gst.Pad?
+pub fn AudioFilter::get_value(Self, String, UInt64) -> @GObject.Value?
+pub fn AudioFilter::gir_is_floating(Self) -> Bool
+pub fn AudioFilter::has_active_control_bindings(Self) -> Bool
+pub fn AudioFilter::has_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn AudioFilter::has_as_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn AudioFilter::has_as_parent(Self, &@Gst.IsObject) -> Bool
+pub fn AudioFilter::hash(Self) -> Int32
+pub fn AudioFilter::hash_combine(Self, Hasher) -> Unit
+pub fn AudioFilter::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn AudioFilter::is_floating(Self) -> Bool
+pub fn AudioFilter::is_in_place(Self) -> Bool
+pub fn AudioFilter::is_locked_state(Self) -> Bool
+pub fn AudioFilter::is_passthrough(Self) -> Bool
+pub fn AudioFilter::is_qos_enabled(Self) -> Bool
+pub fn AudioFilter::iterate_pads(Self) -> @Gst.Iterator
+pub fn AudioFilter::iterate_sink_pads(Self) -> @Gst.Iterator
+pub fn AudioFilter::iterate_src_pads(Self) -> @Gst.Iterator
+pub fn AudioFilter::link(Self, &@Gst.IsElement) -> Bool
+pub fn AudioFilter::link_filtered(Self, &@Gst.IsElement, filter? : @Gst.Caps) -> Bool
+pub fn AudioFilter::link_pads(Self, String?, &@Gst.IsElement, destpadname? : String) -> Bool
+pub fn AudioFilter::link_pads_filtered(Self, String?, &@Gst.IsElement, destpadname? : String, filter? : @Gst.Caps) -> Bool
+pub fn AudioFilter::link_pads_full(Self, String?, &@Gst.IsElement, destpadname? : String, flags? : @Gst.PadLinkCheck) -> Bool
+pub fn AudioFilter::lost_state(Self) -> Unit
+pub fn AudioFilter::name(Self) -> String?
+pub fn AudioFilter::no_more_pads(Self) -> Unit
+pub fn AudioFilter::not_equal(Self, Self) -> Bool
+pub fn AudioFilter::notify(Self, String) -> Unit
+pub fn AudioFilter::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn AudioFilter::output(Self, &Logger) -> Unit
+pub fn AudioFilter::pad_template_list(Self) -> Array[@Gst.PadTemplate]
+pub fn AudioFilter::parent(Self) -> @Gst.Object?
+pub fn AudioFilter::path_string(Self) -> String
+pub fn AudioFilter::post_message(Self, @Gst.Message) -> Bool
+pub fn AudioFilter::provide_clock(Self) -> @Gst.Clock?
+pub fn AudioFilter::query(Self, @Gst.Query) -> Bool
+pub fn AudioFilter::query_convert(Self, @Gst.Format, Int64, @Gst.Format) -> Int64?
+pub fn AudioFilter::query_duration(Self, @Gst.Format) -> Int64?
+pub fn AudioFilter::query_position(Self, @Gst.Format) -> Int64?
+pub fn AudioFilter::reconfigure(Self) -> Bool
+pub fn AudioFilter::reconfigure_sink(Self) -> Unit
+pub fn AudioFilter::reconfigure_src(Self) -> Unit
+pub fn AudioFilter::ref_(Self) -> @Gst.Object
+pub fn AudioFilter::ref_count(Self) -> Int32
+pub fn AudioFilter::ref_sink(Self) -> @GObject.Object
+pub fn AudioFilter::release_request_pad(Self, &@Gst.IsPad) -> Unit
+pub fn AudioFilter::remove_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn AudioFilter::remove_pad(Self, &@Gst.IsPad) -> Bool
+pub fn AudioFilter::remove_property_notify_watch(Self, UInt64) -> Unit
+pub fn AudioFilter::request_pad(Self, &@Gst.IsPadTemplate, name? : String, caps? : @Gst.Caps) -> @Gst.Pad?
+pub fn AudioFilter::request_pad_simple(Self, String) -> @Gst.Pad?
+pub fn AudioFilter::run_dispose(Self) -> Unit
+pub fn AudioFilter::seek(Self, Double, @Gst.Format, @Gst.SeekFlags, @Gst.SeekType, Int64, @Gst.SeekType, Int64) -> Bool
+pub fn AudioFilter::seek_simple(Self, @Gst.Format, @Gst.SeekFlags, Int64) -> Bool
+pub fn AudioFilter::set_base_time(Self, UInt64) -> Unit
+pub fn AudioFilter::set_bus(Self, &@Gst.IsBus?) -> Unit
+pub fn AudioFilter::set_clock(Self, &@Gst.IsClock?) -> Bool
+pub fn AudioFilter::set_context(Self, @Gst.Context) -> Unit
+pub fn AudioFilter::set_control_binding_disabled(Self, String, Bool) -> Unit
+pub fn AudioFilter::set_control_bindings_disabled(Self, Bool) -> Unit
+pub fn AudioFilter::set_control_rate(Self, UInt64) -> Unit
+pub fn AudioFilter::set_gap_aware(Self, Bool) -> Unit
+pub fn AudioFilter::set_in_place(Self, Bool) -> Unit
+pub fn AudioFilter::set_locked_state(Self, Bool) -> Bool
+pub fn AudioFilter::set_name(Self, String?) -> Bool
+pub fn AudioFilter::set_parent(Self, &@Gst.IsObject) -> Bool
+pub fn AudioFilter::set_passthrough(Self, Bool) -> Unit
+pub fn AudioFilter::set_prefer_passthrough(Self, Bool) -> Unit
+pub fn AudioFilter::set_property(Self, String, @GObject.Value) -> Unit
+pub fn AudioFilter::set_qos_enabled(Self, Bool) -> Unit
+pub fn AudioFilter::set_start_time(Self, UInt64) -> Unit
+pub fn AudioFilter::set_state(Self, @Gst.State) -> @Gst.StateChangeReturn
+pub fn AudioFilter::start_time(Self) -> UInt64
+pub fn AudioFilter::static_gtype() -> @LinuxRuntime.GType
+pub fn AudioFilter::suggest_next_sync(Self) -> UInt64
+pub fn AudioFilter::sync_state_with_parent(Self) -> Bool
+pub fn AudioFilter::sync_values(Self, UInt64) -> Bool
+pub fn AudioFilter::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn AudioFilter::thaw_notify(Self) -> Unit
+pub fn AudioFilter::to_repr(Self) -> @debug.Repr
+pub fn AudioFilter::to_string(Self) -> String
+pub fn AudioFilter::type_name(Self) -> String
+pub fn AudioFilter::unlink(Self, &@Gst.IsElement) -> Unit
+pub fn AudioFilter::unlink_pads(Self, String, &@Gst.IsElement, String) -> Unit
+pub fn AudioFilter::unparent(Self) -> Unit
+pub fn AudioFilter::unref(Self) -> Unit
+pub fn AudioFilter::update_qos(Self, Double, Int64, UInt64) -> Unit
+pub fn AudioFilter::update_src_caps(Self, @Gst.Caps) -> Bool
+pub fn AudioFilter::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for AudioFilter
+pub impl Hash for AudioFilter
+pub impl Show for AudioFilter
+pub impl @debug.Debug for AudioFilter
+pub impl @GObject.IsInitiallyUnowned for AudioFilter
+pub impl @GObject.IsObject for AudioFilter
+pub impl @Gst.IsElement for AudioFilter
+pub impl @Gst.IsObject for AudioFilter
+pub impl IsAudioFilter for AudioFilter
+pub impl @GstBase.IsBaseTransform for AudioFilter
+pub impl @LinuxRuntime.GObjectClass for AudioFilter
+pub impl @LinuxRuntime.IsGObject for AudioFilter
+
+pub(all) struct AudioFlags {
+  raw : UInt32
+}
+pub fn AudioFlags::contains(Self, Self) -> Bool
+pub fn AudioFlags::empty() -> Self
+pub fn AudioFlags::equal(Self, Self) -> Bool
+pub fn AudioFlags::from_raw(UInt32) -> Self
+pub fn AudioFlags::hash(Self) -> Int32
+pub fn AudioFlags::hash_combine(Self, Hasher) -> Unit
+pub fn AudioFlags::intersects(Self, Self) -> Bool
+pub fn AudioFlags::is_empty(Self) -> Bool
+pub fn AudioFlags::land(Self, Self) -> Self
+pub fn AudioFlags::lor(Self, Self) -> Self
+pub fn AudioFlags::lxor(Self, Self) -> Self
+pub fn AudioFlags::none() -> Self
+pub fn AudioFlags::not_equal(Self, Self) -> Bool
+pub fn AudioFlags::output(Self, &Logger) -> Unit
+pub fn AudioFlags::to_repr(Self) -> @debug.Repr
+pub fn AudioFlags::to_string(Self) -> String
+pub fn AudioFlags::unpositioned() -> Self
+pub fn AudioFlags::without(Self, Self) -> Self
+pub impl BitAnd for AudioFlags
+pub impl BitOr for AudioFlags
+pub impl BitXOr for AudioFlags
+pub impl Eq for AudioFlags
+pub impl Hash for AudioFlags
+pub impl Show for AudioFlags
+pub impl @debug.Debug for AudioFlags
+
+pub(all) enum AudioFormat {
+  UnknownValue
+  Encoded
+  S8
+  U8
+  S16le
+  S16be
+  U16le
+  U16be
+  S2432le
+  S2432be
+  U2432le
+  U2432be
+  S32le
+  S32be
+  U32le
+  U32be
+  S24le
+  S24be
+  U24le
+  U24be
+  S20le
+  S20be
+  U20le
+  U20be
+  S18le
+  S18be
+  U18le
+  U18be
+  F32le
+  F32be
+  F64le
+  F64be
+  S16
+  U16
+  S2432
+  U2432
+  S32
+  U32
+  S24
+  U24
+  S20
+  U20
+  S18
+  U18
+  F32
+  F64
+  Unknown(Int32)
+}
+pub fn AudioFormat::build_integer(Bool, Int32, Int32, Int32) -> Self
+pub fn AudioFormat::equal(Self, Self) -> Bool
+pub fn AudioFormat::from_raw(Int32) -> Self
+pub fn AudioFormat::from_string(String) -> Self
+pub fn AudioFormat::hash(Self) -> Int32
+pub fn AudioFormat::hash_combine(Self, Hasher) -> Unit
+pub fn AudioFormat::not_equal(Self, Self) -> Bool
+pub fn AudioFormat::output(Self, &Logger) -> Unit
+pub fn AudioFormat::to_raw(Self) -> Int32
+pub fn AudioFormat::to_repr(Self) -> @debug.Repr
+pub fn AudioFormat::to_str(Self) -> String
+pub fn AudioFormat::to_string(Self) -> String
+pub impl Eq for AudioFormat
+pub impl Hash for AudioFormat
+pub impl Show for AudioFormat
+pub impl @debug.Debug for AudioFormat
+
+pub(all) struct AudioFormatFlags {
+  raw : UInt32
+}
+pub fn AudioFormatFlags::complex() -> Self
+pub fn AudioFormatFlags::contains(Self, Self) -> Bool
+pub fn AudioFormatFlags::empty() -> Self
+pub fn AudioFormatFlags::equal(Self, Self) -> Bool
+pub fn AudioFormatFlags::from_raw(UInt32) -> Self
+pub fn AudioFormatFlags::g_float() -> Self
+pub fn AudioFormatFlags::hash(Self) -> Int32
+pub fn AudioFormatFlags::hash_combine(Self, Hasher) -> Unit
+pub fn AudioFormatFlags::integer() -> Self
+pub fn AudioFormatFlags::intersects(Self, Self) -> Bool
+pub fn AudioFormatFlags::is_empty(Self) -> Bool
+pub fn AudioFormatFlags::land(Self, Self) -> Self
+pub fn AudioFormatFlags::lor(Self, Self) -> Self
+pub fn AudioFormatFlags::lxor(Self, Self) -> Self
+pub fn AudioFormatFlags::not_equal(Self, Self) -> Bool
+pub fn AudioFormatFlags::output(Self, &Logger) -> Unit
+pub fn AudioFormatFlags::signed() -> Self
+pub fn AudioFormatFlags::to_repr(Self) -> @debug.Repr
+pub fn AudioFormatFlags::to_string(Self) -> String
+pub fn AudioFormatFlags::unpack() -> Self
+pub fn AudioFormatFlags::without(Self, Self) -> Self
+pub impl BitAnd for AudioFormatFlags
+pub impl BitOr for AudioFormatFlags
+pub impl BitXOr for AudioFormatFlags
+pub impl Eq for AudioFormatFlags
+pub impl Hash for AudioFormatFlags
+pub impl Show for AudioFormatFlags
+pub impl @debug.Debug for AudioFormatFlags
+
+pub struct AudioInfo(@LinuxRuntime.BoxedHandle)
+pub fn AudioInfo::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn AudioInfo::convert(Self, @Gst.Format, Int64, @Gst.Format) -> Int64?
+pub fn AudioInfo::copy(Self) -> Self
+pub fn AudioInfo::equal(Self, Self) -> Bool
+pub fn AudioInfo::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn AudioInfo::from_caps(@Gst.Caps) -> Self?
+pub fn AudioInfo::hash(Self) -> Int32
+pub fn AudioInfo::hash_combine(Self, Hasher) -> Unit
+pub fn AudioInfo::init_() -> Self
+pub fn AudioInfo::is_equal(Self, Self) -> Bool
+pub fn AudioInfo::new() -> Self
+pub fn AudioInfo::new_from_caps(@Gst.Caps) -> Self?
+pub fn AudioInfo::not_equal(Self, Self) -> Bool
+pub fn AudioInfo::output(Self, &Logger) -> Unit
+pub fn AudioInfo::set_format(Self, AudioFormat, Int32, Int32, position? : ArrayView[AudioChannelPosition]) -> Unit
+pub fn AudioInfo::static_gtype() -> @LinuxRuntime.GType
+pub fn AudioInfo::to_caps(Self) -> @Gst.Caps
+pub fn AudioInfo::to_repr(Self) -> @debug.Repr
+pub fn AudioInfo::to_string(Self) -> String
+pub impl Eq for AudioInfo
+pub impl Hash for AudioInfo
+pub impl Show for AudioInfo
+pub impl @debug.Debug for AudioInfo
+pub impl @LinuxRuntime.BoxedClass for AudioInfo
+pub impl @LinuxRuntime.IsBoxed for AudioInfo
+
+pub(all) enum AudioLayout {
+  Interleaved
+  NonInterleaved
+  Unknown(Int32)
+}
+pub fn AudioLayout::equal(Self, Self) -> Bool
+pub fn AudioLayout::from_raw(Int32) -> Self
+pub fn AudioLayout::hash(Self) -> Int32
+pub fn AudioLayout::hash_combine(Self, Hasher) -> Unit
+pub fn AudioLayout::not_equal(Self, Self) -> Bool
+pub fn AudioLayout::output(Self, &Logger) -> Unit
+pub fn AudioLayout::to_raw(Self) -> Int32
+pub fn AudioLayout::to_repr(Self) -> @debug.Repr
+pub fn AudioLayout::to_string(Self) -> String
+pub impl Eq for AudioLayout
+pub impl Hash for AudioLayout
+pub impl Show for AudioLayout
+pub impl @debug.Debug for AudioLayout
+
+pub struct AudioLevelMeta(@LinuxRuntime.BoxedHandle)
+pub fn AudioLevelMeta::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn AudioLevelMeta::equal(Self, Self) -> Bool
+pub fn AudioLevelMeta::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn AudioLevelMeta::hash(Self) -> Int32
+pub fn AudioLevelMeta::hash_combine(Self, Hasher) -> Unit
+pub fn AudioLevelMeta::new() -> Self
+pub fn AudioLevelMeta::not_equal(Self, Self) -> Bool
+pub fn AudioLevelMeta::output(Self, &Logger) -> Unit
+pub fn AudioLevelMeta::to_repr(Self) -> @debug.Repr
+pub fn AudioLevelMeta::to_string(Self) -> String
+pub impl Eq for AudioLevelMeta
+pub impl Hash for AudioLevelMeta
+pub impl Show for AudioLevelMeta
+pub impl @debug.Debug for AudioLevelMeta
+pub impl @LinuxRuntime.IsBoxed for AudioLevelMeta
+
+pub struct AudioMeta(@LinuxRuntime.BoxedHandle)
+pub fn AudioMeta::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn AudioMeta::equal(Self, Self) -> Bool
+pub fn AudioMeta::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn AudioMeta::hash(Self) -> Int32
+pub fn AudioMeta::hash_combine(Self, Hasher) -> Unit
+pub fn AudioMeta::new() -> Self
+pub fn AudioMeta::not_equal(Self, Self) -> Bool
+pub fn AudioMeta::output(Self, &Logger) -> Unit
+pub fn AudioMeta::to_repr(Self) -> @debug.Repr
+pub fn AudioMeta::to_string(Self) -> String
+pub impl Eq for AudioMeta
+pub impl Hash for AudioMeta
+pub impl Show for AudioMeta
+pub impl @debug.Debug for AudioMeta
+pub impl @LinuxRuntime.IsBoxed for AudioMeta
+
+pub(all) enum AudioNoiseShapingMethod {
+  None
+  ErrorFeedback
+  Simple
+  Medium
+  High
+  Unknown(Int32)
+}
+pub fn AudioNoiseShapingMethod::equal(Self, Self) -> Bool
+pub fn AudioNoiseShapingMethod::from_raw(Int32) -> Self
+pub fn AudioNoiseShapingMethod::hash(Self) -> Int32
+pub fn AudioNoiseShapingMethod::hash_combine(Self, Hasher) -> Unit
+pub fn AudioNoiseShapingMethod::not_equal(Self, Self) -> Bool
+pub fn AudioNoiseShapingMethod::output(Self, &Logger) -> Unit
+pub fn AudioNoiseShapingMethod::to_raw(Self) -> Int32
+pub fn AudioNoiseShapingMethod::to_repr(Self) -> @debug.Repr
+pub fn AudioNoiseShapingMethod::to_string(Self) -> String
+pub impl Eq for AudioNoiseShapingMethod
+pub impl Hash for AudioNoiseShapingMethod
+pub impl Show for AudioNoiseShapingMethod
+pub impl @debug.Debug for AudioNoiseShapingMethod
+
+pub(all) struct AudioPackFlags {
+  raw : UInt32
+}
+pub fn AudioPackFlags::contains(Self, Self) -> Bool
+pub fn AudioPackFlags::empty() -> Self
+pub fn AudioPackFlags::equal(Self, Self) -> Bool
+pub fn AudioPackFlags::from_raw(UInt32) -> Self
+pub fn AudioPackFlags::hash(Self) -> Int32
+pub fn AudioPackFlags::hash_combine(Self, Hasher) -> Unit
+pub fn AudioPackFlags::intersects(Self, Self) -> Bool
+pub fn AudioPackFlags::is_empty(Self) -> Bool
+pub fn AudioPackFlags::land(Self, Self) -> Self
+pub fn AudioPackFlags::lor(Self, Self) -> Self
+pub fn AudioPackFlags::lxor(Self, Self) -> Self
+pub fn AudioPackFlags::none() -> Self
+pub fn AudioPackFlags::not_equal(Self, Self) -> Bool
+pub fn AudioPackFlags::output(Self, &Logger) -> Unit
+pub fn AudioPackFlags::to_repr(Self) -> @debug.Repr
+pub fn AudioPackFlags::to_string(Self) -> String
+pub fn AudioPackFlags::truncate_range() -> Self
+pub fn AudioPackFlags::without(Self, Self) -> Self
+pub impl BitAnd for AudioPackFlags
+pub impl BitOr for AudioPackFlags
+pub impl BitXOr for AudioPackFlags
+pub impl Eq for AudioPackFlags
+pub impl Hash for AudioPackFlags
+pub impl Show for AudioPackFlags
+pub impl @debug.Debug for AudioPackFlags
+
+pub(all) struct AudioQuantizeFlags {
+  raw : UInt32
+}
+pub fn AudioQuantizeFlags::contains(Self, Self) -> Bool
+pub fn AudioQuantizeFlags::empty() -> Self
+pub fn AudioQuantizeFlags::equal(Self, Self) -> Bool
+pub fn AudioQuantizeFlags::from_raw(UInt32) -> Self
+pub fn AudioQuantizeFlags::hash(Self) -> Int32
+pub fn AudioQuantizeFlags::hash_combine(Self, Hasher) -> Unit
+pub fn AudioQuantizeFlags::intersects(Self, Self) -> Bool
+pub fn AudioQuantizeFlags::is_empty(Self) -> Bool
+pub fn AudioQuantizeFlags::land(Self, Self) -> Self
+pub fn AudioQuantizeFlags::lor(Self, Self) -> Self
+pub fn AudioQuantizeFlags::lxor(Self, Self) -> Self
+pub fn AudioQuantizeFlags::non_interleaved() -> Self
+pub fn AudioQuantizeFlags::none() -> Self
+pub fn AudioQuantizeFlags::not_equal(Self, Self) -> Bool
+pub fn AudioQuantizeFlags::output(Self, &Logger) -> Unit
+pub fn AudioQuantizeFlags::to_repr(Self) -> @debug.Repr
+pub fn AudioQuantizeFlags::to_string(Self) -> String
+pub fn AudioQuantizeFlags::without(Self, Self) -> Self
+pub impl BitAnd for AudioQuantizeFlags
+pub impl BitOr for AudioQuantizeFlags
+pub impl BitXOr for AudioQuantizeFlags
+pub impl Eq for AudioQuantizeFlags
+pub impl Hash for AudioQuantizeFlags
+pub impl Show for AudioQuantizeFlags
+pub impl @debug.Debug for AudioQuantizeFlags
+
+pub(all) enum AudioResamplerFilterInterpolation {
+  None
+  Linear
+  Cubic
+  Unknown(Int32)
+}
+pub fn AudioResamplerFilterInterpolation::equal(Self, Self) -> Bool
+pub fn AudioResamplerFilterInterpolation::from_raw(Int32) -> Self
+pub fn AudioResamplerFilterInterpolation::hash(Self) -> Int32
+pub fn AudioResamplerFilterInterpolation::hash_combine(Self, Hasher) -> Unit
+pub fn AudioResamplerFilterInterpolation::not_equal(Self, Self) -> Bool
+pub fn AudioResamplerFilterInterpolation::output(Self, &Logger) -> Unit
+pub fn AudioResamplerFilterInterpolation::to_raw(Self) -> Int32
+pub fn AudioResamplerFilterInterpolation::to_repr(Self) -> @debug.Repr
+pub fn AudioResamplerFilterInterpolation::to_string(Self) -> String
+pub impl Eq for AudioResamplerFilterInterpolation
+pub impl Hash for AudioResamplerFilterInterpolation
+pub impl Show for AudioResamplerFilterInterpolation
+pub impl @debug.Debug for AudioResamplerFilterInterpolation
+
+pub(all) enum AudioResamplerFilterMode {
+  Interpolated
+  Full
+  Auto
+  Unknown(Int32)
+}
+pub fn AudioResamplerFilterMode::equal(Self, Self) -> Bool
+pub fn AudioResamplerFilterMode::from_raw(Int32) -> Self
+pub fn AudioResamplerFilterMode::hash(Self) -> Int32
+pub fn AudioResamplerFilterMode::hash_combine(Self, Hasher) -> Unit
+pub fn AudioResamplerFilterMode::not_equal(Self, Self) -> Bool
+pub fn AudioResamplerFilterMode::output(Self, &Logger) -> Unit
+pub fn AudioResamplerFilterMode::to_raw(Self) -> Int32
+pub fn AudioResamplerFilterMode::to_repr(Self) -> @debug.Repr
+pub fn AudioResamplerFilterMode::to_string(Self) -> String
+pub impl Eq for AudioResamplerFilterMode
+pub impl Hash for AudioResamplerFilterMode
+pub impl Show for AudioResamplerFilterMode
+pub impl @debug.Debug for AudioResamplerFilterMode
+
+pub(all) struct AudioResamplerFlags {
+  raw : UInt32
+}
+pub fn AudioResamplerFlags::contains(Self, Self) -> Bool
+pub fn AudioResamplerFlags::empty() -> Self
+pub fn AudioResamplerFlags::equal(Self, Self) -> Bool
+pub fn AudioResamplerFlags::from_raw(UInt32) -> Self
+pub fn AudioResamplerFlags::hash(Self) -> Int32
+pub fn AudioResamplerFlags::hash_combine(Self, Hasher) -> Unit
+pub fn AudioResamplerFlags::intersects(Self, Self) -> Bool
+pub fn AudioResamplerFlags::is_empty(Self) -> Bool
+pub fn AudioResamplerFlags::land(Self, Self) -> Self
+pub fn AudioResamplerFlags::lor(Self, Self) -> Self
+pub fn AudioResamplerFlags::lxor(Self, Self) -> Self
+pub fn AudioResamplerFlags::non_interleaved_in() -> Self
+pub fn AudioResamplerFlags::non_interleaved_out() -> Self
+pub fn AudioResamplerFlags::none() -> Self
+pub fn AudioResamplerFlags::not_equal(Self, Self) -> Bool
+pub fn AudioResamplerFlags::output(Self, &Logger) -> Unit
+pub fn AudioResamplerFlags::to_repr(Self) -> @debug.Repr
+pub fn AudioResamplerFlags::to_string(Self) -> String
+pub fn AudioResamplerFlags::variable_rate() -> Self
+pub fn AudioResamplerFlags::without(Self, Self) -> Self
+pub impl BitAnd for AudioResamplerFlags
+pub impl BitOr for AudioResamplerFlags
+pub impl BitXOr for AudioResamplerFlags
+pub impl Eq for AudioResamplerFlags
+pub impl Hash for AudioResamplerFlags
+pub impl Show for AudioResamplerFlags
+pub impl @debug.Debug for AudioResamplerFlags
+
+pub(all) enum AudioResamplerMethod {
+  Nearest
+  Linear
+  Cubic
+  BlackmanNuttall
+  Kaiser
+  Unknown(Int32)
+}
+pub fn AudioResamplerMethod::equal(Self, Self) -> Bool
+pub fn AudioResamplerMethod::from_raw(Int32) -> Self
+pub fn AudioResamplerMethod::hash(Self) -> Int32
+pub fn AudioResamplerMethod::hash_combine(Self, Hasher) -> Unit
+pub fn AudioResamplerMethod::not_equal(Self, Self) -> Bool
+pub fn AudioResamplerMethod::output(Self, &Logger) -> Unit
+pub fn AudioResamplerMethod::to_raw(Self) -> Int32
+pub fn AudioResamplerMethod::to_repr(Self) -> @debug.Repr
+pub fn AudioResamplerMethod::to_string(Self) -> String
+pub impl Eq for AudioResamplerMethod
+pub impl Hash for AudioResamplerMethod
+pub impl Show for AudioResamplerMethod
+pub impl @debug.Debug for AudioResamplerMethod
+
+pub struct AudioRingBuffer(@LinuxRuntime.GObjectHandle)
+pub fn AudioRingBuffer::acquire(Self, AudioRingBufferSpec) -> Bool
+pub fn AudioRingBuffer::activate(Self, Bool) -> Bool
+pub fn AudioRingBuffer::add_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn AudioRingBuffer::addr(Self) -> UInt64
+pub fn AudioRingBuffer::advance(Self, UInt32) -> Unit
+pub fn AudioRingBuffer::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn AudioRingBuffer::as_gobject_initially_unowned(Self) -> @GObject.InitiallyUnowned
+pub fn AudioRingBuffer::as_gobject_object(Self) -> @GObject.Object
+pub fn AudioRingBuffer::as_gst_object(Self) -> @Gst.Object
+pub fn AudioRingBuffer::as_gstaudio_audio_ring_buffer(Self) -> Self
+pub fn AudioRingBuffer::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn AudioRingBuffer::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] AudioRingBuffer::cast(S) -> Self?
+pub fn AudioRingBuffer::clear(Self, Int32) -> Unit
+pub fn AudioRingBuffer::clear_all(Self) -> Unit
+pub fn AudioRingBuffer::close_device(Self) -> Bool
+pub fn AudioRingBuffer::connect_deep_notify(Self, (Self, @Gst.Object, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioRingBuffer::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioRingBuffer::control_rate(Self) -> UInt64
+pub fn AudioRingBuffer::convert(Self, @Gst.Format, Int64, @Gst.Format) -> Int64?
+pub fn AudioRingBuffer::debug_spec_buff(AudioRingBufferSpec) -> Unit
+pub fn AudioRingBuffer::debug_spec_caps(AudioRingBufferSpec) -> Unit
+pub fn AudioRingBuffer::default_error(Self, @GLib.GError, debug? : String) -> Unit
+pub fn AudioRingBuffer::delay(Self) -> UInt32
+pub fn AudioRingBuffer::device_is_open(Self) -> Bool
+pub fn AudioRingBuffer::equal(Self, Self) -> Bool
+pub fn AudioRingBuffer::force_floating(Self) -> Unit
+pub fn AudioRingBuffer::freeze_notify(Self) -> Unit
+pub fn AudioRingBuffer::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn AudioRingBuffer::get_control_binding(Self, String) -> @Gst.ControlBinding?
+pub fn AudioRingBuffer::get_property(Self, String, @GObject.Value) -> Unit
+pub fn AudioRingBuffer::get_value(Self, String, UInt64) -> @GObject.Value?
+pub fn AudioRingBuffer::gir_is_floating(Self) -> Bool
+pub fn AudioRingBuffer::has_active_control_bindings(Self) -> Bool
+pub fn AudioRingBuffer::has_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn AudioRingBuffer::has_as_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn AudioRingBuffer::has_as_parent(Self, &@Gst.IsObject) -> Bool
+pub fn AudioRingBuffer::hash(Self) -> Int32
+pub fn AudioRingBuffer::hash_combine(Self, Hasher) -> Unit
+pub fn AudioRingBuffer::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn AudioRingBuffer::is_acquired(Self) -> Bool
+pub fn AudioRingBuffer::is_active(Self) -> Bool
+pub fn AudioRingBuffer::is_floating(Self) -> Bool
+pub fn AudioRingBuffer::is_flushing(Self) -> Bool
+pub fn AudioRingBuffer::may_start(Self, Bool) -> Unit
+pub fn AudioRingBuffer::name(Self) -> String?
+pub fn AudioRingBuffer::not_equal(Self, Self) -> Bool
+pub fn AudioRingBuffer::notify(Self, String) -> Unit
+pub fn AudioRingBuffer::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn AudioRingBuffer::open_device(Self) -> Bool
+pub fn AudioRingBuffer::output(Self, &Logger) -> Unit
+pub fn AudioRingBuffer::parent(Self) -> @Gst.Object?
+pub fn AudioRingBuffer::parse_caps(AudioRingBufferSpec, @Gst.Caps) -> Bool
+pub fn AudioRingBuffer::path_string(Self) -> String
+pub fn AudioRingBuffer::pause(Self) -> Bool
+pub fn AudioRingBuffer::read(Self, UInt64, Bytes) -> (UInt32, UInt64)
+pub fn AudioRingBuffer::ref_(Self) -> @Gst.Object
+pub fn AudioRingBuffer::ref_count(Self) -> Int32
+pub fn AudioRingBuffer::ref_sink(Self) -> @GObject.Object
+pub fn AudioRingBuffer::release(Self) -> Bool
+pub fn AudioRingBuffer::remove_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn AudioRingBuffer::run_dispose(Self) -> Unit
+pub fn AudioRingBuffer::samples_done(Self) -> UInt64
+pub fn AudioRingBuffer::set_control_binding_disabled(Self, String, Bool) -> Unit
+pub fn AudioRingBuffer::set_control_bindings_disabled(Self, Bool) -> Unit
+pub fn AudioRingBuffer::set_control_rate(Self, UInt64) -> Unit
+pub fn AudioRingBuffer::set_errored(Self) -> Unit
+pub fn AudioRingBuffer::set_flushing(Self, Bool) -> Unit
+pub fn AudioRingBuffer::set_name(Self, String?) -> Bool
+pub fn AudioRingBuffer::set_parent(Self, &@Gst.IsObject) -> Bool
+pub fn AudioRingBuffer::set_property(Self, String, @GObject.Value) -> Unit
+pub fn AudioRingBuffer::set_sample(Self, UInt64) -> Unit
+pub fn AudioRingBuffer::set_timestamp(Self, Int32, UInt64) -> Unit
+pub fn AudioRingBuffer::start(Self) -> Bool
+pub fn AudioRingBuffer::static_gtype() -> @LinuxRuntime.GType
+pub fn AudioRingBuffer::stop(Self) -> Bool
+pub fn AudioRingBuffer::suggest_next_sync(Self) -> UInt64
+pub fn AudioRingBuffer::sync_values(Self, UInt64) -> Bool
+pub fn AudioRingBuffer::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn AudioRingBuffer::thaw_notify(Self) -> Unit
+pub fn AudioRingBuffer::to_repr(Self) -> @debug.Repr
+pub fn AudioRingBuffer::to_string(Self) -> String
+pub fn AudioRingBuffer::type_name(Self) -> String
+pub fn AudioRingBuffer::unparent(Self) -> Unit
+pub fn AudioRingBuffer::unref(Self) -> Unit
+pub fn AudioRingBuffer::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for AudioRingBuffer
+pub impl Hash for AudioRingBuffer
+pub impl Show for AudioRingBuffer
+pub impl @debug.Debug for AudioRingBuffer
+pub impl @GObject.IsInitiallyUnowned for AudioRingBuffer
+pub impl @GObject.IsObject for AudioRingBuffer
+pub impl @Gst.IsObject for AudioRingBuffer
+pub impl IsAudioRingBuffer for AudioRingBuffer
+pub impl @LinuxRuntime.GObjectClass for AudioRingBuffer
+pub impl @LinuxRuntime.IsGObject for AudioRingBuffer
+
+pub(all) enum AudioRingBufferFormatType {
+  Raw
+  MuLaw
+  ALaw
+  ImaAdpcm
+  Mpeg
+  Gsm
+  Iec958
+  Ac3
+  Eac3
+  Dts
+  Mpeg2Aac
+  Mpeg4Aac
+  Mpeg2AacRaw
+  Mpeg4AacRaw
+  Flac
+  Dsd
+  Unknown(Int32)
+}
+pub fn AudioRingBufferFormatType::equal(Self, Self) -> Bool
+pub fn AudioRingBufferFormatType::from_raw(Int32) -> Self
+pub fn AudioRingBufferFormatType::hash(Self) -> Int32
+pub fn AudioRingBufferFormatType::hash_combine(Self, Hasher) -> Unit
+pub fn AudioRingBufferFormatType::not_equal(Self, Self) -> Bool
+pub fn AudioRingBufferFormatType::output(Self, &Logger) -> Unit
+pub fn AudioRingBufferFormatType::to_raw(Self) -> Int32
+pub fn AudioRingBufferFormatType::to_repr(Self) -> @debug.Repr
+pub fn AudioRingBufferFormatType::to_string(Self) -> String
+pub impl Eq for AudioRingBufferFormatType
+pub impl Hash for AudioRingBufferFormatType
+pub impl Show for AudioRingBufferFormatType
+pub impl @debug.Debug for AudioRingBufferFormatType
+
+pub struct AudioRingBufferSpec(@LinuxRuntime.BoxedHandle)
+pub fn AudioRingBufferSpec::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn AudioRingBufferSpec::equal(Self, Self) -> Bool
+pub fn AudioRingBufferSpec::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn AudioRingBufferSpec::hash(Self) -> Int32
+pub fn AudioRingBufferSpec::hash_combine(Self, Hasher) -> Unit
+pub fn AudioRingBufferSpec::new() -> Self
+pub fn AudioRingBufferSpec::not_equal(Self, Self) -> Bool
+pub fn AudioRingBufferSpec::output(Self, &Logger) -> Unit
+pub fn AudioRingBufferSpec::to_repr(Self) -> @debug.Repr
+pub fn AudioRingBufferSpec::to_string(Self) -> String
+pub impl Eq for AudioRingBufferSpec
+pub impl Hash for AudioRingBufferSpec
+pub impl Show for AudioRingBufferSpec
+pub impl @debug.Debug for AudioRingBufferSpec
+pub impl @LinuxRuntime.IsBoxed for AudioRingBufferSpec
+
+pub(all) enum AudioRingBufferState {
+  Stopped
+  Paused
+  Started
+  GError
+  Unknown(Int32)
+}
+pub fn AudioRingBufferState::equal(Self, Self) -> Bool
+pub fn AudioRingBufferState::from_raw(Int32) -> Self
+pub fn AudioRingBufferState::hash(Self) -> Int32
+pub fn AudioRingBufferState::hash_combine(Self, Hasher) -> Unit
+pub fn AudioRingBufferState::not_equal(Self, Self) -> Bool
+pub fn AudioRingBufferState::output(Self, &Logger) -> Unit
+pub fn AudioRingBufferState::to_raw(Self) -> Int32
+pub fn AudioRingBufferState::to_repr(Self) -> @debug.Repr
+pub fn AudioRingBufferState::to_string(Self) -> String
+pub impl Eq for AudioRingBufferState
+pub impl Hash for AudioRingBufferState
+pub impl Show for AudioRingBufferState
+pub impl @debug.Debug for AudioRingBufferState
+
+pub struct AudioSink(@LinuxRuntime.GObjectHandle)
+pub fn AudioSink::abort_state(Self) -> Unit
+pub fn AudioSink::add_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn AudioSink::add_pad(Self, &@Gst.IsPad) -> Bool
+pub fn AudioSink::add_property_deep_notify_watch(Self, String?, Bool) -> UInt64
+pub fn AudioSink::add_property_notify_watch(Self, String?, Bool) -> UInt64
+pub fn AudioSink::addr(Self) -> UInt64
+pub fn AudioSink::alignment_threshold(Self) -> UInt64
+pub fn AudioSink::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn AudioSink::as_gobject_initially_unowned(Self) -> @GObject.InitiallyUnowned
+pub fn AudioSink::as_gobject_object(Self) -> @GObject.Object
+pub fn AudioSink::as_gst_element(Self) -> @Gst.Element
+pub fn AudioSink::as_gst_object(Self) -> @Gst.Object
+pub fn AudioSink::as_gstaudio_audio_base_sink(Self) -> AudioBaseSink
+pub fn AudioSink::as_gstaudio_audio_sink(Self) -> Self
+pub fn AudioSink::as_gstbase_base_sink(Self) -> @GstBase.BaseSink
+pub fn AudioSink::base_time(Self) -> UInt64
+pub fn AudioSink::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn AudioSink::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn AudioSink::blocksize(Self) -> UInt32
+pub fn AudioSink::bus(Self) -> @Gst.Bus?
+pub fn AudioSink::call_async(Self, (@Gst.Element) -> Unit) -> Unit
+pub fn[S : @LinuxRuntime.IsGObject] AudioSink::cast(S) -> Self?
+pub fn AudioSink::change_state(Self, @Gst.StateChange) -> @Gst.StateChangeReturn
+pub fn AudioSink::clock(Self) -> @Gst.Clock?
+pub fn AudioSink::connect_deep_notify(Self, (Self, @Gst.Object, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioSink::connect_no_more_pads(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioSink::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioSink::connect_pad_added(Self, (Self, @Gst.Pad) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioSink::connect_pad_removed(Self, (Self, @Gst.Pad) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioSink::continue_state(Self, @Gst.StateChangeReturn) -> @Gst.StateChangeReturn
+pub fn AudioSink::control_rate(Self) -> UInt64
+pub fn AudioSink::create_all_pads(Self) -> Unit
+pub fn AudioSink::create_ringbuffer(Self) -> AudioRingBuffer?
+pub fn AudioSink::current_clock_time(Self) -> UInt64
+pub fn AudioSink::current_running_time(Self) -> UInt64
+pub fn AudioSink::decorate_stream_id(Self, String) -> String
+pub fn AudioSink::default_error(Self, @GLib.GError, debug? : String) -> Unit
+pub fn AudioSink::discont_wait(Self) -> UInt64
+pub fn AudioSink::do_preroll(Self, @Gst.MiniObject) -> @Gst.FlowReturn
+pub fn AudioSink::drift_tolerance(Self) -> Int64
+pub fn AudioSink::drop_out_of_segment(Self) -> Bool
+pub fn AudioSink::equal(Self, Self) -> Bool
+pub fn AudioSink::factory(Self) -> @Gst.ElementFactory?
+pub fn AudioSink::force_floating(Self) -> Unit
+pub fn AudioSink::foreach_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn AudioSink::foreach_sink_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn AudioSink::foreach_src_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn AudioSink::freeze_notify(Self) -> Unit
+pub fn AudioSink::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn AudioSink::get_compatible_pad(Self, &@Gst.IsPad, caps? : @Gst.Caps) -> @Gst.Pad?
+pub fn AudioSink::get_compatible_pad_template(Self, &@Gst.IsPadTemplate) -> @Gst.PadTemplate?
+pub fn AudioSink::get_context(Self, String) -> @Gst.Context?
+pub fn AudioSink::get_context_unlocked(Self, String) -> @Gst.Context?
+pub fn AudioSink::get_control_binding(Self, String) -> @Gst.ControlBinding?
+pub fn AudioSink::get_metadata(Self, String) -> String
+pub fn AudioSink::get_pad_template(Self, String) -> @Gst.PadTemplate?
+pub fn AudioSink::get_property(Self, String, @GObject.Value) -> Unit
+pub fn AudioSink::get_request_pad(Self, String) -> @Gst.Pad?
+pub fn AudioSink::get_state(Self, UInt64) -> (@Gst.StateChangeReturn, @Gst.State, @Gst.State)
+pub fn AudioSink::get_static_pad(Self, String) -> @Gst.Pad?
+pub fn AudioSink::get_value(Self, String, UInt64) -> @GObject.Value?
+pub fn AudioSink::gir_is_floating(Self) -> Bool
+pub fn AudioSink::has_active_control_bindings(Self) -> Bool
+pub fn AudioSink::has_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn AudioSink::has_as_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn AudioSink::has_as_parent(Self, &@Gst.IsObject) -> Bool
+pub fn AudioSink::hash(Self) -> Int32
+pub fn AudioSink::hash_combine(Self, Hasher) -> Unit
+pub fn AudioSink::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn AudioSink::is_async_enabled(Self) -> Bool
+pub fn AudioSink::is_floating(Self) -> Bool
+pub fn AudioSink::is_last_sample_enabled(Self) -> Bool
+pub fn AudioSink::is_locked_state(Self) -> Bool
+pub fn AudioSink::is_qos_enabled(Self) -> Bool
+pub fn AudioSink::iterate_pads(Self) -> @Gst.Iterator
+pub fn AudioSink::iterate_sink_pads(Self) -> @Gst.Iterator
+pub fn AudioSink::iterate_src_pads(Self) -> @Gst.Iterator
+pub fn AudioSink::last_sample(Self) -> @Gst.Sample?
+pub fn AudioSink::latency(Self) -> UInt64
+pub fn AudioSink::link(Self, &@Gst.IsElement) -> Bool
+pub fn AudioSink::link_filtered(Self, &@Gst.IsElement, filter? : @Gst.Caps) -> Bool
+pub fn AudioSink::link_pads(Self, String?, &@Gst.IsElement, destpadname? : String) -> Bool
+pub fn AudioSink::link_pads_filtered(Self, String?, &@Gst.IsElement, destpadname? : String, filter? : @Gst.Caps) -> Bool
+pub fn AudioSink::link_pads_full(Self, String?, &@Gst.IsElement, destpadname? : String, flags? : @Gst.PadLinkCheck) -> Bool
+pub fn AudioSink::lost_state(Self) -> Unit
+pub fn AudioSink::max_bitrate(Self) -> UInt64
+pub fn AudioSink::max_lateness(Self) -> Int64
+pub fn AudioSink::name(Self) -> String?
+pub fn AudioSink::no_more_pads(Self) -> Unit
+pub fn AudioSink::not_equal(Self, Self) -> Bool
+pub fn AudioSink::notify(Self, String) -> Unit
+pub fn AudioSink::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn AudioSink::output(Self, &Logger) -> Unit
+pub fn AudioSink::pad_template_list(Self) -> Array[@Gst.PadTemplate]
+pub fn AudioSink::parent(Self) -> @Gst.Object?
+pub fn AudioSink::path_string(Self) -> String
+pub fn AudioSink::post_message(Self, @Gst.Message) -> Bool
+pub fn AudioSink::processing_deadline(Self) -> UInt64
+pub fn AudioSink::provide_clock(Self) -> Bool
+pub fn AudioSink::query(Self, @Gst.Query) -> Bool
+pub fn AudioSink::query_convert(Self, @Gst.Format, Int64, @Gst.Format) -> Int64?
+pub fn AudioSink::query_duration(Self, @Gst.Format) -> Int64?
+pub fn AudioSink::query_latency(Self) -> (Bool, Bool, UInt64, UInt64)?
+pub fn AudioSink::query_position(Self, @Gst.Format) -> Int64?
+pub fn AudioSink::ref_(Self) -> @Gst.Object
+pub fn AudioSink::ref_count(Self) -> Int32
+pub fn AudioSink::ref_sink(Self) -> @GObject.Object
+pub fn AudioSink::release_request_pad(Self, &@Gst.IsPad) -> Unit
+pub fn AudioSink::remove_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn AudioSink::remove_pad(Self, &@Gst.IsPad) -> Bool
+pub fn AudioSink::remove_property_notify_watch(Self, UInt64) -> Unit
+pub fn AudioSink::render_delay(Self) -> UInt64
+pub fn AudioSink::report_device_failure(Self) -> Unit
+pub fn AudioSink::request_pad(Self, &@Gst.IsPadTemplate, name? : String, caps? : @Gst.Caps) -> @Gst.Pad?
+pub fn AudioSink::request_pad_simple(Self, String) -> @Gst.Pad?
+pub fn AudioSink::run_dispose(Self) -> Unit
+pub fn AudioSink::seek(Self, Double, @Gst.Format, @Gst.SeekFlags, @Gst.SeekType, Int64, @Gst.SeekType, Int64) -> Bool
+pub fn AudioSink::seek_simple(Self, @Gst.Format, @Gst.SeekFlags, Int64) -> Bool
+pub fn AudioSink::set_alignment_threshold(Self, UInt64) -> Unit
+pub fn AudioSink::set_async_enabled(Self, Bool) -> Unit
+pub fn AudioSink::set_base_time(Self, UInt64) -> Unit
+pub fn AudioSink::set_blocksize(Self, UInt32) -> Unit
+pub fn AudioSink::set_bus(Self, &@Gst.IsBus?) -> Unit
+pub fn AudioSink::set_clock(Self, &@Gst.IsClock?) -> Bool
+pub fn AudioSink::set_context(Self, @Gst.Context) -> Unit
+pub fn AudioSink::set_control_binding_disabled(Self, String, Bool) -> Unit
+pub fn AudioSink::set_control_bindings_disabled(Self, Bool) -> Unit
+pub fn AudioSink::set_control_rate(Self, UInt64) -> Unit
+pub fn AudioSink::set_custom_slaving_callback(Self, (AudioBaseSink, UInt64, UInt64, Int64, AudioBaseSinkDiscontReason) -> Unit) -> Unit
+pub fn AudioSink::set_discont_wait(Self, UInt64) -> Unit
+pub fn AudioSink::set_drift_tolerance(Self, Int64) -> Unit
+pub fn AudioSink::set_drop_out_of_segment(Self, Bool) -> Unit
+pub fn AudioSink::set_last_sample_enabled(Self, Bool) -> Unit
+pub fn AudioSink::set_locked_state(Self, Bool) -> Bool
+pub fn AudioSink::set_max_bitrate(Self, UInt64) -> Unit
+pub fn AudioSink::set_max_lateness(Self, Int64) -> Unit
+pub fn AudioSink::set_name(Self, String?) -> Bool
+pub fn AudioSink::set_parent(Self, &@Gst.IsObject) -> Bool
+pub fn AudioSink::set_processing_deadline(Self, UInt64) -> Unit
+pub fn AudioSink::set_property(Self, String, @GObject.Value) -> Unit
+pub fn AudioSink::set_provide_clock(Self, Bool) -> Unit
+pub fn AudioSink::set_qos_enabled(Self, Bool) -> Unit
+pub fn AudioSink::set_render_delay(Self, UInt64) -> Unit
+pub fn AudioSink::set_slave_method(Self, AudioBaseSinkSlaveMethod) -> Unit
+pub fn AudioSink::set_start_time(Self, UInt64) -> Unit
+pub fn AudioSink::set_state(Self, @Gst.State) -> @Gst.StateChangeReturn
+pub fn AudioSink::set_sync(Self, Bool) -> Unit
+pub fn AudioSink::set_throttle_time(Self, UInt64) -> Unit
+pub fn AudioSink::set_ts_offset(Self, Int64) -> Unit
+pub fn AudioSink::slave_method(Self) -> AudioBaseSinkSlaveMethod
+pub fn AudioSink::start_time(Self) -> UInt64
+pub fn AudioSink::static_gtype() -> @LinuxRuntime.GType
+pub fn AudioSink::stats(Self) -> @Gst.Structure
+pub fn AudioSink::suggest_next_sync(Self) -> UInt64
+pub fn AudioSink::sync(Self) -> Bool
+pub fn AudioSink::sync_state_with_parent(Self) -> Bool
+pub fn AudioSink::sync_values(Self, UInt64) -> Bool
+pub fn AudioSink::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn AudioSink::thaw_notify(Self) -> Unit
+pub fn AudioSink::throttle_time(Self) -> UInt64
+pub fn AudioSink::to_repr(Self) -> @debug.Repr
+pub fn AudioSink::to_string(Self) -> String
+pub fn AudioSink::ts_offset(Self) -> Int64
+pub fn AudioSink::type_name(Self) -> String
+pub fn AudioSink::unlink(Self, &@Gst.IsElement) -> Unit
+pub fn AudioSink::unlink_pads(Self, String, &@Gst.IsElement, String) -> Unit
+pub fn AudioSink::unparent(Self) -> Unit
+pub fn AudioSink::unref(Self) -> Unit
+pub fn AudioSink::wait(Self, UInt64) -> (@Gst.FlowReturn, Int64)
+pub fn AudioSink::wait_clock(Self, UInt64) -> (@Gst.ClockReturn, Int64)
+pub fn AudioSink::wait_preroll(Self) -> @Gst.FlowReturn
+pub fn AudioSink::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for AudioSink
+pub impl Hash for AudioSink
+pub impl Show for AudioSink
+pub impl @debug.Debug for AudioSink
+pub impl @GObject.IsInitiallyUnowned for AudioSink
+pub impl @GObject.IsObject for AudioSink
+pub impl @Gst.IsElement for AudioSink
+pub impl @Gst.IsObject for AudioSink
+pub impl IsAudioBaseSink for AudioSink
+pub impl IsAudioSink for AudioSink
+pub impl @GstBase.IsBaseSink for AudioSink
+pub impl @LinuxRuntime.GObjectClass for AudioSink
+pub impl @LinuxRuntime.IsGObject for AudioSink
+
+pub struct AudioSrc(@LinuxRuntime.GObjectHandle)
+pub fn AudioSrc::abort_state(Self) -> Unit
+pub fn AudioSrc::add_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn AudioSrc::add_pad(Self, &@Gst.IsPad) -> Bool
+pub fn AudioSrc::add_property_deep_notify_watch(Self, String?, Bool) -> UInt64
+pub fn AudioSrc::add_property_notify_watch(Self, String?, Bool) -> UInt64
+pub fn AudioSrc::addr(Self) -> UInt64
+pub fn AudioSrc::allocator(Self) -> (@Gst.Allocator, @Gst.AllocationParams)
+pub fn AudioSrc::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn AudioSrc::as_gobject_initially_unowned(Self) -> @GObject.InitiallyUnowned
+pub fn AudioSrc::as_gobject_object(Self) -> @GObject.Object
+pub fn AudioSrc::as_gst_element(Self) -> @Gst.Element
+pub fn AudioSrc::as_gst_object(Self) -> @Gst.Object
+pub fn AudioSrc::as_gstaudio_audio_base_src(Self) -> AudioBaseSrc
+pub fn AudioSrc::as_gstaudio_audio_src(Self) -> Self
+pub fn AudioSrc::as_gstbase_base_src(Self) -> @GstBase.BaseSrc
+pub fn AudioSrc::as_gstbase_push_src(Self) -> @GstBase.PushSrc
+pub fn AudioSrc::base_time(Self) -> UInt64
+pub fn AudioSrc::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn AudioSrc::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn AudioSrc::blocksize(Self) -> UInt32
+pub fn AudioSrc::buffer_pool(Self) -> @Gst.BufferPool?
+pub fn AudioSrc::bus(Self) -> @Gst.Bus?
+pub fn AudioSrc::call_async(Self, (@Gst.Element) -> Unit) -> Unit
+pub fn[S : @LinuxRuntime.IsGObject] AudioSrc::cast(S) -> Self?
+pub fn AudioSrc::change_state(Self, @Gst.StateChange) -> @Gst.StateChangeReturn
+pub fn AudioSrc::clock(Self) -> @Gst.Clock?
+pub fn AudioSrc::connect_deep_notify(Self, (Self, @Gst.Object, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioSrc::connect_no_more_pads(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioSrc::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioSrc::connect_pad_added(Self, (Self, @Gst.Pad) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioSrc::connect_pad_removed(Self, (Self, @Gst.Pad) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AudioSrc::continue_state(Self, @Gst.StateChangeReturn) -> @Gst.StateChangeReturn
+pub fn AudioSrc::control_rate(Self) -> UInt64
+pub fn AudioSrc::create_all_pads(Self) -> Unit
+pub fn AudioSrc::create_ringbuffer(Self) -> AudioRingBuffer?
+pub fn AudioSrc::current_clock_time(Self) -> UInt64
+pub fn AudioSrc::current_running_time(Self) -> UInt64
+pub fn AudioSrc::decorate_stream_id(Self, String) -> String
+pub fn AudioSrc::default_error(Self, @GLib.GError, debug? : String) -> Unit
+pub fn AudioSrc::do_timestamp(Self) -> Bool
+pub fn AudioSrc::equal(Self, Self) -> Bool
+pub fn AudioSrc::factory(Self) -> @Gst.ElementFactory?
+pub fn AudioSrc::force_floating(Self) -> Unit
+pub fn AudioSrc::foreach_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn AudioSrc::foreach_sink_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn AudioSrc::foreach_src_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn AudioSrc::freeze_notify(Self) -> Unit
+pub fn AudioSrc::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn AudioSrc::get_compatible_pad(Self, &@Gst.IsPad, caps? : @Gst.Caps) -> @Gst.Pad?
+pub fn AudioSrc::get_compatible_pad_template(Self, &@Gst.IsPadTemplate) -> @Gst.PadTemplate?
+pub fn AudioSrc::get_context(Self, String) -> @Gst.Context?
+pub fn AudioSrc::get_context_unlocked(Self, String) -> @Gst.Context?
+pub fn AudioSrc::get_control_binding(Self, String) -> @Gst.ControlBinding?
+pub fn AudioSrc::get_metadata(Self, String) -> String
+pub fn AudioSrc::get_pad_template(Self, String) -> @Gst.PadTemplate?
+pub fn AudioSrc::get_property(Self, String, @GObject.Value) -> Unit
+pub fn AudioSrc::get_request_pad(Self, String) -> @Gst.Pad?
+pub fn AudioSrc::get_state(Self, UInt64) -> (@Gst.StateChangeReturn, @Gst.State, @Gst.State)
+pub fn AudioSrc::get_static_pad(Self, String) -> @Gst.Pad?
+pub fn AudioSrc::get_value(Self, String, UInt64) -> @GObject.Value?
+pub fn AudioSrc::gir_is_floating(Self) -> Bool
+pub fn AudioSrc::has_active_control_bindings(Self) -> Bool
+pub fn AudioSrc::has_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn AudioSrc::has_as_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn AudioSrc::has_as_parent(Self, &@Gst.IsObject) -> Bool
+pub fn AudioSrc::hash(Self) -> Int32
+pub fn AudioSrc::hash_combine(Self, Hasher) -> Unit
+pub fn AudioSrc::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn AudioSrc::is_async(Self) -> Bool
+pub fn AudioSrc::is_floating(Self) -> Bool
+pub fn AudioSrc::is_live(Self) -> Bool
+pub fn AudioSrc::is_locked_state(Self) -> Bool
+pub fn AudioSrc::iterate_pads(Self) -> @Gst.Iterator
+pub fn AudioSrc::iterate_sink_pads(Self) -> @Gst.Iterator
+pub fn AudioSrc::iterate_src_pads(Self) -> @Gst.Iterator
+pub fn AudioSrc::link(Self, &@Gst.IsElement) -> Bool
+pub fn AudioSrc::link_filtered(Self, &@Gst.IsElement, filter? : @Gst.Caps) -> Bool
+pub fn AudioSrc::link_pads(Self, String?, &@Gst.IsElement, destpadname? : String) -> Bool
+pub fn AudioSrc::link_pads_filtered(Self, String?, &@Gst.IsElement, destpadname? : String, filter? : @Gst.Caps) -> Bool
+pub fn AudioSrc::link_pads_full(Self, String?, &@Gst.IsElement, destpadname? : String, flags? : @Gst.PadLinkCheck) -> Bool
+pub fn AudioSrc::lost_state(Self) -> Unit
+pub fn AudioSrc::name(Self) -> String?
+pub fn AudioSrc::negotiate(Self) -> Bool
+pub fn AudioSrc::new_seamless_segment(Self, Int64, Int64, Int64) -> Bool
+pub fn AudioSrc::new_segment(Self, @Gst.Segment) -> Bool
+pub fn AudioSrc::no_more_pads(Self) -> Unit
+pub fn AudioSrc::not_equal(Self, Self) -> Bool
+pub fn AudioSrc::notify(Self, String) -> Unit
+pub fn AudioSrc::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn AudioSrc::output(Self, &Logger) -> Unit
+pub fn AudioSrc::pad_template_list(Self) -> Array[@Gst.PadTemplate]
+pub fn AudioSrc::parent(Self) -> @Gst.Object?
+pub fn AudioSrc::path_string(Self) -> String
+pub fn AudioSrc::post_message(Self, @Gst.Message) -> Bool
+pub fn AudioSrc::provide_clock(Self) -> Bool
+pub fn AudioSrc::push_segment(Self, @Gst.Segment) -> Bool
+pub fn AudioSrc::query(Self, @Gst.Query) -> Bool
+pub fn AudioSrc::query_convert(Self, @Gst.Format, Int64, @Gst.Format) -> Int64?
+pub fn AudioSrc::query_duration(Self, @Gst.Format) -> Int64?
+pub fn AudioSrc::query_latency(Self) -> (Bool, UInt64, UInt64)?
+pub fn AudioSrc::query_position(Self, @Gst.Format) -> Int64?
+pub fn AudioSrc::ref_(Self) -> @Gst.Object
+pub fn AudioSrc::ref_count(Self) -> Int32
+pub fn AudioSrc::ref_sink(Self) -> @GObject.Object
+pub fn AudioSrc::release_request_pad(Self, &@Gst.IsPad) -> Unit
+pub fn AudioSrc::remove_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn AudioSrc::remove_pad(Self, &@Gst.IsPad) -> Bool
+pub fn AudioSrc::remove_property_notify_watch(Self, UInt64) -> Unit
+pub fn AudioSrc::request_pad(Self, &@Gst.IsPadTemplate, name? : String, caps? : @Gst.Caps) -> @Gst.Pad?
+pub fn AudioSrc::request_pad_simple(Self, String) -> @Gst.Pad?
+pub fn AudioSrc::run_dispose(Self) -> Unit
+pub fn AudioSrc::seek(Self, Double, @Gst.Format, @Gst.SeekFlags, @Gst.SeekType, Int64, @Gst.SeekType, Int64) -> Bool
+pub fn AudioSrc::seek_simple(Self, @Gst.Format, @Gst.SeekFlags, Int64) -> Bool
+pub fn AudioSrc::set_async(Self, Bool) -> Unit
+pub fn AudioSrc::set_automatic_eos(Self, Bool) -> Unit
+pub fn AudioSrc::set_base_time(Self, UInt64) -> Unit
+pub fn AudioSrc::set_blocksize(Self, UInt32) -> Unit
+pub fn AudioSrc::set_bus(Self, &@Gst.IsBus?) -> Unit
+pub fn AudioSrc::set_caps(Self, @Gst.Caps) -> Bool
+pub fn AudioSrc::set_clock(Self, &@Gst.IsClock?) -> Bool
+pub fn AudioSrc::set_context(Self, @Gst.Context) -> Unit
+pub fn AudioSrc::set_control_binding_disabled(Self, String, Bool) -> Unit
+pub fn AudioSrc::set_control_bindings_disabled(Self, Bool) -> Unit
+pub fn AudioSrc::set_control_rate(Self, UInt64) -> Unit
+pub fn AudioSrc::set_do_timestamp(Self, Bool) -> Unit
+pub fn AudioSrc::set_dynamic_size(Self, Bool) -> Unit
+pub fn AudioSrc::set_format(Self, @Gst.Format) -> Unit
+pub fn AudioSrc::set_live(Self, Bool) -> Unit
+pub fn AudioSrc::set_locked_state(Self, Bool) -> Bool
+pub fn AudioSrc::set_name(Self, String?) -> Bool
+pub fn AudioSrc::set_parent(Self, &@Gst.IsObject) -> Bool
+pub fn AudioSrc::set_property(Self, String, @GObject.Value) -> Unit
+pub fn AudioSrc::set_provide_clock(Self, Bool) -> Unit
+pub fn AudioSrc::set_slave_method(Self, AudioBaseSrcSlaveMethod) -> Unit
+pub fn AudioSrc::set_start_time(Self, UInt64) -> Unit
+pub fn AudioSrc::set_state(Self, @Gst.State) -> @Gst.StateChangeReturn
+pub fn AudioSrc::slave_method(Self) -> AudioBaseSrcSlaveMethod
+pub fn AudioSrc::start_complete(Self, @Gst.FlowReturn) -> Unit
+pub fn AudioSrc::start_time(Self) -> UInt64
+pub fn AudioSrc::start_wait(Self) -> @Gst.FlowReturn
+pub fn AudioSrc::static_gtype() -> @LinuxRuntime.GType
+pub fn AudioSrc::suggest_next_sync(Self) -> UInt64
+pub fn AudioSrc::sync_state_with_parent(Self) -> Bool
+pub fn AudioSrc::sync_values(Self, UInt64) -> Bool
+pub fn AudioSrc::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn AudioSrc::thaw_notify(Self) -> Unit
+pub fn AudioSrc::to_repr(Self) -> @debug.Repr
+pub fn AudioSrc::to_string(Self) -> String
+pub fn AudioSrc::type_name(Self) -> String
+pub fn AudioSrc::unlink(Self, &@Gst.IsElement) -> Unit
+pub fn AudioSrc::unlink_pads(Self, String, &@Gst.IsElement, String) -> Unit
+pub fn AudioSrc::unparent(Self) -> Unit
+pub fn AudioSrc::unref(Self) -> Unit
+pub fn AudioSrc::wait_playing(Self) -> @Gst.FlowReturn
+pub fn AudioSrc::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for AudioSrc
+pub impl Hash for AudioSrc
+pub impl Show for AudioSrc
+pub impl @debug.Debug for AudioSrc
+pub impl @GObject.IsInitiallyUnowned for AudioSrc
+pub impl @GObject.IsObject for AudioSrc
+pub impl @Gst.IsElement for AudioSrc
+pub impl @Gst.IsObject for AudioSrc
+pub impl IsAudioBaseSrc for AudioSrc
+pub impl IsAudioSrc for AudioSrc
+pub impl @GstBase.IsBaseSrc for AudioSrc
+pub impl @GstBase.IsPushSrc for AudioSrc
+pub impl @LinuxRuntime.GObjectClass for AudioSrc
+pub impl @LinuxRuntime.IsGObject for AudioSrc
+
+pub struct AudioStreamAlign(@LinuxRuntime.BoxedHandle)
+pub fn AudioStreamAlign::alignment_threshold(Self) -> UInt64
+pub fn AudioStreamAlign::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn AudioStreamAlign::copy(Self) -> Self
+pub fn AudioStreamAlign::discont_wait(Self) -> UInt64
+pub fn AudioStreamAlign::equal(Self, Self) -> Bool
+pub fn AudioStreamAlign::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn AudioStreamAlign::hash(Self) -> Int32
+pub fn AudioStreamAlign::hash_combine(Self, Hasher) -> Unit
+pub fn AudioStreamAlign::mark_discont(Self) -> Unit
+pub fn AudioStreamAlign::new(Int32, UInt64, UInt64) -> Self
+pub fn AudioStreamAlign::not_equal(Self, Self) -> Bool
+pub fn AudioStreamAlign::output(Self, &Logger) -> Unit
+pub fn AudioStreamAlign::process(Self, Bool, UInt64, UInt32) -> (UInt64, UInt64, UInt64)?
+pub fn AudioStreamAlign::rate(Self) -> Int32
+pub fn AudioStreamAlign::samples_since_discont(Self) -> UInt64
+pub fn AudioStreamAlign::set_alignment_threshold(Self, UInt64) -> Unit
+pub fn AudioStreamAlign::set_discont_wait(Self, UInt64) -> Unit
+pub fn AudioStreamAlign::set_rate(Self, Int32) -> Unit
+pub fn AudioStreamAlign::static_gtype() -> @LinuxRuntime.GType
+pub fn AudioStreamAlign::timestamp_at_discont(Self) -> UInt64
+pub fn AudioStreamAlign::to_repr(Self) -> @debug.Repr
+pub fn AudioStreamAlign::to_string(Self) -> String
+pub impl Eq for AudioStreamAlign
+pub impl Hash for AudioStreamAlign
+pub impl Show for AudioStreamAlign
+pub impl @debug.Debug for AudioStreamAlign
+pub impl @LinuxRuntime.BoxedClass for AudioStreamAlign
+pub impl @LinuxRuntime.IsBoxed for AudioStreamAlign
+
+pub(all) enum DsdFormat {
+  DsdFormatUnknown
+  DsdFormatU8
+  DsdFormatU16le
+  DsdFormatU16be
+  DsdFormatU32le
+  DsdFormatU32be
+  NumDsdFormats
+  DsdFormatU16
+  DsdFormatU32
+  Unknown(Int32)
+}
+pub fn DsdFormat::equal(Self, Self) -> Bool
+pub fn DsdFormat::from_raw(Int32) -> Self
+pub fn DsdFormat::from_string(String) -> Self
+pub fn DsdFormat::get_width(Self) -> UInt32
+pub fn DsdFormat::hash(Self) -> Int32
+pub fn DsdFormat::hash_combine(Self, Hasher) -> Unit
+pub fn DsdFormat::not_equal(Self, Self) -> Bool
+pub fn DsdFormat::output(Self, &Logger) -> Unit
+pub fn DsdFormat::to_raw(Self) -> Int32
+pub fn DsdFormat::to_repr(Self) -> @debug.Repr
+pub fn DsdFormat::to_str(Self) -> String
+pub fn DsdFormat::to_string(Self) -> String
+pub impl Eq for DsdFormat
+pub impl Hash for DsdFormat
+pub impl Show for DsdFormat
+pub impl @debug.Debug for DsdFormat
+
+pub struct DsdInfo(@LinuxRuntime.BoxedHandle)
+pub fn DsdInfo::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn DsdInfo::copy(Self) -> Self
+pub fn DsdInfo::equal(Self, Self) -> Bool
+pub fn DsdInfo::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn DsdInfo::from_caps(@Gst.Caps) -> Self?
+pub fn DsdInfo::hash(Self) -> Int32
+pub fn DsdInfo::hash_combine(Self, Hasher) -> Unit
+pub fn DsdInfo::init_() -> Self
+pub fn DsdInfo::is_equal(Self, Self) -> Bool
+pub fn DsdInfo::new() -> Self
+pub fn DsdInfo::new_from_caps(@Gst.Caps) -> Self
+pub fn DsdInfo::not_equal(Self, Self) -> Bool
+pub fn DsdInfo::output(Self, &Logger) -> Unit
+pub fn DsdInfo::set_format(Self, DsdFormat, Int32, Int32, positions? : ArrayView[AudioChannelPosition]) -> Unit
+pub fn DsdInfo::static_gtype() -> @LinuxRuntime.GType
+pub fn DsdInfo::to_caps(Self) -> @Gst.Caps
+pub fn DsdInfo::to_repr(Self) -> @debug.Repr
+pub fn DsdInfo::to_string(Self) -> String
+pub impl Eq for DsdInfo
+pub impl Hash for DsdInfo
+pub impl Show for DsdInfo
+pub impl @debug.Debug for DsdInfo
+pub impl @LinuxRuntime.BoxedClass for DsdInfo
+pub impl @LinuxRuntime.IsBoxed for DsdInfo
+
+pub struct DsdPlaneOffsetMeta(@LinuxRuntime.BoxedHandle)
+pub fn DsdPlaneOffsetMeta::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn DsdPlaneOffsetMeta::equal(Self, Self) -> Bool
+pub fn DsdPlaneOffsetMeta::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn DsdPlaneOffsetMeta::hash(Self) -> Int32
+pub fn DsdPlaneOffsetMeta::hash_combine(Self, Hasher) -> Unit
+pub fn DsdPlaneOffsetMeta::new() -> Self
+pub fn DsdPlaneOffsetMeta::not_equal(Self, Self) -> Bool
+pub fn DsdPlaneOffsetMeta::output(Self, &Logger) -> Unit
+pub fn DsdPlaneOffsetMeta::to_repr(Self) -> @debug.Repr
+pub fn DsdPlaneOffsetMeta::to_string(Self) -> String
+pub impl Eq for DsdPlaneOffsetMeta
+pub impl Hash for DsdPlaneOffsetMeta
+pub impl Show for DsdPlaneOffsetMeta
+pub impl @debug.Debug for DsdPlaneOffsetMeta
+pub impl @LinuxRuntime.IsBoxed for DsdPlaneOffsetMeta
+
+pub struct StreamVolume(@LinuxRuntime.GObjectHandle)
+pub fn StreamVolume::addr(Self) -> UInt64
+pub fn StreamVolume::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn StreamVolume::as_gstaudio_stream_volume(Self) -> Self
+pub fn[S : @LinuxRuntime.IsGObject] StreamVolume::cast(S) -> Self?
+pub fn StreamVolume::convert_volume(StreamVolumeFormat, StreamVolumeFormat, Double) -> Double
+pub fn StreamVolume::equal(Self, Self) -> Bool
+pub fn StreamVolume::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn StreamVolume::get_volume(Self, StreamVolumeFormat) -> Double
+pub fn StreamVolume::hash(Self) -> Int32
+pub fn StreamVolume::hash_combine(Self, Hasher) -> Unit
+pub fn StreamVolume::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn StreamVolume::is_floating(Self) -> Bool
+pub fn StreamVolume::mute(Self) -> Bool
+pub fn StreamVolume::not_equal(Self, Self) -> Bool
+pub fn StreamVolume::output(Self, &Logger) -> Unit
+pub fn StreamVolume::ref_count(Self) -> Int32
+pub fn StreamVolume::set_mute(Self, Bool) -> Unit
+pub fn StreamVolume::set_volume(Self, StreamVolumeFormat, Double) -> Unit
+pub fn StreamVolume::static_gtype() -> @LinuxRuntime.GType
+pub fn StreamVolume::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn StreamVolume::to_repr(Self) -> @debug.Repr
+pub fn StreamVolume::to_string(Self) -> String
+pub fn StreamVolume::type_name(Self) -> String
+pub impl Eq for StreamVolume
+pub impl Hash for StreamVolume
+pub impl Show for StreamVolume
+pub impl @debug.Debug for StreamVolume
+pub impl IsStreamVolume for StreamVolume
+pub impl @LinuxRuntime.GObjectClass for StreamVolume
+pub impl @LinuxRuntime.IsGObject for StreamVolume
+
+pub(all) enum StreamVolumeFormat {
+  Linear
+  Cubic
+  Db
+  Unknown(Int32)
+}
+pub fn StreamVolumeFormat::equal(Self, Self) -> Bool
+pub fn StreamVolumeFormat::from_raw(Int32) -> Self
+pub fn StreamVolumeFormat::hash(Self) -> Int32
+pub fn StreamVolumeFormat::hash_combine(Self, Hasher) -> Unit
+pub fn StreamVolumeFormat::not_equal(Self, Self) -> Bool
+pub fn StreamVolumeFormat::output(Self, &Logger) -> Unit
+pub fn StreamVolumeFormat::to_raw(Self) -> Int32
+pub fn StreamVolumeFormat::to_repr(Self) -> @debug.Repr
+pub fn StreamVolumeFormat::to_string(Self) -> String
+pub impl Eq for StreamVolumeFormat
+pub impl Hash for StreamVolumeFormat
+pub impl Show for StreamVolumeFormat
+pub impl @debug.Debug for StreamVolumeFormat
+
+// Type aliases
+
+// Traits
+pub(open) trait IsAudioAggregator : @GstBase.IsAggregator {
+  fn as_gstaudio_audio_aggregator(Self) -> AudioAggregator
+  fn set_sink_caps(Self, &IsAudioAggregatorPad, @Gst.Caps) -> Unit = _
+}
+
+pub(open) trait IsAudioAggregatorConvertPad : IsAudioAggregatorPad {
+  fn as_gstaudio_audio_aggregator_convert_pad(Self) -> AudioAggregatorConvertPad
+}
+
+pub(open) trait IsAudioAggregatorPad : @GstBase.IsAggregatorPad {
+  fn as_gstaudio_audio_aggregator_pad(Self) -> AudioAggregatorPad
+}
+
+pub(open) trait IsAudioBaseSink : @GstBase.IsBaseSink {
+  fn as_gstaudio_audio_base_sink(Self) -> AudioBaseSink
+  fn create_ringbuffer(Self) -> AudioRingBuffer? = _
+  fn alignment_threshold(Self) -> UInt64 = _
+  fn discont_wait(Self) -> UInt64 = _
+  fn drift_tolerance(Self) -> Int64 = _
+  fn provide_clock(Self) -> Bool = _
+  fn slave_method(Self) -> AudioBaseSinkSlaveMethod = _
+  fn report_device_failure(Self) -> Unit = _
+  fn set_alignment_threshold(Self, UInt64) -> Unit = _
+  fn set_custom_slaving_callback(Self, (AudioBaseSink, UInt64, UInt64, Int64, AudioBaseSinkDiscontReason) -> Unit) -> Unit = _
+  fn set_discont_wait(Self, UInt64) -> Unit = _
+  fn set_drift_tolerance(Self, Int64) -> Unit = _
+  fn set_provide_clock(Self, Bool) -> Unit = _
+  fn set_slave_method(Self, AudioBaseSinkSlaveMethod) -> Unit = _
+}
+
+pub(open) trait IsAudioBaseSrc : @GstBase.IsPushSrc {
+  fn as_gstaudio_audio_base_src(Self) -> AudioBaseSrc
+  fn create_ringbuffer(Self) -> AudioRingBuffer? = _
+  fn provide_clock(Self) -> Bool = _
+  fn slave_method(Self) -> AudioBaseSrcSlaveMethod = _
+  fn set_provide_clock(Self, Bool) -> Unit = _
+  fn set_slave_method(Self, AudioBaseSrcSlaveMethod) -> Unit = _
+}
+
+pub(open) trait IsAudioCdSrc : @GstBase.IsPushSrc {
+  fn as_gstaudio_audio_cd_src(Self) -> AudioCdSrc
+  fn add_track(Self, AudioCdSrcTrack) -> Bool = _
+}
+
+pub(open) trait IsAudioClock : @Gst.IsSystemClock {
+  fn as_gstaudio_audio_clock(Self) -> AudioClock
+  fn adjust(Self, UInt64) -> UInt64 = _
+  fn time(Self) -> UInt64 = _
+  fn invalidate(Self) -> Unit = _
+  fn reset(Self, UInt64) -> Unit = _
+}
+
+pub(open) trait IsAudioDecoder : @Gst.IsElement {
+  fn as_gstaudio_audio_decoder(Self) -> AudioDecoder
+  fn allocate_output_buffer(Self, UInt64) -> @Gst.Buffer = _
+  fn allocator(Self) -> (@Gst.Allocator, @Gst.AllocationParams) = _
+  fn audio_info(Self) -> AudioInfo = _
+  fn delay(Self) -> Int32 = _
+  fn drainable(Self) -> Bool = _
+  fn estimate_rate(Self) -> Int32 = _
+  fn latency(Self) -> (UInt64, UInt64) = _
+  fn max_errors(Self) -> Int32 = _
+  fn min_latency(Self) -> UInt64 = _
+  fn needs_format(Self) -> Bool = _
+  fn parse_state(Self) -> (Bool, Bool) = _
+  fn plc(Self) -> Bool = _
+  fn plc_aware(Self) -> Int32 = _
+  fn tolerance(Self) -> UInt64 = _
+  fn merge_tags(Self, @Gst.TagList?, @Gst.TagMergeMode) -> Unit = _
+  fn negotiate(Self) -> Bool = _
+  fn proxy_getcaps(Self, @Gst.Caps?, filter? : @Gst.Caps) -> @Gst.Caps = _
+  fn set_allocation_caps(Self, @Gst.Caps?) -> Unit = _
+  fn set_drainable(Self, Bool) -> Unit = _
+  fn set_estimate_rate(Self, Bool) -> Unit = _
+  fn set_latency(Self, UInt64, UInt64) -> Unit = _
+  fn set_max_errors(Self, Int32) -> Unit = _
+  fn set_min_latency(Self, UInt64) -> Unit = _
+  fn set_needs_format(Self, Bool) -> Unit = _
+  fn set_output_caps(Self, @Gst.Caps) -> Bool = _
+  fn set_output_format(Self, AudioInfo) -> Bool = _
+  fn set_plc(Self, Bool) -> Unit = _
+  fn set_plc_aware(Self, Bool) -> Unit = _
+  fn set_tolerance(Self, UInt64) -> Unit = _
+  fn set_use_default_pad_acceptcaps(Self, Bool) -> Unit = _
+}
+
+pub(open) trait IsAudioEncoder : @Gst.IsElement {
+  fn as_gstaudio_audio_encoder(Self) -> AudioEncoder
+  fn allocate_output_buffer(Self, UInt64) -> @Gst.Buffer = _
+  fn allocator(Self) -> (@Gst.Allocator, @Gst.AllocationParams) = _
+  fn audio_info(Self) -> AudioInfo = _
+  fn drainable(Self) -> Bool = _
+  fn frame_max(Self) -> Int32 = _
+  fn frame_samples_max(Self) -> Int32 = _
+  fn frame_samples_min(Self) -> Int32 = _
+  fn hard_min(Self) -> Bool = _
+  fn hard_resync(Self) -> Bool = _
+  fn latency(Self) -> (UInt64, UInt64) = _
+  fn lookahead(Self) -> Int32 = _
+  fn mark_granule(Self) -> Bool = _
+  fn perfect_timestamp(Self) -> Bool = _
+  fn tolerance(Self) -> UInt64 = _
+  fn merge_tags(Self, @Gst.TagList?, @Gst.TagMergeMode) -> Unit = _
+  fn negotiate(Self) -> Bool = _
+  fn proxy_getcaps(Self, @Gst.Caps?, filter? : @Gst.Caps) -> @Gst.Caps = _
+  fn set_allocation_caps(Self, @Gst.Caps?) -> Unit = _
+  fn set_drainable(Self, Bool) -> Unit = _
+  fn set_frame_max(Self, Int32) -> Unit = _
+  fn set_frame_samples_max(Self, Int32) -> Unit = _
+  fn set_frame_samples_min(Self, Int32) -> Unit = _
+  fn set_hard_min(Self, Bool) -> Unit = _
+  fn set_hard_resync(Self, Bool) -> Unit = _
+  fn set_headers(Self, @GLib.List) -> Unit = _
+  fn set_latency(Self, UInt64, UInt64) -> Unit = _
+  fn set_lookahead(Self, Int32) -> Unit = _
+  fn set_mark_granule(Self, Bool) -> Unit = _
+  fn set_output_format(Self, @Gst.Caps) -> Bool = _
+  fn set_perfect_timestamp(Self, Bool) -> Unit = _
+  fn set_tolerance(Self, UInt64) -> Unit = _
+}
+
+pub(open) trait IsAudioFilter : @GstBase.IsBaseTransform {
+  fn as_gstaudio_audio_filter(Self) -> AudioFilter
+}
+
+pub(open) trait IsAudioRingBuffer : @Gst.IsObject {
+  fn as_gstaudio_audio_ring_buffer(Self) -> AudioRingBuffer
+  fn acquire(Self, AudioRingBufferSpec) -> Bool = _
+  fn activate(Self, Bool) -> Bool = _
+  fn advance(Self, UInt32) -> Unit = _
+  fn clear(Self, Int32) -> Unit = _
+  fn clear_all(Self) -> Unit = _
+  fn close_device(Self) -> Bool = _
+  fn convert(Self, @Gst.Format, Int64, @Gst.Format) -> Int64? = _
+  fn delay(Self) -> UInt32 = _
+  fn device_is_open(Self) -> Bool = _
+  fn is_acquired(Self) -> Bool = _
+  fn is_active(Self) -> Bool = _
+  fn is_flushing(Self) -> Bool = _
+  fn may_start(Self, Bool) -> Unit = _
+  fn open_device(Self) -> Bool = _
+  fn pause(Self) -> Bool = _
+  fn read(Self, UInt64, Bytes) -> (UInt32, UInt64) = _
+  fn release(Self) -> Bool = _
+  fn samples_done(Self) -> UInt64 = _
+  fn set_errored(Self) -> Unit = _
+  fn set_flushing(Self, Bool) -> Unit = _
+  fn set_sample(Self, UInt64) -> Unit = _
+  fn set_timestamp(Self, Int32, UInt64) -> Unit = _
+  fn start(Self) -> Bool = _
+  fn stop(Self) -> Bool = _
+}
+
+pub(open) trait IsAudioSink : IsAudioBaseSink {
+  fn as_gstaudio_audio_sink(Self) -> AudioSink
+}
+
+pub(open) trait IsAudioSrc : IsAudioBaseSrc {
+  fn as_gstaudio_audio_src(Self) -> AudioSrc
+}
+
+pub(open) trait IsStreamVolume : @LinuxRuntime.IsGObject {
+  fn as_gstaudio_stream_volume(Self) -> StreamVolume
+  fn mute(Self) -> Bool = _
+  fn get_volume(Self, StreamVolumeFormat) -> Double = _
+  fn set_mute(Self, Bool) -> Unit = _
+  fn set_volume(Self, StreamVolumeFormat, Double) -> Unit = _
+}

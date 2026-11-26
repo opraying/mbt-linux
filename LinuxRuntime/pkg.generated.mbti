@@ -1,0 +1,553 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/linux/LinuxRuntime"
+
+import {
+  "moonbitlang/core/async/external_loop_integration",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn adopt_boxed(NullableHandle) -> BoxedHandle?
+
+pub fn adopt_gobject(NullableHandle) -> GObjectHandle?
+
+pub async fn[X] all_async(ArrayView[async () -> X], max_concurrent? : Int32) -> Array[X]
+
+pub async fn[X] any_async(ArrayView[async () -> X], max_concurrent? : Int32, allow_failure? : Bool) -> X
+
+pub fn[T : IsGObject] application_run(T) -> Int32
+
+pub fn assert_main_thread(String) -> Unit
+
+pub fn[T : IsGObject] block_handler(T, SignalHandlerId) -> Unit
+
+pub fn boxed_is_a(BoxedHandle, GType) -> Bool
+
+pub fn boxed_or_none(BoxedHandle?) -> BoxedHandle
+
+pub fn bytes_or_null(Bytes?) -> Bytes
+
+pub fn[T : IsGObject] cancel_cancellable(T) -> Unit
+
+pub fn[T : IsGObject, U : GObjectClass] cast(T) -> U?
+
+pub fn check_gerror() -> Unit raise GError
+
+pub fn clear_gerror() -> Unit
+
+pub fn clone_gobject(NullableHandle) -> GObjectHandle?
+
+pub fn closure_new(GType, (Array[BoxedHandle]) -> BoxedHandle?) -> BoxedHandle
+
+pub fn[T : IsGObject] connect_bool(T, String, () -> Bool, after? : Bool) -> SignalHandlerId
+
+pub fn[S : IsGObject, T : IsGObject + GObjectClass] connect_notify_weak(S, String, T, (T) -> Unit, after? : Bool) -> SignalHandlerId
+
+pub fn[T : IsGObject] connect_object(T, String, (GObjectHandle?) -> Unit, after? : Bool) -> SignalHandlerId
+
+pub fn[S : IsGObject, T : IsGObject + GObjectClass] connect_object_weak(S, String, T, (T, GObjectHandle?) -> Unit, after? : Bool) -> SignalHandlerId
+
+pub fn[T : IsGObject] connect_pointer(T, String, (UInt64) -> Unit, after? : Bool) -> SignalHandlerId
+
+pub fn[T : IsGObject] connect_u32_u32_u32(T, String, (UInt32, UInt32, UInt32) -> Unit, after? : Bool) -> SignalHandlerId
+
+pub fn[T : IsGObject] connect_void(T, String, () -> Unit, after? : Bool) -> SignalHandlerId
+
+pub fn[S : IsGObject, T : IsGObject + GObjectClass] connect_void_weak(S, String, T, (T) -> Unit, after? : Bool) -> SignalHandlerId
+
+pub fn[T : IsGObject] disconnect(T, SignalHandlerId) -> Unit
+
+pub fn dispatch_main(() -> Unit) -> Unit
+
+pub fn[T : IsGObject] emit_void(T, String) -> Unit
+
+pub fn exit_process(Int32) -> Unit
+
+pub fn gbytes_from_bytes(Bytes) -> BoxedHandle
+
+pub fn gbytes_from_bytes_view(BytesView) -> BoxedHandle
+
+pub fn gbytes_to_bytes(BoxedHandle) -> Bytes
+
+pub fn[T : IsGObject] get_property_bool(T, String) -> Bool
+
+pub fn[T : IsGObject] get_property_boxed(T, String) -> BoxedHandle?
+
+pub fn[T : IsGObject] get_property_double(T, String) -> Double
+
+pub fn[T : IsGObject] get_property_enum(T, String) -> Int32
+
+pub fn[T : IsGObject] get_property_flags(T, String) -> UInt32
+
+pub fn[T : IsGObject] get_property_float(T, String) -> Float
+
+pub fn[T : IsGObject] get_property_int(T, String) -> Int32
+
+pub fn[T : IsGObject] get_property_int64(T, String) -> Int64
+
+pub fn[T : IsGObject] get_property_object(T, String) -> GObjectHandle?
+
+pub fn[T : IsGObject] get_property_string(T, String) -> String?
+
+pub fn[T : IsGObject] get_property_uint(T, String) -> UInt32
+
+pub fn[T : IsGObject] get_property_variant(T, String) -> BoxedHandle?
+
+pub fn[T] glist_objects_to_array(FixedArray[NullableHandle], (GObjectHandle) -> T) -> Array[T]
+
+pub fn gobject_or_none(GObjectHandle?) -> GObjectHandle
+
+pub fn gvalue_dup_boxed(BoxedHandle) -> BoxedHandle?
+
+pub fn gvalue_get_boxed(BoxedHandle) -> BoxedHandle?
+
+pub fn gvalue_new(GType) -> BoxedHandle
+
+pub fn gvalue_set_boxed(BoxedHandle, BoxedHandle?) -> Unit
+
+pub fn gvalue_type(BoxedHandle) -> GType
+
+pub fn gvariant_get_string(BoxedHandle) -> String
+
+pub fn idle_add(() -> Bool, high_priority? : Bool) -> UInt32
+
+pub fn install_glib_driver() -> Unit
+
+pub fn[T : IsGObject] is_connected(T, SignalHandlerId) -> Bool
+
+pub fn is_main_thread() -> Bool
+
+pub fn keep_alive_boxed(BoxedHandle) -> Unit
+
+pub fn keep_alive_bytes(Bytes) -> Unit
+
+pub fn keep_alive_fixed_bytes(FixedArray[Byte]) -> Unit
+
+pub fn keep_alive_gobject(GObjectHandle) -> Unit
+
+pub fn keep_alive_string(String) -> Unit
+
+pub fn keep_alive_strv(FixedArray[String]) -> Unit
+
+pub fn[T : IsGObject] list_model_items_changed(T, UInt32, UInt32, UInt32) -> Unit
+
+pub fn live_boxed() -> Int32
+
+pub fn live_closures() -> Int32
+
+pub fn live_gobjects() -> Int32
+
+pub fn main_iterate_pending() -> Int32
+
+pub fn main_run_for(UInt32) -> Unit
+
+pub fn new_cancellable() -> GObjectHandle
+
+pub fn new_object(GType) -> GObjectHandle?
+
+pub fn new_object_with_gvalues(GType, Array[(String, BoxedHandle)]) -> GObjectHandle?
+
+pub fn new_object_with_properties(GType, Array[(String, SubclassPropValue)]) -> GObjectHandle?
+
+pub fn[T : IsGObject] on_dispose_weak(T, () -> Unit) -> Unit
+
+pub fn on_timeout(Int32, () -> Unit, once? : Bool) -> Subscription
+
+pub fn pump_glib_events_ms(Int32) -> Unit
+
+pub fn run_async(async () -> Unit) -> Unit
+
+pub fn run_async_with_glib(async () -> Unit) -> Unit
+
+pub async fn[T] run_on_main_async(() -> T) -> T noraise
+
+pub async fn[T, E : Error] run_on_main_async_try(() -> T raise E) -> T raise E
+
+pub fn[T : IsGObject] set_property_bool(T, String, Bool) -> Unit
+
+pub fn[T : IsGObject] set_property_boxed(T, String, BoxedHandle?) -> Unit
+
+pub fn[T : IsGObject] set_property_double(T, String, Double) -> Unit
+
+pub fn[T : IsGObject] set_property_enum(T, String, Int32) -> Unit
+
+pub fn[T : IsGObject] set_property_flags(T, String, UInt32) -> Unit
+
+pub fn[T : IsGObject] set_property_float(T, String, Float) -> Unit
+
+pub fn[T : IsGObject] set_property_int(T, String, Int32) -> Unit
+
+pub fn[T : IsGObject] set_property_int64(T, String, Int64) -> Unit
+
+pub fn[T : IsGObject, V : IsGObject] set_property_object(T, String, V?) -> Unit
+
+pub fn[T : IsGObject] set_property_string(T, String, String?) -> Unit
+
+pub fn[T : IsGObject] set_property_uint(T, String, UInt32) -> Unit
+
+pub fn[T : IsGObject] set_property_variant(T, String, BoxedHandle?) -> Unit
+
+pub fn[T : IsGObject] signal_emit_gvalues(T, String, ArrayView[BoxedHandle], ret_gvalue? : BoxedHandle) -> Unit
+
+pub fn[S : IsGObject] signal_stream(S, String, capacity? : Int32) -> (AsyncQueue[Unit], SignalHandlerId)
+
+pub async fn sleep_ms(Int32) -> Unit noraise
+
+pub fn source_remove(UInt32) -> Bool
+
+pub fn stash_gerror(UInt64) -> Unit
+
+pub fn string_from_utf8(Bytes) -> String
+
+pub fn string_or_none(String) -> String?
+
+pub fn string_or_null(String?) -> String
+
+pub fn strv_from_array(ArrayView[String]) -> FixedArray[String]
+
+pub fn strv_or_none(FixedArray[String]) -> Array[String]?
+
+pub fn strv_or_null(ArrayView[String]?) -> FixedArray[String]
+
+pub fn strv_to_array(FixedArray[String]) -> Array[String]
+
+pub fn take_strv_raw(UInt64, transfer_mode? : Int32) -> Array[String]?
+
+pub fn take_utf8_raw(UInt64, free_after? : Bool) -> String?
+
+pub fn timeout_add(UInt32, () -> Bool) -> UInt32
+
+pub fn timeout_add_once(UInt32, () -> Unit) -> UInt32
+
+pub fn try_run_async(async () -> Unit raise GError) -> Unit raise GError
+
+pub fn[T : IsGObject] unblock_handler(T, SignalHandlerId) -> Unit
+
+pub fn utf8_bytes(String) -> Bytes
+
+pub fn utf8_cstr(String) -> Bytes
+
+pub async fn with_async_scope(async (AsyncScope) -> Unit) -> Unit
+
+pub fn[T : IsGObject, R] with_signal(T, SignalHandlerId, () -> R raise?) -> R raise?
+
+pub fn[T : IsGObject, R] with_signal_blocked(T, SignalHandlerId, () -> R raise?) -> R raise?
+
+pub async fn[X] with_timeout(Int32, async () -> X) -> X
+
+pub async fn[X] with_timeout_ms(Int32, async () -> X) -> X?
+
+pub fn wrap_boxed_raw(UInt64, GType, transfer_full? : Bool) -> BoxedHandle?
+
+pub fn wrap_raw_full(UInt64) -> GObjectHandle?
+
+pub fn wrap_raw_none(UInt64) -> GObjectHandle?
+
+pub fn wrap_variant_raw(UInt64, transfer_full? : Bool) -> BoxedHandle?
+
+pub async fn yield_now() -> Unit noraise
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror GError {
+  Failed(domain~ : String, code~ : Int32, message~ : String, quark~ : UInt32)
+}
+pub fn GError::code(Self) -> Int32
+pub fn GError::domain(Self) -> String
+pub fn GError::equal(Self, Self) -> Bool
+pub fn GError::is_cancelled(Self) -> Bool
+pub fn GError::is_timeout(Self) -> Bool
+pub fn GError::is_unavailable(Self) -> Bool
+pub fn GError::matches(Self, String, Int32) -> Bool
+pub fn GError::message(Self) -> String
+pub fn GError::new(String, Int32, String) -> Self
+pub fn GError::not_equal(Self, Self) -> Bool
+pub fn GError::output(Self, &Logger) -> Unit
+pub fn GError::quark(Self) -> UInt32
+pub fn GError::to_repr(Self) -> @debug.Repr
+pub fn GError::to_string(Self) -> String
+pub impl Show for GError
+
+// Types and methods
+pub struct AsyncCond {
+  // private fields
+}
+pub fn AsyncCond::broadcast(Self) -> Unit
+pub fn AsyncCond::new() -> Self
+pub fn AsyncCond::signal(Self) -> Unit
+pub async fn AsyncCond::wait(Self) -> Unit noraise
+
+pub struct AsyncMutex {
+  // private fields
+}
+pub async fn AsyncMutex::acquire(Self) -> Unit noraise
+pub fn AsyncMutex::new() -> Self
+pub fn AsyncMutex::release(Self) -> Unit
+pub fn AsyncMutex::try_acquire(Self) -> Bool
+
+pub struct AsyncQueue[X] {
+  // private fields
+}
+pub fn[X] AsyncQueue::bounded(Int32) -> Self[X]
+pub fn[X] AsyncQueue::close(Self[X], clear? : Bool) -> Unit
+pub fn[X] AsyncQueue::discard_latest(Int32) -> Self[X]
+pub fn[X] AsyncQueue::discard_oldest(Int32) -> Self[X]
+pub async fn[X] AsyncQueue::get(Self[X]) -> X
+pub async fn[X] AsyncQueue::put(Self[X], X) -> Unit
+pub fn[X] AsyncQueue::try_get(Self[X]) -> X? raise
+pub fn[X] AsyncQueue::try_put(Self[X], X) -> Bool raise
+pub fn[X] AsyncQueue::unbounded() -> Self[X]
+
+pub struct AsyncScope {
+  // private fields
+}
+pub fn AsyncScope::add_defer(Self, async () -> Unit nocancel) -> Unit
+pub async fn AsyncScope::return_immediately(Self) -> Unit noraise
+#callsite(autofill(loc))
+pub fn[X] AsyncScope::spawn(Self, async () -> X, no_wait? : Bool, allow_failure? : Bool, loc~ : SourceLoc) -> AsyncTask[X]
+#callsite(autofill(loc))
+pub fn AsyncScope::spawn_bg(Self, async () -> Unit, no_wait? : Bool, allow_failure? : Bool, loc~ : SourceLoc) -> Unit
+
+pub struct AsyncSemaphore {
+  // private fields
+}
+pub async fn AsyncSemaphore::acquire(Self) -> Unit noraise
+pub fn AsyncSemaphore::new(Int32, initial_value? : Int32) -> Self
+pub fn AsyncSemaphore::release(Self) -> Unit
+pub fn AsyncSemaphore::try_acquire(Self) -> Bool
+
+pub struct AsyncTask[X] {
+  // private fields
+}
+pub fn[X] AsyncTask::cancel(Self[X]) -> Unit
+pub fn[X] AsyncTask::try_wait(Self[X]) -> X? raise
+pub async fn[X] AsyncTask::wait(Self[X]) -> X
+
+pub type BoxedHandle
+pub fn BoxedHandle::addr(Self) -> UInt64
+pub fn BoxedHandle::as_boxed(Self) -> Self
+pub fn BoxedHandle::equal(Self, Self) -> Bool
+pub fn BoxedHandle::hash(Self) -> Int32
+pub fn BoxedHandle::hash_combine(Self, Hasher) -> Unit
+pub fn BoxedHandle::not_equal(Self, Self) -> Bool
+pub fn BoxedHandle::output(Self, &Logger) -> Unit
+pub fn BoxedHandle::to_repr(Self) -> @debug.Repr
+pub fn BoxedHandle::to_string(Self) -> String
+pub impl Eq for BoxedHandle
+pub impl Hash for BoxedHandle
+pub impl Show for BoxedHandle
+pub impl @debug.Debug for BoxedHandle
+pub impl IsBoxed for BoxedHandle
+
+pub struct GLibMainLoopDriver {
+  // private fields
+}
+pub fn GLibMainLoopDriver::get_wakeup_callback_for_foreign_thread(Self) -> FuncRef[() -> Unit]
+pub fn GLibMainLoopDriver::new() -> Self
+pub fn GLibMainLoopDriver::poll(Self, timeout? : Int32) -> Unit raise
+pub fn GLibMainLoopDriver::terminate(Self) -> Unit raise
+pub impl @external_loop_integration.ExternalEventLoop for GLibMainLoopDriver
+
+pub type GObjectHandle
+pub fn GObjectHandle::addr(Self) -> UInt64
+pub fn GObjectHandle::as_gobject(Self) -> Self
+pub fn GObjectHandle::equal(Self, Self) -> Bool
+pub fn GObjectHandle::from_gobject(Self) -> Self
+pub fn GObjectHandle::hash(Self) -> Int32
+pub fn GObjectHandle::hash_combine(Self, Hasher) -> Unit
+pub fn GObjectHandle::is_a(Self, GType) -> Bool
+pub fn GObjectHandle::is_floating(Self) -> Bool
+pub fn GObjectHandle::not_equal(Self, Self) -> Bool
+pub fn GObjectHandle::output(Self, &Logger) -> Unit
+pub fn GObjectHandle::ref_count(Self) -> Int32
+pub fn GObjectHandle::static_gtype() -> GType
+pub fn GObjectHandle::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn GObjectHandle::to_repr(Self) -> @debug.Repr
+pub fn GObjectHandle::to_string(Self) -> String
+pub fn GObjectHandle::type_name(Self) -> String
+pub impl Eq for GObjectHandle
+pub impl Hash for GObjectHandle
+pub impl Show for GObjectHandle
+pub impl @debug.Debug for GObjectHandle
+pub impl GObjectClass for GObjectHandle
+pub impl IsGObject for GObjectHandle
+
+pub struct GType(UInt64)
+pub fn GType::boolean() -> Self
+pub fn GType::boxed() -> Self
+pub fn GType::double() -> Self
+pub fn GType::equal(Self, Self) -> Bool
+pub fn GType::float() -> Self
+pub fn GType::from_name(String) -> Self?
+pub fn GType::from_raw(UInt64) -> Self
+pub fn GType::hash(Self) -> Int32
+pub fn GType::hash_combine(Self, Hasher) -> Unit
+pub fn GType::int() -> Self
+pub fn GType::int64() -> Self
+pub fn GType::invalid() -> Self
+pub fn GType::is_a(Self, Self) -> Bool
+pub fn GType::is_invalid(Self) -> Bool
+pub fn GType::name(Self) -> String
+pub fn GType::none() -> Self
+pub fn GType::not_equal(Self, Self) -> Bool
+pub fn GType::object() -> Self
+pub fn GType::output(Self, &Logger) -> Unit
+pub fn GType::pointer() -> Self
+pub fn GType::raw(Self) -> UInt64
+pub fn GType::string() -> Self
+pub fn GType::to_repr(Self) -> @debug.Repr
+pub fn GType::to_string(Self) -> String
+pub fn GType::uint() -> Self
+pub fn GType::uint64() -> Self
+pub fn GType::variant() -> Self
+pub impl Eq for GType
+pub impl Hash for GType
+pub impl Show for GType
+pub impl @debug.Debug for GType
+
+pub type GioAsyncBox
+pub fn GioAsyncBox::callback_addr(Self) -> UInt64
+pub fn GioAsyncBox::is_ready(Self) -> Bool
+pub fn GioAsyncBox::new() -> Self
+pub fn GioAsyncBox::retain_userdata(Self) -> UInt64
+pub async fn GioAsyncBox::wait(Self, cancellable? : GObjectHandle) -> GObjectHandle noraise
+
+pub struct InstanceStateKey[T] {
+  // private fields
+}
+pub fn[T, O : IsGObject] InstanceStateKey::get(Self[T], O) -> T?
+pub fn[T, O : IsGObject] InstanceStateKey::get_or_init(Self[T], O, () -> T) -> T
+pub fn[T] InstanceStateKey::len(Self[T]) -> Int32
+pub fn[T] InstanceStateKey::new(String) -> Self[T]
+pub fn[T, O : IsGObject] InstanceStateKey::remove(Self[T], O) -> Unit
+pub fn[T, O : IsGObject] InstanceStateKey::set(Self[T], O, T) -> Unit
+
+pub type MainLoopWaker
+pub fn MainLoopWaker::close(Self) -> Unit
+pub fn MainLoopWaker::is_active(Self) -> Bool
+pub fn MainLoopWaker::new(() -> Unit) -> Self
+pub fn MainLoopWaker::to_subscription(Self) -> Subscription
+pub fn MainLoopWaker::wake(Self) -> Unit
+
+pub struct MainThreadMarker {
+  // private fields
+}
+pub fn MainThreadMarker::assert_main() -> Self
+pub fn MainThreadMarker::obtain() -> Self?
+pub fn[X] MainThreadMarker::run_on_main((Self) -> X raise?) -> X raise?
+pub async fn[X] MainThreadMarker::run_on_main_async(async (Self) -> X) -> X
+
+pub type NativeAsyncStream
+pub fn NativeAsyncStream::close(Self) -> Unit
+pub fn NativeAsyncStream::new() -> Self
+pub async fn NativeAsyncStream::next_gobject(Self) -> GObjectHandle? noraise
+pub async fn NativeAsyncStream::next_i64(Self) -> Int64? noraise
+pub fn[T : IsGObject] NativeAsyncStream::push_gobject(Self, T) -> Bool
+pub fn NativeAsyncStream::push_i64(Self, Int64) -> Bool
+
+#external
+pub type NullableHandle
+
+pub struct SignalHandlerId(UInt64)
+pub fn[S : IsGObject, T : IsGObject] SignalHandlerId::bind_lifetime(Self, S, T) -> Self
+pub fn SignalHandlerId::equal(Self, Self) -> Bool
+pub fn SignalHandlerId::from_raw(UInt64) -> Self
+pub fn SignalHandlerId::hash(Self) -> Int32
+pub fn SignalHandlerId::hash_combine(Self, Hasher) -> Unit
+pub fn SignalHandlerId::is_valid(Self) -> Bool
+pub fn SignalHandlerId::not_equal(Self, Self) -> Bool
+pub fn SignalHandlerId::output(Self, &Logger) -> Unit
+pub fn SignalHandlerId::raw(Self) -> UInt64
+pub fn SignalHandlerId::to_repr(Self) -> @debug.Repr
+pub fn SignalHandlerId::to_string(Self) -> String
+pub fn[T : IsGObject] SignalHandlerId::to_subscription(Self, T) -> Subscription
+pub impl Eq for SignalHandlerId
+pub impl Hash for SignalHandlerId
+pub impl Show for SignalHandlerId
+pub impl @debug.Debug for SignalHandlerId
+
+pub struct SubclassBuilder {
+  // private fields
+}
+pub fn SubclassBuilder::add_bool_property(Self, String, default? : Bool) -> Self
+pub fn SubclassBuilder::add_boxed_property(Self, String, GType) -> Self
+pub fn SubclassBuilder::add_double_property(Self, String, Double, Double, default? : Double) -> Self
+pub fn SubclassBuilder::add_enum_property(Self, String, GType, default? : Int32) -> Self
+pub fn SubclassBuilder::add_flags_property(Self, String, GType, default? : UInt32) -> Self
+pub fn SubclassBuilder::add_float_property(Self, String, Float, Float, default? : Float) -> Self
+pub fn SubclassBuilder::add_int64_property(Self, String, Int64, Int64, default? : Int64) -> Self
+pub fn SubclassBuilder::add_int_property(Self, String, Int32, Int32, default? : Int32) -> Self
+pub fn SubclassBuilder::add_interface(Self, GType, (UInt64) -> Unit) -> Self
+pub fn SubclassBuilder::add_object_property(Self, String, GType) -> Self
+pub fn SubclassBuilder::add_signal(Self, String, param_types? : Array[GType], return_type? : GType) -> Self
+pub fn SubclassBuilder::add_string_property(Self, String, default? : String) -> Self
+pub fn SubclassBuilder::add_uint_property(Self, String, UInt32, UInt32, default? : UInt32) -> Self
+pub fn SubclassBuilder::add_variant_property(Self, String, variant_type? : String) -> Self
+pub fn SubclassBuilder::add_void_signal(Self, String) -> Self
+pub fn SubclassBuilder::implement_list_model(Self, GType, (GObjectHandle) -> UInt32, (GObjectHandle, UInt32) -> GObjectHandle?) -> Self
+pub fn SubclassBuilder::new(String, GType) -> Self
+pub fn SubclassBuilder::on_class_init(Self, (UInt64, UInt64) -> Unit) -> Self
+pub fn SubclassBuilder::on_dispose(Self, (GObjectHandle) -> Unit) -> Self
+pub fn SubclassBuilder::on_finalize(Self, (UInt64) -> Unit) -> Self
+pub fn SubclassBuilder::on_get_property(Self, (GObjectHandle, String) -> SubclassPropValue?) -> Self
+pub fn SubclassBuilder::on_init(Self, (GObjectHandle) -> Unit) -> Self
+pub fn SubclassBuilder::on_set_property(Self, (GObjectHandle, String, SubclassPropValue) -> Unit) -> Self
+pub fn SubclassBuilder::register(Self) -> GType
+
+pub(all) enum SubclassPropValue {
+  PString(String?)
+  PInt(Int32)
+  PBool(Bool)
+  PDouble(Double)
+  PInt64(Int64)
+  PUInt(UInt32)
+  PFloat(Float)
+  PObject(GObjectHandle?)
+  PBoxed(BoxedHandle?)
+  PEnum(Int32)
+  PFlags(UInt32)
+  PVariant(BoxedHandle?)
+}
+
+pub struct Subscription {
+  // private fields
+}
+pub fn Subscription::cancel(Self) -> Unit
+pub fn Subscription::combine(Array[Self]) -> Self
+pub fn Subscription::empty() -> Self
+pub fn Subscription::is_active(Self) -> Bool
+pub fn Subscription::new(() -> Unit, is_active? : () -> Bool) -> Self
+
+type WeakHandle
+
+pub struct WeakRef[T] {
+  // private fields
+}
+pub fn[T] WeakRef::get(Self[T]) -> T?
+pub fn[T : IsGObject + GObjectClass] WeakRef::new(T) -> Self[T]
+
+// Type aliases
+
+// Traits
+pub(open) trait BoxedClass : IsBoxed {
+  fn from_boxed(BoxedHandle) -> Self
+  fn static_gtype() -> GType
+}
+
+pub(open) trait GObjectClass : IsGObject {
+  fn from_gobject(GObjectHandle) -> Self
+  fn static_gtype() -> GType
+}
+
+pub(open) trait IsBoxed {
+  fn as_boxed(Self) -> BoxedHandle
+}
+
+pub(open) trait IsGObject {
+  fn as_gobject(Self) -> GObjectHandle
+  fn type_name(Self) -> String = _
+  fn is_a(Self, GType) -> Bool = _
+  fn ref_count(Self) -> Int32 = _
+  fn is_floating(Self) -> Bool = _
+  fn addr(Self) -> UInt64 = _
+}

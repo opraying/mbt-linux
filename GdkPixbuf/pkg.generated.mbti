@@ -1,0 +1,717 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/linux/GdkPixbuf"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/linux/GLib",
+  "opraying/linux/GObject",
+  "opraying/linux/Gio",
+  "opraying/linux/LinuxRuntime",
+}
+
+// Values
+pub const PIXBUFFORMATFLAGS_SCALABLE : UInt32 = 2
+
+pub const PIXBUFFORMATFLAGS_THREADSAFE : UInt32 = 4
+
+pub const PIXBUFFORMATFLAGS_WRITABLE : UInt32 = 1
+
+pub const PIXBUF_MAJOR : Int32 = 2
+
+pub const PIXBUF_MICRO : Int32 = 8
+
+pub const PIXBUF_MINOR : Int32 = 44
+
+pub const PIXBUF_VERSION : String = "2.44.8"
+
+// Errors
+
+// Types and methods
+pub(all) enum Colorspace {
+  Rgb
+  Unknown(Int32)
+}
+pub fn Colorspace::equal(Self, Self) -> Bool
+pub fn Colorspace::from_raw(Int32) -> Self
+pub fn Colorspace::hash(Self) -> Int32
+pub fn Colorspace::hash_combine(Self, Hasher) -> Unit
+pub fn Colorspace::not_equal(Self, Self) -> Bool
+pub fn Colorspace::output(Self, &Logger) -> Unit
+pub fn Colorspace::to_raw(Self) -> Int32
+pub fn Colorspace::to_repr(Self) -> @debug.Repr
+pub fn Colorspace::to_string(Self) -> String
+pub impl Eq for Colorspace
+pub impl Hash for Colorspace
+pub impl Show for Colorspace
+pub impl @debug.Debug for Colorspace
+
+pub(all) enum InterpType {
+  Nearest
+  Tiles
+  Bilinear
+  Hyper
+  Unknown(Int32)
+}
+pub fn InterpType::equal(Self, Self) -> Bool
+pub fn InterpType::from_raw(Int32) -> Self
+pub fn InterpType::hash(Self) -> Int32
+pub fn InterpType::hash_combine(Self, Hasher) -> Unit
+pub fn InterpType::not_equal(Self, Self) -> Bool
+pub fn InterpType::output(Self, &Logger) -> Unit
+pub fn InterpType::to_raw(Self) -> Int32
+pub fn InterpType::to_repr(Self) -> @debug.Repr
+pub fn InterpType::to_string(Self) -> String
+pub impl Eq for InterpType
+pub impl Hash for InterpType
+pub impl Show for InterpType
+pub impl @debug.Debug for InterpType
+
+pub struct Pixbuf(@LinuxRuntime.GObjectHandle)
+pub fn Pixbuf::add_alpha(Self, Bool, Byte, Byte, Byte) -> Self?
+pub fn Pixbuf::addr(Self) -> UInt64
+pub fn Pixbuf::apply_embedded_orientation(Self) -> Self?
+pub fn Pixbuf::as_gdkpixbuf_pixbuf(Self) -> Self
+pub fn Pixbuf::as_gio_icon(Self) -> @Gio.Icon
+pub fn Pixbuf::as_gio_loadable_icon(Self) -> @Gio.LoadableIcon
+pub fn Pixbuf::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn Pixbuf::as_gobject_object(Self) -> @GObject.Object
+pub fn Pixbuf::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn Pixbuf::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn Pixbuf::bits_per_sample(Self) -> Int32
+pub fn Pixbuf::byte_length(Self) -> UInt64
+pub fn Pixbuf::calculate_rowstride(Colorspace, Bool, Int32, Int32, Int32) -> Int32
+pub fn[S : @LinuxRuntime.IsGObject] Pixbuf::cast(S) -> Self?
+pub fn Pixbuf::colorspace(Self) -> Colorspace
+pub fn Pixbuf::composite(Self, &IsPixbuf, Int32, Int32, Int32, Int32, Double, Double, Double, Double, InterpType, Int32) -> Unit
+pub fn Pixbuf::composite_color(Self, &IsPixbuf, Int32, Int32, Int32, Int32, Double, Double, Double, Double, InterpType, Int32, Int32, Int32, Int32, UInt32, UInt32) -> Unit
+pub fn Pixbuf::composite_color_simple(Self, Int32, Int32, InterpType, Int32, Int32, UInt32, UInt32) -> Self?
+pub fn Pixbuf::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Pixbuf::copy(Self) -> Self?
+pub fn Pixbuf::copy_area(Self, Int32, Int32, Int32, Int32, &IsPixbuf, Int32, Int32) -> Unit
+pub fn Pixbuf::copy_options(Self, &IsPixbuf) -> Bool
+pub fn Pixbuf::equal(Self, Self) -> Bool
+pub fn Pixbuf::equals(Self, &@Gio.IsIcon?) -> Bool
+pub fn Pixbuf::fill(Self, UInt32) -> Unit
+pub fn Pixbuf::flip(Self, Bool) -> Self?
+pub fn Pixbuf::force_floating(Self) -> Unit
+pub fn Pixbuf::freeze_notify(Self) -> Unit
+pub fn Pixbuf::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn Pixbuf::get_file_info(String) -> (PixbufFormat?, Int32, Int32)
+pub fn Pixbuf::get_option(Self, String) -> String?
+pub fn Pixbuf::get_property(Self, String, @GObject.Value) -> Unit
+pub fn Pixbuf::gir_is_floating(Self) -> Bool
+pub fn Pixbuf::has_alpha(Self) -> Bool
+pub fn Pixbuf::hash(Self) -> Int32
+pub fn Pixbuf::hash_code(Self) -> UInt32
+pub fn Pixbuf::hash_combine(Self, Hasher) -> Unit
+pub fn Pixbuf::height(Self) -> Int32
+pub fn Pixbuf::init_modules(String) -> Bool raise @LinuxRuntime.GError
+pub fn Pixbuf::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn Pixbuf::is_floating(Self) -> Bool
+pub async fn Pixbuf::load_async(Self, Int32, cancellable? : &@Gio.IsCancellable) -> @Gio.InputStream raise @LinuxRuntime.GError
+pub fn Pixbuf::n_channels(Self) -> Int32
+pub fn Pixbuf::new(Colorspace, Bool, Int32, Int32, Int32) -> Self?
+pub fn Pixbuf::new_from_bytes(Bytes, Colorspace, Bool, Int32, Int32, Int32, Int32) -> Self
+pub fn Pixbuf::new_from_file(String) -> Self raise @LinuxRuntime.GError
+pub fn Pixbuf::new_from_file_at_scale(String, Int32, Int32, Bool) -> Self raise @LinuxRuntime.GError
+pub fn Pixbuf::new_from_file_at_size(String, Int32, Int32) -> Self raise @LinuxRuntime.GError
+pub fn Pixbuf::new_from_inline(Bytes, Bool) -> Self raise @LinuxRuntime.GError
+pub fn Pixbuf::new_from_resource(String) -> Self raise @LinuxRuntime.GError
+pub fn Pixbuf::new_from_resource_at_scale(String, Int32, Int32, Bool) -> Self raise @LinuxRuntime.GError
+pub fn Pixbuf::new_from_stream(&@Gio.IsInputStream, cancellable? : &@Gio.IsCancellable) -> Self raise @LinuxRuntime.GError
+pub fn Pixbuf::new_from_stream_at_scale(&@Gio.IsInputStream, Int32, Int32, Bool, cancellable? : &@Gio.IsCancellable) -> Self raise @LinuxRuntime.GError
+pub fn Pixbuf::new_from_stream_finish(&@Gio.IsAsyncResult) -> Self raise @LinuxRuntime.GError
+pub fn Pixbuf::new_from_xpm_data(ArrayView[String]) -> Self?
+pub fn Pixbuf::new_subpixbuf(Self, Int32, Int32, Int32, Int32) -> Self
+pub fn Pixbuf::not_equal(Self, Self) -> Bool
+pub fn Pixbuf::notify(Self, String) -> Unit
+pub fn Pixbuf::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn Pixbuf::options(Self) -> @GLib.HashTable
+pub fn Pixbuf::output(Self, &Logger) -> Unit
+pub fn Pixbuf::read_pixel_bytes(Self) -> Bytes
+pub fn Pixbuf::read_pixels(Self) -> Byte
+pub fn Pixbuf::ref_(Self) -> @GObject.Object
+pub fn Pixbuf::ref_count(Self) -> Int32
+pub fn Pixbuf::ref_sink(Self) -> @GObject.Object
+pub fn Pixbuf::remove_option(Self, String) -> Bool
+pub fn Pixbuf::rotate_simple(Self, PixbufRotation) -> Self?
+pub fn Pixbuf::rowstride(Self) -> Int32
+pub fn Pixbuf::run_dispose(Self) -> Unit
+pub fn Pixbuf::saturate_and_pixelate(Self, &IsPixbuf, Float, Bool) -> Unit
+pub fn Pixbuf::save_to_stream_finish(&@Gio.IsAsyncResult) -> Bool raise @LinuxRuntime.GError
+pub fn Pixbuf::save_to_streamv(Self, &@Gio.IsOutputStream, String, option_keys? : ArrayView[String], option_values? : ArrayView[String], cancellable? : &@Gio.IsCancellable) -> Bool raise @LinuxRuntime.GError
+pub fn Pixbuf::savev(Self, String, String, option_keys? : ArrayView[String], option_values? : ArrayView[String]) -> Bool raise @LinuxRuntime.GError
+pub fn Pixbuf::scale(Self, &IsPixbuf, Int32, Int32, Int32, Int32, Double, Double, Double, Double, InterpType) -> Unit
+pub fn Pixbuf::scale_simple(Self, Int32, Int32, InterpType) -> Self?
+pub fn Pixbuf::serialize(Self) -> @GLib.Variant?
+pub fn Pixbuf::set_option(Self, String, String) -> Bool
+pub fn Pixbuf::set_property(Self, String, @GObject.Value) -> Unit
+pub fn Pixbuf::static_gtype() -> @LinuxRuntime.GType
+pub fn Pixbuf::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn Pixbuf::thaw_notify(Self) -> Unit
+pub fn Pixbuf::to_repr(Self) -> @debug.Repr
+pub fn Pixbuf::to_str(Self) -> String?
+pub fn Pixbuf::to_string(Self) -> String
+pub fn Pixbuf::type_name(Self) -> String
+pub fn Pixbuf::unref(Self) -> Unit
+pub fn Pixbuf::watch_closure(Self, @GObject.Closure) -> Unit
+pub fn Pixbuf::width(Self) -> Int32
+pub impl Eq for Pixbuf
+pub impl Hash for Pixbuf
+pub impl Show for Pixbuf
+pub impl @debug.Debug for Pixbuf
+pub impl @GObject.IsObject for Pixbuf
+pub impl IsPixbuf for Pixbuf
+pub impl @Gio.IsIcon for Pixbuf
+pub impl @Gio.IsLoadableIcon for Pixbuf
+pub impl @LinuxRuntime.GObjectClass for Pixbuf
+pub impl @LinuxRuntime.IsGObject for Pixbuf
+
+pub(all) enum PixbufAlphaMode {
+  Bilevel
+  Full
+  Unknown(Int32)
+}
+pub fn PixbufAlphaMode::equal(Self, Self) -> Bool
+pub fn PixbufAlphaMode::from_raw(Int32) -> Self
+pub fn PixbufAlphaMode::hash(Self) -> Int32
+pub fn PixbufAlphaMode::hash_combine(Self, Hasher) -> Unit
+pub fn PixbufAlphaMode::not_equal(Self, Self) -> Bool
+pub fn PixbufAlphaMode::output(Self, &Logger) -> Unit
+pub fn PixbufAlphaMode::to_raw(Self) -> Int32
+pub fn PixbufAlphaMode::to_repr(Self) -> @debug.Repr
+pub fn PixbufAlphaMode::to_string(Self) -> String
+pub impl Eq for PixbufAlphaMode
+pub impl Hash for PixbufAlphaMode
+pub impl Show for PixbufAlphaMode
+pub impl @debug.Debug for PixbufAlphaMode
+
+pub struct PixbufAnimation(@LinuxRuntime.GObjectHandle)
+pub fn PixbufAnimation::addr(Self) -> UInt64
+pub fn PixbufAnimation::as_gdkpixbuf_pixbuf_animation(Self) -> Self
+pub fn PixbufAnimation::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn PixbufAnimation::as_gobject_object(Self) -> @GObject.Object
+pub fn PixbufAnimation::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn PixbufAnimation::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] PixbufAnimation::cast(S) -> Self?
+pub fn PixbufAnimation::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn PixbufAnimation::equal(Self, Self) -> Bool
+pub fn PixbufAnimation::force_floating(Self) -> Unit
+pub fn PixbufAnimation::freeze_notify(Self) -> Unit
+pub fn PixbufAnimation::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn PixbufAnimation::get_iter(Self, @GLib.TimeVal?) -> PixbufAnimationIter
+pub fn PixbufAnimation::get_property(Self, String, @GObject.Value) -> Unit
+pub fn PixbufAnimation::gir_is_floating(Self) -> Bool
+pub fn PixbufAnimation::hash(Self) -> Int32
+pub fn PixbufAnimation::hash_combine(Self, Hasher) -> Unit
+pub fn PixbufAnimation::height(Self) -> Int32
+pub fn PixbufAnimation::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn PixbufAnimation::is_floating(Self) -> Bool
+pub fn PixbufAnimation::is_static_image(Self) -> Bool
+pub fn PixbufAnimation::new_from_file(String) -> Self raise @LinuxRuntime.GError
+pub fn PixbufAnimation::new_from_resource(String) -> Self raise @LinuxRuntime.GError
+pub fn PixbufAnimation::new_from_stream(&@Gio.IsInputStream, cancellable? : &@Gio.IsCancellable) -> Self raise @LinuxRuntime.GError
+pub fn PixbufAnimation::new_from_stream_finish(&@Gio.IsAsyncResult) -> Self raise @LinuxRuntime.GError
+pub fn PixbufAnimation::not_equal(Self, Self) -> Bool
+pub fn PixbufAnimation::notify(Self, String) -> Unit
+pub fn PixbufAnimation::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn PixbufAnimation::output(Self, &Logger) -> Unit
+pub fn PixbufAnimation::ref_(Self) -> @GObject.Object
+pub fn PixbufAnimation::ref_count(Self) -> Int32
+pub fn PixbufAnimation::ref_sink(Self) -> @GObject.Object
+pub fn PixbufAnimation::run_dispose(Self) -> Unit
+pub fn PixbufAnimation::set_property(Self, String, @GObject.Value) -> Unit
+pub fn PixbufAnimation::static_gtype() -> @LinuxRuntime.GType
+pub fn PixbufAnimation::static_image(Self) -> Pixbuf
+pub fn PixbufAnimation::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn PixbufAnimation::thaw_notify(Self) -> Unit
+pub fn PixbufAnimation::to_repr(Self) -> @debug.Repr
+pub fn PixbufAnimation::to_string(Self) -> String
+pub fn PixbufAnimation::type_name(Self) -> String
+pub fn PixbufAnimation::unref(Self) -> Unit
+pub fn PixbufAnimation::watch_closure(Self, @GObject.Closure) -> Unit
+pub fn PixbufAnimation::width(Self) -> Int32
+pub impl Eq for PixbufAnimation
+pub impl Hash for PixbufAnimation
+pub impl Show for PixbufAnimation
+pub impl @debug.Debug for PixbufAnimation
+pub impl @GObject.IsObject for PixbufAnimation
+pub impl IsPixbufAnimation for PixbufAnimation
+pub impl @LinuxRuntime.GObjectClass for PixbufAnimation
+pub impl @LinuxRuntime.IsGObject for PixbufAnimation
+
+pub struct PixbufAnimationIter(@LinuxRuntime.GObjectHandle)
+pub fn PixbufAnimationIter::addr(Self) -> UInt64
+pub fn PixbufAnimationIter::advance(Self, @GLib.TimeVal?) -> Bool
+pub fn PixbufAnimationIter::as_gdkpixbuf_pixbuf_animation_iter(Self) -> Self
+pub fn PixbufAnimationIter::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn PixbufAnimationIter::as_gobject_object(Self) -> @GObject.Object
+pub fn PixbufAnimationIter::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn PixbufAnimationIter::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] PixbufAnimationIter::cast(S) -> Self?
+pub fn PixbufAnimationIter::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn PixbufAnimationIter::delay_time(Self) -> Int32
+pub fn PixbufAnimationIter::equal(Self, Self) -> Bool
+pub fn PixbufAnimationIter::force_floating(Self) -> Unit
+pub fn PixbufAnimationIter::freeze_notify(Self) -> Unit
+pub fn PixbufAnimationIter::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn PixbufAnimationIter::get_property(Self, String, @GObject.Value) -> Unit
+pub fn PixbufAnimationIter::gir_is_floating(Self) -> Bool
+pub fn PixbufAnimationIter::hash(Self) -> Int32
+pub fn PixbufAnimationIter::hash_combine(Self, Hasher) -> Unit
+pub fn PixbufAnimationIter::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn PixbufAnimationIter::is_floating(Self) -> Bool
+pub fn PixbufAnimationIter::not_equal(Self, Self) -> Bool
+pub fn PixbufAnimationIter::notify(Self, String) -> Unit
+pub fn PixbufAnimationIter::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn PixbufAnimationIter::on_currently_loading_frame(Self) -> Bool
+pub fn PixbufAnimationIter::output(Self, &Logger) -> Unit
+pub fn PixbufAnimationIter::pixbuf(Self) -> Pixbuf
+pub fn PixbufAnimationIter::ref_(Self) -> @GObject.Object
+pub fn PixbufAnimationIter::ref_count(Self) -> Int32
+pub fn PixbufAnimationIter::ref_sink(Self) -> @GObject.Object
+pub fn PixbufAnimationIter::run_dispose(Self) -> Unit
+pub fn PixbufAnimationIter::set_property(Self, String, @GObject.Value) -> Unit
+pub fn PixbufAnimationIter::static_gtype() -> @LinuxRuntime.GType
+pub fn PixbufAnimationIter::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn PixbufAnimationIter::thaw_notify(Self) -> Unit
+pub fn PixbufAnimationIter::to_repr(Self) -> @debug.Repr
+pub fn PixbufAnimationIter::to_string(Self) -> String
+pub fn PixbufAnimationIter::type_name(Self) -> String
+pub fn PixbufAnimationIter::unref(Self) -> Unit
+pub fn PixbufAnimationIter::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for PixbufAnimationIter
+pub impl Hash for PixbufAnimationIter
+pub impl Show for PixbufAnimationIter
+pub impl @debug.Debug for PixbufAnimationIter
+pub impl @GObject.IsObject for PixbufAnimationIter
+pub impl IsPixbufAnimationIter for PixbufAnimationIter
+pub impl @LinuxRuntime.GObjectClass for PixbufAnimationIter
+pub impl @LinuxRuntime.IsGObject for PixbufAnimationIter
+
+pub(all) enum PixbufError {
+  CorruptImage
+  InsufficientMemory
+  BadOption
+  UnknownType
+  UnsupportedOperation
+  Failed
+  IncompleteAnimation
+  Unknown(Int32)
+}
+pub fn PixbufError::equal(Self, Self) -> Bool
+pub fn PixbufError::from_raw(Int32) -> Self
+pub fn PixbufError::hash(Self) -> Int32
+pub fn PixbufError::hash_combine(Self, Hasher) -> Unit
+pub fn PixbufError::not_equal(Self, Self) -> Bool
+pub fn PixbufError::output(Self, &Logger) -> Unit
+pub fn PixbufError::quark() -> UInt32
+pub fn PixbufError::to_raw(Self) -> Int32
+pub fn PixbufError::to_repr(Self) -> @debug.Repr
+pub fn PixbufError::to_string(Self) -> String
+pub impl Eq for PixbufError
+pub impl Hash for PixbufError
+pub impl Show for PixbufError
+pub impl @debug.Debug for PixbufError
+
+pub struct PixbufFormat(@LinuxRuntime.BoxedHandle)
+pub fn PixbufFormat::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn PixbufFormat::copy(Self) -> Self?
+pub fn PixbufFormat::description(Self) -> String?
+pub fn PixbufFormat::equal(Self, Self) -> Bool
+pub fn PixbufFormat::extensions(Self) -> Array[String]?
+pub fn PixbufFormat::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn PixbufFormat::hash(Self) -> Int32
+pub fn PixbufFormat::hash_combine(Self, Hasher) -> Unit
+pub fn PixbufFormat::is_disabled(Self) -> Bool
+pub fn PixbufFormat::is_save_option_supported(Self, String) -> Bool
+pub fn PixbufFormat::is_scalable(Self) -> Bool
+pub fn PixbufFormat::is_writable(Self) -> Bool
+pub fn PixbufFormat::license(Self) -> String?
+pub fn PixbufFormat::mime_types(Self) -> Array[String]?
+pub fn PixbufFormat::name(Self) -> String?
+pub fn PixbufFormat::new() -> Self
+pub fn PixbufFormat::not_equal(Self, Self) -> Bool
+pub fn PixbufFormat::output(Self, &Logger) -> Unit
+pub fn PixbufFormat::set_disabled(Self, Bool) -> Unit
+pub fn PixbufFormat::static_gtype() -> @LinuxRuntime.GType
+pub fn PixbufFormat::to_repr(Self) -> @debug.Repr
+pub fn PixbufFormat::to_string(Self) -> String
+pub impl Eq for PixbufFormat
+pub impl Hash for PixbufFormat
+pub impl Show for PixbufFormat
+pub impl @debug.Debug for PixbufFormat
+pub impl @LinuxRuntime.BoxedClass for PixbufFormat
+pub impl @LinuxRuntime.IsBoxed for PixbufFormat
+
+pub(all) struct PixbufFormatFlags {
+  raw : UInt32
+}
+pub fn PixbufFormatFlags::contains(Self, Self) -> Bool
+pub fn PixbufFormatFlags::empty() -> Self
+pub fn PixbufFormatFlags::equal(Self, Self) -> Bool
+pub fn PixbufFormatFlags::from_raw(UInt32) -> Self
+pub fn PixbufFormatFlags::hash(Self) -> Int32
+pub fn PixbufFormatFlags::hash_combine(Self, Hasher) -> Unit
+pub fn PixbufFormatFlags::intersects(Self, Self) -> Bool
+pub fn PixbufFormatFlags::is_empty(Self) -> Bool
+pub fn PixbufFormatFlags::land(Self, Self) -> Self
+pub fn PixbufFormatFlags::lor(Self, Self) -> Self
+pub fn PixbufFormatFlags::lxor(Self, Self) -> Self
+pub fn PixbufFormatFlags::not_equal(Self, Self) -> Bool
+pub fn PixbufFormatFlags::output(Self, &Logger) -> Unit
+pub fn PixbufFormatFlags::scalable() -> Self
+pub fn PixbufFormatFlags::threadsafe() -> Self
+pub fn PixbufFormatFlags::to_repr(Self) -> @debug.Repr
+pub fn PixbufFormatFlags::to_string(Self) -> String
+pub fn PixbufFormatFlags::without(Self, Self) -> Self
+pub fn PixbufFormatFlags::writable() -> Self
+pub impl BitAnd for PixbufFormatFlags
+pub impl BitOr for PixbufFormatFlags
+pub impl BitXOr for PixbufFormatFlags
+pub impl Eq for PixbufFormatFlags
+pub impl Hash for PixbufFormatFlags
+pub impl Show for PixbufFormatFlags
+pub impl @debug.Debug for PixbufFormatFlags
+
+pub struct PixbufLoader(@LinuxRuntime.GObjectHandle)
+pub fn PixbufLoader::addr(Self) -> UInt64
+pub fn PixbufLoader::animation(Self) -> PixbufAnimation?
+pub fn PixbufLoader::as_gdkpixbuf_pixbuf_loader(Self) -> Self
+pub fn PixbufLoader::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn PixbufLoader::as_gobject_object(Self) -> @GObject.Object
+pub fn PixbufLoader::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn PixbufLoader::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] PixbufLoader::cast(S) -> Self?
+pub fn PixbufLoader::close(Self) -> Bool raise @LinuxRuntime.GError
+pub fn PixbufLoader::connect_area_prepared(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn PixbufLoader::connect_area_updated(Self, (Self, Int32, Int32, Int32, Int32) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn PixbufLoader::connect_closed(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn PixbufLoader::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn PixbufLoader::connect_size_prepared(Self, (Self, Int32, Int32) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn PixbufLoader::equal(Self, Self) -> Bool
+pub fn PixbufLoader::force_floating(Self) -> Unit
+pub fn PixbufLoader::format(Self) -> PixbufFormat?
+pub fn PixbufLoader::freeze_notify(Self) -> Unit
+pub fn PixbufLoader::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn PixbufLoader::get_property(Self, String, @GObject.Value) -> Unit
+pub fn PixbufLoader::gir_is_floating(Self) -> Bool
+pub fn PixbufLoader::hash(Self) -> Int32
+pub fn PixbufLoader::hash_combine(Self, Hasher) -> Unit
+pub fn PixbufLoader::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn PixbufLoader::is_floating(Self) -> Bool
+pub fn PixbufLoader::new() -> Self
+pub fn PixbufLoader::new_with_mime_type(String) -> Self raise @LinuxRuntime.GError
+pub fn PixbufLoader::new_with_type(String) -> Self raise @LinuxRuntime.GError
+pub fn PixbufLoader::not_equal(Self, Self) -> Bool
+pub fn PixbufLoader::notify(Self, String) -> Unit
+pub fn PixbufLoader::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn PixbufLoader::output(Self, &Logger) -> Unit
+pub fn PixbufLoader::pixbuf(Self) -> Pixbuf?
+pub fn PixbufLoader::ref_(Self) -> @GObject.Object
+pub fn PixbufLoader::ref_count(Self) -> Int32
+pub fn PixbufLoader::ref_sink(Self) -> @GObject.Object
+pub fn PixbufLoader::run_dispose(Self) -> Unit
+pub fn PixbufLoader::set_property(Self, String, @GObject.Value) -> Unit
+pub fn PixbufLoader::set_size(Self, Int32, Int32) -> Unit
+pub fn PixbufLoader::static_gtype() -> @LinuxRuntime.GType
+pub fn PixbufLoader::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn PixbufLoader::thaw_notify(Self) -> Unit
+pub fn PixbufLoader::to_repr(Self) -> @debug.Repr
+pub fn PixbufLoader::to_string(Self) -> String
+pub fn PixbufLoader::type_name(Self) -> String
+pub fn PixbufLoader::unref(Self) -> Unit
+pub fn PixbufLoader::watch_closure(Self, @GObject.Closure) -> Unit
+pub fn PixbufLoader::write(Self, Bytes) -> Bool raise @LinuxRuntime.GError
+pub fn PixbufLoader::write_bytes(Self, Bytes) -> Bool raise @LinuxRuntime.GError
+pub impl Eq for PixbufLoader
+pub impl Hash for PixbufLoader
+pub impl Show for PixbufLoader
+pub impl @debug.Debug for PixbufLoader
+pub impl @GObject.IsObject for PixbufLoader
+pub impl IsPixbufLoader for PixbufLoader
+pub impl @LinuxRuntime.GObjectClass for PixbufLoader
+pub impl @LinuxRuntime.IsGObject for PixbufLoader
+
+pub struct PixbufModulePattern(@LinuxRuntime.BoxedHandle)
+pub fn PixbufModulePattern::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn PixbufModulePattern::equal(Self, Self) -> Bool
+pub fn PixbufModulePattern::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn PixbufModulePattern::hash(Self) -> Int32
+pub fn PixbufModulePattern::hash_combine(Self, Hasher) -> Unit
+pub fn PixbufModulePattern::new() -> Self
+pub fn PixbufModulePattern::not_equal(Self, Self) -> Bool
+pub fn PixbufModulePattern::output(Self, &Logger) -> Unit
+pub fn PixbufModulePattern::to_repr(Self) -> @debug.Repr
+pub fn PixbufModulePattern::to_string(Self) -> String
+pub impl Eq for PixbufModulePattern
+pub impl Hash for PixbufModulePattern
+pub impl Show for PixbufModulePattern
+pub impl @debug.Debug for PixbufModulePattern
+pub impl @LinuxRuntime.IsBoxed for PixbufModulePattern
+
+pub struct PixbufNonAnim(@LinuxRuntime.GObjectHandle)
+pub fn PixbufNonAnim::addr(Self) -> UInt64
+pub fn PixbufNonAnim::as_gdkpixbuf_pixbuf_animation(Self) -> PixbufAnimation
+pub fn PixbufNonAnim::as_gdkpixbuf_pixbuf_non_anim(Self) -> Self
+pub fn PixbufNonAnim::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn PixbufNonAnim::as_gobject_object(Self) -> @GObject.Object
+pub fn PixbufNonAnim::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn PixbufNonAnim::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] PixbufNonAnim::cast(S) -> Self?
+pub fn PixbufNonAnim::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn PixbufNonAnim::equal(Self, Self) -> Bool
+pub fn PixbufNonAnim::force_floating(Self) -> Unit
+pub fn PixbufNonAnim::freeze_notify(Self) -> Unit
+pub fn PixbufNonAnim::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn PixbufNonAnim::get_iter(Self, @GLib.TimeVal?) -> PixbufAnimationIter
+pub fn PixbufNonAnim::get_property(Self, String, @GObject.Value) -> Unit
+pub fn PixbufNonAnim::gir_is_floating(Self) -> Bool
+pub fn PixbufNonAnim::hash(Self) -> Int32
+pub fn PixbufNonAnim::hash_combine(Self, Hasher) -> Unit
+pub fn PixbufNonAnim::height(Self) -> Int32
+pub fn PixbufNonAnim::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn PixbufNonAnim::is_floating(Self) -> Bool
+pub fn PixbufNonAnim::is_static_image(Self) -> Bool
+pub fn PixbufNonAnim::new(&IsPixbuf) -> Self
+pub fn PixbufNonAnim::not_equal(Self, Self) -> Bool
+pub fn PixbufNonAnim::notify(Self, String) -> Unit
+pub fn PixbufNonAnim::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn PixbufNonAnim::output(Self, &Logger) -> Unit
+pub fn PixbufNonAnim::ref_(Self) -> @GObject.Object
+pub fn PixbufNonAnim::ref_count(Self) -> Int32
+pub fn PixbufNonAnim::ref_sink(Self) -> @GObject.Object
+pub fn PixbufNonAnim::run_dispose(Self) -> Unit
+pub fn PixbufNonAnim::set_property(Self, String, @GObject.Value) -> Unit
+pub fn PixbufNonAnim::static_gtype() -> @LinuxRuntime.GType
+pub fn PixbufNonAnim::static_image(Self) -> Pixbuf
+pub fn PixbufNonAnim::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn PixbufNonAnim::thaw_notify(Self) -> Unit
+pub fn PixbufNonAnim::to_repr(Self) -> @debug.Repr
+pub fn PixbufNonAnim::to_string(Self) -> String
+pub fn PixbufNonAnim::type_name(Self) -> String
+pub fn PixbufNonAnim::unref(Self) -> Unit
+pub fn PixbufNonAnim::watch_closure(Self, @GObject.Closure) -> Unit
+pub fn PixbufNonAnim::width(Self) -> Int32
+pub impl Eq for PixbufNonAnim
+pub impl Hash for PixbufNonAnim
+pub impl Show for PixbufNonAnim
+pub impl @debug.Debug for PixbufNonAnim
+pub impl @GObject.IsObject for PixbufNonAnim
+pub impl IsPixbufAnimation for PixbufNonAnim
+pub impl IsPixbufNonAnim for PixbufNonAnim
+pub impl @LinuxRuntime.GObjectClass for PixbufNonAnim
+pub impl @LinuxRuntime.IsGObject for PixbufNonAnim
+
+pub(all) enum PixbufRotation {
+  None
+  Counterclockwise
+  Upsidedown
+  Clockwise
+  Unknown(Int32)
+}
+pub fn PixbufRotation::equal(Self, Self) -> Bool
+pub fn PixbufRotation::from_raw(Int32) -> Self
+pub fn PixbufRotation::hash(Self) -> Int32
+pub fn PixbufRotation::hash_combine(Self, Hasher) -> Unit
+pub fn PixbufRotation::not_equal(Self, Self) -> Bool
+pub fn PixbufRotation::output(Self, &Logger) -> Unit
+pub fn PixbufRotation::to_raw(Self) -> Int32
+pub fn PixbufRotation::to_repr(Self) -> @debug.Repr
+pub fn PixbufRotation::to_string(Self) -> String
+pub impl Eq for PixbufRotation
+pub impl Hash for PixbufRotation
+pub impl Show for PixbufRotation
+pub impl @debug.Debug for PixbufRotation
+
+pub struct PixbufSimpleAnim(@LinuxRuntime.GObjectHandle)
+pub fn PixbufSimpleAnim::add_frame(Self, &IsPixbuf) -> Unit
+pub fn PixbufSimpleAnim::addr(Self) -> UInt64
+pub fn PixbufSimpleAnim::as_gdkpixbuf_pixbuf_animation(Self) -> PixbufAnimation
+pub fn PixbufSimpleAnim::as_gdkpixbuf_pixbuf_simple_anim(Self) -> Self
+pub fn PixbufSimpleAnim::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn PixbufSimpleAnim::as_gobject_object(Self) -> @GObject.Object
+pub fn PixbufSimpleAnim::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn PixbufSimpleAnim::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] PixbufSimpleAnim::cast(S) -> Self?
+pub fn PixbufSimpleAnim::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn PixbufSimpleAnim::equal(Self, Self) -> Bool
+pub fn PixbufSimpleAnim::force_floating(Self) -> Unit
+pub fn PixbufSimpleAnim::freeze_notify(Self) -> Unit
+pub fn PixbufSimpleAnim::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn PixbufSimpleAnim::get_iter(Self, @GLib.TimeVal?) -> PixbufAnimationIter
+pub fn PixbufSimpleAnim::get_loop(Self) -> Bool
+pub fn PixbufSimpleAnim::get_property(Self, String, @GObject.Value) -> Unit
+pub fn PixbufSimpleAnim::gir_is_floating(Self) -> Bool
+pub fn PixbufSimpleAnim::hash(Self) -> Int32
+pub fn PixbufSimpleAnim::hash_combine(Self, Hasher) -> Unit
+pub fn PixbufSimpleAnim::height(Self) -> Int32
+pub fn PixbufSimpleAnim::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn PixbufSimpleAnim::is_floating(Self) -> Bool
+pub fn PixbufSimpleAnim::is_static_image(Self) -> Bool
+pub fn PixbufSimpleAnim::new(Int32, Int32, Float) -> Self
+pub fn PixbufSimpleAnim::not_equal(Self, Self) -> Bool
+pub fn PixbufSimpleAnim::notify(Self, String) -> Unit
+pub fn PixbufSimpleAnim::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn PixbufSimpleAnim::output(Self, &Logger) -> Unit
+pub fn PixbufSimpleAnim::ref_(Self) -> @GObject.Object
+pub fn PixbufSimpleAnim::ref_count(Self) -> Int32
+pub fn PixbufSimpleAnim::ref_sink(Self) -> @GObject.Object
+pub fn PixbufSimpleAnim::run_dispose(Self) -> Unit
+pub fn PixbufSimpleAnim::set_loop(Self, Bool) -> Unit
+pub fn PixbufSimpleAnim::set_property(Self, String, @GObject.Value) -> Unit
+pub fn PixbufSimpleAnim::static_gtype() -> @LinuxRuntime.GType
+pub fn PixbufSimpleAnim::static_image(Self) -> Pixbuf
+pub fn PixbufSimpleAnim::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn PixbufSimpleAnim::thaw_notify(Self) -> Unit
+pub fn PixbufSimpleAnim::to_repr(Self) -> @debug.Repr
+pub fn PixbufSimpleAnim::to_string(Self) -> String
+pub fn PixbufSimpleAnim::type_name(Self) -> String
+pub fn PixbufSimpleAnim::unref(Self) -> Unit
+pub fn PixbufSimpleAnim::watch_closure(Self, @GObject.Closure) -> Unit
+pub fn PixbufSimpleAnim::width(Self) -> Int32
+pub impl Eq for PixbufSimpleAnim
+pub impl Hash for PixbufSimpleAnim
+pub impl Show for PixbufSimpleAnim
+pub impl @debug.Debug for PixbufSimpleAnim
+pub impl @GObject.IsObject for PixbufSimpleAnim
+pub impl IsPixbufAnimation for PixbufSimpleAnim
+pub impl IsPixbufSimpleAnim for PixbufSimpleAnim
+pub impl @LinuxRuntime.GObjectClass for PixbufSimpleAnim
+pub impl @LinuxRuntime.IsGObject for PixbufSimpleAnim
+
+pub struct PixbufSimpleAnimIter(@LinuxRuntime.GObjectHandle)
+pub fn PixbufSimpleAnimIter::addr(Self) -> UInt64
+pub fn PixbufSimpleAnimIter::advance(Self, @GLib.TimeVal?) -> Bool
+pub fn PixbufSimpleAnimIter::as_gdkpixbuf_pixbuf_animation_iter(Self) -> PixbufAnimationIter
+pub fn PixbufSimpleAnimIter::as_gdkpixbuf_pixbuf_simple_anim_iter(Self) -> Self
+pub fn PixbufSimpleAnimIter::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn PixbufSimpleAnimIter::as_gobject_object(Self) -> @GObject.Object
+pub fn PixbufSimpleAnimIter::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn PixbufSimpleAnimIter::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] PixbufSimpleAnimIter::cast(S) -> Self?
+pub fn PixbufSimpleAnimIter::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn PixbufSimpleAnimIter::delay_time(Self) -> Int32
+pub fn PixbufSimpleAnimIter::equal(Self, Self) -> Bool
+pub fn PixbufSimpleAnimIter::force_floating(Self) -> Unit
+pub fn PixbufSimpleAnimIter::freeze_notify(Self) -> Unit
+pub fn PixbufSimpleAnimIter::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn PixbufSimpleAnimIter::get_property(Self, String, @GObject.Value) -> Unit
+pub fn PixbufSimpleAnimIter::gir_is_floating(Self) -> Bool
+pub fn PixbufSimpleAnimIter::hash(Self) -> Int32
+pub fn PixbufSimpleAnimIter::hash_combine(Self, Hasher) -> Unit
+pub fn PixbufSimpleAnimIter::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn PixbufSimpleAnimIter::is_floating(Self) -> Bool
+pub fn PixbufSimpleAnimIter::not_equal(Self, Self) -> Bool
+pub fn PixbufSimpleAnimIter::notify(Self, String) -> Unit
+pub fn PixbufSimpleAnimIter::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn PixbufSimpleAnimIter::on_currently_loading_frame(Self) -> Bool
+pub fn PixbufSimpleAnimIter::output(Self, &Logger) -> Unit
+pub fn PixbufSimpleAnimIter::pixbuf(Self) -> Pixbuf
+pub fn PixbufSimpleAnimIter::ref_(Self) -> @GObject.Object
+pub fn PixbufSimpleAnimIter::ref_count(Self) -> Int32
+pub fn PixbufSimpleAnimIter::ref_sink(Self) -> @GObject.Object
+pub fn PixbufSimpleAnimIter::run_dispose(Self) -> Unit
+pub fn PixbufSimpleAnimIter::set_property(Self, String, @GObject.Value) -> Unit
+pub fn PixbufSimpleAnimIter::static_gtype() -> @LinuxRuntime.GType
+pub fn PixbufSimpleAnimIter::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn PixbufSimpleAnimIter::thaw_notify(Self) -> Unit
+pub fn PixbufSimpleAnimIter::to_repr(Self) -> @debug.Repr
+pub fn PixbufSimpleAnimIter::to_string(Self) -> String
+pub fn PixbufSimpleAnimIter::type_name(Self) -> String
+pub fn PixbufSimpleAnimIter::unref(Self) -> Unit
+pub fn PixbufSimpleAnimIter::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for PixbufSimpleAnimIter
+pub impl Hash for PixbufSimpleAnimIter
+pub impl Show for PixbufSimpleAnimIter
+pub impl @debug.Debug for PixbufSimpleAnimIter
+pub impl @GObject.IsObject for PixbufSimpleAnimIter
+pub impl IsPixbufAnimationIter for PixbufSimpleAnimIter
+pub impl IsPixbufSimpleAnimIter for PixbufSimpleAnimIter
+pub impl @LinuxRuntime.GObjectClass for PixbufSimpleAnimIter
+pub impl @LinuxRuntime.IsGObject for PixbufSimpleAnimIter
+
+// Type aliases
+
+// Traits
+pub(open) trait IsPixbuf : @GObject.IsObject {
+  fn as_gdkpixbuf_pixbuf(Self) -> Pixbuf
+  fn add_alpha(Self, Bool, Byte, Byte, Byte) -> Pixbuf? = _
+  fn apply_embedded_orientation(Self) -> Pixbuf? = _
+  fn composite(Self, &IsPixbuf, Int32, Int32, Int32, Int32, Double, Double, Double, Double, InterpType, Int32) -> Unit = _
+  fn composite_color(Self, &IsPixbuf, Int32, Int32, Int32, Int32, Double, Double, Double, Double, InterpType, Int32, Int32, Int32, Int32, UInt32, UInt32) -> Unit = _
+  fn composite_color_simple(Self, Int32, Int32, InterpType, Int32, Int32, UInt32, UInt32) -> Pixbuf? = _
+  fn copy(Self) -> Pixbuf? = _
+  fn copy_area(Self, Int32, Int32, Int32, Int32, &IsPixbuf, Int32, Int32) -> Unit = _
+  fn copy_options(Self, &IsPixbuf) -> Bool = _
+  fn fill(Self, UInt32) -> Unit = _
+  fn flip(Self, Bool) -> Pixbuf? = _
+  fn bits_per_sample(Self) -> Int32 = _
+  fn byte_length(Self) -> UInt64 = _
+  fn colorspace(Self) -> Colorspace = _
+  fn has_alpha(Self) -> Bool = _
+  fn height(Self) -> Int32 = _
+  fn n_channels(Self) -> Int32 = _
+  fn get_option(Self, String) -> String? = _
+  fn options(Self) -> @GLib.HashTable = _
+  fn rowstride(Self) -> Int32 = _
+  fn width(Self) -> Int32 = _
+  fn new_subpixbuf(Self, Int32, Int32, Int32, Int32) -> Pixbuf = _
+  fn read_pixel_bytes(Self) -> Bytes = _
+  fn read_pixels(Self) -> Byte = _
+  fn remove_option(Self, String) -> Bool = _
+  fn rotate_simple(Self, PixbufRotation) -> Pixbuf? = _
+  fn saturate_and_pixelate(Self, &IsPixbuf, Float, Bool) -> Unit = _
+  fn save_to_streamv(Self, &@Gio.IsOutputStream, String, option_keys? : ArrayView[String], option_values? : ArrayView[String], cancellable? : &@Gio.IsCancellable) -> Bool raise @LinuxRuntime.GError = _
+  fn savev(Self, String, String, option_keys? : ArrayView[String], option_values? : ArrayView[String]) -> Bool raise @LinuxRuntime.GError = _
+  fn scale(Self, &IsPixbuf, Int32, Int32, Int32, Int32, Double, Double, Double, Double, InterpType) -> Unit = _
+  fn scale_simple(Self, Int32, Int32, InterpType) -> Pixbuf? = _
+  fn set_option(Self, String, String) -> Bool = _
+}
+
+pub(open) trait IsPixbufAnimation : @GObject.IsObject {
+  fn as_gdkpixbuf_pixbuf_animation(Self) -> PixbufAnimation
+  fn height(Self) -> Int32 = _
+  fn get_iter(Self, @GLib.TimeVal?) -> PixbufAnimationIter = _
+  fn static_image(Self) -> Pixbuf = _
+  fn width(Self) -> Int32 = _
+  fn is_static_image(Self) -> Bool = _
+}
+
+pub(open) trait IsPixbufAnimationIter : @GObject.IsObject {
+  fn as_gdkpixbuf_pixbuf_animation_iter(Self) -> PixbufAnimationIter
+  fn advance(Self, @GLib.TimeVal?) -> Bool = _
+  fn delay_time(Self) -> Int32 = _
+  fn pixbuf(Self) -> Pixbuf = _
+  fn on_currently_loading_frame(Self) -> Bool = _
+}
+
+pub(open) trait IsPixbufLoader : @GObject.IsObject {
+  fn as_gdkpixbuf_pixbuf_loader(Self) -> PixbufLoader
+  fn close(Self) -> Bool raise @LinuxRuntime.GError = _
+  fn animation(Self) -> PixbufAnimation? = _
+  fn format(Self) -> PixbufFormat? = _
+  fn pixbuf(Self) -> Pixbuf? = _
+  fn set_size(Self, Int32, Int32) -> Unit = _
+  fn write(Self, Bytes) -> Bool raise @LinuxRuntime.GError = _
+  fn write_bytes(Self, Bytes) -> Bool raise @LinuxRuntime.GError = _
+  fn connect_area_prepared(Self, (PixbufLoader) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_area_updated(Self, (PixbufLoader, Int32, Int32, Int32, Int32) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_closed(Self, (PixbufLoader) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_size_prepared(Self, (PixbufLoader, Int32, Int32) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+}
+
+pub(open) trait IsPixbufNonAnim : IsPixbufAnimation {
+  fn as_gdkpixbuf_pixbuf_non_anim(Self) -> PixbufNonAnim
+}
+
+pub(open) trait IsPixbufSimpleAnim : IsPixbufAnimation {
+  fn as_gdkpixbuf_pixbuf_simple_anim(Self) -> PixbufSimpleAnim
+  fn add_frame(Self, &IsPixbuf) -> Unit = _
+  fn get_loop(Self) -> Bool = _
+  fn set_loop(Self, Bool) -> Unit = _
+}
+
+pub(open) trait IsPixbufSimpleAnimIter : IsPixbufAnimationIter {
+  fn as_gdkpixbuf_pixbuf_simple_anim_iter(Self) -> PixbufSimpleAnimIter
+}

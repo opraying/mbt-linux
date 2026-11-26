@@ -1,0 +1,820 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/linux/Graphene"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/linux/LinuxRuntime",
+}
+
+// Values
+pub const VEC2_LEN : Int32 = 2
+
+pub const VEC3_LEN : Int32 = 3
+
+pub const VEC4_LEN : Int32 = 4
+
+// Errors
+
+// Types and methods
+pub struct Box(@LinuxRuntime.BoxedHandle)
+pub fn Box::alloc() -> Self
+pub fn Box::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Box::bounding_sphere(Self) -> Sphere
+pub fn Box::center(Self) -> Point3D
+pub fn Box::contains_box(Self, Self) -> Bool
+pub fn Box::contains_point(Self, Point3D) -> Bool
+pub fn Box::depth(Self) -> Float
+pub fn Box::empty() -> Self
+pub fn Box::equal(Self, Self) -> Bool
+pub fn Box::equals(Self, Self) -> Bool
+pub fn Box::expand(Self, Point3D) -> Self
+pub fn Box::expand_scalar(Self, Float) -> Self
+pub fn Box::expand_vec3(Self, Vec3) -> Self
+pub fn Box::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Box::hash(Self) -> Int32
+pub fn Box::hash_combine(Self, Hasher) -> Unit
+pub fn Box::height(Self) -> Float
+pub fn Box::infinite() -> Self
+pub fn Box::init_(Self, Point3D?, max? : Point3D) -> Self
+pub fn Box::init_from_box(Self, Self) -> Self
+pub fn Box::init_from_points(Self, ArrayView[Point3D]) -> Self
+pub fn Box::init_from_vec3(Self, Vec3?, max? : Vec3) -> Self
+pub fn Box::init_from_vectors(Self, ArrayView[Vec3]) -> Self
+pub fn Box::intersection(Self, Self) -> Self?
+pub fn Box::max(Self) -> Point3D
+pub fn Box::min(Self) -> Point3D
+pub fn Box::minus_one() -> Self
+pub fn Box::new() -> Self
+pub fn Box::not_equal(Self, Self) -> Bool
+pub fn Box::one() -> Self
+pub fn Box::one_minus_one() -> Self
+pub fn Box::output(Self, &Logger) -> Unit
+pub fn Box::size(Self) -> Vec3
+pub fn Box::static_gtype() -> @LinuxRuntime.GType
+pub fn Box::to_repr(Self) -> @debug.Repr
+pub fn Box::to_string(Self) -> String
+pub fn Box::union(Self, Self) -> Self
+pub fn Box::width(Self) -> Float
+pub fn Box::zero() -> Self
+pub impl Eq for Box
+pub impl Hash for Box
+pub impl Show for Box
+pub impl @debug.Debug for Box
+pub impl @LinuxRuntime.BoxedClass for Box
+pub impl @LinuxRuntime.IsBoxed for Box
+
+pub struct Euler(@LinuxRuntime.BoxedHandle)
+pub fn Euler::alloc() -> Self
+pub fn Euler::alpha(Self) -> Float
+pub fn Euler::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Euler::beta(Self) -> Float
+pub fn Euler::equal(Self, Self) -> Bool
+pub fn Euler::equals(Self, Self) -> Bool
+pub fn Euler::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Euler::gamma(Self) -> Float
+pub fn Euler::hash(Self) -> Int32
+pub fn Euler::hash_combine(Self, Hasher) -> Unit
+pub fn Euler::init_(Self, Float, Float, Float) -> Self
+pub fn Euler::init_from_euler(Self, Self?) -> Self
+pub fn Euler::init_from_matrix(Self, Matrix?, EulerOrder) -> Self
+pub fn Euler::init_from_quaternion(Self, Quaternion?, EulerOrder) -> Self
+pub fn Euler::init_from_radians(Self, Float, Float, Float, EulerOrder) -> Self
+pub fn Euler::init_from_vec3(Self, Vec3?, EulerOrder) -> Self
+pub fn Euler::init_with_order(Self, Float, Float, Float, EulerOrder) -> Self
+pub fn Euler::new() -> Self
+pub fn Euler::not_equal(Self, Self) -> Bool
+pub fn Euler::order(Self) -> EulerOrder
+pub fn Euler::output(Self, &Logger) -> Unit
+pub fn Euler::reorder(Self, EulerOrder) -> Self
+pub fn Euler::static_gtype() -> @LinuxRuntime.GType
+pub fn Euler::to_matrix(Self) -> Matrix
+pub fn Euler::to_quaternion(Self) -> Quaternion
+pub fn Euler::to_repr(Self) -> @debug.Repr
+pub fn Euler::to_string(Self) -> String
+pub fn Euler::to_vec3(Self) -> Vec3
+pub fn Euler::x(Self) -> Float
+pub fn Euler::y(Self) -> Float
+pub fn Euler::z(Self) -> Float
+pub impl Eq for Euler
+pub impl Hash for Euler
+pub impl Show for Euler
+pub impl @debug.Debug for Euler
+pub impl @LinuxRuntime.BoxedClass for Euler
+pub impl @LinuxRuntime.IsBoxed for Euler
+
+pub(all) enum EulerOrder {
+  Default
+  Xyz
+  Yzx
+  Zxy
+  Xzy
+  Yxz
+  Zyx
+  Sxyz
+  Sxyx
+  Sxzy
+  Sxzx
+  Syzx
+  Syzy
+  Syxz
+  Syxy
+  Szxy
+  Szxz
+  Szyx
+  Szyz
+  Rzyx
+  Rxyx
+  Ryzx
+  Rxzx
+  Rxzy
+  Ryzy
+  Rzxy
+  Ryxy
+  Ryxz
+  Rzxz
+  Rxyz
+  Rzyz
+  Unknown(Int32)
+}
+pub fn EulerOrder::equal(Self, Self) -> Bool
+pub fn EulerOrder::from_raw(Int32) -> Self
+pub fn EulerOrder::hash(Self) -> Int32
+pub fn EulerOrder::hash_combine(Self, Hasher) -> Unit
+pub fn EulerOrder::not_equal(Self, Self) -> Bool
+pub fn EulerOrder::output(Self, &Logger) -> Unit
+pub fn EulerOrder::to_raw(Self) -> Int32
+pub fn EulerOrder::to_repr(Self) -> @debug.Repr
+pub fn EulerOrder::to_string(Self) -> String
+pub impl Eq for EulerOrder
+pub impl Hash for EulerOrder
+pub impl Show for EulerOrder
+pub impl @debug.Debug for EulerOrder
+
+pub struct Frustum(@LinuxRuntime.BoxedHandle)
+pub fn Frustum::alloc() -> Self
+pub fn Frustum::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Frustum::contains_point(Self, Point3D) -> Bool
+pub fn Frustum::equal(Self, Self) -> Bool
+pub fn Frustum::equals(Self, Self) -> Bool
+pub fn Frustum::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Frustum::hash(Self) -> Int32
+pub fn Frustum::hash_combine(Self, Hasher) -> Unit
+pub fn Frustum::init_(Self, Plane, Plane, Plane, Plane, Plane, Plane) -> Self
+pub fn Frustum::init_from_frustum(Self, Self) -> Self
+pub fn Frustum::init_from_matrix(Self, Matrix) -> Self
+pub fn Frustum::intersects_box(Self, Box) -> Bool
+pub fn Frustum::intersects_sphere(Self, Sphere) -> Bool
+pub fn Frustum::new() -> Self
+pub fn Frustum::not_equal(Self, Self) -> Bool
+pub fn Frustum::output(Self, &Logger) -> Unit
+pub fn Frustum::static_gtype() -> @LinuxRuntime.GType
+pub fn Frustum::to_repr(Self) -> @debug.Repr
+pub fn Frustum::to_string(Self) -> String
+pub impl Eq for Frustum
+pub impl Hash for Frustum
+pub impl Show for Frustum
+pub impl @debug.Debug for Frustum
+pub impl @LinuxRuntime.BoxedClass for Frustum
+pub impl @LinuxRuntime.IsBoxed for Frustum
+
+pub struct Matrix(@LinuxRuntime.BoxedHandle)
+pub fn Matrix::alloc() -> Self
+pub fn Matrix::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Matrix::decompose(Self) -> (Vec3, Vec3, Quaternion, Vec3, Vec4)?
+pub fn Matrix::determinant(Self) -> Float
+pub fn Matrix::equal(Self, Self) -> Bool
+pub fn Matrix::equal_fast(Self, Self) -> Bool
+pub fn Matrix::equals(Self, Self) -> Bool
+pub fn Matrix::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Matrix::get_row(Self, UInt32) -> Vec4
+pub fn Matrix::get_value(Self, UInt32, UInt32) -> Float
+pub fn Matrix::hash(Self) -> Int32
+pub fn Matrix::hash_combine(Self, Hasher) -> Unit
+pub fn Matrix::init_from_2d(Self, Double, Double, Double, Double, Double, Double) -> Self
+pub fn Matrix::init_from_float(Self, ArrayView[Float]) -> Self
+pub fn Matrix::init_from_matrix(Self, Self) -> Self
+pub fn Matrix::init_from_vec4(Self, Vec4, Vec4, Vec4, Vec4) -> Self
+pub fn Matrix::init_frustum(Self, Float, Float, Float, Float, Float, Float) -> Self
+pub fn Matrix::init_identity(Self) -> Self
+pub fn Matrix::init_look_at(Self, Vec3, Vec3, Vec3) -> Self
+pub fn Matrix::init_ortho(Self, Float, Float, Float, Float, Float, Float) -> Self
+pub fn Matrix::init_perspective(Self, Float, Float, Float, Float) -> Self
+pub fn Matrix::init_rotate(Self, Float, Vec3) -> Self
+pub fn Matrix::init_scale(Self, Float, Float, Float) -> Self
+pub fn Matrix::init_skew(Self, Float, Float) -> Self
+pub fn Matrix::init_translate(Self, Point3D) -> Self
+pub fn Matrix::interpolate(Self, Self, Double) -> Self
+pub fn Matrix::inverse(Self) -> Self?
+pub fn Matrix::is_2d(Self) -> Bool
+pub fn Matrix::is_backface_visible(Self) -> Bool
+pub fn Matrix::is_identity(Self) -> Bool
+pub fn Matrix::is_singular(Self) -> Bool
+pub fn Matrix::multiply(Self, Self) -> Self
+pub fn Matrix::near(Self, Self, Float) -> Bool
+pub fn Matrix::new() -> Self
+pub fn Matrix::normalize(Self) -> Self
+pub fn Matrix::not_equal(Self, Self) -> Bool
+pub fn Matrix::output(Self, &Logger) -> Unit
+pub fn Matrix::perspective(Self, Float) -> Self
+pub fn Matrix::print(Self) -> Unit
+pub fn Matrix::project_point(Self, Point) -> Point
+pub fn Matrix::project_rect(Self, Rect) -> Quad
+pub fn Matrix::project_rect_bounds(Self, Rect) -> Rect
+pub fn Matrix::rotate(Self, Float, Vec3) -> Unit
+pub fn Matrix::rotate_euler(Self, Euler) -> Unit
+pub fn Matrix::rotate_quaternion(Self, Quaternion) -> Unit
+pub fn Matrix::rotate_x(Self, Float) -> Unit
+pub fn Matrix::rotate_y(Self, Float) -> Unit
+pub fn Matrix::rotate_z(Self, Float) -> Unit
+pub fn Matrix::scale(Self, Float, Float, Float) -> Unit
+pub fn Matrix::skew_xy(Self, Float) -> Unit
+pub fn Matrix::skew_xz(Self, Float) -> Unit
+pub fn Matrix::skew_yz(Self, Float) -> Unit
+pub fn Matrix::static_gtype() -> @LinuxRuntime.GType
+pub fn Matrix::to_2d(Self) -> (Double, Double, Double, Double, Double, Double)?
+pub fn Matrix::to_repr(Self) -> @debug.Repr
+pub fn Matrix::to_string(Self) -> String
+pub fn Matrix::transform_bounds(Self, Rect) -> Rect
+pub fn Matrix::transform_box(Self, Box) -> Box
+pub fn Matrix::transform_point(Self, Point) -> Point
+pub fn Matrix::transform_point3d(Self, Point3D) -> Point3D
+pub fn Matrix::transform_ray(Self, Ray) -> Ray
+pub fn Matrix::transform_rect(Self, Rect) -> Quad
+pub fn Matrix::transform_sphere(Self, Sphere) -> Sphere
+pub fn Matrix::transform_vec3(Self, Vec3) -> Vec3
+pub fn Matrix::transform_vec4(Self, Vec4) -> Vec4
+pub fn Matrix::translate(Self, Point3D) -> Unit
+pub fn Matrix::transpose(Self) -> Self
+pub fn Matrix::unproject_point3d(Self, Self, Point3D) -> Point3D
+pub fn Matrix::untransform_bounds(Self, Rect, Rect) -> Rect
+pub fn Matrix::untransform_point(Self, Point, Rect) -> Point?
+pub fn Matrix::x_scale(Self) -> Float
+pub fn Matrix::x_translation(Self) -> Float
+pub fn Matrix::y_scale(Self) -> Float
+pub fn Matrix::y_translation(Self) -> Float
+pub fn Matrix::z_scale(Self) -> Float
+pub fn Matrix::z_translation(Self) -> Float
+pub impl Eq for Matrix
+pub impl Hash for Matrix
+pub impl Show for Matrix
+pub impl @debug.Debug for Matrix
+pub impl @LinuxRuntime.BoxedClass for Matrix
+pub impl @LinuxRuntime.IsBoxed for Matrix
+
+pub struct Plane(@LinuxRuntime.BoxedHandle)
+pub fn Plane::alloc() -> Self
+pub fn Plane::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Plane::constant(Self) -> Float
+pub fn Plane::distance(Self, Point3D) -> Float
+pub fn Plane::equal(Self, Self) -> Bool
+pub fn Plane::equals(Self, Self) -> Bool
+pub fn Plane::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Plane::hash(Self) -> Int32
+pub fn Plane::hash_combine(Self, Hasher) -> Unit
+pub fn Plane::init_(Self, Vec3?, Float) -> Self
+pub fn Plane::init_from_plane(Self, Self) -> Self
+pub fn Plane::init_from_point(Self, Vec3, Point3D) -> Self
+pub fn Plane::init_from_points(Self, Point3D, Point3D, Point3D) -> Self
+pub fn Plane::init_from_vec4(Self, Vec4) -> Self
+pub fn Plane::negate(Self) -> Self
+pub fn Plane::new() -> Self
+pub fn Plane::normal(Self) -> Vec3
+pub fn Plane::normalize(Self) -> Self
+pub fn Plane::not_equal(Self, Self) -> Bool
+pub fn Plane::output(Self, &Logger) -> Unit
+pub fn Plane::static_gtype() -> @LinuxRuntime.GType
+pub fn Plane::to_repr(Self) -> @debug.Repr
+pub fn Plane::to_string(Self) -> String
+pub fn Plane::transform(Self, Matrix, normal_matrix? : Matrix) -> Self
+pub impl Eq for Plane
+pub impl Hash for Plane
+pub impl Show for Plane
+pub impl @debug.Debug for Plane
+pub impl @LinuxRuntime.BoxedClass for Plane
+pub impl @LinuxRuntime.IsBoxed for Plane
+
+pub struct Point(@LinuxRuntime.BoxedHandle)
+pub fn Point::alloc() -> Self
+pub fn Point::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Point::distance(Self, Self) -> (Float, Float, Float)
+pub fn Point::equal(Self, Self) -> Bool
+pub fn Point::equals(Self, Self) -> Bool
+pub fn Point::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Point::hash(Self) -> Int32
+pub fn Point::hash_combine(Self, Hasher) -> Unit
+pub fn Point::init_(Self, Float, Float) -> Self
+pub fn Point::init_from_point(Self, Self) -> Self
+pub fn Point::init_from_vec2(Self, Vec2) -> Self
+pub fn Point::interpolate(Self, Self, Double) -> Self
+pub fn Point::near(Self, Self, Float) -> Bool
+pub fn Point::new(x? : Float, y? : Float) -> Self
+pub fn Point::not_equal(Self, Self) -> Bool
+pub fn Point::output(Self, &Logger) -> Unit
+pub fn Point::set_x(Self, Float) -> Unit
+pub fn Point::set_y(Self, Float) -> Unit
+pub fn Point::static_gtype() -> @LinuxRuntime.GType
+pub fn Point::to_repr(Self) -> @debug.Repr
+pub fn Point::to_string(Self) -> String
+pub fn Point::to_vec2(Self) -> Vec2
+pub fn Point::x(Self) -> Float
+pub fn Point::y(Self) -> Float
+pub fn Point::zero() -> Self
+pub impl Eq for Point
+pub impl Hash for Point
+pub impl Show for Point
+pub impl @debug.Debug for Point
+pub impl @LinuxRuntime.BoxedClass for Point
+pub impl @LinuxRuntime.IsBoxed for Point
+
+pub struct Point3D(@LinuxRuntime.BoxedHandle)
+pub fn Point3D::alloc() -> Self
+pub fn Point3D::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Point3D::cross(Self, Self) -> Self
+pub fn Point3D::distance(Self, Self) -> (Float, Vec3)
+pub fn Point3D::dot(Self, Self) -> Float
+pub fn Point3D::equal(Self, Self) -> Bool
+pub fn Point3D::equals(Self, Self) -> Bool
+pub fn Point3D::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Point3D::hash(Self) -> Int32
+pub fn Point3D::hash_combine(Self, Hasher) -> Unit
+pub fn Point3D::init_(Self, Float, Float, Float) -> Self
+pub fn Point3D::init_from_point(Self, Self) -> Self
+pub fn Point3D::init_from_vec3(Self, Vec3) -> Self
+pub fn Point3D::interpolate(Self, Self, Double) -> Self
+pub fn Point3D::length(Self) -> Float
+pub fn Point3D::near(Self, Self, Float) -> Bool
+pub fn Point3D::new(x? : Float, y? : Float, z? : Float) -> Self
+pub fn Point3D::normalize(Self) -> Self
+pub fn Point3D::normalize_viewport(Self, Rect, Float, Float) -> Self
+pub fn Point3D::not_equal(Self, Self) -> Bool
+pub fn Point3D::output(Self, &Logger) -> Unit
+pub fn Point3D::scale(Self, Float) -> Self
+pub fn Point3D::set_x(Self, Float) -> Unit
+pub fn Point3D::set_y(Self, Float) -> Unit
+pub fn Point3D::set_z(Self, Float) -> Unit
+pub fn Point3D::static_gtype() -> @LinuxRuntime.GType
+pub fn Point3D::to_repr(Self) -> @debug.Repr
+pub fn Point3D::to_string(Self) -> String
+pub fn Point3D::to_vec3(Self) -> Vec3
+pub fn Point3D::x(Self) -> Float
+pub fn Point3D::y(Self) -> Float
+pub fn Point3D::z(Self) -> Float
+pub fn Point3D::zero() -> Self
+pub impl Eq for Point3D
+pub impl Hash for Point3D
+pub impl Show for Point3D
+pub impl @debug.Debug for Point3D
+pub impl @LinuxRuntime.BoxedClass for Point3D
+pub impl @LinuxRuntime.IsBoxed for Point3D
+
+pub struct Quad(@LinuxRuntime.BoxedHandle)
+pub fn Quad::alloc() -> Self
+pub fn Quad::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Quad::bounds(Self) -> Rect
+pub fn Quad::contains(Self, Point) -> Bool
+pub fn Quad::equal(Self, Self) -> Bool
+pub fn Quad::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Quad::get_point(Self, UInt32) -> Point
+pub fn Quad::hash(Self) -> Int32
+pub fn Quad::hash_combine(Self, Hasher) -> Unit
+pub fn Quad::init_(Self, Point, Point, Point, Point) -> Self
+pub fn Quad::init_from_points(Self, ArrayView[Point]) -> Self
+pub fn Quad::init_from_rect(Self, Rect) -> Self
+pub fn Quad::new() -> Self
+pub fn Quad::not_equal(Self, Self) -> Bool
+pub fn Quad::output(Self, &Logger) -> Unit
+pub fn Quad::static_gtype() -> @LinuxRuntime.GType
+pub fn Quad::to_repr(Self) -> @debug.Repr
+pub fn Quad::to_string(Self) -> String
+pub impl Eq for Quad
+pub impl Hash for Quad
+pub impl Show for Quad
+pub impl @debug.Debug for Quad
+pub impl @LinuxRuntime.BoxedClass for Quad
+pub impl @LinuxRuntime.IsBoxed for Quad
+
+pub struct Quaternion(@LinuxRuntime.BoxedHandle)
+pub fn Quaternion::add(Self, Self) -> Self
+pub fn Quaternion::alloc() -> Self
+pub fn Quaternion::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Quaternion::dot(Self, Self) -> Float
+pub fn Quaternion::equal(Self, Self) -> Bool
+pub fn Quaternion::equals(Self, Self) -> Bool
+pub fn Quaternion::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Quaternion::hash(Self) -> Int32
+pub fn Quaternion::hash_combine(Self, Hasher) -> Unit
+pub fn Quaternion::init_(Self, Float, Float, Float, Float) -> Self
+pub fn Quaternion::init_from_angle_vec3(Self, Float, Vec3) -> Self
+pub fn Quaternion::init_from_angles(Self, Float, Float, Float) -> Self
+pub fn Quaternion::init_from_euler(Self, Euler) -> Self
+pub fn Quaternion::init_from_matrix(Self, Matrix) -> Self
+pub fn Quaternion::init_from_quaternion(Self, Self) -> Self
+pub fn Quaternion::init_from_radians(Self, Float, Float, Float) -> Self
+pub fn Quaternion::init_from_vec4(Self, Vec4) -> Self
+pub fn Quaternion::init_identity(Self) -> Self
+pub fn Quaternion::invert(Self) -> Self
+pub fn Quaternion::multiply(Self, Self) -> Self
+pub fn Quaternion::new() -> Self
+pub fn Quaternion::normalize(Self) -> Self
+pub fn Quaternion::not_equal(Self, Self) -> Bool
+pub fn Quaternion::output(Self, &Logger) -> Unit
+pub fn Quaternion::scale(Self, Float) -> Self
+pub fn Quaternion::slerp(Self, Self, Float) -> Self
+pub fn Quaternion::static_gtype() -> @LinuxRuntime.GType
+pub fn Quaternion::to_angle_vec3(Self) -> (Float, Vec3)
+pub fn Quaternion::to_angles(Self) -> (Float, Float, Float)
+pub fn Quaternion::to_matrix(Self) -> Matrix
+pub fn Quaternion::to_radians(Self) -> (Float, Float, Float)
+pub fn Quaternion::to_repr(Self) -> @debug.Repr
+pub fn Quaternion::to_string(Self) -> String
+pub fn Quaternion::to_vec4(Self) -> Vec4
+pub impl Eq for Quaternion
+pub impl Hash for Quaternion
+pub impl Show for Quaternion
+pub impl @debug.Debug for Quaternion
+pub impl @LinuxRuntime.BoxedClass for Quaternion
+pub impl @LinuxRuntime.IsBoxed for Quaternion
+
+pub struct Ray(@LinuxRuntime.BoxedHandle)
+pub fn Ray::alloc() -> Self
+pub fn Ray::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Ray::direction(Self) -> Vec3
+pub fn Ray::equal(Self, Self) -> Bool
+pub fn Ray::equals(Self, Self) -> Bool
+pub fn Ray::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Ray::get_closest_point_to_point(Self, Point3D) -> Point3D
+pub fn Ray::get_distance_to_plane(Self, Plane) -> Float
+pub fn Ray::get_distance_to_point(Self, Point3D) -> Float
+pub fn Ray::get_position_at(Self, Float) -> Point3D
+pub fn Ray::hash(Self) -> Int32
+pub fn Ray::hash_combine(Self, Hasher) -> Unit
+pub fn Ray::init_(Self, Point3D?, direction? : Vec3) -> Self
+pub fn Ray::init_from_ray(Self, Self) -> Self
+pub fn Ray::init_from_vec3(Self, Vec3?, direction? : Vec3) -> Self
+pub fn Ray::intersect_box(Self, Box) -> (RayIntersectionKind, Float)
+pub fn Ray::intersect_sphere(Self, Sphere) -> (RayIntersectionKind, Float)
+pub fn Ray::intersect_triangle(Self, Triangle) -> (RayIntersectionKind, Float)
+pub fn Ray::intersects_box(Self, Box) -> Bool
+pub fn Ray::intersects_sphere(Self, Sphere) -> Bool
+pub fn Ray::intersects_triangle(Self, Triangle) -> Bool
+pub fn Ray::new() -> Self
+pub fn Ray::not_equal(Self, Self) -> Bool
+pub fn Ray::origin(Self) -> Point3D
+pub fn Ray::output(Self, &Logger) -> Unit
+pub fn Ray::static_gtype() -> @LinuxRuntime.GType
+pub fn Ray::to_repr(Self) -> @debug.Repr
+pub fn Ray::to_string(Self) -> String
+pub impl Eq for Ray
+pub impl Hash for Ray
+pub impl Show for Ray
+pub impl @debug.Debug for Ray
+pub impl @LinuxRuntime.BoxedClass for Ray
+pub impl @LinuxRuntime.IsBoxed for Ray
+
+pub(all) enum RayIntersectionKind {
+  None
+  Enter
+  Leave
+  Unknown(Int32)
+}
+pub fn RayIntersectionKind::equal(Self, Self) -> Bool
+pub fn RayIntersectionKind::from_raw(Int32) -> Self
+pub fn RayIntersectionKind::hash(Self) -> Int32
+pub fn RayIntersectionKind::hash_combine(Self, Hasher) -> Unit
+pub fn RayIntersectionKind::not_equal(Self, Self) -> Bool
+pub fn RayIntersectionKind::output(Self, &Logger) -> Unit
+pub fn RayIntersectionKind::to_raw(Self) -> Int32
+pub fn RayIntersectionKind::to_repr(Self) -> @debug.Repr
+pub fn RayIntersectionKind::to_string(Self) -> String
+pub impl Eq for RayIntersectionKind
+pub impl Hash for RayIntersectionKind
+pub impl Show for RayIntersectionKind
+pub impl @debug.Debug for RayIntersectionKind
+
+pub struct Rect(@LinuxRuntime.BoxedHandle)
+pub fn Rect::alloc() -> Self
+pub fn Rect::area(Self) -> Float
+pub fn Rect::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Rect::bottom_left(Self) -> Point
+pub fn Rect::bottom_right(Self) -> Point
+pub fn Rect::center(Self) -> Point
+pub fn Rect::contains_point(Self, Point) -> Bool
+pub fn Rect::contains_rect(Self, Self) -> Bool
+pub fn Rect::equal(Self, Self) -> Bool
+pub fn Rect::equals(Self, Self) -> Bool
+pub fn Rect::expand(Self, Point) -> Self
+pub fn Rect::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Rect::hash(Self) -> Int32
+pub fn Rect::hash_combine(Self, Hasher) -> Unit
+pub fn Rect::height(Self) -> Float
+pub fn Rect::init_(Self, Float, Float, Float, Float) -> Self
+pub fn Rect::init_from_rect(Self, Self) -> Self
+pub fn Rect::inset(Self, Float, Float) -> Self
+pub fn Rect::inset_r(Self, Float, Float) -> Self
+pub fn Rect::interpolate(Self, Self, Double) -> Self
+pub fn Rect::intersection(Self, Self) -> Self?
+pub fn Rect::new(x? : Float, y? : Float, width? : Float, height? : Float) -> Self
+pub fn Rect::normalize(Self) -> Self
+pub fn Rect::normalize_r(Self) -> Self
+pub fn Rect::not_equal(Self, Self) -> Bool
+pub fn Rect::offset(Self, Float, Float) -> Self
+pub fn Rect::offset_r(Self, Float, Float) -> Self
+pub fn Rect::output(Self, &Logger) -> Unit
+pub fn Rect::round(Self) -> Self
+pub fn Rect::round_extents(Self) -> Self
+pub fn Rect::round_to_pixel(Self) -> Self
+pub fn Rect::scale(Self, Float, Float) -> Self
+pub fn Rect::static_gtype() -> @LinuxRuntime.GType
+pub fn Rect::to_repr(Self) -> @debug.Repr
+pub fn Rect::to_string(Self) -> String
+pub fn Rect::top_left(Self) -> Point
+pub fn Rect::top_right(Self) -> Point
+pub fn Rect::union(Self, Self) -> Self
+pub fn Rect::width(Self) -> Float
+pub fn Rect::x(Self) -> Float
+pub fn Rect::y(Self) -> Float
+pub fn Rect::zero() -> Self
+pub impl Eq for Rect
+pub impl Hash for Rect
+pub impl Show for Rect
+pub impl @debug.Debug for Rect
+pub impl @LinuxRuntime.BoxedClass for Rect
+pub impl @LinuxRuntime.IsBoxed for Rect
+
+pub struct Simd4F(@LinuxRuntime.BoxedHandle)
+pub fn Simd4F::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Simd4F::equal(Self, Self) -> Bool
+pub fn Simd4F::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Simd4F::hash(Self) -> Int32
+pub fn Simd4F::hash_combine(Self, Hasher) -> Unit
+pub fn Simd4F::new() -> Self
+pub fn Simd4F::not_equal(Self, Self) -> Bool
+pub fn Simd4F::output(Self, &Logger) -> Unit
+pub fn Simd4F::to_repr(Self) -> @debug.Repr
+pub fn Simd4F::to_string(Self) -> String
+pub impl Eq for Simd4F
+pub impl Hash for Simd4F
+pub impl Show for Simd4F
+pub impl @debug.Debug for Simd4F
+pub impl @LinuxRuntime.IsBoxed for Simd4F
+
+pub struct Simd4X4F(@LinuxRuntime.BoxedHandle)
+pub fn Simd4X4F::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Simd4X4F::equal(Self, Self) -> Bool
+pub fn Simd4X4F::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Simd4X4F::hash(Self) -> Int32
+pub fn Simd4X4F::hash_combine(Self, Hasher) -> Unit
+pub fn Simd4X4F::new() -> Self
+pub fn Simd4X4F::not_equal(Self, Self) -> Bool
+pub fn Simd4X4F::output(Self, &Logger) -> Unit
+pub fn Simd4X4F::to_repr(Self) -> @debug.Repr
+pub fn Simd4X4F::to_string(Self) -> String
+pub impl Eq for Simd4X4F
+pub impl Hash for Simd4X4F
+pub impl Show for Simd4X4F
+pub impl @debug.Debug for Simd4X4F
+pub impl @LinuxRuntime.IsBoxed for Simd4X4F
+
+pub struct Size(@LinuxRuntime.BoxedHandle)
+pub fn Size::alloc() -> Self
+pub fn Size::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Size::equal(Self, Self) -> Bool
+pub fn Size::equals(Self, Self) -> Bool
+pub fn Size::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Size::hash(Self) -> Int32
+pub fn Size::hash_combine(Self, Hasher) -> Unit
+pub fn Size::height(Self) -> Float
+pub fn Size::init_(Self, Float, Float) -> Self
+pub fn Size::init_from_size(Self, Self) -> Self
+pub fn Size::interpolate(Self, Self, Double) -> Self
+pub fn Size::new(width? : Float, height? : Float) -> Self
+pub fn Size::not_equal(Self, Self) -> Bool
+pub fn Size::output(Self, &Logger) -> Unit
+pub fn Size::scale(Self, Float) -> Self
+pub fn Size::set_height(Self, Float) -> Unit
+pub fn Size::set_width(Self, Float) -> Unit
+pub fn Size::static_gtype() -> @LinuxRuntime.GType
+pub fn Size::to_repr(Self) -> @debug.Repr
+pub fn Size::to_string(Self) -> String
+pub fn Size::width(Self) -> Float
+pub fn Size::zero() -> Self
+pub impl Eq for Size
+pub impl Hash for Size
+pub impl Show for Size
+pub impl @debug.Debug for Size
+pub impl @LinuxRuntime.BoxedClass for Size
+pub impl @LinuxRuntime.IsBoxed for Size
+
+pub struct Sphere(@LinuxRuntime.BoxedHandle)
+pub fn Sphere::alloc() -> Self
+pub fn Sphere::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Sphere::bounding_box(Self) -> Box
+pub fn Sphere::center(Self) -> Point3D
+pub fn Sphere::contains_point(Self, Point3D) -> Bool
+pub fn Sphere::distance(Self, Point3D) -> Float
+pub fn Sphere::equal(Self, Self) -> Bool
+pub fn Sphere::equals(Self, Self) -> Bool
+pub fn Sphere::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Sphere::hash(Self) -> Int32
+pub fn Sphere::hash_combine(Self, Hasher) -> Unit
+pub fn Sphere::init_(Self, Point3D?, Float) -> Self
+pub fn Sphere::init_from_points(Self, ArrayView[Point3D], center? : Point3D) -> Self
+pub fn Sphere::init_from_vectors(Self, ArrayView[Vec3], center? : Point3D) -> Self
+pub fn Sphere::is_empty(Self) -> Bool
+pub fn Sphere::new() -> Self
+pub fn Sphere::not_equal(Self, Self) -> Bool
+pub fn Sphere::output(Self, &Logger) -> Unit
+pub fn Sphere::radius(Self) -> Float
+pub fn Sphere::static_gtype() -> @LinuxRuntime.GType
+pub fn Sphere::to_repr(Self) -> @debug.Repr
+pub fn Sphere::to_string(Self) -> String
+pub fn Sphere::translate(Self, Point3D) -> Self
+pub impl Eq for Sphere
+pub impl Hash for Sphere
+pub impl Show for Sphere
+pub impl @debug.Debug for Sphere
+pub impl @LinuxRuntime.BoxedClass for Sphere
+pub impl @LinuxRuntime.IsBoxed for Sphere
+
+pub struct Triangle(@LinuxRuntime.BoxedHandle)
+pub fn Triangle::alloc() -> Self
+pub fn Triangle::area(Self) -> Float
+pub fn Triangle::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Triangle::bounding_box(Self) -> Box
+pub fn Triangle::contains_point(Self, Point3D) -> Bool
+pub fn Triangle::equal(Self, Self) -> Bool
+pub fn Triangle::equals(Self, Self) -> Bool
+pub fn Triangle::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Triangle::get_barycoords(Self, Point3D?) -> Vec2?
+pub fn Triangle::get_uv(Self, Point3D?, Vec2, Vec2, Vec2) -> Vec2?
+pub fn Triangle::hash(Self) -> Int32
+pub fn Triangle::hash_combine(Self, Hasher) -> Unit
+pub fn Triangle::init_from_float(Self, ArrayView[Float], ArrayView[Float], ArrayView[Float]) -> Self
+pub fn Triangle::init_from_point3d(Self, Point3D?, b? : Point3D, c? : Point3D) -> Self
+pub fn Triangle::init_from_vec3(Self, Vec3?, b? : Vec3, c? : Vec3) -> Self
+pub fn Triangle::midpoint(Self) -> Point3D
+pub fn Triangle::new() -> Self
+pub fn Triangle::normal(Self) -> Vec3
+pub fn Triangle::not_equal(Self, Self) -> Bool
+pub fn Triangle::output(Self, &Logger) -> Unit
+pub fn Triangle::plane(Self) -> Plane
+pub fn Triangle::points(Self) -> (Point3D, Point3D, Point3D)
+pub fn Triangle::static_gtype() -> @LinuxRuntime.GType
+pub fn Triangle::to_repr(Self) -> @debug.Repr
+pub fn Triangle::to_string(Self) -> String
+pub fn Triangle::vertices(Self) -> (Vec3, Vec3, Vec3)
+pub impl Eq for Triangle
+pub impl Hash for Triangle
+pub impl Show for Triangle
+pub impl @debug.Debug for Triangle
+pub impl @LinuxRuntime.BoxedClass for Triangle
+pub impl @LinuxRuntime.IsBoxed for Triangle
+
+pub struct Vec2(@LinuxRuntime.BoxedHandle)
+pub fn Vec2::add(Self, Self) -> Self
+pub fn Vec2::alloc() -> Self
+pub fn Vec2::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Vec2::divide(Self, Self) -> Self
+pub fn Vec2::dot(Self, Self) -> Float
+pub fn Vec2::equal(Self, Self) -> Bool
+pub fn Vec2::equals(Self, Self) -> Bool
+pub fn Vec2::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Vec2::hash(Self) -> Int32
+pub fn Vec2::hash_combine(Self, Hasher) -> Unit
+pub fn Vec2::init_(Self, Float, Float) -> Self
+pub fn Vec2::init_from_float(Self, ArrayView[Float]) -> Self
+pub fn Vec2::init_from_vec2(Self, Self) -> Self
+pub fn Vec2::interpolate(Self, Self, Double) -> Self
+pub fn Vec2::length(Self) -> Float
+pub fn Vec2::max(Self, Self) -> Self
+pub fn Vec2::min(Self, Self) -> Self
+pub fn Vec2::multiply(Self, Self) -> Self
+pub fn Vec2::near(Self, Self, Float) -> Bool
+pub fn Vec2::negate(Self) -> Self
+pub fn Vec2::new() -> Self
+pub fn Vec2::normalize(Self) -> Self
+pub fn Vec2::not_equal(Self, Self) -> Bool
+pub fn Vec2::one() -> Self
+pub fn Vec2::output(Self, &Logger) -> Unit
+pub fn Vec2::scale(Self, Float) -> Self
+pub fn Vec2::static_gtype() -> @LinuxRuntime.GType
+pub fn Vec2::subtract(Self, Self) -> Self
+pub fn Vec2::to_repr(Self) -> @debug.Repr
+pub fn Vec2::to_string(Self) -> String
+pub fn Vec2::x(Self) -> Float
+pub fn Vec2::x_axis() -> Self
+pub fn Vec2::y(Self) -> Float
+pub fn Vec2::y_axis() -> Self
+pub fn Vec2::zero() -> Self
+pub impl Eq for Vec2
+pub impl Hash for Vec2
+pub impl Show for Vec2
+pub impl @debug.Debug for Vec2
+pub impl @LinuxRuntime.BoxedClass for Vec2
+pub impl @LinuxRuntime.IsBoxed for Vec2
+
+pub struct Vec3(@LinuxRuntime.BoxedHandle)
+pub fn Vec3::add(Self, Self) -> Self
+pub fn Vec3::alloc() -> Self
+pub fn Vec3::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Vec3::cross(Self, Self) -> Self
+pub fn Vec3::divide(Self, Self) -> Self
+pub fn Vec3::dot(Self, Self) -> Float
+pub fn Vec3::equal(Self, Self) -> Bool
+pub fn Vec3::equals(Self, Self) -> Bool
+pub fn Vec3::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Vec3::get_xyzw(Self, Float) -> Vec4
+pub fn Vec3::hash(Self) -> Int32
+pub fn Vec3::hash_combine(Self, Hasher) -> Unit
+pub fn Vec3::init_(Self, Float, Float, Float) -> Self
+pub fn Vec3::init_from_float(Self, ArrayView[Float]) -> Self
+pub fn Vec3::init_from_vec3(Self, Self) -> Self
+pub fn Vec3::interpolate(Self, Self, Double) -> Self
+pub fn Vec3::length(Self) -> Float
+pub fn Vec3::max(Self, Self) -> Self
+pub fn Vec3::min(Self, Self) -> Self
+pub fn Vec3::multiply(Self, Self) -> Self
+pub fn Vec3::near(Self, Self, Float) -> Bool
+pub fn Vec3::negate(Self) -> Self
+pub fn Vec3::new() -> Self
+pub fn Vec3::normalize(Self) -> Self
+pub fn Vec3::not_equal(Self, Self) -> Bool
+pub fn Vec3::one() -> Self
+pub fn Vec3::output(Self, &Logger) -> Unit
+pub fn Vec3::scale(Self, Float) -> Self
+pub fn Vec3::static_gtype() -> @LinuxRuntime.GType
+pub fn Vec3::subtract(Self, Self) -> Self
+pub fn Vec3::to_repr(Self) -> @debug.Repr
+pub fn Vec3::to_string(Self) -> String
+pub fn Vec3::x(Self) -> Float
+pub fn Vec3::x_axis() -> Self
+pub fn Vec3::xy(Self) -> Vec2
+pub fn Vec3::xy0(Self) -> Self
+pub fn Vec3::xyz0(Self) -> Vec4
+pub fn Vec3::xyz1(Self) -> Vec4
+pub fn Vec3::y(Self) -> Float
+pub fn Vec3::y_axis() -> Self
+pub fn Vec3::z(Self) -> Float
+pub fn Vec3::z_axis() -> Self
+pub fn Vec3::zero() -> Self
+pub impl Eq for Vec3
+pub impl Hash for Vec3
+pub impl Show for Vec3
+pub impl @debug.Debug for Vec3
+pub impl @LinuxRuntime.BoxedClass for Vec3
+pub impl @LinuxRuntime.IsBoxed for Vec3
+
+pub struct Vec4(@LinuxRuntime.BoxedHandle)
+pub fn Vec4::add(Self, Self) -> Self
+pub fn Vec4::alloc() -> Self
+pub fn Vec4::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Vec4::divide(Self, Self) -> Self
+pub fn Vec4::dot(Self, Self) -> Float
+pub fn Vec4::equal(Self, Self) -> Bool
+pub fn Vec4::equals(Self, Self) -> Bool
+pub fn Vec4::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Vec4::hash(Self) -> Int32
+pub fn Vec4::hash_combine(Self, Hasher) -> Unit
+pub fn Vec4::init_(Self, Float, Float, Float, Float) -> Self
+pub fn Vec4::init_from_float(Self, ArrayView[Float]) -> Self
+pub fn Vec4::init_from_vec2(Self, Vec2, Float, Float) -> Self
+pub fn Vec4::init_from_vec3(Self, Vec3, Float) -> Self
+pub fn Vec4::init_from_vec4(Self, Self) -> Self
+pub fn Vec4::interpolate(Self, Self, Double) -> Self
+pub fn Vec4::length(Self) -> Float
+pub fn Vec4::max(Self, Self) -> Self
+pub fn Vec4::min(Self, Self) -> Self
+pub fn Vec4::multiply(Self, Self) -> Self
+pub fn Vec4::near(Self, Self, Float) -> Bool
+pub fn Vec4::negate(Self) -> Self
+pub fn Vec4::new() -> Self
+pub fn Vec4::normalize(Self) -> Self
+pub fn Vec4::not_equal(Self, Self) -> Bool
+pub fn Vec4::one() -> Self
+pub fn Vec4::output(Self, &Logger) -> Unit
+pub fn Vec4::scale(Self, Float) -> Self
+pub fn Vec4::static_gtype() -> @LinuxRuntime.GType
+pub fn Vec4::subtract(Self, Self) -> Self
+pub fn Vec4::to_repr(Self) -> @debug.Repr
+pub fn Vec4::to_string(Self) -> String
+pub fn Vec4::w(Self) -> Float
+pub fn Vec4::w_axis() -> Self
+pub fn Vec4::x(Self) -> Float
+pub fn Vec4::x_axis() -> Self
+pub fn Vec4::xy(Self) -> Vec2
+pub fn Vec4::xyz(Self) -> Vec3
+pub fn Vec4::y(Self) -> Float
+pub fn Vec4::y_axis() -> Self
+pub fn Vec4::z(Self) -> Float
+pub fn Vec4::z_axis() -> Self
+pub fn Vec4::zero() -> Self
+pub impl Eq for Vec4
+pub impl Hash for Vec4
+pub impl Show for Vec4
+pub impl @debug.Debug for Vec4
+pub impl @LinuxRuntime.BoxedClass for Vec4
+pub impl @LinuxRuntime.IsBoxed for Vec4
+
+// Type aliases
+
+// Traits

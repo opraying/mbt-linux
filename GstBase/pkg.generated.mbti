@@ -1,0 +1,1961 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/linux/GstBase"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/linux/GLib",
+  "opraying/linux/GObject",
+  "opraying/linux/Gst",
+  "opraying/linux/LinuxRuntime",
+}
+
+// Values
+pub const BASEPARSEFRAMEFLAGS_CLIP : UInt32 = 4
+
+pub const BASEPARSEFRAMEFLAGS_DROP : UInt32 = 8
+
+pub const BASEPARSEFRAMEFLAGS_NEW_FRAME : UInt32 = 1
+
+pub const BASEPARSEFRAMEFLAGS_NONE : UInt32 = 0
+
+pub const BASEPARSEFRAMEFLAGS_NO_FRAME : UInt32 = 2
+
+pub const BASEPARSEFRAMEFLAGS_QUEUE : UInt32 = 16
+
+pub const BASESRCFLAGS_LAST : UInt32 = 1048576
+
+pub const BASESRCFLAGS_STARTED : UInt32 = 32768
+
+pub const BASESRCFLAGS_STARTING : UInt32 = 16384
+
+pub const BASE_PARSE_FLAG_DRAINING : Int32 = 2
+
+pub const BASE_PARSE_FLAG_LOST_SYNC : Int32 = 1
+
+pub const BASE_TRANSFORM_SINK_NAME : String = "sink"
+
+pub const BASE_TRANSFORM_SRC_NAME : String = "src"
+
+pub const COLLECTPADSSTATEFLAGS_EOS : UInt32 = 1
+
+pub const COLLECTPADSSTATEFLAGS_FLUSHING : UInt32 = 2
+
+pub const COLLECTPADSSTATEFLAGS_LOCKED : UInt32 = 16
+
+pub const COLLECTPADSSTATEFLAGS_NEW_SEGMENT : UInt32 = 4
+
+pub const COLLECTPADSSTATEFLAGS_WAITING : UInt32 = 8
+
+pub fn type_find_helper(&@Gst.IsPad, UInt64) -> @Gst.Caps?
+
+pub fn type_find_helper_for_buffer(&@Gst.IsObject?, @Gst.Buffer) -> (@Gst.Caps?, @Gst.TypeFindProbability)
+
+pub fn type_find_helper_for_buffer_with_caps(&@Gst.IsObject?, @Gst.Buffer, @Gst.Caps) -> (@Gst.Caps?, @Gst.TypeFindProbability)
+
+pub fn type_find_helper_for_buffer_with_extension(&@Gst.IsObject?, @Gst.Buffer, extension? : String) -> (@Gst.Caps?, @Gst.TypeFindProbability)
+
+pub fn type_find_helper_for_data(&@Gst.IsObject?, Bytes) -> (@Gst.Caps?, @Gst.TypeFindProbability)
+
+pub fn type_find_helper_for_data_with_caps(&@Gst.IsObject?, Bytes, @Gst.Caps) -> (@Gst.Caps?, @Gst.TypeFindProbability)
+
+pub fn type_find_helper_for_data_with_extension(&@Gst.IsObject?, Bytes, extension? : String) -> (@Gst.Caps?, @Gst.TypeFindProbability)
+
+pub fn type_find_helper_for_extension(&@Gst.IsObject?, String) -> @Gst.Caps?
+
+pub fn type_find_list_factories_for_caps(&@Gst.IsObject?, @Gst.Caps) -> Array[@Gst.TypeFindFactory]
+
+// Errors
+
+// Types and methods
+pub struct Adapter(@LinuxRuntime.GObjectHandle)
+pub fn Adapter::addr(Self) -> UInt64
+pub fn Adapter::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn Adapter::as_gobject_object(Self) -> @GObject.Object
+pub fn Adapter::as_gstbase_adapter(Self) -> Self
+pub fn Adapter::available(Self) -> UInt64
+pub fn Adapter::available_fast(Self) -> UInt64
+pub fn Adapter::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn Adapter::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] Adapter::cast(S) -> Self?
+pub fn Adapter::clear(Self) -> Unit
+pub fn Adapter::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Adapter::copy_bytes(Self, UInt64, UInt64) -> Bytes
+pub fn Adapter::distance_from_discont(Self) -> UInt64
+pub fn Adapter::dts_at_discont(Self) -> UInt64
+pub fn Adapter::equal(Self, Self) -> Bool
+pub fn Adapter::flush(Self, UInt64) -> Unit
+pub fn Adapter::force_floating(Self) -> Unit
+pub fn Adapter::freeze_notify(Self) -> Unit
+pub fn Adapter::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn Adapter::get_buffer(Self, UInt64) -> @Gst.Buffer?
+pub fn Adapter::get_buffer_fast(Self, UInt64) -> @Gst.Buffer?
+pub fn Adapter::get_buffer_list(Self, UInt64) -> @Gst.BufferList?
+pub fn Adapter::get_property(Self, String, @GObject.Value) -> Unit
+pub fn Adapter::gir_is_floating(Self) -> Bool
+pub fn Adapter::hash(Self) -> Int32
+pub fn Adapter::hash_combine(Self, Hasher) -> Unit
+pub fn Adapter::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn Adapter::is_floating(Self) -> Bool
+pub fn Adapter::masked_scan_uint32(Self, UInt32, UInt32, UInt64, UInt64) -> Int64
+pub fn Adapter::masked_scan_uint32_peek(Self, UInt32, UInt32, UInt64, UInt64) -> (Int64, UInt32)
+pub fn Adapter::new() -> Self
+pub fn Adapter::not_equal(Self, Self) -> Bool
+pub fn Adapter::notify(Self, String) -> Unit
+pub fn Adapter::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn Adapter::offset_at_discont(Self) -> UInt64
+pub fn Adapter::output(Self, &Logger) -> Unit
+pub fn Adapter::prev_dts(Self) -> (UInt64, UInt64)
+pub fn Adapter::prev_dts_at_offset(Self, UInt64) -> (UInt64, UInt64)
+pub fn Adapter::prev_offset(Self) -> (UInt64, UInt64)
+pub fn Adapter::prev_pts(Self) -> (UInt64, UInt64)
+pub fn Adapter::prev_pts_at_offset(Self, UInt64) -> (UInt64, UInt64)
+pub fn Adapter::pts_at_discont(Self) -> UInt64
+pub fn Adapter::ref_(Self) -> @GObject.Object
+pub fn Adapter::ref_count(Self) -> Int32
+pub fn Adapter::ref_sink(Self) -> @GObject.Object
+pub fn Adapter::run_dispose(Self) -> Unit
+pub fn Adapter::set_property(Self, String, @GObject.Value) -> Unit
+pub fn Adapter::static_gtype() -> @LinuxRuntime.GType
+pub fn Adapter::take_buffer(Self, UInt64) -> @Gst.Buffer?
+pub fn Adapter::take_buffer_fast(Self, UInt64) -> @Gst.Buffer?
+pub fn Adapter::take_buffer_list(Self, UInt64) -> @Gst.BufferList?
+pub fn Adapter::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn Adapter::thaw_notify(Self) -> Unit
+pub fn Adapter::to_repr(Self) -> @debug.Repr
+pub fn Adapter::to_string(Self) -> String
+pub fn Adapter::type_name(Self) -> String
+pub fn Adapter::unmap(Self) -> Unit
+pub fn Adapter::unref(Self) -> Unit
+pub fn Adapter::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for Adapter
+pub impl Hash for Adapter
+pub impl Show for Adapter
+pub impl @debug.Debug for Adapter
+pub impl @GObject.IsObject for Adapter
+pub impl IsAdapter for Adapter
+pub impl @LinuxRuntime.GObjectClass for Adapter
+pub impl @LinuxRuntime.IsGObject for Adapter
+
+pub struct Aggregator(@LinuxRuntime.GObjectHandle)
+pub fn Aggregator::abort_state(Self) -> Unit
+pub fn Aggregator::add_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn Aggregator::add_pad(Self, &@Gst.IsPad) -> Bool
+pub fn Aggregator::add_property_deep_notify_watch(Self, String?, Bool) -> UInt64
+pub fn Aggregator::add_property_notify_watch(Self, String?, Bool) -> UInt64
+pub fn Aggregator::addr(Self) -> UInt64
+pub fn Aggregator::allocator(Self) -> (@Gst.Allocator, @Gst.AllocationParams)
+pub fn Aggregator::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn Aggregator::as_gobject_initially_unowned(Self) -> @GObject.InitiallyUnowned
+pub fn Aggregator::as_gobject_object(Self) -> @GObject.Object
+pub fn Aggregator::as_gst_element(Self) -> @Gst.Element
+pub fn Aggregator::as_gst_object(Self) -> @Gst.Object
+pub fn Aggregator::as_gstbase_aggregator(Self) -> Self
+pub fn Aggregator::base_time(Self) -> UInt64
+pub fn Aggregator::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn Aggregator::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn Aggregator::buffer_pool(Self) -> @Gst.BufferPool?
+pub fn Aggregator::bus(Self) -> @Gst.Bus?
+pub fn Aggregator::call_async(Self, (@Gst.Element) -> Unit) -> Unit
+pub fn[S : @LinuxRuntime.IsGObject] Aggregator::cast(S) -> Self?
+pub fn Aggregator::change_state(Self, @Gst.StateChange) -> @Gst.StateChangeReturn
+pub fn Aggregator::clock(Self) -> @Gst.Clock?
+pub fn Aggregator::connect_deep_notify(Self, (Self, @Gst.Object, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Aggregator::connect_no_more_pads(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Aggregator::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Aggregator::connect_pad_added(Self, (Self, @Gst.Pad) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Aggregator::connect_pad_removed(Self, (Self, @Gst.Pad) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Aggregator::connect_samples_selected(Self, (Self, @Gst.Segment, UInt64, UInt64, UInt64, @Gst.Structure?) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Aggregator::continue_state(Self, @Gst.StateChangeReturn) -> @Gst.StateChangeReturn
+pub fn Aggregator::control_rate(Self) -> UInt64
+pub fn Aggregator::create_all_pads(Self) -> Unit
+pub fn Aggregator::current_clock_time(Self) -> UInt64
+pub fn Aggregator::current_running_time(Self) -> UInt64
+pub fn Aggregator::decorate_stream_id(Self, String) -> String
+pub fn Aggregator::default_error(Self, @GLib.GError, debug? : String) -> Unit
+pub fn Aggregator::equal(Self, Self) -> Bool
+pub fn Aggregator::factory(Self) -> @Gst.ElementFactory?
+pub fn Aggregator::force_floating(Self) -> Unit
+pub fn Aggregator::force_live(Self) -> Bool
+pub fn Aggregator::foreach_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn Aggregator::foreach_sink_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn Aggregator::foreach_src_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn Aggregator::freeze_notify(Self) -> Unit
+pub fn Aggregator::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn Aggregator::get_compatible_pad(Self, &@Gst.IsPad, caps? : @Gst.Caps) -> @Gst.Pad?
+pub fn Aggregator::get_compatible_pad_template(Self, &@Gst.IsPadTemplate) -> @Gst.PadTemplate?
+pub fn Aggregator::get_context(Self, String) -> @Gst.Context?
+pub fn Aggregator::get_context_unlocked(Self, String) -> @Gst.Context?
+pub fn Aggregator::get_control_binding(Self, String) -> @Gst.ControlBinding?
+pub fn Aggregator::get_metadata(Self, String) -> String
+pub fn Aggregator::get_pad_template(Self, String) -> @Gst.PadTemplate?
+pub fn Aggregator::get_property(Self, String, @GObject.Value) -> Unit
+pub fn Aggregator::get_request_pad(Self, String) -> @Gst.Pad?
+pub fn Aggregator::get_state(Self, UInt64) -> (@Gst.StateChangeReturn, @Gst.State, @Gst.State)
+pub fn Aggregator::get_static_pad(Self, String) -> @Gst.Pad?
+pub fn Aggregator::get_value(Self, String, UInt64) -> @GObject.Value?
+pub fn Aggregator::gir_is_floating(Self) -> Bool
+pub fn Aggregator::has_active_control_bindings(Self) -> Bool
+pub fn Aggregator::has_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn Aggregator::has_as_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn Aggregator::has_as_parent(Self, &@Gst.IsObject) -> Bool
+pub fn Aggregator::hash(Self) -> Int32
+pub fn Aggregator::hash_combine(Self, Hasher) -> Unit
+pub fn Aggregator::ignore_inactive_pads(Self) -> Bool
+pub fn Aggregator::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn Aggregator::is_floating(Self) -> Bool
+pub fn Aggregator::is_locked_state(Self) -> Bool
+pub fn Aggregator::iterate_pads(Self) -> @Gst.Iterator
+pub fn Aggregator::iterate_sink_pads(Self) -> @Gst.Iterator
+pub fn Aggregator::iterate_src_pads(Self) -> @Gst.Iterator
+pub fn Aggregator::latency(Self) -> UInt64
+pub fn Aggregator::link(Self, &@Gst.IsElement) -> Bool
+pub fn Aggregator::link_filtered(Self, &@Gst.IsElement, filter? : @Gst.Caps) -> Bool
+pub fn Aggregator::link_pads(Self, String?, &@Gst.IsElement, destpadname? : String) -> Bool
+pub fn Aggregator::link_pads_filtered(Self, String?, &@Gst.IsElement, destpadname? : String, filter? : @Gst.Caps) -> Bool
+pub fn Aggregator::link_pads_full(Self, String?, &@Gst.IsElement, destpadname? : String, flags? : @Gst.PadLinkCheck) -> Bool
+pub fn Aggregator::lost_state(Self) -> Unit
+pub fn Aggregator::name(Self) -> String?
+pub fn Aggregator::negotiate(Self) -> Bool
+pub fn Aggregator::no_more_pads(Self) -> Unit
+pub fn Aggregator::not_equal(Self, Self) -> Bool
+pub fn Aggregator::notify(Self, String) -> Unit
+pub fn Aggregator::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn Aggregator::output(Self, &Logger) -> Unit
+pub fn Aggregator::pad_template_list(Self) -> Array[@Gst.PadTemplate]
+pub fn Aggregator::parent(Self) -> @Gst.Object?
+pub fn Aggregator::path_string(Self) -> String
+pub fn Aggregator::peek_next_sample(Self, &IsAggregatorPad) -> @Gst.Sample?
+pub fn Aggregator::post_message(Self, @Gst.Message) -> Bool
+pub fn Aggregator::provide_clock(Self) -> @Gst.Clock?
+pub fn Aggregator::query(Self, @Gst.Query) -> Bool
+pub fn Aggregator::query_convert(Self, @Gst.Format, Int64, @Gst.Format) -> Int64?
+pub fn Aggregator::query_duration(Self, @Gst.Format) -> Int64?
+pub fn Aggregator::query_position(Self, @Gst.Format) -> Int64?
+pub fn Aggregator::ref_(Self) -> @Gst.Object
+pub fn Aggregator::ref_count(Self) -> Int32
+pub fn Aggregator::ref_sink(Self) -> @GObject.Object
+pub fn Aggregator::release_request_pad(Self, &@Gst.IsPad) -> Unit
+pub fn Aggregator::remove_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn Aggregator::remove_pad(Self, &@Gst.IsPad) -> Bool
+pub fn Aggregator::remove_property_notify_watch(Self, UInt64) -> Unit
+pub fn Aggregator::request_pad(Self, &@Gst.IsPadTemplate, name? : String, caps? : @Gst.Caps) -> @Gst.Pad?
+pub fn Aggregator::request_pad_simple(Self, String) -> @Gst.Pad?
+pub fn Aggregator::run_dispose(Self) -> Unit
+pub fn Aggregator::seek(Self, Double, @Gst.Format, @Gst.SeekFlags, @Gst.SeekType, Int64, @Gst.SeekType, Int64) -> Bool
+pub fn Aggregator::seek_simple(Self, @Gst.Format, @Gst.SeekFlags, Int64) -> Bool
+pub fn Aggregator::selected_samples(Self, UInt64, UInt64, UInt64, info? : @Gst.Structure) -> Unit
+pub fn Aggregator::set_base_time(Self, UInt64) -> Unit
+pub fn Aggregator::set_bus(Self, &@Gst.IsBus?) -> Unit
+pub fn Aggregator::set_clock(Self, &@Gst.IsClock?) -> Bool
+pub fn Aggregator::set_context(Self, @Gst.Context) -> Unit
+pub fn Aggregator::set_control_binding_disabled(Self, String, Bool) -> Unit
+pub fn Aggregator::set_control_bindings_disabled(Self, Bool) -> Unit
+pub fn Aggregator::set_control_rate(Self, UInt64) -> Unit
+pub fn Aggregator::set_force_live(Self, Bool) -> Unit
+pub fn Aggregator::set_ignore_inactive_pads(Self, Bool) -> Unit
+pub fn Aggregator::set_latency(Self, UInt64, UInt64) -> Unit
+pub fn Aggregator::set_locked_state(Self, Bool) -> Bool
+pub fn Aggregator::set_name(Self, String?) -> Bool
+pub fn Aggregator::set_parent(Self, &@Gst.IsObject) -> Bool
+pub fn Aggregator::set_property(Self, String, @GObject.Value) -> Unit
+pub fn Aggregator::set_src_caps(Self, @Gst.Caps) -> Unit
+pub fn Aggregator::set_start_time(Self, UInt64) -> Unit
+pub fn Aggregator::set_state(Self, @Gst.State) -> @Gst.StateChangeReturn
+pub fn Aggregator::simple_get_next_time(Self) -> UInt64
+pub fn Aggregator::start_time(Self) -> UInt64
+pub fn Aggregator::static_gtype() -> @LinuxRuntime.GType
+pub fn Aggregator::suggest_next_sync(Self) -> UInt64
+pub fn Aggregator::sync_state_with_parent(Self) -> Bool
+pub fn Aggregator::sync_values(Self, UInt64) -> Bool
+pub fn Aggregator::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn Aggregator::thaw_notify(Self) -> Unit
+pub fn Aggregator::to_repr(Self) -> @debug.Repr
+pub fn Aggregator::to_string(Self) -> String
+pub fn Aggregator::type_name(Self) -> String
+pub fn Aggregator::unlink(Self, &@Gst.IsElement) -> Unit
+pub fn Aggregator::unlink_pads(Self, String, &@Gst.IsElement, String) -> Unit
+pub fn Aggregator::unparent(Self) -> Unit
+pub fn Aggregator::unref(Self) -> Unit
+pub fn Aggregator::update_segment(Self, @Gst.Segment) -> Unit
+pub fn Aggregator::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for Aggregator
+pub impl Hash for Aggregator
+pub impl Show for Aggregator
+pub impl @debug.Debug for Aggregator
+pub impl @GObject.IsInitiallyUnowned for Aggregator
+pub impl @GObject.IsObject for Aggregator
+pub impl @Gst.IsElement for Aggregator
+pub impl @Gst.IsObject for Aggregator
+pub impl IsAggregator for Aggregator
+pub impl @LinuxRuntime.GObjectClass for Aggregator
+pub impl @LinuxRuntime.IsGObject for Aggregator
+
+pub struct AggregatorPad(@LinuxRuntime.GObjectHandle)
+pub fn AggregatorPad::activate_mode(Self, @Gst.PadMode, Bool) -> Bool
+pub fn AggregatorPad::add_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn AggregatorPad::addr(Self) -> UInt64
+pub fn AggregatorPad::allowed_caps(Self) -> @Gst.Caps?
+pub fn AggregatorPad::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn AggregatorPad::as_gobject_initially_unowned(Self) -> @GObject.InitiallyUnowned
+pub fn AggregatorPad::as_gobject_object(Self) -> @GObject.Object
+pub fn AggregatorPad::as_gst_object(Self) -> @Gst.Object
+pub fn AggregatorPad::as_gst_pad(Self) -> @Gst.Pad
+pub fn AggregatorPad::as_gstbase_aggregator_pad(Self) -> Self
+pub fn AggregatorPad::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn AggregatorPad::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn AggregatorPad::can_link(Self, &@Gst.IsPad) -> Bool
+pub fn[S : @LinuxRuntime.IsGObject] AggregatorPad::cast(S) -> Self?
+pub fn AggregatorPad::check_reconfigure(Self) -> Bool
+pub fn AggregatorPad::connect_buffer_consumed(Self, (Self, @Gst.Buffer) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AggregatorPad::connect_deep_notify(Self, (Self, @Gst.Object, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AggregatorPad::connect_linked(Self, (Self, @Gst.Pad) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AggregatorPad::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AggregatorPad::connect_unlinked(Self, (Self, @Gst.Pad) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AggregatorPad::control_rate(Self) -> UInt64
+pub fn AggregatorPad::create_stream_id(Self, &@Gst.IsElement, stream_id? : String) -> String
+pub fn AggregatorPad::current_caps(Self) -> @Gst.Caps?
+pub fn AggregatorPad::default_error(Self, @GLib.GError, debug? : String) -> Unit
+pub fn AggregatorPad::direction(Self) -> @Gst.PadDirection
+pub fn AggregatorPad::drop_buffer(Self) -> Bool
+pub fn AggregatorPad::equal(Self, Self) -> Bool
+pub fn AggregatorPad::force_floating(Self) -> Unit
+pub fn AggregatorPad::forward(Self, (@Gst.Pad) -> Bool) -> Bool
+pub fn AggregatorPad::freeze_notify(Self) -> Unit
+pub fn AggregatorPad::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn AggregatorPad::get_control_binding(Self, String) -> @Gst.ControlBinding?
+pub fn AggregatorPad::get_property(Self, String, @GObject.Value) -> Unit
+pub fn AggregatorPad::get_range(Self, UInt64, UInt32) -> (@Gst.FlowReturn, @Gst.Buffer)
+pub fn AggregatorPad::get_sticky_event(Self, @Gst.EventType, UInt32) -> @Gst.Event?
+pub fn AggregatorPad::get_value(Self, String, UInt64) -> @GObject.Value?
+pub fn AggregatorPad::gir_is_floating(Self) -> Bool
+pub fn AggregatorPad::has_active_control_bindings(Self) -> Bool
+pub fn AggregatorPad::has_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn AggregatorPad::has_as_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn AggregatorPad::has_as_parent(Self, &@Gst.IsObject) -> Bool
+pub fn AggregatorPad::has_buffer(Self) -> Bool
+pub fn AggregatorPad::has_current_caps(Self) -> Bool
+pub fn AggregatorPad::hash(Self) -> Int32
+pub fn AggregatorPad::hash_combine(Self, Hasher) -> Unit
+pub fn AggregatorPad::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn AggregatorPad::is_active(Self) -> Bool
+pub fn AggregatorPad::is_blocked(Self) -> Bool
+pub fn AggregatorPad::is_blocking(Self) -> Bool
+pub fn AggregatorPad::is_eos(Self) -> Bool
+pub fn AggregatorPad::is_floating(Self) -> Bool
+pub fn AggregatorPad::is_inactive(Self) -> Bool
+pub fn AggregatorPad::is_linked(Self) -> Bool
+pub fn AggregatorPad::iterate_internal_links(Self) -> @Gst.Iterator?
+pub fn AggregatorPad::iterate_internal_links_default(Self, &@Gst.IsObject?) -> @Gst.Iterator?
+pub fn AggregatorPad::last_flow_return(Self) -> @Gst.FlowReturn
+pub fn AggregatorPad::link(Self, &@Gst.IsPad) -> @Gst.PadLinkReturn
+pub fn AggregatorPad::link_full(Self, &@Gst.IsPad, flags? : @Gst.PadLinkCheck) -> @Gst.PadLinkReturn
+pub fn AggregatorPad::link_maybe_ghosting(Self, &@Gst.IsPad) -> Bool
+pub fn AggregatorPad::link_maybe_ghosting_full(Self, &@Gst.IsPad, flags? : @Gst.PadLinkCheck) -> Bool
+pub fn AggregatorPad::mark_reconfigure(Self) -> Unit
+pub fn AggregatorPad::name(Self) -> String?
+pub fn AggregatorPad::needs_reconfigure(Self) -> Bool
+pub fn AggregatorPad::not_equal(Self, Self) -> Bool
+pub fn AggregatorPad::notify(Self, String) -> Unit
+pub fn AggregatorPad::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn AggregatorPad::offset(Self) -> Int64
+pub fn AggregatorPad::output(Self, &Logger) -> Unit
+pub fn AggregatorPad::pad_template(Self) -> @Gst.PadTemplate?
+pub fn AggregatorPad::pad_template_caps(Self) -> @Gst.Caps
+pub fn AggregatorPad::parent(Self) -> @Gst.Object?
+pub fn AggregatorPad::parent_element(Self) -> @Gst.Element?
+pub fn AggregatorPad::path_string(Self) -> String
+pub fn AggregatorPad::pause_task(Self) -> Bool
+pub fn AggregatorPad::peek_buffer(Self) -> @Gst.Buffer?
+pub fn AggregatorPad::peer(Self) -> @Gst.Pad?
+pub fn AggregatorPad::peer_query(Self, @Gst.Query) -> Bool
+pub fn AggregatorPad::peer_query_accept_caps(Self, @Gst.Caps) -> Bool
+pub fn AggregatorPad::peer_query_caps(Self, @Gst.Caps?) -> @Gst.Caps
+pub fn AggregatorPad::peer_query_convert(Self, @Gst.Format, Int64, @Gst.Format) -> Int64?
+pub fn AggregatorPad::peer_query_duration(Self, @Gst.Format) -> Int64?
+pub fn AggregatorPad::peer_query_position(Self, @Gst.Format) -> Int64?
+pub fn AggregatorPad::pop_buffer(Self) -> @Gst.Buffer?
+pub fn AggregatorPad::proxy_query_accept_caps(Self, @Gst.Query) -> Bool
+pub fn AggregatorPad::proxy_query_caps(Self, @Gst.Query) -> Bool
+pub fn AggregatorPad::pull_range(Self, UInt64, UInt32) -> (@Gst.FlowReturn, @Gst.Buffer)
+pub fn AggregatorPad::query(Self, @Gst.Query) -> Bool
+pub fn AggregatorPad::query_accept_caps(Self, @Gst.Caps) -> Bool
+pub fn AggregatorPad::query_caps(Self, @Gst.Caps?) -> @Gst.Caps
+pub fn AggregatorPad::query_convert(Self, @Gst.Format, Int64, @Gst.Format) -> Int64?
+pub fn AggregatorPad::query_default(Self, &@Gst.IsObject?, @Gst.Query) -> Bool
+pub fn AggregatorPad::query_duration(Self, @Gst.Format) -> Int64?
+pub fn AggregatorPad::query_position(Self, @Gst.Format) -> Int64?
+pub fn AggregatorPad::ref_(Self) -> @Gst.Object
+pub fn AggregatorPad::ref_count(Self) -> Int32
+pub fn AggregatorPad::ref_sink(Self) -> @GObject.Object
+pub fn AggregatorPad::remove_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn AggregatorPad::remove_probe(Self, UInt64) -> Unit
+pub fn AggregatorPad::run_dispose(Self) -> Unit
+pub fn AggregatorPad::set_activate_function_full(Self, (@Gst.Pad, @Gst.Object) -> Bool) -> Unit
+pub fn AggregatorPad::set_activatemode_function_full(Self, (@Gst.Pad, @Gst.Object, @Gst.PadMode, Bool) -> Bool) -> Unit
+pub fn AggregatorPad::set_active(Self, Bool) -> Bool
+pub fn AggregatorPad::set_control_binding_disabled(Self, String, Bool) -> Unit
+pub fn AggregatorPad::set_control_bindings_disabled(Self, Bool) -> Unit
+pub fn AggregatorPad::set_control_rate(Self, UInt64) -> Unit
+pub fn AggregatorPad::set_event_function_full(Self, (@Gst.Pad, @Gst.Object?, @Gst.Event) -> Bool) -> Unit
+pub fn AggregatorPad::set_name(Self, String?) -> Bool
+pub fn AggregatorPad::set_offset(Self, Int64) -> Unit
+pub fn AggregatorPad::set_parent(Self, &@Gst.IsObject) -> Bool
+pub fn AggregatorPad::set_property(Self, String, @GObject.Value) -> Unit
+pub fn AggregatorPad::set_query_function_full(Self, (@Gst.Pad, @Gst.Object?, @Gst.Query) -> Bool) -> Unit
+pub fn AggregatorPad::set_unlink_function_full(Self, (@Gst.Pad, @Gst.Object?) -> Unit) -> Unit
+pub fn AggregatorPad::single_internal_link(Self) -> @Gst.Pad?
+pub fn AggregatorPad::start_task(Self, () -> Unit) -> Bool
+pub fn AggregatorPad::static_gtype() -> @LinuxRuntime.GType
+pub fn AggregatorPad::sticky_events_foreach(Self, (@Gst.Pad, @Gst.Event?) -> Bool) -> Unit
+pub fn AggregatorPad::stop_task(Self) -> Bool
+pub fn AggregatorPad::store_sticky_event(Self, @Gst.Event) -> @Gst.FlowReturn
+pub fn AggregatorPad::stream(Self) -> @Gst.Stream?
+pub fn AggregatorPad::stream_id(Self) -> String?
+pub fn AggregatorPad::suggest_next_sync(Self) -> UInt64
+pub fn AggregatorPad::sync_values(Self, UInt64) -> Bool
+pub fn AggregatorPad::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn AggregatorPad::task_state(Self) -> @Gst.TaskState
+pub fn AggregatorPad::thaw_notify(Self) -> Unit
+pub fn AggregatorPad::to_repr(Self) -> @debug.Repr
+pub fn AggregatorPad::to_string(Self) -> String
+pub fn AggregatorPad::type_name(Self) -> String
+pub fn AggregatorPad::unlink(Self, &@Gst.IsPad) -> Bool
+pub fn AggregatorPad::unparent(Self) -> Unit
+pub fn AggregatorPad::unref(Self) -> Unit
+pub fn AggregatorPad::use_fixed_caps(Self) -> Unit
+pub fn AggregatorPad::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for AggregatorPad
+pub impl Hash for AggregatorPad
+pub impl Show for AggregatorPad
+pub impl @debug.Debug for AggregatorPad
+pub impl @GObject.IsInitiallyUnowned for AggregatorPad
+pub impl @GObject.IsObject for AggregatorPad
+pub impl @Gst.IsObject for AggregatorPad
+pub impl @Gst.IsPad for AggregatorPad
+pub impl IsAggregatorPad for AggregatorPad
+pub impl @LinuxRuntime.GObjectClass for AggregatorPad
+pub impl @LinuxRuntime.IsGObject for AggregatorPad
+
+pub(all) enum AggregatorStartTimeSelection {
+  Zero
+  First
+  Set
+  Unknown(Int32)
+}
+pub fn AggregatorStartTimeSelection::equal(Self, Self) -> Bool
+pub fn AggregatorStartTimeSelection::from_raw(Int32) -> Self
+pub fn AggregatorStartTimeSelection::hash(Self) -> Int32
+pub fn AggregatorStartTimeSelection::hash_combine(Self, Hasher) -> Unit
+pub fn AggregatorStartTimeSelection::not_equal(Self, Self) -> Bool
+pub fn AggregatorStartTimeSelection::output(Self, &Logger) -> Unit
+pub fn AggregatorStartTimeSelection::to_raw(Self) -> Int32
+pub fn AggregatorStartTimeSelection::to_repr(Self) -> @debug.Repr
+pub fn AggregatorStartTimeSelection::to_string(Self) -> String
+pub impl Eq for AggregatorStartTimeSelection
+pub impl Hash for AggregatorStartTimeSelection
+pub impl Show for AggregatorStartTimeSelection
+pub impl @debug.Debug for AggregatorStartTimeSelection
+
+pub struct BaseParse(@LinuxRuntime.GObjectHandle)
+pub fn BaseParse::abort_state(Self) -> Unit
+pub fn BaseParse::add_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn BaseParse::add_index_entry(Self, UInt64, UInt64, Bool, Bool) -> Bool
+pub fn BaseParse::add_pad(Self, &@Gst.IsPad) -> Bool
+pub fn BaseParse::add_property_deep_notify_watch(Self, String?, Bool) -> UInt64
+pub fn BaseParse::add_property_notify_watch(Self, String?, Bool) -> UInt64
+pub fn BaseParse::addr(Self) -> UInt64
+pub fn BaseParse::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn BaseParse::as_gobject_initially_unowned(Self) -> @GObject.InitiallyUnowned
+pub fn BaseParse::as_gobject_object(Self) -> @GObject.Object
+pub fn BaseParse::as_gst_element(Self) -> @Gst.Element
+pub fn BaseParse::as_gst_object(Self) -> @Gst.Object
+pub fn BaseParse::as_gstbase_base_parse(Self) -> Self
+pub fn BaseParse::base_time(Self) -> UInt64
+pub fn BaseParse::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn BaseParse::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn BaseParse::bus(Self) -> @Gst.Bus?
+pub fn BaseParse::call_async(Self, (@Gst.Element) -> Unit) -> Unit
+pub fn[S : @LinuxRuntime.IsGObject] BaseParse::cast(S) -> Self?
+pub fn BaseParse::change_state(Self, @Gst.StateChange) -> @Gst.StateChangeReturn
+pub fn BaseParse::clock(Self) -> @Gst.Clock?
+pub fn BaseParse::connect_deep_notify(Self, (Self, @Gst.Object, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn BaseParse::connect_no_more_pads(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn BaseParse::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn BaseParse::connect_pad_added(Self, (Self, @Gst.Pad) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn BaseParse::connect_pad_removed(Self, (Self, @Gst.Pad) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn BaseParse::continue_state(Self, @Gst.StateChangeReturn) -> @Gst.StateChangeReturn
+pub fn BaseParse::control_rate(Self) -> UInt64
+pub fn BaseParse::convert_default(Self, @Gst.Format, Int64, @Gst.Format) -> Int64?
+pub fn BaseParse::create_all_pads(Self) -> Unit
+pub fn BaseParse::current_clock_time(Self) -> UInt64
+pub fn BaseParse::current_running_time(Self) -> UInt64
+pub fn BaseParse::decorate_stream_id(Self, String) -> String
+pub fn BaseParse::default_error(Self, @GLib.GError, debug? : String) -> Unit
+pub fn BaseParse::drain(Self) -> Unit
+pub fn BaseParse::equal(Self, Self) -> Bool
+pub fn BaseParse::factory(Self) -> @Gst.ElementFactory?
+pub fn BaseParse::finish_frame(Self, BaseParseFrame, Int32) -> @Gst.FlowReturn
+pub fn BaseParse::force_floating(Self) -> Unit
+pub fn BaseParse::foreach_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn BaseParse::foreach_sink_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn BaseParse::foreach_src_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn BaseParse::freeze_notify(Self) -> Unit
+pub fn BaseParse::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn BaseParse::get_compatible_pad(Self, &@Gst.IsPad, caps? : @Gst.Caps) -> @Gst.Pad?
+pub fn BaseParse::get_compatible_pad_template(Self, &@Gst.IsPadTemplate) -> @Gst.PadTemplate?
+pub fn BaseParse::get_context(Self, String) -> @Gst.Context?
+pub fn BaseParse::get_context_unlocked(Self, String) -> @Gst.Context?
+pub fn BaseParse::get_control_binding(Self, String) -> @Gst.ControlBinding?
+pub fn BaseParse::get_metadata(Self, String) -> String
+pub fn BaseParse::get_pad_template(Self, String) -> @Gst.PadTemplate?
+pub fn BaseParse::get_property(Self, String, @GObject.Value) -> Unit
+pub fn BaseParse::get_request_pad(Self, String) -> @Gst.Pad?
+pub fn BaseParse::get_state(Self, UInt64) -> (@Gst.StateChangeReturn, @Gst.State, @Gst.State)
+pub fn BaseParse::get_static_pad(Self, String) -> @Gst.Pad?
+pub fn BaseParse::get_value(Self, String, UInt64) -> @GObject.Value?
+pub fn BaseParse::gir_is_floating(Self) -> Bool
+pub fn BaseParse::has_active_control_bindings(Self) -> Bool
+pub fn BaseParse::has_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn BaseParse::has_as_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn BaseParse::has_as_parent(Self, &@Gst.IsObject) -> Bool
+pub fn BaseParse::hash(Self) -> Int32
+pub fn BaseParse::hash_combine(Self, Hasher) -> Unit
+pub fn BaseParse::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn BaseParse::is_floating(Self) -> Bool
+pub fn BaseParse::is_locked_state(Self) -> Bool
+pub fn BaseParse::iterate_pads(Self) -> @Gst.Iterator
+pub fn BaseParse::iterate_sink_pads(Self) -> @Gst.Iterator
+pub fn BaseParse::iterate_src_pads(Self) -> @Gst.Iterator
+pub fn BaseParse::link(Self, &@Gst.IsElement) -> Bool
+pub fn BaseParse::link_filtered(Self, &@Gst.IsElement, filter? : @Gst.Caps) -> Bool
+pub fn BaseParse::link_pads(Self, String?, &@Gst.IsElement, destpadname? : String) -> Bool
+pub fn BaseParse::link_pads_filtered(Self, String?, &@Gst.IsElement, destpadname? : String, filter? : @Gst.Caps) -> Bool
+pub fn BaseParse::link_pads_full(Self, String?, &@Gst.IsElement, destpadname? : String, flags? : @Gst.PadLinkCheck) -> Bool
+pub fn BaseParse::lost_state(Self) -> Unit
+pub fn BaseParse::merge_tags(Self, @Gst.TagList?, @Gst.TagMergeMode) -> Unit
+pub fn BaseParse::name(Self) -> String?
+pub fn BaseParse::no_more_pads(Self) -> Unit
+pub fn BaseParse::not_equal(Self, Self) -> Bool
+pub fn BaseParse::notify(Self, String) -> Unit
+pub fn BaseParse::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn BaseParse::output(Self, &Logger) -> Unit
+pub fn BaseParse::pad_template_list(Self) -> Array[@Gst.PadTemplate]
+pub fn BaseParse::parent(Self) -> @Gst.Object?
+pub fn BaseParse::path_string(Self) -> String
+pub fn BaseParse::post_message(Self, @Gst.Message) -> Bool
+pub fn BaseParse::provide_clock(Self) -> @Gst.Clock?
+pub fn BaseParse::push_frame(Self, BaseParseFrame) -> @Gst.FlowReturn
+pub fn BaseParse::query(Self, @Gst.Query) -> Bool
+pub fn BaseParse::query_convert(Self, @Gst.Format, Int64, @Gst.Format) -> Int64?
+pub fn BaseParse::query_duration(Self, @Gst.Format) -> Int64?
+pub fn BaseParse::query_position(Self, @Gst.Format) -> Int64?
+pub fn BaseParse::ref_(Self) -> @Gst.Object
+pub fn BaseParse::ref_count(Self) -> Int32
+pub fn BaseParse::ref_sink(Self) -> @GObject.Object
+pub fn BaseParse::release_request_pad(Self, &@Gst.IsPad) -> Unit
+pub fn BaseParse::remove_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn BaseParse::remove_pad(Self, &@Gst.IsPad) -> Bool
+pub fn BaseParse::remove_property_notify_watch(Self, UInt64) -> Unit
+pub fn BaseParse::request_pad(Self, &@Gst.IsPadTemplate, name? : String, caps? : @Gst.Caps) -> @Gst.Pad?
+pub fn BaseParse::request_pad_simple(Self, String) -> @Gst.Pad?
+pub fn BaseParse::run_dispose(Self) -> Unit
+pub fn BaseParse::seek(Self, Double, @Gst.Format, @Gst.SeekFlags, @Gst.SeekType, Int64, @Gst.SeekType, Int64) -> Bool
+pub fn BaseParse::seek_simple(Self, @Gst.Format, @Gst.SeekFlags, Int64) -> Bool
+pub fn BaseParse::set_average_bitrate(Self, UInt32) -> Unit
+pub fn BaseParse::set_base_time(Self, UInt64) -> Unit
+pub fn BaseParse::set_bus(Self, &@Gst.IsBus?) -> Unit
+pub fn BaseParse::set_clock(Self, &@Gst.IsClock?) -> Bool
+pub fn BaseParse::set_context(Self, @Gst.Context) -> Unit
+pub fn BaseParse::set_control_binding_disabled(Self, String, Bool) -> Unit
+pub fn BaseParse::set_control_bindings_disabled(Self, Bool) -> Unit
+pub fn BaseParse::set_control_rate(Self, UInt64) -> Unit
+pub fn BaseParse::set_duration(Self, @Gst.Format, Int64, Int32) -> Unit
+pub fn BaseParse::set_frame_rate(Self, UInt32, UInt32, UInt32, UInt32) -> Unit
+pub fn BaseParse::set_has_timing_info(Self, Bool) -> Unit
+pub fn BaseParse::set_infer_ts(Self, Bool) -> Unit
+pub fn BaseParse::set_latency(Self, UInt64, UInt64) -> Unit
+pub fn BaseParse::set_locked_state(Self, Bool) -> Bool
+pub fn BaseParse::set_min_frame_size(Self, UInt32) -> Unit
+pub fn BaseParse::set_name(Self, String?) -> Bool
+pub fn BaseParse::set_parent(Self, &@Gst.IsObject) -> Bool
+pub fn BaseParse::set_passthrough(Self, Bool) -> Unit
+pub fn BaseParse::set_property(Self, String, @GObject.Value) -> Unit
+pub fn BaseParse::set_pts_interpolation(Self, Bool) -> Unit
+pub fn BaseParse::set_start_time(Self, UInt64) -> Unit
+pub fn BaseParse::set_state(Self, @Gst.State) -> @Gst.StateChangeReturn
+pub fn BaseParse::set_syncable(Self, Bool) -> Unit
+pub fn BaseParse::set_ts_at_offset(Self, UInt64) -> Unit
+pub fn BaseParse::start_time(Self) -> UInt64
+pub fn BaseParse::static_gtype() -> @LinuxRuntime.GType
+pub fn BaseParse::suggest_next_sync(Self) -> UInt64
+pub fn BaseParse::sync_state_with_parent(Self) -> Bool
+pub fn BaseParse::sync_values(Self, UInt64) -> Bool
+pub fn BaseParse::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn BaseParse::thaw_notify(Self) -> Unit
+pub fn BaseParse::to_repr(Self) -> @debug.Repr
+pub fn BaseParse::to_string(Self) -> String
+pub fn BaseParse::type_name(Self) -> String
+pub fn BaseParse::unlink(Self, &@Gst.IsElement) -> Unit
+pub fn BaseParse::unlink_pads(Self, String, &@Gst.IsElement, String) -> Unit
+pub fn BaseParse::unparent(Self) -> Unit
+pub fn BaseParse::unref(Self) -> Unit
+pub fn BaseParse::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for BaseParse
+pub impl Hash for BaseParse
+pub impl Show for BaseParse
+pub impl @debug.Debug for BaseParse
+pub impl @GObject.IsInitiallyUnowned for BaseParse
+pub impl @GObject.IsObject for BaseParse
+pub impl @Gst.IsElement for BaseParse
+pub impl @Gst.IsObject for BaseParse
+pub impl IsBaseParse for BaseParse
+pub impl @LinuxRuntime.GObjectClass for BaseParse
+pub impl @LinuxRuntime.IsGObject for BaseParse
+
+pub struct BaseParseFrame(@LinuxRuntime.BoxedHandle)
+pub fn BaseParseFrame::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn BaseParseFrame::copy(Self) -> Self
+pub fn BaseParseFrame::equal(Self, Self) -> Bool
+pub fn BaseParseFrame::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn BaseParseFrame::hash(Self) -> Int32
+pub fn BaseParseFrame::hash_combine(Self, Hasher) -> Unit
+pub fn BaseParseFrame::init_(Self) -> Unit
+pub fn BaseParseFrame::new(@Gst.Buffer, BaseParseFrameFlags, Int32) -> Self
+pub fn BaseParseFrame::not_equal(Self, Self) -> Bool
+pub fn BaseParseFrame::output(Self, &Logger) -> Unit
+pub fn BaseParseFrame::static_gtype() -> @LinuxRuntime.GType
+pub fn BaseParseFrame::to_repr(Self) -> @debug.Repr
+pub fn BaseParseFrame::to_string(Self) -> String
+pub impl Eq for BaseParseFrame
+pub impl Hash for BaseParseFrame
+pub impl Show for BaseParseFrame
+pub impl @debug.Debug for BaseParseFrame
+pub impl @LinuxRuntime.BoxedClass for BaseParseFrame
+pub impl @LinuxRuntime.IsBoxed for BaseParseFrame
+
+pub(all) struct BaseParseFrameFlags {
+  raw : UInt32
+}
+pub fn BaseParseFrameFlags::clip() -> Self
+pub fn BaseParseFrameFlags::contains(Self, Self) -> Bool
+pub fn BaseParseFrameFlags::drop() -> Self
+pub fn BaseParseFrameFlags::empty() -> Self
+pub fn BaseParseFrameFlags::equal(Self, Self) -> Bool
+pub fn BaseParseFrameFlags::from_raw(UInt32) -> Self
+pub fn BaseParseFrameFlags::hash(Self) -> Int32
+pub fn BaseParseFrameFlags::hash_combine(Self, Hasher) -> Unit
+pub fn BaseParseFrameFlags::intersects(Self, Self) -> Bool
+pub fn BaseParseFrameFlags::is_empty(Self) -> Bool
+pub fn BaseParseFrameFlags::land(Self, Self) -> Self
+pub fn BaseParseFrameFlags::lor(Self, Self) -> Self
+pub fn BaseParseFrameFlags::lxor(Self, Self) -> Self
+pub fn BaseParseFrameFlags::new_frame() -> Self
+pub fn BaseParseFrameFlags::no_frame() -> Self
+pub fn BaseParseFrameFlags::none() -> Self
+pub fn BaseParseFrameFlags::not_equal(Self, Self) -> Bool
+pub fn BaseParseFrameFlags::output(Self, &Logger) -> Unit
+pub fn BaseParseFrameFlags::queue() -> Self
+pub fn BaseParseFrameFlags::to_repr(Self) -> @debug.Repr
+pub fn BaseParseFrameFlags::to_string(Self) -> String
+pub fn BaseParseFrameFlags::without(Self, Self) -> Self
+pub impl BitAnd for BaseParseFrameFlags
+pub impl BitOr for BaseParseFrameFlags
+pub impl BitXOr for BaseParseFrameFlags
+pub impl Eq for BaseParseFrameFlags
+pub impl Hash for BaseParseFrameFlags
+pub impl Show for BaseParseFrameFlags
+pub impl @debug.Debug for BaseParseFrameFlags
+
+pub struct BaseSink(@LinuxRuntime.GObjectHandle)
+pub fn BaseSink::abort_state(Self) -> Unit
+pub fn BaseSink::add_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn BaseSink::add_pad(Self, &@Gst.IsPad) -> Bool
+pub fn BaseSink::add_property_deep_notify_watch(Self, String?, Bool) -> UInt64
+pub fn BaseSink::add_property_notify_watch(Self, String?, Bool) -> UInt64
+pub fn BaseSink::addr(Self) -> UInt64
+pub fn BaseSink::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn BaseSink::as_gobject_initially_unowned(Self) -> @GObject.InitiallyUnowned
+pub fn BaseSink::as_gobject_object(Self) -> @GObject.Object
+pub fn BaseSink::as_gst_element(Self) -> @Gst.Element
+pub fn BaseSink::as_gst_object(Self) -> @Gst.Object
+pub fn BaseSink::as_gstbase_base_sink(Self) -> Self
+pub fn BaseSink::base_time(Self) -> UInt64
+pub fn BaseSink::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn BaseSink::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn BaseSink::blocksize(Self) -> UInt32
+pub fn BaseSink::bus(Self) -> @Gst.Bus?
+pub fn BaseSink::call_async(Self, (@Gst.Element) -> Unit) -> Unit
+pub fn[S : @LinuxRuntime.IsGObject] BaseSink::cast(S) -> Self?
+pub fn BaseSink::change_state(Self, @Gst.StateChange) -> @Gst.StateChangeReturn
+pub fn BaseSink::clock(Self) -> @Gst.Clock?
+pub fn BaseSink::connect_deep_notify(Self, (Self, @Gst.Object, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn BaseSink::connect_no_more_pads(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn BaseSink::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn BaseSink::connect_pad_added(Self, (Self, @Gst.Pad) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn BaseSink::connect_pad_removed(Self, (Self, @Gst.Pad) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn BaseSink::continue_state(Self, @Gst.StateChangeReturn) -> @Gst.StateChangeReturn
+pub fn BaseSink::control_rate(Self) -> UInt64
+pub fn BaseSink::create_all_pads(Self) -> Unit
+pub fn BaseSink::current_clock_time(Self) -> UInt64
+pub fn BaseSink::current_running_time(Self) -> UInt64
+pub fn BaseSink::decorate_stream_id(Self, String) -> String
+pub fn BaseSink::default_error(Self, @GLib.GError, debug? : String) -> Unit
+pub fn BaseSink::do_preroll(Self, @Gst.MiniObject) -> @Gst.FlowReturn
+pub fn BaseSink::drop_out_of_segment(Self) -> Bool
+pub fn BaseSink::equal(Self, Self) -> Bool
+pub fn BaseSink::factory(Self) -> @Gst.ElementFactory?
+pub fn BaseSink::force_floating(Self) -> Unit
+pub fn BaseSink::foreach_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn BaseSink::foreach_sink_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn BaseSink::foreach_src_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn BaseSink::freeze_notify(Self) -> Unit
+pub fn BaseSink::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn BaseSink::get_compatible_pad(Self, &@Gst.IsPad, caps? : @Gst.Caps) -> @Gst.Pad?
+pub fn BaseSink::get_compatible_pad_template(Self, &@Gst.IsPadTemplate) -> @Gst.PadTemplate?
+pub fn BaseSink::get_context(Self, String) -> @Gst.Context?
+pub fn BaseSink::get_context_unlocked(Self, String) -> @Gst.Context?
+pub fn BaseSink::get_control_binding(Self, String) -> @Gst.ControlBinding?
+pub fn BaseSink::get_metadata(Self, String) -> String
+pub fn BaseSink::get_pad_template(Self, String) -> @Gst.PadTemplate?
+pub fn BaseSink::get_property(Self, String, @GObject.Value) -> Unit
+pub fn BaseSink::get_request_pad(Self, String) -> @Gst.Pad?
+pub fn BaseSink::get_state(Self, UInt64) -> (@Gst.StateChangeReturn, @Gst.State, @Gst.State)
+pub fn BaseSink::get_static_pad(Self, String) -> @Gst.Pad?
+pub fn BaseSink::get_value(Self, String, UInt64) -> @GObject.Value?
+pub fn BaseSink::gir_is_floating(Self) -> Bool
+pub fn BaseSink::has_active_control_bindings(Self) -> Bool
+pub fn BaseSink::has_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn BaseSink::has_as_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn BaseSink::has_as_parent(Self, &@Gst.IsObject) -> Bool
+pub fn BaseSink::hash(Self) -> Int32
+pub fn BaseSink::hash_combine(Self, Hasher) -> Unit
+pub fn BaseSink::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn BaseSink::is_async_enabled(Self) -> Bool
+pub fn BaseSink::is_floating(Self) -> Bool
+pub fn BaseSink::is_last_sample_enabled(Self) -> Bool
+pub fn BaseSink::is_locked_state(Self) -> Bool
+pub fn BaseSink::is_qos_enabled(Self) -> Bool
+pub fn BaseSink::iterate_pads(Self) -> @Gst.Iterator
+pub fn BaseSink::iterate_sink_pads(Self) -> @Gst.Iterator
+pub fn BaseSink::iterate_src_pads(Self) -> @Gst.Iterator
+pub fn BaseSink::last_sample(Self) -> @Gst.Sample?
+pub fn BaseSink::latency(Self) -> UInt64
+pub fn BaseSink::link(Self, &@Gst.IsElement) -> Bool
+pub fn BaseSink::link_filtered(Self, &@Gst.IsElement, filter? : @Gst.Caps) -> Bool
+pub fn BaseSink::link_pads(Self, String?, &@Gst.IsElement, destpadname? : String) -> Bool
+pub fn BaseSink::link_pads_filtered(Self, String?, &@Gst.IsElement, destpadname? : String, filter? : @Gst.Caps) -> Bool
+pub fn BaseSink::link_pads_full(Self, String?, &@Gst.IsElement, destpadname? : String, flags? : @Gst.PadLinkCheck) -> Bool
+pub fn BaseSink::lost_state(Self) -> Unit
+pub fn BaseSink::max_bitrate(Self) -> UInt64
+pub fn BaseSink::max_lateness(Self) -> Int64
+pub fn BaseSink::name(Self) -> String?
+pub fn BaseSink::no_more_pads(Self) -> Unit
+pub fn BaseSink::not_equal(Self, Self) -> Bool
+pub fn BaseSink::notify(Self, String) -> Unit
+pub fn BaseSink::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn BaseSink::output(Self, &Logger) -> Unit
+pub fn BaseSink::pad_template_list(Self) -> Array[@Gst.PadTemplate]
+pub fn BaseSink::parent(Self) -> @Gst.Object?
+pub fn BaseSink::path_string(Self) -> String
+pub fn BaseSink::post_message(Self, @Gst.Message) -> Bool
+pub fn BaseSink::processing_deadline(Self) -> UInt64
+pub fn BaseSink::provide_clock(Self) -> @Gst.Clock?
+pub fn BaseSink::query(Self, @Gst.Query) -> Bool
+pub fn BaseSink::query_convert(Self, @Gst.Format, Int64, @Gst.Format) -> Int64?
+pub fn BaseSink::query_duration(Self, @Gst.Format) -> Int64?
+pub fn BaseSink::query_latency(Self) -> (Bool, Bool, UInt64, UInt64)?
+pub fn BaseSink::query_position(Self, @Gst.Format) -> Int64?
+pub fn BaseSink::ref_(Self) -> @Gst.Object
+pub fn BaseSink::ref_count(Self) -> Int32
+pub fn BaseSink::ref_sink(Self) -> @GObject.Object
+pub fn BaseSink::release_request_pad(Self, &@Gst.IsPad) -> Unit
+pub fn BaseSink::remove_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn BaseSink::remove_pad(Self, &@Gst.IsPad) -> Bool
+pub fn BaseSink::remove_property_notify_watch(Self, UInt64) -> Unit
+pub fn BaseSink::render_delay(Self) -> UInt64
+pub fn BaseSink::request_pad(Self, &@Gst.IsPadTemplate, name? : String, caps? : @Gst.Caps) -> @Gst.Pad?
+pub fn BaseSink::request_pad_simple(Self, String) -> @Gst.Pad?
+pub fn BaseSink::run_dispose(Self) -> Unit
+pub fn BaseSink::seek(Self, Double, @Gst.Format, @Gst.SeekFlags, @Gst.SeekType, Int64, @Gst.SeekType, Int64) -> Bool
+pub fn BaseSink::seek_simple(Self, @Gst.Format, @Gst.SeekFlags, Int64) -> Bool
+pub fn BaseSink::set_async_enabled(Self, Bool) -> Unit
+pub fn BaseSink::set_base_time(Self, UInt64) -> Unit
+pub fn BaseSink::set_blocksize(Self, UInt32) -> Unit
+pub fn BaseSink::set_bus(Self, &@Gst.IsBus?) -> Unit
+pub fn BaseSink::set_clock(Self, &@Gst.IsClock?) -> Bool
+pub fn BaseSink::set_context(Self, @Gst.Context) -> Unit
+pub fn BaseSink::set_control_binding_disabled(Self, String, Bool) -> Unit
+pub fn BaseSink::set_control_bindings_disabled(Self, Bool) -> Unit
+pub fn BaseSink::set_control_rate(Self, UInt64) -> Unit
+pub fn BaseSink::set_drop_out_of_segment(Self, Bool) -> Unit
+pub fn BaseSink::set_last_sample_enabled(Self, Bool) -> Unit
+pub fn BaseSink::set_locked_state(Self, Bool) -> Bool
+pub fn BaseSink::set_max_bitrate(Self, UInt64) -> Unit
+pub fn BaseSink::set_max_lateness(Self, Int64) -> Unit
+pub fn BaseSink::set_name(Self, String?) -> Bool
+pub fn BaseSink::set_parent(Self, &@Gst.IsObject) -> Bool
+pub fn BaseSink::set_processing_deadline(Self, UInt64) -> Unit
+pub fn BaseSink::set_property(Self, String, @GObject.Value) -> Unit
+pub fn BaseSink::set_qos_enabled(Self, Bool) -> Unit
+pub fn BaseSink::set_render_delay(Self, UInt64) -> Unit
+pub fn BaseSink::set_start_time(Self, UInt64) -> Unit
+pub fn BaseSink::set_state(Self, @Gst.State) -> @Gst.StateChangeReturn
+pub fn BaseSink::set_sync(Self, Bool) -> Unit
+pub fn BaseSink::set_throttle_time(Self, UInt64) -> Unit
+pub fn BaseSink::set_ts_offset(Self, Int64) -> Unit
+pub fn BaseSink::start_time(Self) -> UInt64
+pub fn BaseSink::static_gtype() -> @LinuxRuntime.GType
+pub fn BaseSink::stats(Self) -> @Gst.Structure
+pub fn BaseSink::suggest_next_sync(Self) -> UInt64
+pub fn BaseSink::sync(Self) -> Bool
+pub fn BaseSink::sync_state_with_parent(Self) -> Bool
+pub fn BaseSink::sync_values(Self, UInt64) -> Bool
+pub fn BaseSink::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn BaseSink::thaw_notify(Self) -> Unit
+pub fn BaseSink::throttle_time(Self) -> UInt64
+pub fn BaseSink::to_repr(Self) -> @debug.Repr
+pub fn BaseSink::to_string(Self) -> String
+pub fn BaseSink::ts_offset(Self) -> Int64
+pub fn BaseSink::type_name(Self) -> String
+pub fn BaseSink::unlink(Self, &@Gst.IsElement) -> Unit
+pub fn BaseSink::unlink_pads(Self, String, &@Gst.IsElement, String) -> Unit
+pub fn BaseSink::unparent(Self) -> Unit
+pub fn BaseSink::unref(Self) -> Unit
+pub fn BaseSink::wait(Self, UInt64) -> (@Gst.FlowReturn, Int64)
+pub fn BaseSink::wait_clock(Self, UInt64) -> (@Gst.ClockReturn, Int64)
+pub fn BaseSink::wait_preroll(Self) -> @Gst.FlowReturn
+pub fn BaseSink::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for BaseSink
+pub impl Hash for BaseSink
+pub impl Show for BaseSink
+pub impl @debug.Debug for BaseSink
+pub impl @GObject.IsInitiallyUnowned for BaseSink
+pub impl @GObject.IsObject for BaseSink
+pub impl @Gst.IsElement for BaseSink
+pub impl @Gst.IsObject for BaseSink
+pub impl IsBaseSink for BaseSink
+pub impl @LinuxRuntime.GObjectClass for BaseSink
+pub impl @LinuxRuntime.IsGObject for BaseSink
+
+pub struct BaseSrc(@LinuxRuntime.GObjectHandle)
+pub fn BaseSrc::abort_state(Self) -> Unit
+pub fn BaseSrc::add_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn BaseSrc::add_pad(Self, &@Gst.IsPad) -> Bool
+pub fn BaseSrc::add_property_deep_notify_watch(Self, String?, Bool) -> UInt64
+pub fn BaseSrc::add_property_notify_watch(Self, String?, Bool) -> UInt64
+pub fn BaseSrc::addr(Self) -> UInt64
+pub fn BaseSrc::allocator(Self) -> (@Gst.Allocator, @Gst.AllocationParams)
+pub fn BaseSrc::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn BaseSrc::as_gobject_initially_unowned(Self) -> @GObject.InitiallyUnowned
+pub fn BaseSrc::as_gobject_object(Self) -> @GObject.Object
+pub fn BaseSrc::as_gst_element(Self) -> @Gst.Element
+pub fn BaseSrc::as_gst_object(Self) -> @Gst.Object
+pub fn BaseSrc::as_gstbase_base_src(Self) -> Self
+pub fn BaseSrc::base_time(Self) -> UInt64
+pub fn BaseSrc::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn BaseSrc::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn BaseSrc::blocksize(Self) -> UInt32
+pub fn BaseSrc::buffer_pool(Self) -> @Gst.BufferPool?
+pub fn BaseSrc::bus(Self) -> @Gst.Bus?
+pub fn BaseSrc::call_async(Self, (@Gst.Element) -> Unit) -> Unit
+pub fn[S : @LinuxRuntime.IsGObject] BaseSrc::cast(S) -> Self?
+pub fn BaseSrc::change_state(Self, @Gst.StateChange) -> @Gst.StateChangeReturn
+pub fn BaseSrc::clock(Self) -> @Gst.Clock?
+pub fn BaseSrc::connect_deep_notify(Self, (Self, @Gst.Object, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn BaseSrc::connect_no_more_pads(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn BaseSrc::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn BaseSrc::connect_pad_added(Self, (Self, @Gst.Pad) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn BaseSrc::connect_pad_removed(Self, (Self, @Gst.Pad) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn BaseSrc::continue_state(Self, @Gst.StateChangeReturn) -> @Gst.StateChangeReturn
+pub fn BaseSrc::control_rate(Self) -> UInt64
+pub fn BaseSrc::create_all_pads(Self) -> Unit
+pub fn BaseSrc::current_clock_time(Self) -> UInt64
+pub fn BaseSrc::current_running_time(Self) -> UInt64
+pub fn BaseSrc::decorate_stream_id(Self, String) -> String
+pub fn BaseSrc::default_error(Self, @GLib.GError, debug? : String) -> Unit
+pub fn BaseSrc::do_timestamp(Self) -> Bool
+pub fn BaseSrc::equal(Self, Self) -> Bool
+pub fn BaseSrc::factory(Self) -> @Gst.ElementFactory?
+pub fn BaseSrc::force_floating(Self) -> Unit
+pub fn BaseSrc::foreach_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn BaseSrc::foreach_sink_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn BaseSrc::foreach_src_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn BaseSrc::freeze_notify(Self) -> Unit
+pub fn BaseSrc::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn BaseSrc::get_compatible_pad(Self, &@Gst.IsPad, caps? : @Gst.Caps) -> @Gst.Pad?
+pub fn BaseSrc::get_compatible_pad_template(Self, &@Gst.IsPadTemplate) -> @Gst.PadTemplate?
+pub fn BaseSrc::get_context(Self, String) -> @Gst.Context?
+pub fn BaseSrc::get_context_unlocked(Self, String) -> @Gst.Context?
+pub fn BaseSrc::get_control_binding(Self, String) -> @Gst.ControlBinding?
+pub fn BaseSrc::get_metadata(Self, String) -> String
+pub fn BaseSrc::get_pad_template(Self, String) -> @Gst.PadTemplate?
+pub fn BaseSrc::get_property(Self, String, @GObject.Value) -> Unit
+pub fn BaseSrc::get_request_pad(Self, String) -> @Gst.Pad?
+pub fn BaseSrc::get_state(Self, UInt64) -> (@Gst.StateChangeReturn, @Gst.State, @Gst.State)
+pub fn BaseSrc::get_static_pad(Self, String) -> @Gst.Pad?
+pub fn BaseSrc::get_value(Self, String, UInt64) -> @GObject.Value?
+pub fn BaseSrc::gir_is_floating(Self) -> Bool
+pub fn BaseSrc::has_active_control_bindings(Self) -> Bool
+pub fn BaseSrc::has_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn BaseSrc::has_as_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn BaseSrc::has_as_parent(Self, &@Gst.IsObject) -> Bool
+pub fn BaseSrc::hash(Self) -> Int32
+pub fn BaseSrc::hash_combine(Self, Hasher) -> Unit
+pub fn BaseSrc::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn BaseSrc::is_async(Self) -> Bool
+pub fn BaseSrc::is_floating(Self) -> Bool
+pub fn BaseSrc::is_live(Self) -> Bool
+pub fn BaseSrc::is_locked_state(Self) -> Bool
+pub fn BaseSrc::iterate_pads(Self) -> @Gst.Iterator
+pub fn BaseSrc::iterate_sink_pads(Self) -> @Gst.Iterator
+pub fn BaseSrc::iterate_src_pads(Self) -> @Gst.Iterator
+pub fn BaseSrc::link(Self, &@Gst.IsElement) -> Bool
+pub fn BaseSrc::link_filtered(Self, &@Gst.IsElement, filter? : @Gst.Caps) -> Bool
+pub fn BaseSrc::link_pads(Self, String?, &@Gst.IsElement, destpadname? : String) -> Bool
+pub fn BaseSrc::link_pads_filtered(Self, String?, &@Gst.IsElement, destpadname? : String, filter? : @Gst.Caps) -> Bool
+pub fn BaseSrc::link_pads_full(Self, String?, &@Gst.IsElement, destpadname? : String, flags? : @Gst.PadLinkCheck) -> Bool
+pub fn BaseSrc::lost_state(Self) -> Unit
+pub fn BaseSrc::name(Self) -> String?
+pub fn BaseSrc::negotiate(Self) -> Bool
+pub fn BaseSrc::new_seamless_segment(Self, Int64, Int64, Int64) -> Bool
+pub fn BaseSrc::new_segment(Self, @Gst.Segment) -> Bool
+pub fn BaseSrc::no_more_pads(Self) -> Unit
+pub fn BaseSrc::not_equal(Self, Self) -> Bool
+pub fn BaseSrc::notify(Self, String) -> Unit
+pub fn BaseSrc::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn BaseSrc::output(Self, &Logger) -> Unit
+pub fn BaseSrc::pad_template_list(Self) -> Array[@Gst.PadTemplate]
+pub fn BaseSrc::parent(Self) -> @Gst.Object?
+pub fn BaseSrc::path_string(Self) -> String
+pub fn BaseSrc::post_message(Self, @Gst.Message) -> Bool
+pub fn BaseSrc::provide_clock(Self) -> @Gst.Clock?
+pub fn BaseSrc::push_segment(Self, @Gst.Segment) -> Bool
+pub fn BaseSrc::query(Self, @Gst.Query) -> Bool
+pub fn BaseSrc::query_convert(Self, @Gst.Format, Int64, @Gst.Format) -> Int64?
+pub fn BaseSrc::query_duration(Self, @Gst.Format) -> Int64?
+pub fn BaseSrc::query_latency(Self) -> (Bool, UInt64, UInt64)?
+pub fn BaseSrc::query_position(Self, @Gst.Format) -> Int64?
+pub fn BaseSrc::ref_(Self) -> @Gst.Object
+pub fn BaseSrc::ref_count(Self) -> Int32
+pub fn BaseSrc::ref_sink(Self) -> @GObject.Object
+pub fn BaseSrc::release_request_pad(Self, &@Gst.IsPad) -> Unit
+pub fn BaseSrc::remove_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn BaseSrc::remove_pad(Self, &@Gst.IsPad) -> Bool
+pub fn BaseSrc::remove_property_notify_watch(Self, UInt64) -> Unit
+pub fn BaseSrc::request_pad(Self, &@Gst.IsPadTemplate, name? : String, caps? : @Gst.Caps) -> @Gst.Pad?
+pub fn BaseSrc::request_pad_simple(Self, String) -> @Gst.Pad?
+pub fn BaseSrc::run_dispose(Self) -> Unit
+pub fn BaseSrc::seek(Self, Double, @Gst.Format, @Gst.SeekFlags, @Gst.SeekType, Int64, @Gst.SeekType, Int64) -> Bool
+pub fn BaseSrc::seek_simple(Self, @Gst.Format, @Gst.SeekFlags, Int64) -> Bool
+pub fn BaseSrc::set_async(Self, Bool) -> Unit
+pub fn BaseSrc::set_automatic_eos(Self, Bool) -> Unit
+pub fn BaseSrc::set_base_time(Self, UInt64) -> Unit
+pub fn BaseSrc::set_blocksize(Self, UInt32) -> Unit
+pub fn BaseSrc::set_bus(Self, &@Gst.IsBus?) -> Unit
+pub fn BaseSrc::set_caps(Self, @Gst.Caps) -> Bool
+pub fn BaseSrc::set_clock(Self, &@Gst.IsClock?) -> Bool
+pub fn BaseSrc::set_context(Self, @Gst.Context) -> Unit
+pub fn BaseSrc::set_control_binding_disabled(Self, String, Bool) -> Unit
+pub fn BaseSrc::set_control_bindings_disabled(Self, Bool) -> Unit
+pub fn BaseSrc::set_control_rate(Self, UInt64) -> Unit
+pub fn BaseSrc::set_do_timestamp(Self, Bool) -> Unit
+pub fn BaseSrc::set_dynamic_size(Self, Bool) -> Unit
+pub fn BaseSrc::set_format(Self, @Gst.Format) -> Unit
+pub fn BaseSrc::set_live(Self, Bool) -> Unit
+pub fn BaseSrc::set_locked_state(Self, Bool) -> Bool
+pub fn BaseSrc::set_name(Self, String?) -> Bool
+pub fn BaseSrc::set_parent(Self, &@Gst.IsObject) -> Bool
+pub fn BaseSrc::set_property(Self, String, @GObject.Value) -> Unit
+pub fn BaseSrc::set_start_time(Self, UInt64) -> Unit
+pub fn BaseSrc::set_state(Self, @Gst.State) -> @Gst.StateChangeReturn
+pub fn BaseSrc::start_complete(Self, @Gst.FlowReturn) -> Unit
+pub fn BaseSrc::start_time(Self) -> UInt64
+pub fn BaseSrc::start_wait(Self) -> @Gst.FlowReturn
+pub fn BaseSrc::static_gtype() -> @LinuxRuntime.GType
+pub fn BaseSrc::suggest_next_sync(Self) -> UInt64
+pub fn BaseSrc::sync_state_with_parent(Self) -> Bool
+pub fn BaseSrc::sync_values(Self, UInt64) -> Bool
+pub fn BaseSrc::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn BaseSrc::thaw_notify(Self) -> Unit
+pub fn BaseSrc::to_repr(Self) -> @debug.Repr
+pub fn BaseSrc::to_string(Self) -> String
+pub fn BaseSrc::type_name(Self) -> String
+pub fn BaseSrc::unlink(Self, &@Gst.IsElement) -> Unit
+pub fn BaseSrc::unlink_pads(Self, String, &@Gst.IsElement, String) -> Unit
+pub fn BaseSrc::unparent(Self) -> Unit
+pub fn BaseSrc::unref(Self) -> Unit
+pub fn BaseSrc::wait_playing(Self) -> @Gst.FlowReturn
+pub fn BaseSrc::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for BaseSrc
+pub impl Hash for BaseSrc
+pub impl Show for BaseSrc
+pub impl @debug.Debug for BaseSrc
+pub impl @GObject.IsInitiallyUnowned for BaseSrc
+pub impl @GObject.IsObject for BaseSrc
+pub impl @Gst.IsElement for BaseSrc
+pub impl @Gst.IsObject for BaseSrc
+pub impl IsBaseSrc for BaseSrc
+pub impl @LinuxRuntime.GObjectClass for BaseSrc
+pub impl @LinuxRuntime.IsGObject for BaseSrc
+
+pub(all) struct BaseSrcFlags {
+  raw : UInt32
+}
+pub fn BaseSrcFlags::contains(Self, Self) -> Bool
+pub fn BaseSrcFlags::empty() -> Self
+pub fn BaseSrcFlags::equal(Self, Self) -> Bool
+pub fn BaseSrcFlags::from_raw(UInt32) -> Self
+pub fn BaseSrcFlags::hash(Self) -> Int32
+pub fn BaseSrcFlags::hash_combine(Self, Hasher) -> Unit
+pub fn BaseSrcFlags::intersects(Self, Self) -> Bool
+pub fn BaseSrcFlags::is_empty(Self) -> Bool
+pub fn BaseSrcFlags::land(Self, Self) -> Self
+pub fn BaseSrcFlags::last() -> Self
+pub fn BaseSrcFlags::lor(Self, Self) -> Self
+pub fn BaseSrcFlags::lxor(Self, Self) -> Self
+pub fn BaseSrcFlags::not_equal(Self, Self) -> Bool
+pub fn BaseSrcFlags::output(Self, &Logger) -> Unit
+pub fn BaseSrcFlags::started() -> Self
+pub fn BaseSrcFlags::starting() -> Self
+pub fn BaseSrcFlags::to_repr(Self) -> @debug.Repr
+pub fn BaseSrcFlags::to_string(Self) -> String
+pub fn BaseSrcFlags::without(Self, Self) -> Self
+pub impl BitAnd for BaseSrcFlags
+pub impl BitOr for BaseSrcFlags
+pub impl BitXOr for BaseSrcFlags
+pub impl Eq for BaseSrcFlags
+pub impl Hash for BaseSrcFlags
+pub impl Show for BaseSrcFlags
+pub impl @debug.Debug for BaseSrcFlags
+
+pub struct BaseTransform(@LinuxRuntime.GObjectHandle)
+pub fn BaseTransform::abort_state(Self) -> Unit
+pub fn BaseTransform::add_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn BaseTransform::add_pad(Self, &@Gst.IsPad) -> Bool
+pub fn BaseTransform::add_property_deep_notify_watch(Self, String?, Bool) -> UInt64
+pub fn BaseTransform::add_property_notify_watch(Self, String?, Bool) -> UInt64
+pub fn BaseTransform::addr(Self) -> UInt64
+pub fn BaseTransform::allocator(Self) -> (@Gst.Allocator, @Gst.AllocationParams)
+pub fn BaseTransform::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn BaseTransform::as_gobject_initially_unowned(Self) -> @GObject.InitiallyUnowned
+pub fn BaseTransform::as_gobject_object(Self) -> @GObject.Object
+pub fn BaseTransform::as_gst_element(Self) -> @Gst.Element
+pub fn BaseTransform::as_gst_object(Self) -> @Gst.Object
+pub fn BaseTransform::as_gstbase_base_transform(Self) -> Self
+pub fn BaseTransform::base_time(Self) -> UInt64
+pub fn BaseTransform::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn BaseTransform::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn BaseTransform::buffer_pool(Self) -> @Gst.BufferPool?
+pub fn BaseTransform::bus(Self) -> @Gst.Bus?
+pub fn BaseTransform::call_async(Self, (@Gst.Element) -> Unit) -> Unit
+pub fn[S : @LinuxRuntime.IsGObject] BaseTransform::cast(S) -> Self?
+pub fn BaseTransform::change_state(Self, @Gst.StateChange) -> @Gst.StateChangeReturn
+pub fn BaseTransform::clock(Self) -> @Gst.Clock?
+pub fn BaseTransform::connect_deep_notify(Self, (Self, @Gst.Object, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn BaseTransform::connect_no_more_pads(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn BaseTransform::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn BaseTransform::connect_pad_added(Self, (Self, @Gst.Pad) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn BaseTransform::connect_pad_removed(Self, (Self, @Gst.Pad) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn BaseTransform::continue_state(Self, @Gst.StateChangeReturn) -> @Gst.StateChangeReturn
+pub fn BaseTransform::control_rate(Self) -> UInt64
+pub fn BaseTransform::create_all_pads(Self) -> Unit
+pub fn BaseTransform::current_clock_time(Self) -> UInt64
+pub fn BaseTransform::current_running_time(Self) -> UInt64
+pub fn BaseTransform::decorate_stream_id(Self, String) -> String
+pub fn BaseTransform::default_error(Self, @GLib.GError, debug? : String) -> Unit
+pub fn BaseTransform::equal(Self, Self) -> Bool
+pub fn BaseTransform::factory(Self) -> @Gst.ElementFactory?
+pub fn BaseTransform::force_floating(Self) -> Unit
+pub fn BaseTransform::foreach_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn BaseTransform::foreach_sink_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn BaseTransform::foreach_src_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn BaseTransform::freeze_notify(Self) -> Unit
+pub fn BaseTransform::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn BaseTransform::get_compatible_pad(Self, &@Gst.IsPad, caps? : @Gst.Caps) -> @Gst.Pad?
+pub fn BaseTransform::get_compatible_pad_template(Self, &@Gst.IsPadTemplate) -> @Gst.PadTemplate?
+pub fn BaseTransform::get_context(Self, String) -> @Gst.Context?
+pub fn BaseTransform::get_context_unlocked(Self, String) -> @Gst.Context?
+pub fn BaseTransform::get_control_binding(Self, String) -> @Gst.ControlBinding?
+pub fn BaseTransform::get_metadata(Self, String) -> String
+pub fn BaseTransform::get_pad_template(Self, String) -> @Gst.PadTemplate?
+pub fn BaseTransform::get_property(Self, String, @GObject.Value) -> Unit
+pub fn BaseTransform::get_request_pad(Self, String) -> @Gst.Pad?
+pub fn BaseTransform::get_state(Self, UInt64) -> (@Gst.StateChangeReturn, @Gst.State, @Gst.State)
+pub fn BaseTransform::get_static_pad(Self, String) -> @Gst.Pad?
+pub fn BaseTransform::get_value(Self, String, UInt64) -> @GObject.Value?
+pub fn BaseTransform::gir_is_floating(Self) -> Bool
+pub fn BaseTransform::has_active_control_bindings(Self) -> Bool
+pub fn BaseTransform::has_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn BaseTransform::has_as_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn BaseTransform::has_as_parent(Self, &@Gst.IsObject) -> Bool
+pub fn BaseTransform::hash(Self) -> Int32
+pub fn BaseTransform::hash_combine(Self, Hasher) -> Unit
+pub fn BaseTransform::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn BaseTransform::is_floating(Self) -> Bool
+pub fn BaseTransform::is_in_place(Self) -> Bool
+pub fn BaseTransform::is_locked_state(Self) -> Bool
+pub fn BaseTransform::is_passthrough(Self) -> Bool
+pub fn BaseTransform::is_qos_enabled(Self) -> Bool
+pub fn BaseTransform::iterate_pads(Self) -> @Gst.Iterator
+pub fn BaseTransform::iterate_sink_pads(Self) -> @Gst.Iterator
+pub fn BaseTransform::iterate_src_pads(Self) -> @Gst.Iterator
+pub fn BaseTransform::link(Self, &@Gst.IsElement) -> Bool
+pub fn BaseTransform::link_filtered(Self, &@Gst.IsElement, filter? : @Gst.Caps) -> Bool
+pub fn BaseTransform::link_pads(Self, String?, &@Gst.IsElement, destpadname? : String) -> Bool
+pub fn BaseTransform::link_pads_filtered(Self, String?, &@Gst.IsElement, destpadname? : String, filter? : @Gst.Caps) -> Bool
+pub fn BaseTransform::link_pads_full(Self, String?, &@Gst.IsElement, destpadname? : String, flags? : @Gst.PadLinkCheck) -> Bool
+pub fn BaseTransform::lost_state(Self) -> Unit
+pub fn BaseTransform::name(Self) -> String?
+pub fn BaseTransform::no_more_pads(Self) -> Unit
+pub fn BaseTransform::not_equal(Self, Self) -> Bool
+pub fn BaseTransform::notify(Self, String) -> Unit
+pub fn BaseTransform::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn BaseTransform::output(Self, &Logger) -> Unit
+pub fn BaseTransform::pad_template_list(Self) -> Array[@Gst.PadTemplate]
+pub fn BaseTransform::parent(Self) -> @Gst.Object?
+pub fn BaseTransform::path_string(Self) -> String
+pub fn BaseTransform::post_message(Self, @Gst.Message) -> Bool
+pub fn BaseTransform::provide_clock(Self) -> @Gst.Clock?
+pub fn BaseTransform::query(Self, @Gst.Query) -> Bool
+pub fn BaseTransform::query_convert(Self, @Gst.Format, Int64, @Gst.Format) -> Int64?
+pub fn BaseTransform::query_duration(Self, @Gst.Format) -> Int64?
+pub fn BaseTransform::query_position(Self, @Gst.Format) -> Int64?
+pub fn BaseTransform::reconfigure(Self) -> Bool
+pub fn BaseTransform::reconfigure_sink(Self) -> Unit
+pub fn BaseTransform::reconfigure_src(Self) -> Unit
+pub fn BaseTransform::ref_(Self) -> @Gst.Object
+pub fn BaseTransform::ref_count(Self) -> Int32
+pub fn BaseTransform::ref_sink(Self) -> @GObject.Object
+pub fn BaseTransform::release_request_pad(Self, &@Gst.IsPad) -> Unit
+pub fn BaseTransform::remove_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn BaseTransform::remove_pad(Self, &@Gst.IsPad) -> Bool
+pub fn BaseTransform::remove_property_notify_watch(Self, UInt64) -> Unit
+pub fn BaseTransform::request_pad(Self, &@Gst.IsPadTemplate, name? : String, caps? : @Gst.Caps) -> @Gst.Pad?
+pub fn BaseTransform::request_pad_simple(Self, String) -> @Gst.Pad?
+pub fn BaseTransform::run_dispose(Self) -> Unit
+pub fn BaseTransform::seek(Self, Double, @Gst.Format, @Gst.SeekFlags, @Gst.SeekType, Int64, @Gst.SeekType, Int64) -> Bool
+pub fn BaseTransform::seek_simple(Self, @Gst.Format, @Gst.SeekFlags, Int64) -> Bool
+pub fn BaseTransform::set_base_time(Self, UInt64) -> Unit
+pub fn BaseTransform::set_bus(Self, &@Gst.IsBus?) -> Unit
+pub fn BaseTransform::set_clock(Self, &@Gst.IsClock?) -> Bool
+pub fn BaseTransform::set_context(Self, @Gst.Context) -> Unit
+pub fn BaseTransform::set_control_binding_disabled(Self, String, Bool) -> Unit
+pub fn BaseTransform::set_control_bindings_disabled(Self, Bool) -> Unit
+pub fn BaseTransform::set_control_rate(Self, UInt64) -> Unit
+pub fn BaseTransform::set_gap_aware(Self, Bool) -> Unit
+pub fn BaseTransform::set_in_place(Self, Bool) -> Unit
+pub fn BaseTransform::set_locked_state(Self, Bool) -> Bool
+pub fn BaseTransform::set_name(Self, String?) -> Bool
+pub fn BaseTransform::set_parent(Self, &@Gst.IsObject) -> Bool
+pub fn BaseTransform::set_passthrough(Self, Bool) -> Unit
+pub fn BaseTransform::set_prefer_passthrough(Self, Bool) -> Unit
+pub fn BaseTransform::set_property(Self, String, @GObject.Value) -> Unit
+pub fn BaseTransform::set_qos_enabled(Self, Bool) -> Unit
+pub fn BaseTransform::set_start_time(Self, UInt64) -> Unit
+pub fn BaseTransform::set_state(Self, @Gst.State) -> @Gst.StateChangeReturn
+pub fn BaseTransform::start_time(Self) -> UInt64
+pub fn BaseTransform::static_gtype() -> @LinuxRuntime.GType
+pub fn BaseTransform::suggest_next_sync(Self) -> UInt64
+pub fn BaseTransform::sync_state_with_parent(Self) -> Bool
+pub fn BaseTransform::sync_values(Self, UInt64) -> Bool
+pub fn BaseTransform::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn BaseTransform::thaw_notify(Self) -> Unit
+pub fn BaseTransform::to_repr(Self) -> @debug.Repr
+pub fn BaseTransform::to_string(Self) -> String
+pub fn BaseTransform::type_name(Self) -> String
+pub fn BaseTransform::unlink(Self, &@Gst.IsElement) -> Unit
+pub fn BaseTransform::unlink_pads(Self, String, &@Gst.IsElement, String) -> Unit
+pub fn BaseTransform::unparent(Self) -> Unit
+pub fn BaseTransform::unref(Self) -> Unit
+pub fn BaseTransform::update_qos(Self, Double, Int64, UInt64) -> Unit
+pub fn BaseTransform::update_src_caps(Self, @Gst.Caps) -> Bool
+pub fn BaseTransform::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for BaseTransform
+pub impl Hash for BaseTransform
+pub impl Show for BaseTransform
+pub impl @debug.Debug for BaseTransform
+pub impl @GObject.IsInitiallyUnowned for BaseTransform
+pub impl @GObject.IsObject for BaseTransform
+pub impl @Gst.IsElement for BaseTransform
+pub impl @Gst.IsObject for BaseTransform
+pub impl IsBaseTransform for BaseTransform
+pub impl @LinuxRuntime.GObjectClass for BaseTransform
+pub impl @LinuxRuntime.IsGObject for BaseTransform
+
+pub struct BitReader(@LinuxRuntime.BoxedHandle)
+pub fn BitReader::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn BitReader::equal(Self, Self) -> Bool
+pub fn BitReader::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn BitReader::get_bits_uint16(Self, UInt32) -> UInt16?
+pub fn BitReader::get_bits_uint32(Self, UInt32) -> UInt32?
+pub fn BitReader::get_bits_uint64(Self, UInt32) -> UInt64?
+pub fn BitReader::get_bits_uint8(Self, UInt32) -> Byte?
+pub fn BitReader::hash(Self) -> Int32
+pub fn BitReader::hash_combine(Self, Hasher) -> Unit
+pub fn BitReader::init_(Self, Bytes) -> Unit
+pub fn BitReader::new() -> Self
+pub fn BitReader::not_equal(Self, Self) -> Bool
+pub fn BitReader::output(Self, &Logger) -> Unit
+pub fn BitReader::peek_bits_uint16(Self, UInt32) -> UInt16?
+pub fn BitReader::peek_bits_uint32(Self, UInt32) -> UInt32?
+pub fn BitReader::peek_bits_uint64(Self, UInt32) -> UInt64?
+pub fn BitReader::peek_bits_uint8(Self, UInt32) -> Byte?
+pub fn BitReader::pos(Self) -> UInt32
+pub fn BitReader::remaining(Self) -> UInt32
+pub fn BitReader::set_pos(Self, UInt32) -> Bool
+pub fn BitReader::size(Self) -> UInt32
+pub fn BitReader::skip(Self, UInt32) -> Bool
+pub fn BitReader::skip_to_byte(Self) -> Bool
+pub fn BitReader::to_repr(Self) -> @debug.Repr
+pub fn BitReader::to_string(Self) -> String
+pub impl Eq for BitReader
+pub impl Hash for BitReader
+pub impl Show for BitReader
+pub impl @debug.Debug for BitReader
+pub impl @LinuxRuntime.IsBoxed for BitReader
+
+pub struct BitWriter(@LinuxRuntime.BoxedHandle)
+pub fn BitWriter::align_bytes(Self, Byte) -> Bool
+pub fn BitWriter::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn BitWriter::equal(Self, Self) -> Bool
+pub fn BitWriter::free_and_get_buffer(Self) -> @Gst.Buffer
+pub fn BitWriter::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn BitWriter::hash(Self) -> Int32
+pub fn BitWriter::hash_combine(Self, Hasher) -> Unit
+pub fn BitWriter::new() -> Self
+pub fn BitWriter::not_equal(Self, Self) -> Bool
+pub fn BitWriter::output(Self, &Logger) -> Unit
+pub fn BitWriter::put_bits_uint16(Self, UInt16, UInt32) -> Bool
+pub fn BitWriter::put_bits_uint32(Self, UInt32, UInt32) -> Bool
+pub fn BitWriter::put_bits_uint64(Self, UInt64, UInt32) -> Bool
+pub fn BitWriter::put_bits_uint8(Self, Byte, UInt32) -> Bool
+pub fn BitWriter::remaining(Self) -> UInt32
+pub fn BitWriter::reset(Self) -> Unit
+pub fn BitWriter::reset_and_get_buffer(Self) -> @Gst.Buffer
+pub fn BitWriter::set_pos(Self, UInt32) -> Bool
+pub fn BitWriter::size(Self) -> UInt32
+pub fn BitWriter::to_repr(Self) -> @debug.Repr
+pub fn BitWriter::to_string(Self) -> String
+pub impl Eq for BitWriter
+pub impl Hash for BitWriter
+pub impl Show for BitWriter
+pub impl @debug.Debug for BitWriter
+pub impl @LinuxRuntime.IsBoxed for BitWriter
+
+pub struct ByteReader(@LinuxRuntime.BoxedHandle)
+pub fn ByteReader::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn ByteReader::dup_string_utf8(Self) -> Array[String]?
+pub fn ByteReader::equal(Self, Self) -> Bool
+pub fn ByteReader::float32_be(Self) -> Float?
+pub fn ByteReader::float32_le(Self) -> Float?
+pub fn ByteReader::float64_be(Self) -> Double?
+pub fn ByteReader::float64_le(Self) -> Double?
+pub fn ByteReader::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn ByteReader::hash(Self) -> Int32
+pub fn ByteReader::hash_combine(Self, Hasher) -> Unit
+pub fn ByteReader::init_(Self, Bytes) -> Unit
+pub fn ByteReader::int16_be(Self) -> Int16?
+pub fn ByteReader::int16_le(Self) -> Int16?
+pub fn ByteReader::int24_be(Self) -> Int32?
+pub fn ByteReader::int24_le(Self) -> Int32?
+pub fn ByteReader::int32_be(Self) -> Int32?
+pub fn ByteReader::int32_le(Self) -> Int32?
+pub fn ByteReader::int64_be(Self) -> Int64?
+pub fn ByteReader::int64_le(Self) -> Int64?
+pub fn ByteReader::int8(Self) -> Int32?
+pub fn ByteReader::masked_scan_uint32(Self, UInt32, UInt32, UInt32, UInt32) -> UInt32
+pub fn ByteReader::masked_scan_uint32_peek(Self, UInt32, UInt32, UInt32, UInt32) -> (UInt32, UInt32)
+pub fn ByteReader::new() -> Self
+pub fn ByteReader::not_equal(Self, Self) -> Bool
+pub fn ByteReader::output(Self, &Logger) -> Unit
+pub fn ByteReader::peek_float32_be(Self) -> Float?
+pub fn ByteReader::peek_float32_le(Self) -> Float?
+pub fn ByteReader::peek_float64_be(Self) -> Double?
+pub fn ByteReader::peek_float64_le(Self) -> Double?
+pub fn ByteReader::peek_int16_be(Self) -> Int16?
+pub fn ByteReader::peek_int16_le(Self) -> Int16?
+pub fn ByteReader::peek_int24_be(Self) -> Int32?
+pub fn ByteReader::peek_int24_le(Self) -> Int32?
+pub fn ByteReader::peek_int32_be(Self) -> Int32?
+pub fn ByteReader::peek_int32_le(Self) -> Int32?
+pub fn ByteReader::peek_int64_be(Self) -> Int64?
+pub fn ByteReader::peek_int64_le(Self) -> Int64?
+pub fn ByteReader::peek_int8(Self) -> Int32?
+pub fn ByteReader::peek_string_utf8(Self) -> Array[String]?
+pub fn ByteReader::peek_uint16_be(Self) -> UInt16?
+pub fn ByteReader::peek_uint16_le(Self) -> UInt16?
+pub fn ByteReader::peek_uint24_be(Self) -> UInt32?
+pub fn ByteReader::peek_uint24_le(Self) -> UInt32?
+pub fn ByteReader::peek_uint32_be(Self) -> UInt32?
+pub fn ByteReader::peek_uint32_le(Self) -> UInt32?
+pub fn ByteReader::peek_uint64_be(Self) -> UInt64?
+pub fn ByteReader::peek_uint64_le(Self) -> UInt64?
+pub fn ByteReader::peek_uint8(Self) -> Byte?
+pub fn ByteReader::pos(Self) -> UInt32
+pub fn ByteReader::remaining(Self) -> UInt32
+pub fn ByteReader::set_pos(Self, UInt32) -> Bool
+pub fn ByteReader::size(Self) -> UInt32
+pub fn ByteReader::skip(Self, UInt32) -> Bool
+pub fn ByteReader::skip_string_utf16(Self) -> Bool
+pub fn ByteReader::skip_string_utf32(Self) -> Bool
+pub fn ByteReader::skip_string_utf8(Self) -> Bool
+pub fn ByteReader::string_utf8(Self) -> Array[String]?
+pub fn ByteReader::to_repr(Self) -> @debug.Repr
+pub fn ByteReader::to_string(Self) -> String
+pub fn ByteReader::uint16_be(Self) -> UInt16?
+pub fn ByteReader::uint16_le(Self) -> UInt16?
+pub fn ByteReader::uint24_be(Self) -> UInt32?
+pub fn ByteReader::uint24_le(Self) -> UInt32?
+pub fn ByteReader::uint32_be(Self) -> UInt32?
+pub fn ByteReader::uint32_le(Self) -> UInt32?
+pub fn ByteReader::uint64_be(Self) -> UInt64?
+pub fn ByteReader::uint64_le(Self) -> UInt64?
+pub fn ByteReader::uint8(Self) -> Byte?
+pub impl Eq for ByteReader
+pub impl Hash for ByteReader
+pub impl Show for ByteReader
+pub impl @debug.Debug for ByteReader
+pub impl @LinuxRuntime.IsBoxed for ByteReader
+
+pub struct ByteWriter(@LinuxRuntime.BoxedHandle)
+pub fn ByteWriter::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn ByteWriter::ensure_free_space(Self, UInt32) -> Bool
+pub fn ByteWriter::equal(Self, Self) -> Bool
+pub fn ByteWriter::fill(Self, Byte, UInt32) -> Bool
+pub fn ByteWriter::free_and_get_buffer(Self) -> @Gst.Buffer
+pub fn ByteWriter::free_and_get_data(Self) -> Byte
+pub fn ByteWriter::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn ByteWriter::hash(Self) -> Int32
+pub fn ByteWriter::hash_combine(Self, Hasher) -> Unit
+pub fn ByteWriter::init_(Self) -> Unit
+pub fn ByteWriter::init_with_data(Self, Bytes, Bool) -> Unit
+pub fn ByteWriter::init_with_size(Self, UInt32, Bool) -> Unit
+pub fn ByteWriter::new() -> Self
+pub fn ByteWriter::not_equal(Self, Self) -> Bool
+pub fn ByteWriter::output(Self, &Logger) -> Unit
+pub fn ByteWriter::put_buffer(Self, @Gst.Buffer, UInt64, Int64) -> Bool
+pub fn ByteWriter::put_data(Self, Bytes) -> Bool
+pub fn ByteWriter::put_float32_be(Self, Float) -> Bool
+pub fn ByteWriter::put_float32_le(Self, Float) -> Bool
+pub fn ByteWriter::put_float64_be(Self, Double) -> Bool
+pub fn ByteWriter::put_float64_le(Self, Double) -> Bool
+pub fn ByteWriter::put_int16_be(Self, Int16) -> Bool
+pub fn ByteWriter::put_int16_le(Self, Int16) -> Bool
+pub fn ByteWriter::put_int24_be(Self, Int32) -> Bool
+pub fn ByteWriter::put_int24_le(Self, Int32) -> Bool
+pub fn ByteWriter::put_int32_be(Self, Int32) -> Bool
+pub fn ByteWriter::put_int32_le(Self, Int32) -> Bool
+pub fn ByteWriter::put_int64_be(Self, Int64) -> Bool
+pub fn ByteWriter::put_int64_le(Self, Int64) -> Bool
+pub fn ByteWriter::put_int8(Self, Int32) -> Bool
+pub fn ByteWriter::put_string_utf8(Self, String) -> Bool
+pub fn ByteWriter::put_uint16_be(Self, UInt16) -> Bool
+pub fn ByteWriter::put_uint16_le(Self, UInt16) -> Bool
+pub fn ByteWriter::put_uint24_be(Self, UInt32) -> Bool
+pub fn ByteWriter::put_uint24_le(Self, UInt32) -> Bool
+pub fn ByteWriter::put_uint32_be(Self, UInt32) -> Bool
+pub fn ByteWriter::put_uint32_le(Self, UInt32) -> Bool
+pub fn ByteWriter::put_uint64_be(Self, UInt64) -> Bool
+pub fn ByteWriter::put_uint64_le(Self, UInt64) -> Bool
+pub fn ByteWriter::put_uint8(Self, Byte) -> Bool
+pub fn ByteWriter::remaining(Self) -> UInt32
+pub fn ByteWriter::reset(Self) -> Unit
+pub fn ByteWriter::reset_and_get_buffer(Self) -> @Gst.Buffer
+pub fn ByteWriter::to_repr(Self) -> @debug.Repr
+pub fn ByteWriter::to_string(Self) -> String
+pub impl Eq for ByteWriter
+pub impl Hash for ByteWriter
+pub impl Show for ByteWriter
+pub impl @debug.Debug for ByteWriter
+pub impl @LinuxRuntime.IsBoxed for ByteWriter
+
+pub struct CollectData(@LinuxRuntime.BoxedHandle)
+pub fn CollectData::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn CollectData::equal(Self, Self) -> Bool
+pub fn CollectData::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn CollectData::hash(Self) -> Int32
+pub fn CollectData::hash_combine(Self, Hasher) -> Unit
+pub fn CollectData::new() -> Self
+pub fn CollectData::not_equal(Self, Self) -> Bool
+pub fn CollectData::output(Self, &Logger) -> Unit
+pub fn CollectData::to_repr(Self) -> @debug.Repr
+pub fn CollectData::to_string(Self) -> String
+pub impl Eq for CollectData
+pub impl Hash for CollectData
+pub impl Show for CollectData
+pub impl @debug.Debug for CollectData
+pub impl @LinuxRuntime.IsBoxed for CollectData
+
+pub struct CollectPads(@LinuxRuntime.GObjectHandle)
+pub fn CollectPads::add_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn CollectPads::addr(Self) -> UInt64
+pub fn CollectPads::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn CollectPads::as_gobject_initially_unowned(Self) -> @GObject.InitiallyUnowned
+pub fn CollectPads::as_gobject_object(Self) -> @GObject.Object
+pub fn CollectPads::as_gst_object(Self) -> @Gst.Object
+pub fn CollectPads::as_gstbase_collect_pads(Self) -> Self
+pub fn CollectPads::available(Self) -> UInt32
+pub fn CollectPads::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn CollectPads::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] CollectPads::cast(S) -> Self?
+pub fn CollectPads::connect_deep_notify(Self, (Self, @Gst.Object, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn CollectPads::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn CollectPads::control_rate(Self) -> UInt64
+pub fn CollectPads::default_error(Self, @GLib.GError, debug? : String) -> Unit
+pub fn CollectPads::equal(Self, Self) -> Bool
+pub fn CollectPads::event_default(Self, CollectData, @Gst.Event, Bool) -> Bool
+pub fn CollectPads::flush(Self, CollectData, UInt32) -> UInt32
+pub fn CollectPads::force_floating(Self) -> Unit
+pub fn CollectPads::freeze_notify(Self) -> Unit
+pub fn CollectPads::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn CollectPads::get_control_binding(Self, String) -> @Gst.ControlBinding?
+pub fn CollectPads::get_property(Self, String, @GObject.Value) -> Unit
+pub fn CollectPads::get_value(Self, String, UInt64) -> @GObject.Value?
+pub fn CollectPads::gir_is_floating(Self) -> Bool
+pub fn CollectPads::has_active_control_bindings(Self) -> Bool
+pub fn CollectPads::has_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn CollectPads::has_as_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn CollectPads::has_as_parent(Self, &@Gst.IsObject) -> Bool
+pub fn CollectPads::hash(Self) -> Int32
+pub fn CollectPads::hash_combine(Self, Hasher) -> Unit
+pub fn CollectPads::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn CollectPads::is_floating(Self) -> Bool
+pub fn CollectPads::name(Self) -> String?
+pub fn CollectPads::new() -> Self
+pub fn CollectPads::not_equal(Self, Self) -> Bool
+pub fn CollectPads::notify(Self, String) -> Unit
+pub fn CollectPads::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn CollectPads::output(Self, &Logger) -> Unit
+pub fn CollectPads::parent(Self) -> @Gst.Object?
+pub fn CollectPads::path_string(Self) -> String
+pub fn CollectPads::peek(Self, CollectData) -> @Gst.Buffer?
+pub fn CollectPads::pop(Self, CollectData) -> @Gst.Buffer?
+pub fn CollectPads::query_default(Self, CollectData, @Gst.Query, Bool) -> Bool
+pub fn CollectPads::read_buffer(Self, CollectData, UInt32) -> @Gst.Buffer?
+pub fn CollectPads::ref_(Self) -> @Gst.Object
+pub fn CollectPads::ref_count(Self) -> Int32
+pub fn CollectPads::ref_sink(Self) -> @GObject.Object
+pub fn CollectPads::remove_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn CollectPads::remove_pad(Self, &@Gst.IsPad) -> Bool
+pub fn CollectPads::run_dispose(Self) -> Unit
+pub fn CollectPads::set_compare_function(Self, (Self, CollectData, UInt64, CollectData, UInt64) -> Int32) -> Unit
+pub fn CollectPads::set_control_binding_disabled(Self, String, Bool) -> Unit
+pub fn CollectPads::set_control_bindings_disabled(Self, Bool) -> Unit
+pub fn CollectPads::set_control_rate(Self, UInt64) -> Unit
+pub fn CollectPads::set_event_function(Self, (Self, CollectData, @Gst.Event) -> Bool) -> Unit
+pub fn CollectPads::set_flush_function(Self, (Self) -> Unit) -> Unit
+pub fn CollectPads::set_flushing(Self, Bool) -> Unit
+pub fn CollectPads::set_name(Self, String?) -> Bool
+pub fn CollectPads::set_parent(Self, &@Gst.IsObject) -> Bool
+pub fn CollectPads::set_property(Self, String, @GObject.Value) -> Unit
+pub fn CollectPads::set_query_function(Self, (Self, CollectData, @Gst.Query) -> Bool) -> Unit
+pub fn CollectPads::set_waiting(Self, CollectData, Bool) -> Unit
+pub fn CollectPads::src_event_default(Self, &@Gst.IsPad, @Gst.Event) -> Bool
+pub fn CollectPads::start(Self) -> Unit
+pub fn CollectPads::static_gtype() -> @LinuxRuntime.GType
+pub fn CollectPads::stop(Self) -> Unit
+pub fn CollectPads::suggest_next_sync(Self) -> UInt64
+pub fn CollectPads::sync_values(Self, UInt64) -> Bool
+pub fn CollectPads::take_buffer(Self, CollectData, UInt32) -> @Gst.Buffer?
+pub fn CollectPads::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn CollectPads::thaw_notify(Self) -> Unit
+pub fn CollectPads::to_repr(Self) -> @debug.Repr
+pub fn CollectPads::to_string(Self) -> String
+pub fn CollectPads::type_name(Self) -> String
+pub fn CollectPads::unparent(Self) -> Unit
+pub fn CollectPads::unref(Self) -> Unit
+pub fn CollectPads::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for CollectPads
+pub impl Hash for CollectPads
+pub impl Show for CollectPads
+pub impl @debug.Debug for CollectPads
+pub impl @GObject.IsInitiallyUnowned for CollectPads
+pub impl @GObject.IsObject for CollectPads
+pub impl @Gst.IsObject for CollectPads
+pub impl IsCollectPads for CollectPads
+pub impl @LinuxRuntime.GObjectClass for CollectPads
+pub impl @LinuxRuntime.IsGObject for CollectPads
+
+pub(all) struct CollectPadsStateFlags {
+  raw : UInt32
+}
+pub fn CollectPadsStateFlags::contains(Self, Self) -> Bool
+pub fn CollectPadsStateFlags::empty() -> Self
+pub fn CollectPadsStateFlags::eos() -> Self
+pub fn CollectPadsStateFlags::equal(Self, Self) -> Bool
+pub fn CollectPadsStateFlags::flushing() -> Self
+pub fn CollectPadsStateFlags::from_raw(UInt32) -> Self
+pub fn CollectPadsStateFlags::hash(Self) -> Int32
+pub fn CollectPadsStateFlags::hash_combine(Self, Hasher) -> Unit
+pub fn CollectPadsStateFlags::intersects(Self, Self) -> Bool
+pub fn CollectPadsStateFlags::is_empty(Self) -> Bool
+pub fn CollectPadsStateFlags::land(Self, Self) -> Self
+pub fn CollectPadsStateFlags::locked() -> Self
+pub fn CollectPadsStateFlags::lor(Self, Self) -> Self
+pub fn CollectPadsStateFlags::lxor(Self, Self) -> Self
+pub fn CollectPadsStateFlags::new_segment() -> Self
+pub fn CollectPadsStateFlags::not_equal(Self, Self) -> Bool
+pub fn CollectPadsStateFlags::output(Self, &Logger) -> Unit
+pub fn CollectPadsStateFlags::to_repr(Self) -> @debug.Repr
+pub fn CollectPadsStateFlags::to_string(Self) -> String
+pub fn CollectPadsStateFlags::waiting() -> Self
+pub fn CollectPadsStateFlags::without(Self, Self) -> Self
+pub impl BitAnd for CollectPadsStateFlags
+pub impl BitOr for CollectPadsStateFlags
+pub impl BitXOr for CollectPadsStateFlags
+pub impl Eq for CollectPadsStateFlags
+pub impl Hash for CollectPadsStateFlags
+pub impl Show for CollectPadsStateFlags
+pub impl @debug.Debug for CollectPadsStateFlags
+
+pub struct DataQueue(@LinuxRuntime.GObjectHandle)
+pub fn DataQueue::addr(Self) -> UInt64
+pub fn DataQueue::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn DataQueue::as_gobject_object(Self) -> @GObject.Object
+pub fn DataQueue::as_gstbase_data_queue(Self) -> Self
+pub fn DataQueue::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn DataQueue::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] DataQueue::cast(S) -> Self?
+pub fn DataQueue::connect_empty(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn DataQueue::connect_full(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn DataQueue::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn DataQueue::equal(Self, Self) -> Bool
+pub fn DataQueue::force_floating(Self) -> Unit
+pub fn DataQueue::freeze_notify(Self) -> Unit
+pub fn DataQueue::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn DataQueue::get_property(Self, String, @GObject.Value) -> Unit
+pub fn DataQueue::gir_is_floating(Self) -> Bool
+pub fn DataQueue::hash(Self) -> Int32
+pub fn DataQueue::hash_combine(Self, Hasher) -> Unit
+pub fn DataQueue::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn DataQueue::is_floating(Self) -> Bool
+pub fn DataQueue::not_equal(Self, Self) -> Bool
+pub fn DataQueue::notify(Self, String) -> Unit
+pub fn DataQueue::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn DataQueue::output(Self, &Logger) -> Unit
+pub fn DataQueue::ref_(Self) -> @GObject.Object
+pub fn DataQueue::ref_count(Self) -> Int32
+pub fn DataQueue::ref_sink(Self) -> @GObject.Object
+pub fn DataQueue::run_dispose(Self) -> Unit
+pub fn DataQueue::set_property(Self, String, @GObject.Value) -> Unit
+pub fn DataQueue::static_gtype() -> @LinuxRuntime.GType
+pub fn DataQueue::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn DataQueue::thaw_notify(Self) -> Unit
+pub fn DataQueue::to_repr(Self) -> @debug.Repr
+pub fn DataQueue::to_string(Self) -> String
+pub fn DataQueue::type_name(Self) -> String
+pub fn DataQueue::unref(Self) -> Unit
+pub fn DataQueue::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for DataQueue
+pub impl Hash for DataQueue
+pub impl Show for DataQueue
+pub impl @debug.Debug for DataQueue
+pub impl @GObject.IsObject for DataQueue
+pub impl IsDataQueue for DataQueue
+pub impl @LinuxRuntime.GObjectClass for DataQueue
+pub impl @LinuxRuntime.IsGObject for DataQueue
+
+pub struct DataQueueSize(@LinuxRuntime.BoxedHandle)
+pub fn DataQueueSize::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn DataQueueSize::bytes(Self) -> UInt32
+pub fn DataQueueSize::equal(Self, Self) -> Bool
+pub fn DataQueueSize::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn DataQueueSize::hash(Self) -> Int32
+pub fn DataQueueSize::hash_combine(Self, Hasher) -> Unit
+pub fn DataQueueSize::new(visible? : UInt32, bytes? : UInt32, time? : UInt64) -> Self
+pub fn DataQueueSize::not_equal(Self, Self) -> Bool
+pub fn DataQueueSize::output(Self, &Logger) -> Unit
+pub fn DataQueueSize::set_bytes(Self, UInt32) -> Unit
+pub fn DataQueueSize::set_time(Self, UInt64) -> Unit
+pub fn DataQueueSize::set_visible(Self, UInt32) -> Unit
+pub fn DataQueueSize::time(Self) -> UInt64
+pub fn DataQueueSize::to_repr(Self) -> @debug.Repr
+pub fn DataQueueSize::to_string(Self) -> String
+pub fn DataQueueSize::visible(Self) -> UInt32
+pub impl Eq for DataQueueSize
+pub impl Hash for DataQueueSize
+pub impl Show for DataQueueSize
+pub impl @debug.Debug for DataQueueSize
+pub impl @LinuxRuntime.IsBoxed for DataQueueSize
+
+pub struct FlowCombiner(@LinuxRuntime.BoxedHandle)
+pub fn FlowCombiner::add_pad(Self, &@Gst.IsPad) -> Unit
+pub fn FlowCombiner::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn FlowCombiner::clear(Self) -> Unit
+pub fn FlowCombiner::equal(Self, Self) -> Bool
+pub fn FlowCombiner::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn FlowCombiner::hash(Self) -> Int32
+pub fn FlowCombiner::hash_combine(Self, Hasher) -> Unit
+pub fn FlowCombiner::new() -> Self
+pub fn FlowCombiner::not_equal(Self, Self) -> Bool
+pub fn FlowCombiner::output(Self, &Logger) -> Unit
+pub fn FlowCombiner::remove_pad(Self, &@Gst.IsPad) -> Unit
+pub fn FlowCombiner::reset(Self) -> Unit
+pub fn FlowCombiner::static_gtype() -> @LinuxRuntime.GType
+pub fn FlowCombiner::to_repr(Self) -> @debug.Repr
+pub fn FlowCombiner::to_string(Self) -> String
+pub fn FlowCombiner::update_flow(Self, @Gst.FlowReturn) -> @Gst.FlowReturn
+pub fn FlowCombiner::update_pad_flow(Self, &@Gst.IsPad, @Gst.FlowReturn) -> @Gst.FlowReturn
+pub impl Eq for FlowCombiner
+pub impl Hash for FlowCombiner
+pub impl Show for FlowCombiner
+pub impl @debug.Debug for FlowCombiner
+pub impl @LinuxRuntime.BoxedClass for FlowCombiner
+pub impl @LinuxRuntime.IsBoxed for FlowCombiner
+
+pub struct PushSrc(@LinuxRuntime.GObjectHandle)
+pub fn PushSrc::abort_state(Self) -> Unit
+pub fn PushSrc::add_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn PushSrc::add_pad(Self, &@Gst.IsPad) -> Bool
+pub fn PushSrc::add_property_deep_notify_watch(Self, String?, Bool) -> UInt64
+pub fn PushSrc::add_property_notify_watch(Self, String?, Bool) -> UInt64
+pub fn PushSrc::addr(Self) -> UInt64
+pub fn PushSrc::allocator(Self) -> (@Gst.Allocator, @Gst.AllocationParams)
+pub fn PushSrc::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn PushSrc::as_gobject_initially_unowned(Self) -> @GObject.InitiallyUnowned
+pub fn PushSrc::as_gobject_object(Self) -> @GObject.Object
+pub fn PushSrc::as_gst_element(Self) -> @Gst.Element
+pub fn PushSrc::as_gst_object(Self) -> @Gst.Object
+pub fn PushSrc::as_gstbase_base_src(Self) -> BaseSrc
+pub fn PushSrc::as_gstbase_push_src(Self) -> Self
+pub fn PushSrc::base_time(Self) -> UInt64
+pub fn PushSrc::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn PushSrc::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn PushSrc::blocksize(Self) -> UInt32
+pub fn PushSrc::buffer_pool(Self) -> @Gst.BufferPool?
+pub fn PushSrc::bus(Self) -> @Gst.Bus?
+pub fn PushSrc::call_async(Self, (@Gst.Element) -> Unit) -> Unit
+pub fn[S : @LinuxRuntime.IsGObject] PushSrc::cast(S) -> Self?
+pub fn PushSrc::change_state(Self, @Gst.StateChange) -> @Gst.StateChangeReturn
+pub fn PushSrc::clock(Self) -> @Gst.Clock?
+pub fn PushSrc::connect_deep_notify(Self, (Self, @Gst.Object, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn PushSrc::connect_no_more_pads(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn PushSrc::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn PushSrc::connect_pad_added(Self, (Self, @Gst.Pad) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn PushSrc::connect_pad_removed(Self, (Self, @Gst.Pad) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn PushSrc::continue_state(Self, @Gst.StateChangeReturn) -> @Gst.StateChangeReturn
+pub fn PushSrc::control_rate(Self) -> UInt64
+pub fn PushSrc::create_all_pads(Self) -> Unit
+pub fn PushSrc::current_clock_time(Self) -> UInt64
+pub fn PushSrc::current_running_time(Self) -> UInt64
+pub fn PushSrc::decorate_stream_id(Self, String) -> String
+pub fn PushSrc::default_error(Self, @GLib.GError, debug? : String) -> Unit
+pub fn PushSrc::do_timestamp(Self) -> Bool
+pub fn PushSrc::equal(Self, Self) -> Bool
+pub fn PushSrc::factory(Self) -> @Gst.ElementFactory?
+pub fn PushSrc::force_floating(Self) -> Unit
+pub fn PushSrc::foreach_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn PushSrc::foreach_sink_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn PushSrc::foreach_src_pad(Self, (@Gst.Element, @Gst.Pad) -> Bool) -> Bool
+pub fn PushSrc::freeze_notify(Self) -> Unit
+pub fn PushSrc::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn PushSrc::get_compatible_pad(Self, &@Gst.IsPad, caps? : @Gst.Caps) -> @Gst.Pad?
+pub fn PushSrc::get_compatible_pad_template(Self, &@Gst.IsPadTemplate) -> @Gst.PadTemplate?
+pub fn PushSrc::get_context(Self, String) -> @Gst.Context?
+pub fn PushSrc::get_context_unlocked(Self, String) -> @Gst.Context?
+pub fn PushSrc::get_control_binding(Self, String) -> @Gst.ControlBinding?
+pub fn PushSrc::get_metadata(Self, String) -> String
+pub fn PushSrc::get_pad_template(Self, String) -> @Gst.PadTemplate?
+pub fn PushSrc::get_property(Self, String, @GObject.Value) -> Unit
+pub fn PushSrc::get_request_pad(Self, String) -> @Gst.Pad?
+pub fn PushSrc::get_state(Self, UInt64) -> (@Gst.StateChangeReturn, @Gst.State, @Gst.State)
+pub fn PushSrc::get_static_pad(Self, String) -> @Gst.Pad?
+pub fn PushSrc::get_value(Self, String, UInt64) -> @GObject.Value?
+pub fn PushSrc::gir_is_floating(Self) -> Bool
+pub fn PushSrc::has_active_control_bindings(Self) -> Bool
+pub fn PushSrc::has_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn PushSrc::has_as_ancestor(Self, &@Gst.IsObject) -> Bool
+pub fn PushSrc::has_as_parent(Self, &@Gst.IsObject) -> Bool
+pub fn PushSrc::hash(Self) -> Int32
+pub fn PushSrc::hash_combine(Self, Hasher) -> Unit
+pub fn PushSrc::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn PushSrc::is_async(Self) -> Bool
+pub fn PushSrc::is_floating(Self) -> Bool
+pub fn PushSrc::is_live(Self) -> Bool
+pub fn PushSrc::is_locked_state(Self) -> Bool
+pub fn PushSrc::iterate_pads(Self) -> @Gst.Iterator
+pub fn PushSrc::iterate_sink_pads(Self) -> @Gst.Iterator
+pub fn PushSrc::iterate_src_pads(Self) -> @Gst.Iterator
+pub fn PushSrc::link(Self, &@Gst.IsElement) -> Bool
+pub fn PushSrc::link_filtered(Self, &@Gst.IsElement, filter? : @Gst.Caps) -> Bool
+pub fn PushSrc::link_pads(Self, String?, &@Gst.IsElement, destpadname? : String) -> Bool
+pub fn PushSrc::link_pads_filtered(Self, String?, &@Gst.IsElement, destpadname? : String, filter? : @Gst.Caps) -> Bool
+pub fn PushSrc::link_pads_full(Self, String?, &@Gst.IsElement, destpadname? : String, flags? : @Gst.PadLinkCheck) -> Bool
+pub fn PushSrc::lost_state(Self) -> Unit
+pub fn PushSrc::name(Self) -> String?
+pub fn PushSrc::negotiate(Self) -> Bool
+pub fn PushSrc::new_seamless_segment(Self, Int64, Int64, Int64) -> Bool
+pub fn PushSrc::new_segment(Self, @Gst.Segment) -> Bool
+pub fn PushSrc::no_more_pads(Self) -> Unit
+pub fn PushSrc::not_equal(Self, Self) -> Bool
+pub fn PushSrc::notify(Self, String) -> Unit
+pub fn PushSrc::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn PushSrc::output(Self, &Logger) -> Unit
+pub fn PushSrc::pad_template_list(Self) -> Array[@Gst.PadTemplate]
+pub fn PushSrc::parent(Self) -> @Gst.Object?
+pub fn PushSrc::path_string(Self) -> String
+pub fn PushSrc::post_message(Self, @Gst.Message) -> Bool
+pub fn PushSrc::provide_clock(Self) -> @Gst.Clock?
+pub fn PushSrc::push_segment(Self, @Gst.Segment) -> Bool
+pub fn PushSrc::query(Self, @Gst.Query) -> Bool
+pub fn PushSrc::query_convert(Self, @Gst.Format, Int64, @Gst.Format) -> Int64?
+pub fn PushSrc::query_duration(Self, @Gst.Format) -> Int64?
+pub fn PushSrc::query_latency(Self) -> (Bool, UInt64, UInt64)?
+pub fn PushSrc::query_position(Self, @Gst.Format) -> Int64?
+pub fn PushSrc::ref_(Self) -> @Gst.Object
+pub fn PushSrc::ref_count(Self) -> Int32
+pub fn PushSrc::ref_sink(Self) -> @GObject.Object
+pub fn PushSrc::release_request_pad(Self, &@Gst.IsPad) -> Unit
+pub fn PushSrc::remove_control_binding(Self, &@Gst.IsControlBinding) -> Bool
+pub fn PushSrc::remove_pad(Self, &@Gst.IsPad) -> Bool
+pub fn PushSrc::remove_property_notify_watch(Self, UInt64) -> Unit
+pub fn PushSrc::request_pad(Self, &@Gst.IsPadTemplate, name? : String, caps? : @Gst.Caps) -> @Gst.Pad?
+pub fn PushSrc::request_pad_simple(Self, String) -> @Gst.Pad?
+pub fn PushSrc::run_dispose(Self) -> Unit
+pub fn PushSrc::seek(Self, Double, @Gst.Format, @Gst.SeekFlags, @Gst.SeekType, Int64, @Gst.SeekType, Int64) -> Bool
+pub fn PushSrc::seek_simple(Self, @Gst.Format, @Gst.SeekFlags, Int64) -> Bool
+pub fn PushSrc::set_async(Self, Bool) -> Unit
+pub fn PushSrc::set_automatic_eos(Self, Bool) -> Unit
+pub fn PushSrc::set_base_time(Self, UInt64) -> Unit
+pub fn PushSrc::set_blocksize(Self, UInt32) -> Unit
+pub fn PushSrc::set_bus(Self, &@Gst.IsBus?) -> Unit
+pub fn PushSrc::set_caps(Self, @Gst.Caps) -> Bool
+pub fn PushSrc::set_clock(Self, &@Gst.IsClock?) -> Bool
+pub fn PushSrc::set_context(Self, @Gst.Context) -> Unit
+pub fn PushSrc::set_control_binding_disabled(Self, String, Bool) -> Unit
+pub fn PushSrc::set_control_bindings_disabled(Self, Bool) -> Unit
+pub fn PushSrc::set_control_rate(Self, UInt64) -> Unit
+pub fn PushSrc::set_do_timestamp(Self, Bool) -> Unit
+pub fn PushSrc::set_dynamic_size(Self, Bool) -> Unit
+pub fn PushSrc::set_format(Self, @Gst.Format) -> Unit
+pub fn PushSrc::set_live(Self, Bool) -> Unit
+pub fn PushSrc::set_locked_state(Self, Bool) -> Bool
+pub fn PushSrc::set_name(Self, String?) -> Bool
+pub fn PushSrc::set_parent(Self, &@Gst.IsObject) -> Bool
+pub fn PushSrc::set_property(Self, String, @GObject.Value) -> Unit
+pub fn PushSrc::set_start_time(Self, UInt64) -> Unit
+pub fn PushSrc::set_state(Self, @Gst.State) -> @Gst.StateChangeReturn
+pub fn PushSrc::start_complete(Self, @Gst.FlowReturn) -> Unit
+pub fn PushSrc::start_time(Self) -> UInt64
+pub fn PushSrc::start_wait(Self) -> @Gst.FlowReturn
+pub fn PushSrc::static_gtype() -> @LinuxRuntime.GType
+pub fn PushSrc::suggest_next_sync(Self) -> UInt64
+pub fn PushSrc::sync_state_with_parent(Self) -> Bool
+pub fn PushSrc::sync_values(Self, UInt64) -> Bool
+pub fn PushSrc::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn PushSrc::thaw_notify(Self) -> Unit
+pub fn PushSrc::to_repr(Self) -> @debug.Repr
+pub fn PushSrc::to_string(Self) -> String
+pub fn PushSrc::type_name(Self) -> String
+pub fn PushSrc::unlink(Self, &@Gst.IsElement) -> Unit
+pub fn PushSrc::unlink_pads(Self, String, &@Gst.IsElement, String) -> Unit
+pub fn PushSrc::unparent(Self) -> Unit
+pub fn PushSrc::unref(Self) -> Unit
+pub fn PushSrc::wait_playing(Self) -> @Gst.FlowReturn
+pub fn PushSrc::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for PushSrc
+pub impl Hash for PushSrc
+pub impl Show for PushSrc
+pub impl @debug.Debug for PushSrc
+pub impl @GObject.IsInitiallyUnowned for PushSrc
+pub impl @GObject.IsObject for PushSrc
+pub impl @Gst.IsElement for PushSrc
+pub impl @Gst.IsObject for PushSrc
+pub impl IsBaseSrc for PushSrc
+pub impl IsPushSrc for PushSrc
+pub impl @LinuxRuntime.GObjectClass for PushSrc
+pub impl @LinuxRuntime.IsGObject for PushSrc
+
+// Type aliases
+
+// Traits
+pub(open) trait IsAdapter : @GObject.IsObject {
+  fn as_gstbase_adapter(Self) -> Adapter
+  fn available(Self) -> UInt64 = _
+  fn available_fast(Self) -> UInt64 = _
+  fn clear(Self) -> Unit = _
+  fn copy_bytes(Self, UInt64, UInt64) -> Bytes = _
+  fn distance_from_discont(Self) -> UInt64 = _
+  fn dts_at_discont(Self) -> UInt64 = _
+  fn flush(Self, UInt64) -> Unit = _
+  fn get_buffer(Self, UInt64) -> @Gst.Buffer? = _
+  fn get_buffer_fast(Self, UInt64) -> @Gst.Buffer? = _
+  fn get_buffer_list(Self, UInt64) -> @Gst.BufferList? = _
+  fn masked_scan_uint32(Self, UInt32, UInt32, UInt64, UInt64) -> Int64 = _
+  fn masked_scan_uint32_peek(Self, UInt32, UInt32, UInt64, UInt64) -> (Int64, UInt32) = _
+  fn offset_at_discont(Self) -> UInt64 = _
+  fn prev_dts(Self) -> (UInt64, UInt64) = _
+  fn prev_dts_at_offset(Self, UInt64) -> (UInt64, UInt64) = _
+  fn prev_offset(Self) -> (UInt64, UInt64) = _
+  fn prev_pts(Self) -> (UInt64, UInt64) = _
+  fn prev_pts_at_offset(Self, UInt64) -> (UInt64, UInt64) = _
+  fn pts_at_discont(Self) -> UInt64 = _
+  fn take_buffer(Self, UInt64) -> @Gst.Buffer? = _
+  fn take_buffer_fast(Self, UInt64) -> @Gst.Buffer? = _
+  fn take_buffer_list(Self, UInt64) -> @Gst.BufferList? = _
+  fn unmap(Self) -> Unit = _
+}
+
+pub(open) trait IsAggregator : @Gst.IsElement {
+  fn as_gstbase_aggregator(Self) -> Aggregator
+  fn allocator(Self) -> (@Gst.Allocator, @Gst.AllocationParams) = _
+  fn buffer_pool(Self) -> @Gst.BufferPool? = _
+  fn force_live(Self) -> Bool = _
+  fn ignore_inactive_pads(Self) -> Bool = _
+  fn latency(Self) -> UInt64 = _
+  fn negotiate(Self) -> Bool = _
+  fn peek_next_sample(Self, &IsAggregatorPad) -> @Gst.Sample? = _
+  fn selected_samples(Self, UInt64, UInt64, UInt64, info? : @Gst.Structure) -> Unit = _
+  fn set_force_live(Self, Bool) -> Unit = _
+  fn set_ignore_inactive_pads(Self, Bool) -> Unit = _
+  fn set_latency(Self, UInt64, UInt64) -> Unit = _
+  fn set_src_caps(Self, @Gst.Caps) -> Unit = _
+  fn simple_get_next_time(Self) -> UInt64 = _
+  fn update_segment(Self, @Gst.Segment) -> Unit = _
+  fn connect_samples_selected(Self, (Aggregator, @Gst.Segment, UInt64, UInt64, UInt64, @Gst.Structure?) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+}
+
+pub(open) trait IsAggregatorPad : @Gst.IsPad {
+  fn as_gstbase_aggregator_pad(Self) -> AggregatorPad
+  fn drop_buffer(Self) -> Bool = _
+  fn has_buffer(Self) -> Bool = _
+  fn is_eos(Self) -> Bool = _
+  fn is_inactive(Self) -> Bool = _
+  fn peek_buffer(Self) -> @Gst.Buffer? = _
+  fn pop_buffer(Self) -> @Gst.Buffer? = _
+  fn connect_buffer_consumed(Self, (AggregatorPad, @Gst.Buffer) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+}
+
+pub(open) trait IsBaseParse : @Gst.IsElement {
+  fn as_gstbase_base_parse(Self) -> BaseParse
+  fn add_index_entry(Self, UInt64, UInt64, Bool, Bool) -> Bool = _
+  fn convert_default(Self, @Gst.Format, Int64, @Gst.Format) -> Int64? = _
+  fn drain(Self) -> Unit = _
+  fn finish_frame(Self, BaseParseFrame, Int32) -> @Gst.FlowReturn = _
+  fn merge_tags(Self, @Gst.TagList?, @Gst.TagMergeMode) -> Unit = _
+  fn push_frame(Self, BaseParseFrame) -> @Gst.FlowReturn = _
+  fn set_average_bitrate(Self, UInt32) -> Unit = _
+  fn set_duration(Self, @Gst.Format, Int64, Int32) -> Unit = _
+  fn set_frame_rate(Self, UInt32, UInt32, UInt32, UInt32) -> Unit = _
+  fn set_has_timing_info(Self, Bool) -> Unit = _
+  fn set_infer_ts(Self, Bool) -> Unit = _
+  fn set_latency(Self, UInt64, UInt64) -> Unit = _
+  fn set_min_frame_size(Self, UInt32) -> Unit = _
+  fn set_passthrough(Self, Bool) -> Unit = _
+  fn set_pts_interpolation(Self, Bool) -> Unit = _
+  fn set_syncable(Self, Bool) -> Unit = _
+  fn set_ts_at_offset(Self, UInt64) -> Unit = _
+}
+
+pub(open) trait IsBaseSink : @Gst.IsElement {
+  fn as_gstbase_base_sink(Self) -> BaseSink
+  fn do_preroll(Self, @Gst.MiniObject) -> @Gst.FlowReturn = _
+  fn blocksize(Self) -> UInt32 = _
+  fn drop_out_of_segment(Self) -> Bool = _
+  fn last_sample(Self) -> @Gst.Sample? = _
+  fn latency(Self) -> UInt64 = _
+  fn max_bitrate(Self) -> UInt64 = _
+  fn max_lateness(Self) -> Int64 = _
+  fn processing_deadline(Self) -> UInt64 = _
+  fn render_delay(Self) -> UInt64 = _
+  fn stats(Self) -> @Gst.Structure = _
+  fn sync(Self) -> Bool = _
+  fn throttle_time(Self) -> UInt64 = _
+  fn ts_offset(Self) -> Int64 = _
+  fn is_async_enabled(Self) -> Bool = _
+  fn is_last_sample_enabled(Self) -> Bool = _
+  fn is_qos_enabled(Self) -> Bool = _
+  fn query_latency(Self) -> (Bool, Bool, UInt64, UInt64)? = _
+  fn set_async_enabled(Self, Bool) -> Unit = _
+  fn set_blocksize(Self, UInt32) -> Unit = _
+  fn set_drop_out_of_segment(Self, Bool) -> Unit = _
+  fn set_last_sample_enabled(Self, Bool) -> Unit = _
+  fn set_max_bitrate(Self, UInt64) -> Unit = _
+  fn set_max_lateness(Self, Int64) -> Unit = _
+  fn set_processing_deadline(Self, UInt64) -> Unit = _
+  fn set_qos_enabled(Self, Bool) -> Unit = _
+  fn set_render_delay(Self, UInt64) -> Unit = _
+  fn set_sync(Self, Bool) -> Unit = _
+  fn set_throttle_time(Self, UInt64) -> Unit = _
+  fn set_ts_offset(Self, Int64) -> Unit = _
+  fn wait(Self, UInt64) -> (@Gst.FlowReturn, Int64) = _
+  fn wait_clock(Self, UInt64) -> (@Gst.ClockReturn, Int64) = _
+  fn wait_preroll(Self) -> @Gst.FlowReturn = _
+}
+
+pub(open) trait IsBaseSrc : @Gst.IsElement {
+  fn as_gstbase_base_src(Self) -> BaseSrc
+  fn allocator(Self) -> (@Gst.Allocator, @Gst.AllocationParams) = _
+  fn blocksize(Self) -> UInt32 = _
+  fn buffer_pool(Self) -> @Gst.BufferPool? = _
+  fn do_timestamp(Self) -> Bool = _
+  fn is_async(Self) -> Bool = _
+  fn is_live(Self) -> Bool = _
+  fn negotiate(Self) -> Bool = _
+  fn new_seamless_segment(Self, Int64, Int64, Int64) -> Bool = _
+  fn new_segment(Self, @Gst.Segment) -> Bool = _
+  fn push_segment(Self, @Gst.Segment) -> Bool = _
+  fn query_latency(Self) -> (Bool, UInt64, UInt64)? = _
+  fn set_async(Self, Bool) -> Unit = _
+  fn set_automatic_eos(Self, Bool) -> Unit = _
+  fn set_blocksize(Self, UInt32) -> Unit = _
+  fn set_caps(Self, @Gst.Caps) -> Bool = _
+  fn set_do_timestamp(Self, Bool) -> Unit = _
+  fn set_dynamic_size(Self, Bool) -> Unit = _
+  fn set_format(Self, @Gst.Format) -> Unit = _
+  fn set_live(Self, Bool) -> Unit = _
+  fn start_complete(Self, @Gst.FlowReturn) -> Unit = _
+  fn start_wait(Self) -> @Gst.FlowReturn = _
+  fn wait_playing(Self) -> @Gst.FlowReturn = _
+}
+
+pub(open) trait IsBaseTransform : @Gst.IsElement {
+  fn as_gstbase_base_transform(Self) -> BaseTransform
+  fn allocator(Self) -> (@Gst.Allocator, @Gst.AllocationParams) = _
+  fn buffer_pool(Self) -> @Gst.BufferPool? = _
+  fn is_in_place(Self) -> Bool = _
+  fn is_passthrough(Self) -> Bool = _
+  fn is_qos_enabled(Self) -> Bool = _
+  fn reconfigure(Self) -> Bool = _
+  fn reconfigure_sink(Self) -> Unit = _
+  fn reconfigure_src(Self) -> Unit = _
+  fn set_gap_aware(Self, Bool) -> Unit = _
+  fn set_in_place(Self, Bool) -> Unit = _
+  fn set_passthrough(Self, Bool) -> Unit = _
+  fn set_prefer_passthrough(Self, Bool) -> Unit = _
+  fn set_qos_enabled(Self, Bool) -> Unit = _
+  fn update_qos(Self, Double, Int64, UInt64) -> Unit = _
+  fn update_src_caps(Self, @Gst.Caps) -> Bool = _
+}
+
+pub(open) trait IsCollectPads : @Gst.IsObject {
+  fn as_gstbase_collect_pads(Self) -> CollectPads
+  fn available(Self) -> UInt32 = _
+  fn event_default(Self, CollectData, @Gst.Event, Bool) -> Bool = _
+  fn flush(Self, CollectData, UInt32) -> UInt32 = _
+  fn peek(Self, CollectData) -> @Gst.Buffer? = _
+  fn pop(Self, CollectData) -> @Gst.Buffer? = _
+  fn query_default(Self, CollectData, @Gst.Query, Bool) -> Bool = _
+  fn read_buffer(Self, CollectData, UInt32) -> @Gst.Buffer? = _
+  fn remove_pad(Self, &@Gst.IsPad) -> Bool = _
+  fn set_compare_function(Self, (CollectPads, CollectData, UInt64, CollectData, UInt64) -> Int32) -> Unit = _
+  fn set_event_function(Self, (CollectPads, CollectData, @Gst.Event) -> Bool) -> Unit = _
+  fn set_flush_function(Self, (CollectPads) -> Unit) -> Unit = _
+  fn set_flushing(Self, Bool) -> Unit = _
+  fn set_query_function(Self, (CollectPads, CollectData, @Gst.Query) -> Bool) -> Unit = _
+  fn set_waiting(Self, CollectData, Bool) -> Unit = _
+  fn src_event_default(Self, &@Gst.IsPad, @Gst.Event) -> Bool = _
+  fn start(Self) -> Unit = _
+  fn stop(Self) -> Unit = _
+  fn take_buffer(Self, CollectData, UInt32) -> @Gst.Buffer? = _
+}
+
+pub(open) trait IsDataQueue : @GObject.IsObject {
+  fn as_gstbase_data_queue(Self) -> DataQueue
+  fn connect_empty(Self, (DataQueue) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_full(Self, (DataQueue) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+}
+
+pub(open) trait IsPushSrc : IsBaseSrc {
+  fn as_gstbase_push_src(Self) -> PushSrc
+}

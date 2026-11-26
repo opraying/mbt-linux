@@ -1,0 +1,2990 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/linux/Soup"
+
+import {
+  "moonbitlang/core/builtin",
+  "moonbitlang/core/debug",
+  "opraying/linux/GLib",
+  "opraying/linux/GObject",
+  "opraying/linux/Gio",
+  "opraying/linux/LinuxRuntime",
+}
+
+// Values
+pub const CACHEABILITY_CACHEABLE : UInt32 = 1
+
+pub const CACHEABILITY_INVALIDATES : UInt32 = 4
+
+pub const CACHEABILITY_UNCACHEABLE : UInt32 = 2
+
+pub const CACHEABILITY_VALIDATES : UInt32 = 8
+
+pub const COOKIE_MAX_AGE_ONE_DAY : Int32 = 0
+
+pub const COOKIE_MAX_AGE_ONE_HOUR : Int32 = 3600
+
+pub const COOKIE_MAX_AGE_ONE_WEEK : Int32 = 0
+
+pub const COOKIE_MAX_AGE_ONE_YEAR : Int32 = 0
+
+pub const EXPECTATION_CONTINUE : UInt32 = 2
+
+pub const EXPECTATION_UNRECOGNIZED : UInt32 = 1
+
+pub const FORM_MIME_TYPE_MULTIPART : String = "multipart/form-data"
+
+pub const FORM_MIME_TYPE_URLENCODED : String = "application/x-www-form-urlencoded"
+
+pub const HSTS_POLICY_MAX_AGE_PAST : Int32 = 0
+
+pub const HTTP_URI_FLAGS : Int32 = 482
+
+pub const MAJOR_VERSION : Int32 = 3
+
+pub const MESSAGEFLAGS_COLLECT_METRICS : UInt32 = 32
+
+pub const MESSAGEFLAGS_DO_NOT_USE_AUTH_CACHE : UInt32 = 16
+
+pub const MESSAGEFLAGS_IDEMPOTENT : UInt32 = 8
+
+pub const MESSAGEFLAGS_NEW_CONNECTION : UInt32 = 4
+
+pub const MESSAGEFLAGS_NO_REDIRECT : UInt32 = 2
+
+pub const MICRO_VERSION : Int32 = 4
+
+pub const MINOR_VERSION : Int32 = 4
+
+pub const SERVERLISTENOPTIONS_HTTPS : UInt32 = 1
+
+pub const SERVERLISTENOPTIONS_IPV4_ONLY : UInt32 = 2
+
+pub const SERVERLISTENOPTIONS_IPV6_ONLY : UInt32 = 4
+
+pub const VERSION_MIN_REQUIRED : Int32 = 2
+
+pub fn check_version(UInt32, UInt32, UInt32) -> Bool
+
+pub async fn connect_websocket_async(String, protocols? : Array[String], headers? : Array[(String, String)], origin? : String, session? : Session, cancellable? : &@Gio.IsCancellable) -> WebsocketConnection raise @LinuxRuntime.GError
+
+pub fn cookies_to_cookie_header(@GLib.SList) -> String
+
+pub fn cookies_to_request(@GLib.SList, &IsMessage) -> Unit
+
+pub fn cookies_to_response(@GLib.SList, &IsMessage) -> Unit
+
+pub fn date_time_new_from_http_string(String) -> @GLib.DateTime?
+
+pub fn date_time_to_string(@GLib.DateTime, DateFormat) -> String
+
+pub async fn fetch_bytes_async(String, method_? : String, headers? : Array[(String, String)], body? : Bytes?, session? : Session, cancellable? : &@Gio.IsCancellable) -> (Int32, Array[(String, String)], Bytes) raise @LinuxRuntime.GError
+
+pub fn form_decode(String) -> @GLib.HashTable
+
+pub fn form_decode_multipart(Multipart, file_control_name? : String) -> (@GLib.HashTable?, String, String, Bytes)
+
+pub fn form_encode_hash(@GLib.HashTable) -> String
+
+pub fn get_major_version() -> UInt32
+
+pub fn get_micro_version() -> UInt32
+
+pub fn get_minor_version() -> UInt32
+
+pub fn header_contains(String, String) -> Bool
+
+pub fn header_free_param_list(@GLib.HashTable) -> Unit
+
+pub fn header_g_string_append_param(@GLib.GString, String, value? : String) -> Unit
+
+pub fn header_g_string_append_param_quoted(@GLib.GString, String, String) -> Unit
+
+pub fn header_parse_list(String) -> Array[String]
+
+pub fn header_parse_param_list(String) -> @GLib.HashTable
+
+pub fn header_parse_param_list_strict(String) -> @GLib.HashTable?
+
+pub fn header_parse_quality_list(String) -> (Array[String], @GLib.SList)
+
+pub fn header_parse_semi_param_list(String) -> @GLib.HashTable
+
+pub fn header_parse_semi_param_list_strict(String) -> @GLib.HashTable?
+
+pub fn headers_parse(String, Int32, MessageHeaders) -> Bool
+
+pub fn headers_parse_request(String, Int32, MessageHeaders) -> (UInt32, String, String, HTTPVersion)
+
+pub fn headers_parse_response(String, Int32, MessageHeaders) -> (HTTPVersion, UInt32, String)?
+
+pub fn headers_parse_status_line(String) -> (HTTPVersion, UInt32, String)?
+
+pub async fn open_http_stream_async(String, method_? : String, headers? : Array[(String, String)], body? : Bytes?, session? : Session, cancellable? : &@Gio.IsCancellable) -> (Int32, String?, Array[(String, String)], @Gio.InputStream) raise @LinuxRuntime.GError
+
+pub fn tld_domain_is_public_suffix(String) -> Bool
+
+pub fn tld_get_base_domain(String) -> String raise @LinuxRuntime.GError
+
+pub fn uri_decode_data_uri(String) -> (Bytes, String)
+
+pub fn uri_equal(@GLib.Uri, @GLib.Uri) -> Bool
+
+// Errors
+
+// Types and methods
+pub struct Auth(@LinuxRuntime.GObjectHandle)
+pub fn Auth::addr(Self) -> UInt64
+pub fn Auth::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn Auth::as_gobject_object(Self) -> @GObject.Object
+pub fn Auth::as_soup_auth(Self) -> Self
+pub fn Auth::authenticate(Self, String, String) -> Unit
+pub fn Auth::authority(Self) -> String
+pub fn Auth::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn Auth::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn Auth::can_authenticate(Self) -> Bool
+pub fn Auth::cancel(Self) -> Unit
+pub fn[S : @LinuxRuntime.IsGObject] Auth::cast(S) -> Self?
+pub fn Auth::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Auth::equal(Self, Self) -> Bool
+pub fn Auth::force_floating(Self) -> Unit
+pub fn Auth::freeze_notify(Self) -> Unit
+pub fn Auth::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn Auth::get_authorization(Self, &IsMessage) -> String
+pub fn Auth::get_property(Self, String, @GObject.Value) -> Unit
+pub fn Auth::get_protection_space(Self, @GLib.Uri) -> Array[String]
+pub fn Auth::gir_is_floating(Self) -> Bool
+pub fn Auth::hash(Self) -> Int32
+pub fn Auth::hash_combine(Self, Hasher) -> Unit
+pub fn Auth::info(Self) -> String
+pub fn Auth::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn Auth::is_authenticated(Self) -> Bool
+pub fn Auth::is_cancelled(Self) -> Bool
+pub fn Auth::is_floating(Self) -> Bool
+pub fn Auth::is_for_proxy(Self) -> Bool
+pub fn Auth::is_ready(Self, &IsMessage) -> Bool
+pub fn Auth::new(@LinuxRuntime.GType, &IsMessage, String) -> Self?
+pub fn Auth::not_equal(Self, Self) -> Bool
+pub fn Auth::notify(Self, String) -> Unit
+pub fn Auth::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn Auth::output(Self, &@builtin.Logger) -> Unit
+pub fn Auth::realm(Self) -> String
+pub fn Auth::ref_(Self) -> @GObject.Object
+pub fn Auth::ref_count(Self) -> Int32
+pub fn Auth::ref_sink(Self) -> @GObject.Object
+pub fn Auth::run_dispose(Self) -> Unit
+pub fn Auth::scheme_name(Self) -> String
+pub fn Auth::set_property(Self, String, @GObject.Value) -> Unit
+pub fn Auth::static_gtype() -> @LinuxRuntime.GType
+pub fn Auth::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn Auth::thaw_notify(Self) -> Unit
+pub fn Auth::to_repr(Self) -> @debug.Repr
+pub fn Auth::to_string(Self) -> String
+pub fn Auth::type_name(Self) -> String
+pub fn Auth::unref(Self) -> Unit
+pub fn Auth::update(Self, &IsMessage, String) -> Bool
+pub fn Auth::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for Auth
+pub impl Hash for Auth
+pub impl Show for Auth
+pub impl @debug.Debug for Auth
+pub impl @GObject.IsObject for Auth
+pub impl @LinuxRuntime.GObjectClass for Auth
+pub impl @LinuxRuntime.IsGObject for Auth
+pub impl IsAuth for Auth
+
+pub struct AuthBasic(@LinuxRuntime.GObjectHandle)
+pub fn AuthBasic::addr(Self) -> UInt64
+pub fn AuthBasic::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn AuthBasic::as_gobject_object(Self) -> @GObject.Object
+pub fn AuthBasic::as_soup_auth(Self) -> Auth
+pub fn AuthBasic::as_soup_auth_basic(Self) -> Self
+pub fn AuthBasic::authenticate(Self, String, String) -> Unit
+pub fn AuthBasic::authority(Self) -> String
+pub fn AuthBasic::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn AuthBasic::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn AuthBasic::can_authenticate(Self) -> Bool
+pub fn AuthBasic::cancel(Self) -> Unit
+pub fn[S : @LinuxRuntime.IsGObject] AuthBasic::cast(S) -> Self?
+pub fn AuthBasic::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AuthBasic::equal(Self, Self) -> Bool
+pub fn AuthBasic::force_floating(Self) -> Unit
+pub fn AuthBasic::freeze_notify(Self) -> Unit
+pub fn AuthBasic::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn AuthBasic::get_authorization(Self, &IsMessage) -> String
+pub fn AuthBasic::get_property(Self, String, @GObject.Value) -> Unit
+pub fn AuthBasic::get_protection_space(Self, @GLib.Uri) -> Array[String]
+pub fn AuthBasic::gir_is_floating(Self) -> Bool
+pub fn AuthBasic::hash(Self) -> Int32
+pub fn AuthBasic::hash_combine(Self, Hasher) -> Unit
+pub fn AuthBasic::info(Self) -> String
+pub fn AuthBasic::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn AuthBasic::is_authenticated(Self) -> Bool
+pub fn AuthBasic::is_cancelled(Self) -> Bool
+pub fn AuthBasic::is_floating(Self) -> Bool
+pub fn AuthBasic::is_for_proxy(Self) -> Bool
+pub fn AuthBasic::is_ready(Self, &IsMessage) -> Bool
+pub fn AuthBasic::not_equal(Self, Self) -> Bool
+pub fn AuthBasic::notify(Self, String) -> Unit
+pub fn AuthBasic::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn AuthBasic::output(Self, &@builtin.Logger) -> Unit
+pub fn AuthBasic::realm(Self) -> String
+pub fn AuthBasic::ref_(Self) -> @GObject.Object
+pub fn AuthBasic::ref_count(Self) -> Int32
+pub fn AuthBasic::ref_sink(Self) -> @GObject.Object
+pub fn AuthBasic::run_dispose(Self) -> Unit
+pub fn AuthBasic::scheme_name(Self) -> String
+pub fn AuthBasic::set_property(Self, String, @GObject.Value) -> Unit
+pub fn AuthBasic::static_gtype() -> @LinuxRuntime.GType
+pub fn AuthBasic::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn AuthBasic::thaw_notify(Self) -> Unit
+pub fn AuthBasic::to_repr(Self) -> @debug.Repr
+pub fn AuthBasic::to_string(Self) -> String
+pub fn AuthBasic::type_name(Self) -> String
+pub fn AuthBasic::unref(Self) -> Unit
+pub fn AuthBasic::update(Self, &IsMessage, String) -> Bool
+pub fn AuthBasic::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for AuthBasic
+pub impl Hash for AuthBasic
+pub impl Show for AuthBasic
+pub impl @debug.Debug for AuthBasic
+pub impl @GObject.IsObject for AuthBasic
+pub impl @LinuxRuntime.GObjectClass for AuthBasic
+pub impl @LinuxRuntime.IsGObject for AuthBasic
+pub impl IsAuth for AuthBasic
+pub impl IsAuthBasic for AuthBasic
+
+pub struct AuthDigest(@LinuxRuntime.GObjectHandle)
+pub fn AuthDigest::addr(Self) -> UInt64
+pub fn AuthDigest::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn AuthDigest::as_gobject_object(Self) -> @GObject.Object
+pub fn AuthDigest::as_soup_auth(Self) -> Auth
+pub fn AuthDigest::as_soup_auth_digest(Self) -> Self
+pub fn AuthDigest::authenticate(Self, String, String) -> Unit
+pub fn AuthDigest::authority(Self) -> String
+pub fn AuthDigest::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn AuthDigest::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn AuthDigest::can_authenticate(Self) -> Bool
+pub fn AuthDigest::cancel(Self) -> Unit
+pub fn[S : @LinuxRuntime.IsGObject] AuthDigest::cast(S) -> Self?
+pub fn AuthDigest::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AuthDigest::equal(Self, Self) -> Bool
+pub fn AuthDigest::force_floating(Self) -> Unit
+pub fn AuthDigest::freeze_notify(Self) -> Unit
+pub fn AuthDigest::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn AuthDigest::get_authorization(Self, &IsMessage) -> String
+pub fn AuthDigest::get_property(Self, String, @GObject.Value) -> Unit
+pub fn AuthDigest::get_protection_space(Self, @GLib.Uri) -> Array[String]
+pub fn AuthDigest::gir_is_floating(Self) -> Bool
+pub fn AuthDigest::hash(Self) -> Int32
+pub fn AuthDigest::hash_combine(Self, Hasher) -> Unit
+pub fn AuthDigest::info(Self) -> String
+pub fn AuthDigest::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn AuthDigest::is_authenticated(Self) -> Bool
+pub fn AuthDigest::is_cancelled(Self) -> Bool
+pub fn AuthDigest::is_floating(Self) -> Bool
+pub fn AuthDigest::is_for_proxy(Self) -> Bool
+pub fn AuthDigest::is_ready(Self, &IsMessage) -> Bool
+pub fn AuthDigest::not_equal(Self, Self) -> Bool
+pub fn AuthDigest::notify(Self, String) -> Unit
+pub fn AuthDigest::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn AuthDigest::output(Self, &@builtin.Logger) -> Unit
+pub fn AuthDigest::realm(Self) -> String
+pub fn AuthDigest::ref_(Self) -> @GObject.Object
+pub fn AuthDigest::ref_count(Self) -> Int32
+pub fn AuthDigest::ref_sink(Self) -> @GObject.Object
+pub fn AuthDigest::run_dispose(Self) -> Unit
+pub fn AuthDigest::scheme_name(Self) -> String
+pub fn AuthDigest::set_property(Self, String, @GObject.Value) -> Unit
+pub fn AuthDigest::static_gtype() -> @LinuxRuntime.GType
+pub fn AuthDigest::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn AuthDigest::thaw_notify(Self) -> Unit
+pub fn AuthDigest::to_repr(Self) -> @debug.Repr
+pub fn AuthDigest::to_string(Self) -> String
+pub fn AuthDigest::type_name(Self) -> String
+pub fn AuthDigest::unref(Self) -> Unit
+pub fn AuthDigest::update(Self, &IsMessage, String) -> Bool
+pub fn AuthDigest::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for AuthDigest
+pub impl Hash for AuthDigest
+pub impl Show for AuthDigest
+pub impl @debug.Debug for AuthDigest
+pub impl @GObject.IsObject for AuthDigest
+pub impl @LinuxRuntime.GObjectClass for AuthDigest
+pub impl @LinuxRuntime.IsGObject for AuthDigest
+pub impl IsAuth for AuthDigest
+pub impl IsAuthDigest for AuthDigest
+
+pub struct AuthDomain(@LinuxRuntime.GObjectHandle)
+pub fn AuthDomain::accepts(Self, &IsServerMessage) -> String?
+pub fn AuthDomain::add_path(Self, String) -> Unit
+pub fn AuthDomain::addr(Self) -> UInt64
+pub fn AuthDomain::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn AuthDomain::as_gobject_object(Self) -> @GObject.Object
+pub fn AuthDomain::as_soup_auth_domain(Self) -> Self
+pub fn AuthDomain::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn AuthDomain::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] AuthDomain::cast(S) -> Self?
+pub fn AuthDomain::challenge(Self, &IsServerMessage) -> Unit
+pub fn AuthDomain::check_password(Self, &IsServerMessage, String, String) -> Bool
+pub fn AuthDomain::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AuthDomain::covers(Self, &IsServerMessage) -> Bool
+pub fn AuthDomain::equal(Self, Self) -> Bool
+pub fn AuthDomain::force_floating(Self) -> Unit
+pub fn AuthDomain::freeze_notify(Self) -> Unit
+pub fn AuthDomain::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn AuthDomain::get_property(Self, String, @GObject.Value) -> Unit
+pub fn AuthDomain::gir_is_floating(Self) -> Bool
+pub fn AuthDomain::hash(Self) -> Int32
+pub fn AuthDomain::hash_combine(Self, Hasher) -> Unit
+pub fn AuthDomain::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn AuthDomain::is_floating(Self) -> Bool
+pub fn AuthDomain::not_equal(Self, Self) -> Bool
+pub fn AuthDomain::notify(Self, String) -> Unit
+pub fn AuthDomain::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn AuthDomain::output(Self, &@builtin.Logger) -> Unit
+pub fn AuthDomain::realm(Self) -> String
+pub fn AuthDomain::ref_(Self) -> @GObject.Object
+pub fn AuthDomain::ref_count(Self) -> Int32
+pub fn AuthDomain::ref_sink(Self) -> @GObject.Object
+pub fn AuthDomain::remove_path(Self, String) -> Unit
+pub fn AuthDomain::run_dispose(Self) -> Unit
+pub fn AuthDomain::set_filter(Self, (Self, ServerMessage) -> Bool) -> Unit
+pub fn AuthDomain::set_generic_auth_callback(Self, (Self, ServerMessage, String) -> Bool) -> Unit
+pub fn AuthDomain::set_property(Self, String, @GObject.Value) -> Unit
+pub fn AuthDomain::static_gtype() -> @LinuxRuntime.GType
+pub fn AuthDomain::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn AuthDomain::thaw_notify(Self) -> Unit
+pub fn AuthDomain::to_repr(Self) -> @debug.Repr
+pub fn AuthDomain::to_string(Self) -> String
+pub fn AuthDomain::type_name(Self) -> String
+pub fn AuthDomain::unref(Self) -> Unit
+pub fn AuthDomain::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for AuthDomain
+pub impl Hash for AuthDomain
+pub impl Show for AuthDomain
+pub impl @debug.Debug for AuthDomain
+pub impl @GObject.IsObject for AuthDomain
+pub impl @LinuxRuntime.GObjectClass for AuthDomain
+pub impl @LinuxRuntime.IsGObject for AuthDomain
+pub impl IsAuthDomain for AuthDomain
+
+pub struct AuthDomainBasic(@LinuxRuntime.GObjectHandle)
+pub fn AuthDomainBasic::accepts(Self, &IsServerMessage) -> String?
+pub fn AuthDomainBasic::add_path(Self, String) -> Unit
+pub fn AuthDomainBasic::addr(Self) -> UInt64
+pub fn AuthDomainBasic::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn AuthDomainBasic::as_gobject_object(Self) -> @GObject.Object
+pub fn AuthDomainBasic::as_soup_auth_domain(Self) -> AuthDomain
+pub fn AuthDomainBasic::as_soup_auth_domain_basic(Self) -> Self
+pub fn AuthDomainBasic::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn AuthDomainBasic::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] AuthDomainBasic::cast(S) -> Self?
+pub fn AuthDomainBasic::challenge(Self, &IsServerMessage) -> Unit
+pub fn AuthDomainBasic::check_password(Self, &IsServerMessage, String, String) -> Bool
+pub fn AuthDomainBasic::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AuthDomainBasic::covers(Self, &IsServerMessage) -> Bool
+pub fn AuthDomainBasic::equal(Self, Self) -> Bool
+pub fn AuthDomainBasic::force_floating(Self) -> Unit
+pub fn AuthDomainBasic::freeze_notify(Self) -> Unit
+pub fn AuthDomainBasic::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn AuthDomainBasic::get_property(Self, String, @GObject.Value) -> Unit
+pub fn AuthDomainBasic::gir_is_floating(Self) -> Bool
+pub fn AuthDomainBasic::hash(Self) -> Int32
+pub fn AuthDomainBasic::hash_combine(Self, Hasher) -> Unit
+pub fn AuthDomainBasic::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn AuthDomainBasic::is_floating(Self) -> Bool
+pub fn AuthDomainBasic::not_equal(Self, Self) -> Bool
+pub fn AuthDomainBasic::notify(Self, String) -> Unit
+pub fn AuthDomainBasic::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn AuthDomainBasic::output(Self, &@builtin.Logger) -> Unit
+pub fn AuthDomainBasic::realm(Self) -> String
+pub fn AuthDomainBasic::ref_(Self) -> @GObject.Object
+pub fn AuthDomainBasic::ref_count(Self) -> Int32
+pub fn AuthDomainBasic::ref_sink(Self) -> @GObject.Object
+pub fn AuthDomainBasic::remove_path(Self, String) -> Unit
+pub fn AuthDomainBasic::run_dispose(Self) -> Unit
+pub fn AuthDomainBasic::set_auth_callback(Self, (Self, ServerMessage, String, String) -> Bool) -> Unit
+pub fn AuthDomainBasic::set_filter(Self, (AuthDomain, ServerMessage) -> Bool) -> Unit
+pub fn AuthDomainBasic::set_generic_auth_callback(Self, (AuthDomain, ServerMessage, String) -> Bool) -> Unit
+pub fn AuthDomainBasic::set_property(Self, String, @GObject.Value) -> Unit
+pub fn AuthDomainBasic::static_gtype() -> @LinuxRuntime.GType
+pub fn AuthDomainBasic::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn AuthDomainBasic::thaw_notify(Self) -> Unit
+pub fn AuthDomainBasic::to_repr(Self) -> @debug.Repr
+pub fn AuthDomainBasic::to_string(Self) -> String
+pub fn AuthDomainBasic::type_name(Self) -> String
+pub fn AuthDomainBasic::unref(Self) -> Unit
+pub fn AuthDomainBasic::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for AuthDomainBasic
+pub impl Hash for AuthDomainBasic
+pub impl Show for AuthDomainBasic
+pub impl @debug.Debug for AuthDomainBasic
+pub impl @GObject.IsObject for AuthDomainBasic
+pub impl @LinuxRuntime.GObjectClass for AuthDomainBasic
+pub impl @LinuxRuntime.IsGObject for AuthDomainBasic
+pub impl IsAuthDomain for AuthDomainBasic
+pub impl IsAuthDomainBasic for AuthDomainBasic
+
+pub struct AuthDomainDigest(@LinuxRuntime.GObjectHandle)
+pub fn AuthDomainDigest::accepts(Self, &IsServerMessage) -> String?
+pub fn AuthDomainDigest::add_path(Self, String) -> Unit
+pub fn AuthDomainDigest::addr(Self) -> UInt64
+pub fn AuthDomainDigest::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn AuthDomainDigest::as_gobject_object(Self) -> @GObject.Object
+pub fn AuthDomainDigest::as_soup_auth_domain(Self) -> AuthDomain
+pub fn AuthDomainDigest::as_soup_auth_domain_digest(Self) -> Self
+pub fn AuthDomainDigest::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn AuthDomainDigest::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] AuthDomainDigest::cast(S) -> Self?
+pub fn AuthDomainDigest::challenge(Self, &IsServerMessage) -> Unit
+pub fn AuthDomainDigest::check_password(Self, &IsServerMessage, String, String) -> Bool
+pub fn AuthDomainDigest::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AuthDomainDigest::covers(Self, &IsServerMessage) -> Bool
+pub fn AuthDomainDigest::encode_password(String, String, String) -> String
+pub fn AuthDomainDigest::equal(Self, Self) -> Bool
+pub fn AuthDomainDigest::force_floating(Self) -> Unit
+pub fn AuthDomainDigest::freeze_notify(Self) -> Unit
+pub fn AuthDomainDigest::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn AuthDomainDigest::get_property(Self, String, @GObject.Value) -> Unit
+pub fn AuthDomainDigest::gir_is_floating(Self) -> Bool
+pub fn AuthDomainDigest::hash(Self) -> Int32
+pub fn AuthDomainDigest::hash_combine(Self, Hasher) -> Unit
+pub fn AuthDomainDigest::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn AuthDomainDigest::is_floating(Self) -> Bool
+pub fn AuthDomainDigest::not_equal(Self, Self) -> Bool
+pub fn AuthDomainDigest::notify(Self, String) -> Unit
+pub fn AuthDomainDigest::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn AuthDomainDigest::output(Self, &@builtin.Logger) -> Unit
+pub fn AuthDomainDigest::realm(Self) -> String
+pub fn AuthDomainDigest::ref_(Self) -> @GObject.Object
+pub fn AuthDomainDigest::ref_count(Self) -> Int32
+pub fn AuthDomainDigest::ref_sink(Self) -> @GObject.Object
+pub fn AuthDomainDigest::remove_path(Self, String) -> Unit
+pub fn AuthDomainDigest::run_dispose(Self) -> Unit
+pub fn AuthDomainDigest::set_filter(Self, (AuthDomain, ServerMessage) -> Bool) -> Unit
+pub fn AuthDomainDigest::set_generic_auth_callback(Self, (AuthDomain, ServerMessage, String) -> Bool) -> Unit
+pub fn AuthDomainDigest::set_property(Self, String, @GObject.Value) -> Unit
+pub fn AuthDomainDigest::static_gtype() -> @LinuxRuntime.GType
+pub fn AuthDomainDigest::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn AuthDomainDigest::thaw_notify(Self) -> Unit
+pub fn AuthDomainDigest::to_repr(Self) -> @debug.Repr
+pub fn AuthDomainDigest::to_string(Self) -> String
+pub fn AuthDomainDigest::type_name(Self) -> String
+pub fn AuthDomainDigest::unref(Self) -> Unit
+pub fn AuthDomainDigest::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for AuthDomainDigest
+pub impl Hash for AuthDomainDigest
+pub impl Show for AuthDomainDigest
+pub impl @debug.Debug for AuthDomainDigest
+pub impl @GObject.IsObject for AuthDomainDigest
+pub impl @LinuxRuntime.GObjectClass for AuthDomainDigest
+pub impl @LinuxRuntime.IsGObject for AuthDomainDigest
+pub impl IsAuthDomain for AuthDomainDigest
+pub impl IsAuthDomainDigest for AuthDomainDigest
+
+pub struct AuthManager(@LinuxRuntime.GObjectHandle)
+pub fn AuthManager::addr(Self) -> UInt64
+pub fn AuthManager::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn AuthManager::as_gobject_object(Self) -> @GObject.Object
+pub fn AuthManager::as_soup_auth_manager(Self) -> Self
+pub fn AuthManager::as_soup_session_feature(Self) -> SessionFeature
+pub fn AuthManager::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn AuthManager::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] AuthManager::cast(S) -> Self?
+pub fn AuthManager::clear_cached_credentials(Self) -> Unit
+pub fn AuthManager::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AuthManager::equal(Self, Self) -> Bool
+pub fn AuthManager::force_floating(Self) -> Unit
+pub fn AuthManager::freeze_notify(Self) -> Unit
+pub fn AuthManager::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn AuthManager::get_property(Self, String, @GObject.Value) -> Unit
+pub fn AuthManager::gir_is_floating(Self) -> Bool
+pub fn AuthManager::hash(Self) -> Int32
+pub fn AuthManager::hash_combine(Self, Hasher) -> Unit
+pub fn AuthManager::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn AuthManager::is_floating(Self) -> Bool
+pub fn AuthManager::not_equal(Self, Self) -> Bool
+pub fn AuthManager::notify(Self, String) -> Unit
+pub fn AuthManager::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn AuthManager::output(Self, &@builtin.Logger) -> Unit
+pub fn AuthManager::ref_(Self) -> @GObject.Object
+pub fn AuthManager::ref_count(Self) -> Int32
+pub fn AuthManager::ref_sink(Self) -> @GObject.Object
+pub fn AuthManager::run_dispose(Self) -> Unit
+pub fn AuthManager::set_property(Self, String, @GObject.Value) -> Unit
+pub fn AuthManager::static_gtype() -> @LinuxRuntime.GType
+pub fn AuthManager::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn AuthManager::thaw_notify(Self) -> Unit
+pub fn AuthManager::to_repr(Self) -> @debug.Repr
+pub fn AuthManager::to_string(Self) -> String
+pub fn AuthManager::type_name(Self) -> String
+pub fn AuthManager::unref(Self) -> Unit
+pub fn AuthManager::use_auth(Self, @GLib.Uri, &IsAuth) -> Unit
+pub fn AuthManager::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for AuthManager
+pub impl Hash for AuthManager
+pub impl Show for AuthManager
+pub impl @debug.Debug for AuthManager
+pub impl @GObject.IsObject for AuthManager
+pub impl @LinuxRuntime.GObjectClass for AuthManager
+pub impl @LinuxRuntime.IsGObject for AuthManager
+pub impl IsAuthManager for AuthManager
+pub impl IsSessionFeature for AuthManager
+
+pub struct AuthNTLM(@LinuxRuntime.GObjectHandle)
+pub fn AuthNTLM::addr(Self) -> UInt64
+pub fn AuthNTLM::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn AuthNTLM::as_gobject_object(Self) -> @GObject.Object
+pub fn AuthNTLM::as_soup_auth(Self) -> Auth
+pub fn AuthNTLM::as_soup_auth_ntlm(Self) -> Self
+pub fn AuthNTLM::authenticate(Self, String, String) -> Unit
+pub fn AuthNTLM::authority(Self) -> String
+pub fn AuthNTLM::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn AuthNTLM::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn AuthNTLM::can_authenticate(Self) -> Bool
+pub fn AuthNTLM::cancel(Self) -> Unit
+pub fn[S : @LinuxRuntime.IsGObject] AuthNTLM::cast(S) -> Self?
+pub fn AuthNTLM::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AuthNTLM::equal(Self, Self) -> Bool
+pub fn AuthNTLM::force_floating(Self) -> Unit
+pub fn AuthNTLM::freeze_notify(Self) -> Unit
+pub fn AuthNTLM::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn AuthNTLM::get_authorization(Self, &IsMessage) -> String
+pub fn AuthNTLM::get_property(Self, String, @GObject.Value) -> Unit
+pub fn AuthNTLM::get_protection_space(Self, @GLib.Uri) -> Array[String]
+pub fn AuthNTLM::gir_is_floating(Self) -> Bool
+pub fn AuthNTLM::hash(Self) -> Int32
+pub fn AuthNTLM::hash_combine(Self, Hasher) -> Unit
+pub fn AuthNTLM::info(Self) -> String
+pub fn AuthNTLM::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn AuthNTLM::is_authenticated(Self) -> Bool
+pub fn AuthNTLM::is_cancelled(Self) -> Bool
+pub fn AuthNTLM::is_floating(Self) -> Bool
+pub fn AuthNTLM::is_for_proxy(Self) -> Bool
+pub fn AuthNTLM::is_ready(Self, &IsMessage) -> Bool
+pub fn AuthNTLM::not_equal(Self, Self) -> Bool
+pub fn AuthNTLM::notify(Self, String) -> Unit
+pub fn AuthNTLM::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn AuthNTLM::output(Self, &@builtin.Logger) -> Unit
+pub fn AuthNTLM::realm(Self) -> String
+pub fn AuthNTLM::ref_(Self) -> @GObject.Object
+pub fn AuthNTLM::ref_count(Self) -> Int32
+pub fn AuthNTLM::ref_sink(Self) -> @GObject.Object
+pub fn AuthNTLM::run_dispose(Self) -> Unit
+pub fn AuthNTLM::scheme_name(Self) -> String
+pub fn AuthNTLM::set_property(Self, String, @GObject.Value) -> Unit
+pub fn AuthNTLM::static_gtype() -> @LinuxRuntime.GType
+pub fn AuthNTLM::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn AuthNTLM::thaw_notify(Self) -> Unit
+pub fn AuthNTLM::to_repr(Self) -> @debug.Repr
+pub fn AuthNTLM::to_string(Self) -> String
+pub fn AuthNTLM::type_name(Self) -> String
+pub fn AuthNTLM::unref(Self) -> Unit
+pub fn AuthNTLM::update(Self, &IsMessage, String) -> Bool
+pub fn AuthNTLM::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for AuthNTLM
+pub impl Hash for AuthNTLM
+pub impl Show for AuthNTLM
+pub impl @debug.Debug for AuthNTLM
+pub impl @GObject.IsObject for AuthNTLM
+pub impl @LinuxRuntime.GObjectClass for AuthNTLM
+pub impl @LinuxRuntime.IsGObject for AuthNTLM
+pub impl IsAuth for AuthNTLM
+pub impl IsAuthNTLM for AuthNTLM
+
+pub struct AuthNegotiate(@LinuxRuntime.GObjectHandle)
+pub fn AuthNegotiate::addr(Self) -> UInt64
+pub fn AuthNegotiate::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn AuthNegotiate::as_gobject_object(Self) -> @GObject.Object
+pub fn AuthNegotiate::as_soup_auth(Self) -> Auth
+pub fn AuthNegotiate::as_soup_auth_negotiate(Self) -> Self
+pub fn AuthNegotiate::authenticate(Self, String, String) -> Unit
+pub fn AuthNegotiate::authority(Self) -> String
+pub fn AuthNegotiate::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn AuthNegotiate::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn AuthNegotiate::can_authenticate(Self) -> Bool
+pub fn AuthNegotiate::cancel(Self) -> Unit
+pub fn[S : @LinuxRuntime.IsGObject] AuthNegotiate::cast(S) -> Self?
+pub fn AuthNegotiate::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn AuthNegotiate::equal(Self, Self) -> Bool
+pub fn AuthNegotiate::force_floating(Self) -> Unit
+pub fn AuthNegotiate::freeze_notify(Self) -> Unit
+pub fn AuthNegotiate::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn AuthNegotiate::get_authorization(Self, &IsMessage) -> String
+pub fn AuthNegotiate::get_property(Self, String, @GObject.Value) -> Unit
+pub fn AuthNegotiate::get_protection_space(Self, @GLib.Uri) -> Array[String]
+pub fn AuthNegotiate::gir_is_floating(Self) -> Bool
+pub fn AuthNegotiate::hash(Self) -> Int32
+pub fn AuthNegotiate::hash_combine(Self, Hasher) -> Unit
+pub fn AuthNegotiate::info(Self) -> String
+pub fn AuthNegotiate::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn AuthNegotiate::is_authenticated(Self) -> Bool
+pub fn AuthNegotiate::is_cancelled(Self) -> Bool
+pub fn AuthNegotiate::is_floating(Self) -> Bool
+pub fn AuthNegotiate::is_for_proxy(Self) -> Bool
+pub fn AuthNegotiate::is_ready(Self, &IsMessage) -> Bool
+pub fn AuthNegotiate::not_equal(Self, Self) -> Bool
+pub fn AuthNegotiate::notify(Self, String) -> Unit
+pub fn AuthNegotiate::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn AuthNegotiate::output(Self, &@builtin.Logger) -> Unit
+pub fn AuthNegotiate::realm(Self) -> String
+pub fn AuthNegotiate::ref_(Self) -> @GObject.Object
+pub fn AuthNegotiate::ref_count(Self) -> Int32
+pub fn AuthNegotiate::ref_sink(Self) -> @GObject.Object
+pub fn AuthNegotiate::run_dispose(Self) -> Unit
+pub fn AuthNegotiate::scheme_name(Self) -> String
+pub fn AuthNegotiate::set_property(Self, String, @GObject.Value) -> Unit
+pub fn AuthNegotiate::static_gtype() -> @LinuxRuntime.GType
+pub fn AuthNegotiate::supported() -> Bool
+pub fn AuthNegotiate::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn AuthNegotiate::thaw_notify(Self) -> Unit
+pub fn AuthNegotiate::to_repr(Self) -> @debug.Repr
+pub fn AuthNegotiate::to_string(Self) -> String
+pub fn AuthNegotiate::type_name(Self) -> String
+pub fn AuthNegotiate::unref(Self) -> Unit
+pub fn AuthNegotiate::update(Self, &IsMessage, String) -> Bool
+pub fn AuthNegotiate::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for AuthNegotiate
+pub impl Hash for AuthNegotiate
+pub impl Show for AuthNegotiate
+pub impl @debug.Debug for AuthNegotiate
+pub impl @GObject.IsObject for AuthNegotiate
+pub impl @LinuxRuntime.GObjectClass for AuthNegotiate
+pub impl @LinuxRuntime.IsGObject for AuthNegotiate
+pub impl IsAuth for AuthNegotiate
+pub impl IsAuthNegotiate for AuthNegotiate
+
+pub struct Cache(@LinuxRuntime.GObjectHandle)
+pub fn Cache::addr(Self) -> UInt64
+pub fn Cache::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn Cache::as_gobject_object(Self) -> @GObject.Object
+pub fn Cache::as_soup_cache(Self) -> Self
+pub fn Cache::as_soup_session_feature(Self) -> SessionFeature
+pub fn Cache::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn Cache::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] Cache::cast(S) -> Self?
+pub fn Cache::clear(Self) -> Unit
+pub fn Cache::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Cache::dump(Self) -> Unit
+pub fn Cache::equal(Self, Self) -> Bool
+pub fn Cache::flush(Self) -> Unit
+pub fn Cache::force_floating(Self) -> Unit
+pub fn Cache::freeze_notify(Self) -> Unit
+pub fn Cache::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn Cache::get_property(Self, String, @GObject.Value) -> Unit
+pub fn Cache::gir_is_floating(Self) -> Bool
+pub fn Cache::hash(Self) -> Int32
+pub fn Cache::hash_combine(Self, Hasher) -> Unit
+pub fn Cache::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn Cache::is_floating(Self) -> Bool
+pub fn Cache::load(Self) -> Unit
+pub fn Cache::max_size(Self) -> UInt32
+pub fn Cache::new(String?, CacheType) -> Self
+pub fn Cache::not_equal(Self, Self) -> Bool
+pub fn Cache::notify(Self, String) -> Unit
+pub fn Cache::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn Cache::output(Self, &@builtin.Logger) -> Unit
+pub fn Cache::ref_(Self) -> @GObject.Object
+pub fn Cache::ref_count(Self) -> Int32
+pub fn Cache::ref_sink(Self) -> @GObject.Object
+pub fn Cache::run_dispose(Self) -> Unit
+pub fn Cache::set_max_size(Self, UInt32) -> Unit
+pub fn Cache::set_property(Self, String, @GObject.Value) -> Unit
+pub fn Cache::static_gtype() -> @LinuxRuntime.GType
+pub fn Cache::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn Cache::thaw_notify(Self) -> Unit
+pub fn Cache::to_repr(Self) -> @debug.Repr
+pub fn Cache::to_string(Self) -> String
+pub fn Cache::type_name(Self) -> String
+pub fn Cache::unref(Self) -> Unit
+pub fn Cache::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for Cache
+pub impl Hash for Cache
+pub impl Show for Cache
+pub impl @debug.Debug for Cache
+pub impl @GObject.IsObject for Cache
+pub impl @LinuxRuntime.GObjectClass for Cache
+pub impl @LinuxRuntime.IsGObject for Cache
+pub impl IsCache for Cache
+pub impl IsSessionFeature for Cache
+
+pub(all) enum CacheType {
+  SingleUser
+  Shared
+  Unknown(Int32)
+}
+pub fn CacheType::equal(Self, Self) -> Bool
+pub fn CacheType::from_raw(Int32) -> Self
+pub fn CacheType::hash(Self) -> Int32
+pub fn CacheType::hash_combine(Self, Hasher) -> Unit
+pub fn CacheType::not_equal(Self, Self) -> Bool
+pub fn CacheType::output(Self, &@builtin.Logger) -> Unit
+pub fn CacheType::to_raw(Self) -> Int32
+pub fn CacheType::to_repr(Self) -> @debug.Repr
+pub fn CacheType::to_string(Self) -> String
+pub impl Eq for CacheType
+pub impl Hash for CacheType
+pub impl Show for CacheType
+pub impl @debug.Debug for CacheType
+
+pub(all) struct Cacheability {
+  raw : UInt32
+}
+pub fn Cacheability::cacheable() -> Self
+pub fn Cacheability::contains(Self, Self) -> Bool
+pub fn Cacheability::empty() -> Self
+pub fn Cacheability::equal(Self, Self) -> Bool
+pub fn Cacheability::from_raw(UInt32) -> Self
+pub fn Cacheability::hash(Self) -> Int32
+pub fn Cacheability::hash_combine(Self, Hasher) -> Unit
+pub fn Cacheability::intersects(Self, Self) -> Bool
+pub fn Cacheability::invalidates() -> Self
+pub fn Cacheability::is_empty(Self) -> Bool
+pub fn Cacheability::land(Self, Self) -> Self
+pub fn Cacheability::lor(Self, Self) -> Self
+pub fn Cacheability::lxor(Self, Self) -> Self
+pub fn Cacheability::not_equal(Self, Self) -> Bool
+pub fn Cacheability::output(Self, &@builtin.Logger) -> Unit
+pub fn Cacheability::to_repr(Self) -> @debug.Repr
+pub fn Cacheability::to_string(Self) -> String
+pub fn Cacheability::uncacheable() -> Self
+pub fn Cacheability::validates() -> Self
+pub fn Cacheability::without(Self, Self) -> Self
+pub impl BitAnd for Cacheability
+pub impl BitOr for Cacheability
+pub impl BitXOr for Cacheability
+pub impl Eq for Cacheability
+pub impl Hash for Cacheability
+pub impl Show for Cacheability
+pub impl @debug.Debug for Cacheability
+
+pub struct ContentDecoder(@LinuxRuntime.GObjectHandle)
+pub fn ContentDecoder::addr(Self) -> UInt64
+pub fn ContentDecoder::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn ContentDecoder::as_gobject_object(Self) -> @GObject.Object
+pub fn ContentDecoder::as_soup_content_decoder(Self) -> Self
+pub fn ContentDecoder::as_soup_session_feature(Self) -> SessionFeature
+pub fn ContentDecoder::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn ContentDecoder::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] ContentDecoder::cast(S) -> Self?
+pub fn ContentDecoder::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn ContentDecoder::equal(Self, Self) -> Bool
+pub fn ContentDecoder::force_floating(Self) -> Unit
+pub fn ContentDecoder::freeze_notify(Self) -> Unit
+pub fn ContentDecoder::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn ContentDecoder::get_property(Self, String, @GObject.Value) -> Unit
+pub fn ContentDecoder::gir_is_floating(Self) -> Bool
+pub fn ContentDecoder::hash(Self) -> Int32
+pub fn ContentDecoder::hash_combine(Self, Hasher) -> Unit
+pub fn ContentDecoder::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn ContentDecoder::is_floating(Self) -> Bool
+pub fn ContentDecoder::not_equal(Self, Self) -> Bool
+pub fn ContentDecoder::notify(Self, String) -> Unit
+pub fn ContentDecoder::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn ContentDecoder::output(Self, &@builtin.Logger) -> Unit
+pub fn ContentDecoder::ref_(Self) -> @GObject.Object
+pub fn ContentDecoder::ref_count(Self) -> Int32
+pub fn ContentDecoder::ref_sink(Self) -> @GObject.Object
+pub fn ContentDecoder::run_dispose(Self) -> Unit
+pub fn ContentDecoder::set_property(Self, String, @GObject.Value) -> Unit
+pub fn ContentDecoder::static_gtype() -> @LinuxRuntime.GType
+pub fn ContentDecoder::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn ContentDecoder::thaw_notify(Self) -> Unit
+pub fn ContentDecoder::to_repr(Self) -> @debug.Repr
+pub fn ContentDecoder::to_string(Self) -> String
+pub fn ContentDecoder::type_name(Self) -> String
+pub fn ContentDecoder::unref(Self) -> Unit
+pub fn ContentDecoder::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for ContentDecoder
+pub impl Hash for ContentDecoder
+pub impl Show for ContentDecoder
+pub impl @debug.Debug for ContentDecoder
+pub impl @GObject.IsObject for ContentDecoder
+pub impl @LinuxRuntime.GObjectClass for ContentDecoder
+pub impl @LinuxRuntime.IsGObject for ContentDecoder
+pub impl IsContentDecoder for ContentDecoder
+pub impl IsSessionFeature for ContentDecoder
+
+pub struct ContentSniffer(@LinuxRuntime.GObjectHandle)
+pub fn ContentSniffer::addr(Self) -> UInt64
+pub fn ContentSniffer::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn ContentSniffer::as_gobject_object(Self) -> @GObject.Object
+pub fn ContentSniffer::as_soup_content_sniffer(Self) -> Self
+pub fn ContentSniffer::as_soup_session_feature(Self) -> SessionFeature
+pub fn ContentSniffer::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn ContentSniffer::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] ContentSniffer::cast(S) -> Self?
+pub fn ContentSniffer::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn ContentSniffer::equal(Self, Self) -> Bool
+pub fn ContentSniffer::force_floating(Self) -> Unit
+pub fn ContentSniffer::freeze_notify(Self) -> Unit
+pub fn ContentSniffer::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn ContentSniffer::get_property(Self, String, @GObject.Value) -> Unit
+pub fn ContentSniffer::gir_is_floating(Self) -> Bool
+pub fn ContentSniffer::hash(Self) -> Int32
+pub fn ContentSniffer::hash_combine(Self, Hasher) -> Unit
+pub fn ContentSniffer::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn ContentSniffer::is_floating(Self) -> Bool
+pub fn ContentSniffer::new() -> Self
+pub fn ContentSniffer::not_equal(Self, Self) -> Bool
+pub fn ContentSniffer::notify(Self, String) -> Unit
+pub fn ContentSniffer::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn ContentSniffer::output(Self, &@builtin.Logger) -> Unit
+pub fn ContentSniffer::ref_(Self) -> @GObject.Object
+pub fn ContentSniffer::ref_count(Self) -> Int32
+pub fn ContentSniffer::ref_sink(Self) -> @GObject.Object
+pub fn ContentSniffer::run_dispose(Self) -> Unit
+pub fn ContentSniffer::set_property(Self, String, @GObject.Value) -> Unit
+pub fn ContentSniffer::sniff(Self, &IsMessage, Bytes) -> (String, @GLib.HashTable)
+pub fn ContentSniffer::static_gtype() -> @LinuxRuntime.GType
+pub fn ContentSniffer::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn ContentSniffer::thaw_notify(Self) -> Unit
+pub fn ContentSniffer::to_repr(Self) -> @debug.Repr
+pub fn ContentSniffer::to_string(Self) -> String
+pub fn ContentSniffer::type_name(Self) -> String
+pub fn ContentSniffer::unref(Self) -> Unit
+pub fn ContentSniffer::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for ContentSniffer
+pub impl Hash for ContentSniffer
+pub impl Show for ContentSniffer
+pub impl @debug.Debug for ContentSniffer
+pub impl @GObject.IsObject for ContentSniffer
+pub impl @LinuxRuntime.GObjectClass for ContentSniffer
+pub impl @LinuxRuntime.IsGObject for ContentSniffer
+pub impl IsContentSniffer for ContentSniffer
+pub impl IsSessionFeature for ContentSniffer
+
+pub struct Cookie(@LinuxRuntime.BoxedHandle)
+pub fn Cookie::applies_to_uri(Self, @GLib.Uri) -> Bool
+pub fn Cookie::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Cookie::copy(Self) -> Self
+pub fn Cookie::domain(Self) -> String
+pub fn Cookie::domain_matches(Self, String) -> Bool
+pub fn Cookie::equal(Self, Self) -> Bool
+pub fn Cookie::equals(Self, Self) -> Bool
+pub fn Cookie::expires(Self) -> @GLib.DateTime?
+pub fn Cookie::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Cookie::hash(Self) -> Int32
+pub fn Cookie::hash_combine(Self, Hasher) -> Unit
+pub fn Cookie::http_only(Self) -> Bool
+pub fn Cookie::name(Self) -> String
+pub fn Cookie::new(String, String, String, String, Int32) -> Self
+pub fn Cookie::not_equal(Self, Self) -> Bool
+pub fn Cookie::output(Self, &@builtin.Logger) -> Unit
+pub fn Cookie::parse(String, origin? : @GLib.Uri) -> Self?
+pub fn Cookie::path(Self) -> String
+pub fn Cookie::same_site_policy(Self) -> SameSitePolicy
+pub fn Cookie::secure(Self) -> Bool
+pub fn Cookie::set_domain(Self, String) -> Unit
+pub fn Cookie::set_expires(Self, @GLib.DateTime) -> Unit
+pub fn Cookie::set_http_only(Self, Bool) -> Unit
+pub fn Cookie::set_max_age(Self, Int32) -> Unit
+pub fn Cookie::set_name(Self, String) -> Unit
+pub fn Cookie::set_path(Self, String) -> Unit
+pub fn Cookie::set_same_site_policy(Self, SameSitePolicy) -> Unit
+pub fn Cookie::set_secure(Self, Bool) -> Unit
+pub fn Cookie::set_value(Self, String) -> Unit
+pub fn Cookie::static_gtype() -> @LinuxRuntime.GType
+pub fn Cookie::to_cookie_header(Self) -> String
+pub fn Cookie::to_repr(Self) -> @debug.Repr
+pub fn Cookie::to_set_cookie_header(Self) -> String
+pub fn Cookie::to_string(Self) -> String
+pub fn Cookie::value(Self) -> String
+pub impl Eq for Cookie
+pub impl Hash for Cookie
+pub impl Show for Cookie
+pub impl @debug.Debug for Cookie
+pub impl @LinuxRuntime.BoxedClass for Cookie
+pub impl @LinuxRuntime.IsBoxed for Cookie
+
+pub struct CookieJar(@LinuxRuntime.GObjectHandle)
+pub fn CookieJar::accept_policy(Self) -> CookieJarAcceptPolicy
+pub fn CookieJar::add_cookie(Self, Cookie) -> Unit
+pub fn CookieJar::add_cookie_full(Self, Cookie, uri? : @GLib.Uri, first_party? : @GLib.Uri) -> Unit
+pub fn CookieJar::add_cookie_with_first_party(Self, @GLib.Uri, Cookie) -> Unit
+pub fn CookieJar::addr(Self) -> UInt64
+pub fn CookieJar::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn CookieJar::as_gobject_object(Self) -> @GObject.Object
+pub fn CookieJar::as_soup_cookie_jar(Self) -> Self
+pub fn CookieJar::as_soup_session_feature(Self) -> SessionFeature
+pub fn CookieJar::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn CookieJar::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] CookieJar::cast(S) -> Self?
+pub fn CookieJar::connect_changed(Self, (Self, Cookie, Cookie) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn CookieJar::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn CookieJar::delete_cookie(Self, Cookie) -> Unit
+pub fn CookieJar::equal(Self, Self) -> Bool
+pub fn CookieJar::force_floating(Self) -> Unit
+pub fn CookieJar::freeze_notify(Self) -> Unit
+pub fn CookieJar::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn CookieJar::get_cookies(Self, @GLib.Uri, Bool) -> String?
+pub fn CookieJar::get_property(Self, String, @GObject.Value) -> Unit
+pub fn CookieJar::gir_is_floating(Self) -> Bool
+pub fn CookieJar::hash(Self) -> Int32
+pub fn CookieJar::hash_combine(Self, Hasher) -> Unit
+pub fn CookieJar::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn CookieJar::is_floating(Self) -> Bool
+pub fn CookieJar::is_persistent(Self) -> Bool
+pub fn CookieJar::new() -> Self
+pub fn CookieJar::not_equal(Self, Self) -> Bool
+pub fn CookieJar::notify(Self, String) -> Unit
+pub fn CookieJar::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn CookieJar::output(Self, &@builtin.Logger) -> Unit
+pub fn CookieJar::ref_(Self) -> @GObject.Object
+pub fn CookieJar::ref_count(Self) -> Int32
+pub fn CookieJar::ref_sink(Self) -> @GObject.Object
+pub fn CookieJar::run_dispose(Self) -> Unit
+pub fn CookieJar::set_accept_policy(Self, CookieJarAcceptPolicy) -> Unit
+pub fn CookieJar::set_cookie(Self, @GLib.Uri, String) -> Unit
+pub fn CookieJar::set_cookie_with_first_party(Self, @GLib.Uri, @GLib.Uri, String) -> Unit
+pub fn CookieJar::set_property(Self, String, @GObject.Value) -> Unit
+pub fn CookieJar::static_gtype() -> @LinuxRuntime.GType
+pub fn CookieJar::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn CookieJar::thaw_notify(Self) -> Unit
+pub fn CookieJar::to_repr(Self) -> @debug.Repr
+pub fn CookieJar::to_string(Self) -> String
+pub fn CookieJar::type_name(Self) -> String
+pub fn CookieJar::unref(Self) -> Unit
+pub fn CookieJar::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for CookieJar
+pub impl Hash for CookieJar
+pub impl Show for CookieJar
+pub impl @debug.Debug for CookieJar
+pub impl @GObject.IsObject for CookieJar
+pub impl @LinuxRuntime.GObjectClass for CookieJar
+pub impl @LinuxRuntime.IsGObject for CookieJar
+pub impl IsCookieJar for CookieJar
+pub impl IsSessionFeature for CookieJar
+
+pub(all) enum CookieJarAcceptPolicy {
+  Always
+  Never
+  NoThirdParty
+  GrandfatheredThirdParty
+  Unknown(Int32)
+}
+pub fn CookieJarAcceptPolicy::equal(Self, Self) -> Bool
+pub fn CookieJarAcceptPolicy::from_raw(Int32) -> Self
+pub fn CookieJarAcceptPolicy::hash(Self) -> Int32
+pub fn CookieJarAcceptPolicy::hash_combine(Self, Hasher) -> Unit
+pub fn CookieJarAcceptPolicy::not_equal(Self, Self) -> Bool
+pub fn CookieJarAcceptPolicy::output(Self, &@builtin.Logger) -> Unit
+pub fn CookieJarAcceptPolicy::to_raw(Self) -> Int32
+pub fn CookieJarAcceptPolicy::to_repr(Self) -> @debug.Repr
+pub fn CookieJarAcceptPolicy::to_string(Self) -> String
+pub impl Eq for CookieJarAcceptPolicy
+pub impl Hash for CookieJarAcceptPolicy
+pub impl Show for CookieJarAcceptPolicy
+pub impl @debug.Debug for CookieJarAcceptPolicy
+
+pub struct CookieJarDB(@LinuxRuntime.GObjectHandle)
+pub fn CookieJarDB::accept_policy(Self) -> CookieJarAcceptPolicy
+pub fn CookieJarDB::add_cookie(Self, Cookie) -> Unit
+pub fn CookieJarDB::add_cookie_full(Self, Cookie, uri? : @GLib.Uri, first_party? : @GLib.Uri) -> Unit
+pub fn CookieJarDB::add_cookie_with_first_party(Self, @GLib.Uri, Cookie) -> Unit
+pub fn CookieJarDB::addr(Self) -> UInt64
+pub fn CookieJarDB::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn CookieJarDB::as_gobject_object(Self) -> @GObject.Object
+pub fn CookieJarDB::as_soup_cookie_jar(Self) -> CookieJar
+pub fn CookieJarDB::as_soup_cookie_jar_db(Self) -> Self
+pub fn CookieJarDB::as_soup_session_feature(Self) -> SessionFeature
+pub fn CookieJarDB::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn CookieJarDB::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] CookieJarDB::cast(S) -> Self?
+pub fn CookieJarDB::connect_changed(Self, (Self, Cookie, Cookie) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn CookieJarDB::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn CookieJarDB::delete_cookie(Self, Cookie) -> Unit
+pub fn CookieJarDB::equal(Self, Self) -> Bool
+pub fn CookieJarDB::force_floating(Self) -> Unit
+pub fn CookieJarDB::freeze_notify(Self) -> Unit
+pub fn CookieJarDB::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn CookieJarDB::get_cookies(Self, @GLib.Uri, Bool) -> String?
+pub fn CookieJarDB::get_property(Self, String, @GObject.Value) -> Unit
+pub fn CookieJarDB::gir_is_floating(Self) -> Bool
+pub fn CookieJarDB::hash(Self) -> Int32
+pub fn CookieJarDB::hash_combine(Self, Hasher) -> Unit
+pub fn CookieJarDB::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn CookieJarDB::is_floating(Self) -> Bool
+pub fn CookieJarDB::is_persistent(Self) -> Bool
+pub fn CookieJarDB::new(String, Bool) -> Self
+pub fn CookieJarDB::not_equal(Self, Self) -> Bool
+pub fn CookieJarDB::notify(Self, String) -> Unit
+pub fn CookieJarDB::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn CookieJarDB::output(Self, &@builtin.Logger) -> Unit
+pub fn CookieJarDB::ref_(Self) -> @GObject.Object
+pub fn CookieJarDB::ref_count(Self) -> Int32
+pub fn CookieJarDB::ref_sink(Self) -> @GObject.Object
+pub fn CookieJarDB::run_dispose(Self) -> Unit
+pub fn CookieJarDB::set_accept_policy(Self, CookieJarAcceptPolicy) -> Unit
+pub fn CookieJarDB::set_cookie(Self, @GLib.Uri, String) -> Unit
+pub fn CookieJarDB::set_cookie_with_first_party(Self, @GLib.Uri, @GLib.Uri, String) -> Unit
+pub fn CookieJarDB::set_property(Self, String, @GObject.Value) -> Unit
+pub fn CookieJarDB::static_gtype() -> @LinuxRuntime.GType
+pub fn CookieJarDB::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn CookieJarDB::thaw_notify(Self) -> Unit
+pub fn CookieJarDB::to_repr(Self) -> @debug.Repr
+pub fn CookieJarDB::to_string(Self) -> String
+pub fn CookieJarDB::type_name(Self) -> String
+pub fn CookieJarDB::unref(Self) -> Unit
+pub fn CookieJarDB::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for CookieJarDB
+pub impl Hash for CookieJarDB
+pub impl Show for CookieJarDB
+pub impl @debug.Debug for CookieJarDB
+pub impl @GObject.IsObject for CookieJarDB
+pub impl @LinuxRuntime.GObjectClass for CookieJarDB
+pub impl @LinuxRuntime.IsGObject for CookieJarDB
+pub impl IsCookieJar for CookieJarDB
+pub impl IsCookieJarDB for CookieJarDB
+pub impl IsSessionFeature for CookieJarDB
+
+pub struct CookieJarText(@LinuxRuntime.GObjectHandle)
+pub fn CookieJarText::accept_policy(Self) -> CookieJarAcceptPolicy
+pub fn CookieJarText::add_cookie(Self, Cookie) -> Unit
+pub fn CookieJarText::add_cookie_full(Self, Cookie, uri? : @GLib.Uri, first_party? : @GLib.Uri) -> Unit
+pub fn CookieJarText::add_cookie_with_first_party(Self, @GLib.Uri, Cookie) -> Unit
+pub fn CookieJarText::addr(Self) -> UInt64
+pub fn CookieJarText::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn CookieJarText::as_gobject_object(Self) -> @GObject.Object
+pub fn CookieJarText::as_soup_cookie_jar(Self) -> CookieJar
+pub fn CookieJarText::as_soup_cookie_jar_text(Self) -> Self
+pub fn CookieJarText::as_soup_session_feature(Self) -> SessionFeature
+pub fn CookieJarText::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn CookieJarText::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] CookieJarText::cast(S) -> Self?
+pub fn CookieJarText::connect_changed(Self, (Self, Cookie, Cookie) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn CookieJarText::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn CookieJarText::delete_cookie(Self, Cookie) -> Unit
+pub fn CookieJarText::equal(Self, Self) -> Bool
+pub fn CookieJarText::force_floating(Self) -> Unit
+pub fn CookieJarText::freeze_notify(Self) -> Unit
+pub fn CookieJarText::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn CookieJarText::get_cookies(Self, @GLib.Uri, Bool) -> String?
+pub fn CookieJarText::get_property(Self, String, @GObject.Value) -> Unit
+pub fn CookieJarText::gir_is_floating(Self) -> Bool
+pub fn CookieJarText::hash(Self) -> Int32
+pub fn CookieJarText::hash_combine(Self, Hasher) -> Unit
+pub fn CookieJarText::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn CookieJarText::is_floating(Self) -> Bool
+pub fn CookieJarText::is_persistent(Self) -> Bool
+pub fn CookieJarText::new(String, Bool) -> Self
+pub fn CookieJarText::not_equal(Self, Self) -> Bool
+pub fn CookieJarText::notify(Self, String) -> Unit
+pub fn CookieJarText::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn CookieJarText::output(Self, &@builtin.Logger) -> Unit
+pub fn CookieJarText::ref_(Self) -> @GObject.Object
+pub fn CookieJarText::ref_count(Self) -> Int32
+pub fn CookieJarText::ref_sink(Self) -> @GObject.Object
+pub fn CookieJarText::run_dispose(Self) -> Unit
+pub fn CookieJarText::set_accept_policy(Self, CookieJarAcceptPolicy) -> Unit
+pub fn CookieJarText::set_cookie(Self, @GLib.Uri, String) -> Unit
+pub fn CookieJarText::set_cookie_with_first_party(Self, @GLib.Uri, @GLib.Uri, String) -> Unit
+pub fn CookieJarText::set_property(Self, String, @GObject.Value) -> Unit
+pub fn CookieJarText::static_gtype() -> @LinuxRuntime.GType
+pub fn CookieJarText::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn CookieJarText::thaw_notify(Self) -> Unit
+pub fn CookieJarText::to_repr(Self) -> @debug.Repr
+pub fn CookieJarText::to_string(Self) -> String
+pub fn CookieJarText::type_name(Self) -> String
+pub fn CookieJarText::unref(Self) -> Unit
+pub fn CookieJarText::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for CookieJarText
+pub impl Hash for CookieJarText
+pub impl Show for CookieJarText
+pub impl @debug.Debug for CookieJarText
+pub impl @GObject.IsObject for CookieJarText
+pub impl @LinuxRuntime.GObjectClass for CookieJarText
+pub impl @LinuxRuntime.IsGObject for CookieJarText
+pub impl IsCookieJar for CookieJarText
+pub impl IsCookieJarText for CookieJarText
+pub impl IsSessionFeature for CookieJarText
+
+pub(all) enum DateFormat {
+  Http
+  Cookie
+  Unknown(Int32)
+}
+pub fn DateFormat::equal(Self, Self) -> Bool
+pub fn DateFormat::from_raw(Int32) -> Self
+pub fn DateFormat::hash(Self) -> Int32
+pub fn DateFormat::hash_combine(Self, Hasher) -> Unit
+pub fn DateFormat::not_equal(Self, Self) -> Bool
+pub fn DateFormat::output(Self, &@builtin.Logger) -> Unit
+pub fn DateFormat::to_raw(Self) -> Int32
+pub fn DateFormat::to_repr(Self) -> @debug.Repr
+pub fn DateFormat::to_string(Self) -> String
+pub impl Eq for DateFormat
+pub impl Hash for DateFormat
+pub impl Show for DateFormat
+pub impl @debug.Debug for DateFormat
+
+pub(all) enum Encoding {
+  Unrecognized
+  None
+  ContentLength
+  Eof
+  Chunked
+  Byteranges
+  Unknown(Int32)
+}
+pub fn Encoding::equal(Self, Self) -> Bool
+pub fn Encoding::from_raw(Int32) -> Self
+pub fn Encoding::hash(Self) -> Int32
+pub fn Encoding::hash_combine(Self, Hasher) -> Unit
+pub fn Encoding::not_equal(Self, Self) -> Bool
+pub fn Encoding::output(Self, &@builtin.Logger) -> Unit
+pub fn Encoding::to_raw(Self) -> Int32
+pub fn Encoding::to_repr(Self) -> @debug.Repr
+pub fn Encoding::to_string(Self) -> String
+pub impl Eq for Encoding
+pub impl Hash for Encoding
+pub impl Show for Encoding
+pub impl @debug.Debug for Encoding
+
+pub(all) struct Expectation {
+  raw : UInt32
+}
+pub fn Expectation::contains(Self, Self) -> Bool
+pub fn Expectation::continue_() -> Self
+pub fn Expectation::empty() -> Self
+pub fn Expectation::equal(Self, Self) -> Bool
+pub fn Expectation::from_raw(UInt32) -> Self
+pub fn Expectation::hash(Self) -> Int32
+pub fn Expectation::hash_combine(Self, Hasher) -> Unit
+pub fn Expectation::intersects(Self, Self) -> Bool
+pub fn Expectation::is_empty(Self) -> Bool
+pub fn Expectation::land(Self, Self) -> Self
+pub fn Expectation::lor(Self, Self) -> Self
+pub fn Expectation::lxor(Self, Self) -> Self
+pub fn Expectation::not_equal(Self, Self) -> Bool
+pub fn Expectation::output(Self, &@builtin.Logger) -> Unit
+pub fn Expectation::to_repr(Self) -> @debug.Repr
+pub fn Expectation::to_string(Self) -> String
+pub fn Expectation::unrecognized() -> Self
+pub fn Expectation::without(Self, Self) -> Self
+pub impl BitAnd for Expectation
+pub impl BitOr for Expectation
+pub impl BitXOr for Expectation
+pub impl Eq for Expectation
+pub impl Hash for Expectation
+pub impl Show for Expectation
+pub impl @debug.Debug for Expectation
+
+pub struct HSTSEnforcer(@LinuxRuntime.GObjectHandle)
+pub fn HSTSEnforcer::addr(Self) -> UInt64
+pub fn HSTSEnforcer::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn HSTSEnforcer::as_gobject_object(Self) -> @GObject.Object
+pub fn HSTSEnforcer::as_soup_hsts_enforcer(Self) -> Self
+pub fn HSTSEnforcer::as_soup_session_feature(Self) -> SessionFeature
+pub fn HSTSEnforcer::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn HSTSEnforcer::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] HSTSEnforcer::cast(S) -> Self?
+pub fn HSTSEnforcer::connect_changed(Self, (Self, HSTSPolicy, HSTSPolicy) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn HSTSEnforcer::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn HSTSEnforcer::equal(Self, Self) -> Bool
+pub fn HSTSEnforcer::force_floating(Self) -> Unit
+pub fn HSTSEnforcer::freeze_notify(Self) -> Unit
+pub fn HSTSEnforcer::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn HSTSEnforcer::get_domains(Self, Bool) -> Array[String]
+pub fn HSTSEnforcer::get_property(Self, String, @GObject.Value) -> Unit
+pub fn HSTSEnforcer::gir_is_floating(Self) -> Bool
+pub fn HSTSEnforcer::has_valid_policy(Self, String) -> Bool
+pub fn HSTSEnforcer::hash(Self) -> Int32
+pub fn HSTSEnforcer::hash_combine(Self, Hasher) -> Unit
+pub fn HSTSEnforcer::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn HSTSEnforcer::is_floating(Self) -> Bool
+pub fn HSTSEnforcer::is_persistent(Self) -> Bool
+pub fn HSTSEnforcer::new() -> Self
+pub fn HSTSEnforcer::not_equal(Self, Self) -> Bool
+pub fn HSTSEnforcer::notify(Self, String) -> Unit
+pub fn HSTSEnforcer::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn HSTSEnforcer::output(Self, &@builtin.Logger) -> Unit
+pub fn HSTSEnforcer::ref_(Self) -> @GObject.Object
+pub fn HSTSEnforcer::ref_count(Self) -> Int32
+pub fn HSTSEnforcer::ref_sink(Self) -> @GObject.Object
+pub fn HSTSEnforcer::run_dispose(Self) -> Unit
+pub fn HSTSEnforcer::set_policy(Self, HSTSPolicy) -> Unit
+pub fn HSTSEnforcer::set_property(Self, String, @GObject.Value) -> Unit
+pub fn HSTSEnforcer::set_session_policy(Self, String, Bool) -> Unit
+pub fn HSTSEnforcer::static_gtype() -> @LinuxRuntime.GType
+pub fn HSTSEnforcer::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn HSTSEnforcer::thaw_notify(Self) -> Unit
+pub fn HSTSEnforcer::to_repr(Self) -> @debug.Repr
+pub fn HSTSEnforcer::to_string(Self) -> String
+pub fn HSTSEnforcer::type_name(Self) -> String
+pub fn HSTSEnforcer::unref(Self) -> Unit
+pub fn HSTSEnforcer::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for HSTSEnforcer
+pub impl Hash for HSTSEnforcer
+pub impl Show for HSTSEnforcer
+pub impl @debug.Debug for HSTSEnforcer
+pub impl @GObject.IsObject for HSTSEnforcer
+pub impl @LinuxRuntime.GObjectClass for HSTSEnforcer
+pub impl @LinuxRuntime.IsGObject for HSTSEnforcer
+pub impl IsHSTSEnforcer for HSTSEnforcer
+pub impl IsSessionFeature for HSTSEnforcer
+
+pub struct HSTSEnforcerDB(@LinuxRuntime.GObjectHandle)
+pub fn HSTSEnforcerDB::addr(Self) -> UInt64
+pub fn HSTSEnforcerDB::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn HSTSEnforcerDB::as_gobject_object(Self) -> @GObject.Object
+pub fn HSTSEnforcerDB::as_soup_hsts_enforcer(Self) -> HSTSEnforcer
+pub fn HSTSEnforcerDB::as_soup_hsts_enforcer_db(Self) -> Self
+pub fn HSTSEnforcerDB::as_soup_session_feature(Self) -> SessionFeature
+pub fn HSTSEnforcerDB::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn HSTSEnforcerDB::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] HSTSEnforcerDB::cast(S) -> Self?
+pub fn HSTSEnforcerDB::connect_changed(Self, (Self, HSTSPolicy, HSTSPolicy) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn HSTSEnforcerDB::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn HSTSEnforcerDB::equal(Self, Self) -> Bool
+pub fn HSTSEnforcerDB::force_floating(Self) -> Unit
+pub fn HSTSEnforcerDB::freeze_notify(Self) -> Unit
+pub fn HSTSEnforcerDB::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn HSTSEnforcerDB::get_domains(Self, Bool) -> Array[String]
+pub fn HSTSEnforcerDB::get_property(Self, String, @GObject.Value) -> Unit
+pub fn HSTSEnforcerDB::gir_is_floating(Self) -> Bool
+pub fn HSTSEnforcerDB::has_valid_policy(Self, String) -> Bool
+pub fn HSTSEnforcerDB::hash(Self) -> Int32
+pub fn HSTSEnforcerDB::hash_combine(Self, Hasher) -> Unit
+pub fn HSTSEnforcerDB::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn HSTSEnforcerDB::is_floating(Self) -> Bool
+pub fn HSTSEnforcerDB::is_persistent(Self) -> Bool
+pub fn HSTSEnforcerDB::new(String) -> Self
+pub fn HSTSEnforcerDB::not_equal(Self, Self) -> Bool
+pub fn HSTSEnforcerDB::notify(Self, String) -> Unit
+pub fn HSTSEnforcerDB::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn HSTSEnforcerDB::output(Self, &@builtin.Logger) -> Unit
+pub fn HSTSEnforcerDB::ref_(Self) -> @GObject.Object
+pub fn HSTSEnforcerDB::ref_count(Self) -> Int32
+pub fn HSTSEnforcerDB::ref_sink(Self) -> @GObject.Object
+pub fn HSTSEnforcerDB::run_dispose(Self) -> Unit
+pub fn HSTSEnforcerDB::set_policy(Self, HSTSPolicy) -> Unit
+pub fn HSTSEnforcerDB::set_property(Self, String, @GObject.Value) -> Unit
+pub fn HSTSEnforcerDB::set_session_policy(Self, String, Bool) -> Unit
+pub fn HSTSEnforcerDB::static_gtype() -> @LinuxRuntime.GType
+pub fn HSTSEnforcerDB::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn HSTSEnforcerDB::thaw_notify(Self) -> Unit
+pub fn HSTSEnforcerDB::to_repr(Self) -> @debug.Repr
+pub fn HSTSEnforcerDB::to_string(Self) -> String
+pub fn HSTSEnforcerDB::type_name(Self) -> String
+pub fn HSTSEnforcerDB::unref(Self) -> Unit
+pub fn HSTSEnforcerDB::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for HSTSEnforcerDB
+pub impl Hash for HSTSEnforcerDB
+pub impl Show for HSTSEnforcerDB
+pub impl @debug.Debug for HSTSEnforcerDB
+pub impl @GObject.IsObject for HSTSEnforcerDB
+pub impl @LinuxRuntime.GObjectClass for HSTSEnforcerDB
+pub impl @LinuxRuntime.IsGObject for HSTSEnforcerDB
+pub impl IsHSTSEnforcer for HSTSEnforcerDB
+pub impl IsHSTSEnforcerDB for HSTSEnforcerDB
+pub impl IsSessionFeature for HSTSEnforcerDB
+
+pub struct HSTSPolicy(@LinuxRuntime.BoxedHandle)
+pub fn HSTSPolicy::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn HSTSPolicy::copy(Self) -> Self
+pub fn HSTSPolicy::domain(Self) -> String
+pub fn HSTSPolicy::equal(Self, Self) -> Bool
+pub fn HSTSPolicy::equals(Self, Self) -> Bool
+pub fn HSTSPolicy::expires(Self) -> @GLib.DateTime
+pub fn HSTSPolicy::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn HSTSPolicy::hash(Self) -> Int32
+pub fn HSTSPolicy::hash_combine(Self, Hasher) -> Unit
+pub fn HSTSPolicy::includes_subdomains(Self) -> Bool
+pub fn HSTSPolicy::is_expired(Self) -> Bool
+pub fn HSTSPolicy::is_session_policy(Self) -> Bool
+pub fn HSTSPolicy::max_age(Self) -> UInt64
+pub fn HSTSPolicy::new(String, UInt64, Bool) -> Self
+pub fn HSTSPolicy::new_from_response(&IsMessage) -> Self?
+pub fn HSTSPolicy::new_full(String, UInt64, @GLib.DateTime, Bool) -> Self
+pub fn HSTSPolicy::new_session_policy(String, Bool) -> Self
+pub fn HSTSPolicy::not_equal(Self, Self) -> Bool
+pub fn HSTSPolicy::output(Self, &@builtin.Logger) -> Unit
+pub fn HSTSPolicy::static_gtype() -> @LinuxRuntime.GType
+pub fn HSTSPolicy::to_repr(Self) -> @debug.Repr
+pub fn HSTSPolicy::to_string(Self) -> String
+pub impl Eq for HSTSPolicy
+pub impl Hash for HSTSPolicy
+pub impl Show for HSTSPolicy
+pub impl @debug.Debug for HSTSPolicy
+pub impl @LinuxRuntime.BoxedClass for HSTSPolicy
+pub impl @LinuxRuntime.IsBoxed for HSTSPolicy
+
+pub(all) enum HTTPVersion {
+  Http10
+  Http11
+  Http20
+  Unknown(Int32)
+}
+pub fn HTTPVersion::equal(Self, Self) -> Bool
+pub fn HTTPVersion::from_raw(Int32) -> Self
+pub fn HTTPVersion::hash(Self) -> Int32
+pub fn HTTPVersion::hash_combine(Self, Hasher) -> Unit
+pub fn HTTPVersion::not_equal(Self, Self) -> Bool
+pub fn HTTPVersion::output(Self, &@builtin.Logger) -> Unit
+pub fn HTTPVersion::to_raw(Self) -> Int32
+pub fn HTTPVersion::to_repr(Self) -> @debug.Repr
+pub fn HTTPVersion::to_string(Self) -> String
+pub impl Eq for HTTPVersion
+pub impl Hash for HTTPVersion
+pub impl Show for HTTPVersion
+pub impl @debug.Debug for HTTPVersion
+
+pub struct Logger(@LinuxRuntime.GObjectHandle)
+pub fn Logger::addr(Self) -> UInt64
+pub fn Logger::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn Logger::as_gobject_object(Self) -> @GObject.Object
+pub fn Logger::as_soup_logger(Self) -> Self
+pub fn Logger::as_soup_session_feature(Self) -> SessionFeature
+pub fn Logger::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn Logger::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] Logger::cast(S) -> Self?
+pub fn Logger::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Logger::equal(Self, Self) -> Bool
+pub fn Logger::force_floating(Self) -> Unit
+pub fn Logger::freeze_notify(Self) -> Unit
+pub fn Logger::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn Logger::get_property(Self, String, @GObject.Value) -> Unit
+pub fn Logger::gir_is_floating(Self) -> Bool
+pub fn Logger::hash(Self) -> Int32
+pub fn Logger::hash_combine(Self, Hasher) -> Unit
+pub fn Logger::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn Logger::is_floating(Self) -> Bool
+pub fn Logger::max_body_size(Self) -> Int32
+pub fn Logger::new(LoggerLogLevel) -> Self
+pub fn Logger::not_equal(Self, Self) -> Bool
+pub fn Logger::notify(Self, String) -> Unit
+pub fn Logger::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn Logger::output(Self, &@builtin.Logger) -> Unit
+pub fn Logger::ref_(Self) -> @GObject.Object
+pub fn Logger::ref_count(Self) -> Int32
+pub fn Logger::ref_sink(Self) -> @GObject.Object
+pub fn Logger::run_dispose(Self) -> Unit
+pub fn Logger::set_max_body_size(Self, Int32) -> Unit
+pub fn Logger::set_property(Self, String, @GObject.Value) -> Unit
+pub fn Logger::static_gtype() -> @LinuxRuntime.GType
+pub fn Logger::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn Logger::thaw_notify(Self) -> Unit
+pub fn Logger::to_repr(Self) -> @debug.Repr
+pub fn Logger::to_string(Self) -> String
+pub fn Logger::type_name(Self) -> String
+pub fn Logger::unref(Self) -> Unit
+pub fn Logger::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for Logger
+pub impl Hash for Logger
+pub impl Show for Logger
+pub impl @debug.Debug for Logger
+pub impl @GObject.IsObject for Logger
+pub impl @LinuxRuntime.GObjectClass for Logger
+pub impl @LinuxRuntime.IsGObject for Logger
+pub impl IsLogger for Logger
+pub impl IsSessionFeature for Logger
+
+pub(all) enum LoggerLogLevel {
+  None
+  Minimal
+  Headers
+  Body
+  Unknown(Int32)
+}
+pub fn LoggerLogLevel::equal(Self, Self) -> Bool
+pub fn LoggerLogLevel::from_raw(Int32) -> Self
+pub fn LoggerLogLevel::hash(Self) -> Int32
+pub fn LoggerLogLevel::hash_combine(Self, Hasher) -> Unit
+pub fn LoggerLogLevel::not_equal(Self, Self) -> Bool
+pub fn LoggerLogLevel::output(Self, &@builtin.Logger) -> Unit
+pub fn LoggerLogLevel::to_raw(Self) -> Int32
+pub fn LoggerLogLevel::to_repr(Self) -> @debug.Repr
+pub fn LoggerLogLevel::to_string(Self) -> String
+pub impl Eq for LoggerLogLevel
+pub impl Hash for LoggerLogLevel
+pub impl Show for LoggerLogLevel
+pub impl @debug.Debug for LoggerLogLevel
+
+pub(all) enum MemoryUse {
+  Static
+  Take
+  Copy
+  Unknown(Int32)
+}
+pub fn MemoryUse::equal(Self, Self) -> Bool
+pub fn MemoryUse::from_raw(Int32) -> Self
+pub fn MemoryUse::hash(Self) -> Int32
+pub fn MemoryUse::hash_combine(Self, Hasher) -> Unit
+pub fn MemoryUse::not_equal(Self, Self) -> Bool
+pub fn MemoryUse::output(Self, &@builtin.Logger) -> Unit
+pub fn MemoryUse::to_raw(Self) -> Int32
+pub fn MemoryUse::to_repr(Self) -> @debug.Repr
+pub fn MemoryUse::to_string(Self) -> String
+pub impl Eq for MemoryUse
+pub impl Hash for MemoryUse
+pub impl Show for MemoryUse
+pub impl @debug.Debug for MemoryUse
+
+pub struct Message(@LinuxRuntime.GObjectHandle)
+pub fn Message::add_flags(Self, MessageFlags) -> Unit
+pub fn Message::addr(Self) -> UInt64
+pub fn Message::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn Message::as_gobject_object(Self) -> @GObject.Object
+pub fn Message::as_soup_message(Self) -> Self
+pub fn Message::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn Message::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] Message::cast(S) -> Self?
+pub fn Message::connect_accept_certificate(Self, (Self, @Gio.TlsCertificate, @Gio.TlsCertificateFlags) -> Bool, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Message::connect_authenticate(Self, (Self, Auth, Bool) -> Bool, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Message::connect_content_sniffed(Self, (Self, String, @GLib.HashTable) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Message::connect_finished(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Message::connect_got_body(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Message::connect_got_body_data(Self, (Self, UInt32) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Message::connect_got_headers(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Message::connect_got_informational(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Message::connect_hsts_enforced(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Message::connect_network_event(Self, (Self, @Gio.SocketClientEvent, @Gio.IOStream) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Message::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Message::connect_request_certificate(Self, (Self, @Gio.TlsClientConnection) -> Bool, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Message::connect_request_certificate_password(Self, (Self, @Gio.TlsPassword) -> Bool, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Message::connect_restarted(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Message::connect_starting(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Message::connect_wrote_body(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Message::connect_wrote_body_data(Self, (Self, UInt32) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Message::connect_wrote_headers(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Message::connection_id(Self) -> UInt64
+pub fn Message::disable_feature(Self, @LinuxRuntime.GType) -> Unit
+pub fn Message::equal(Self, Self) -> Bool
+pub fn Message::first_party(Self) -> @GLib.Uri
+pub fn Message::flags(Self) -> MessageFlags
+pub fn Message::force_floating(Self) -> Unit
+pub fn Message::force_http1(Self) -> Bool
+pub fn Message::freeze_notify(Self) -> Unit
+pub fn Message::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn Message::get_method(Self) -> String
+pub fn Message::get_property(Self, String, @GObject.Value) -> Unit
+pub fn Message::gir_is_floating(Self) -> Bool
+pub fn Message::hash(Self) -> Int32
+pub fn Message::hash_combine(Self, Hasher) -> Unit
+pub fn Message::http_version(Self) -> HTTPVersion
+pub fn Message::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn Message::is_feature_disabled(Self, @LinuxRuntime.GType) -> Bool
+pub fn Message::is_floating(Self) -> Bool
+pub fn Message::is_keepalive(Self) -> Bool
+pub fn Message::is_options_ping(Self) -> Bool
+pub fn Message::is_top_level_navigation(Self) -> Bool
+pub fn Message::metrics(Self) -> MessageMetrics?
+pub fn Message::new(String, String) -> Self?
+pub fn Message::new_from_multipart(String, Multipart) -> Self?
+pub fn Message::new_from_uri(String, @GLib.Uri) -> Self
+pub fn Message::new_options_ping(@GLib.Uri) -> Self
+pub fn Message::not_equal(Self, Self) -> Bool
+pub fn Message::notify(Self, String) -> Unit
+pub fn Message::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn Message::output(Self, &@builtin.Logger) -> Unit
+pub fn Message::priority(Self) -> MessagePriority
+pub fn Message::query_flags(Self, MessageFlags) -> Bool
+pub fn Message::reason_phrase(Self) -> String?
+pub fn Message::ref_(Self) -> @GObject.Object
+pub fn Message::ref_count(Self) -> Int32
+pub fn Message::ref_sink(Self) -> @GObject.Object
+pub fn Message::remote_address(Self) -> @Gio.SocketAddress?
+pub fn Message::remove_flags(Self, MessageFlags) -> Unit
+pub fn Message::request_headers(Self) -> MessageHeaders
+pub fn Message::response_headers(Self) -> MessageHeaders
+pub fn Message::run_dispose(Self) -> Unit
+pub fn Message::set_first_party(Self, @GLib.Uri) -> Unit
+pub fn Message::set_flags(Self, MessageFlags) -> Unit
+pub fn Message::set_force_http1(Self, Bool) -> Unit
+pub fn Message::set_is_options_ping(Self, Bool) -> Unit
+pub fn Message::set_is_top_level_navigation(Self, Bool) -> Unit
+pub fn Message::set_method(Self, String) -> Unit
+pub fn Message::set_priority(Self, MessagePriority) -> Unit
+pub fn Message::set_property(Self, String, @GObject.Value) -> Unit
+pub fn Message::set_request_body(Self, String?, &@Gio.IsInputStream?, Int64) -> Unit
+pub fn Message::set_request_body_from_bytes(Self, String?, bytes? : Bytes) -> Unit
+pub fn Message::set_site_for_cookies(Self, @GLib.Uri?) -> Unit
+pub fn Message::set_tls_client_certificate(Self, &@Gio.IsTlsCertificate?) -> Unit
+pub fn Message::set_uri(Self, @GLib.Uri) -> Unit
+pub fn Message::site_for_cookies(Self) -> @GLib.Uri
+pub fn Message::static_gtype() -> @LinuxRuntime.GType
+pub fn Message::status(Self) -> Status
+pub fn Message::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn Message::thaw_notify(Self) -> Unit
+pub fn Message::tls_ciphersuite_name(Self) -> String
+pub fn Message::tls_client_certificate_password_request_complete(Self) -> Unit
+pub fn Message::tls_peer_certificate(Self) -> @Gio.TlsCertificate?
+pub fn Message::tls_peer_certificate_errors(Self) -> @Gio.TlsCertificateFlags
+pub fn Message::tls_protocol_version(Self) -> @Gio.TlsProtocolVersion
+pub fn Message::to_repr(Self) -> @debug.Repr
+pub fn Message::to_string(Self) -> String
+pub fn Message::type_name(Self) -> String
+pub fn Message::unref(Self) -> Unit
+pub fn Message::uri(Self) -> @GLib.Uri
+pub fn Message::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for Message
+pub impl Hash for Message
+pub impl Show for Message
+pub impl @debug.Debug for Message
+pub impl @GObject.IsObject for Message
+pub impl @LinuxRuntime.GObjectClass for Message
+pub impl @LinuxRuntime.IsGObject for Message
+pub impl IsMessage for Message
+
+pub struct MessageBody(@LinuxRuntime.BoxedHandle)
+pub fn MessageBody::accumulate(Self) -> Bool
+pub fn MessageBody::append_bytes(Self, Bytes) -> Unit
+pub fn MessageBody::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn MessageBody::complete(Self) -> Unit
+pub fn MessageBody::equal(Self, Self) -> Bool
+pub fn MessageBody::flatten(Self) -> Bytes
+pub fn MessageBody::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn MessageBody::get_chunk(Self, Int64) -> Bytes?
+pub fn MessageBody::got_chunk(Self, Bytes) -> Unit
+pub fn MessageBody::hash(Self) -> Int32
+pub fn MessageBody::hash_combine(Self, Hasher) -> Unit
+pub fn MessageBody::new() -> Self
+pub fn MessageBody::not_equal(Self, Self) -> Bool
+pub fn MessageBody::output(Self, &@builtin.Logger) -> Unit
+pub fn MessageBody::set_accumulate(Self, Bool) -> Unit
+pub fn MessageBody::static_gtype() -> @LinuxRuntime.GType
+pub fn MessageBody::to_repr(Self) -> @debug.Repr
+pub fn MessageBody::to_string(Self) -> String
+pub fn MessageBody::truncate(Self) -> Unit
+pub fn MessageBody::wrote_chunk(Self, Bytes) -> Unit
+pub impl Eq for MessageBody
+pub impl Hash for MessageBody
+pub impl Show for MessageBody
+pub impl @debug.Debug for MessageBody
+pub impl @LinuxRuntime.BoxedClass for MessageBody
+pub impl @LinuxRuntime.IsBoxed for MessageBody
+
+pub(all) struct MessageFlags {
+  raw : UInt32
+}
+pub fn MessageFlags::collect_metrics() -> Self
+pub fn MessageFlags::contains(Self, Self) -> Bool
+pub fn MessageFlags::do_not_use_auth_cache() -> Self
+pub fn MessageFlags::empty() -> Self
+pub fn MessageFlags::equal(Self, Self) -> Bool
+pub fn MessageFlags::from_raw(UInt32) -> Self
+pub fn MessageFlags::hash(Self) -> Int32
+pub fn MessageFlags::hash_combine(Self, Hasher) -> Unit
+pub fn MessageFlags::idempotent() -> Self
+pub fn MessageFlags::intersects(Self, Self) -> Bool
+pub fn MessageFlags::is_empty(Self) -> Bool
+pub fn MessageFlags::land(Self, Self) -> Self
+pub fn MessageFlags::lor(Self, Self) -> Self
+pub fn MessageFlags::lxor(Self, Self) -> Self
+pub fn MessageFlags::new_connection() -> Self
+pub fn MessageFlags::no_redirect() -> Self
+pub fn MessageFlags::not_equal(Self, Self) -> Bool
+pub fn MessageFlags::output(Self, &@builtin.Logger) -> Unit
+pub fn MessageFlags::to_repr(Self) -> @debug.Repr
+pub fn MessageFlags::to_string(Self) -> String
+pub fn MessageFlags::without(Self, Self) -> Self
+pub impl BitAnd for MessageFlags
+pub impl BitOr for MessageFlags
+pub impl BitXOr for MessageFlags
+pub impl Eq for MessageFlags
+pub impl Hash for MessageFlags
+pub impl Show for MessageFlags
+pub impl @debug.Debug for MessageFlags
+
+pub struct MessageHeaders(@LinuxRuntime.BoxedHandle)
+pub fn MessageHeaders::append(Self, String, String) -> Unit
+pub fn MessageHeaders::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn MessageHeaders::clean_connection_headers(Self) -> Unit
+pub fn MessageHeaders::clear(Self) -> Unit
+pub fn MessageHeaders::content_disposition(Self) -> (String, @GLib.HashTable)?
+pub fn MessageHeaders::content_length(Self) -> Int64
+pub fn MessageHeaders::content_range(Self) -> (Int64, Int64, Int64)?
+pub fn MessageHeaders::content_type(Self) -> (String?, @GLib.HashTable)
+pub fn MessageHeaders::encoding(Self) -> Encoding
+pub fn MessageHeaders::equal(Self, Self) -> Bool
+pub fn MessageHeaders::expectations(Self) -> Expectation
+pub fn MessageHeaders::foreach(Self, (String, String) -> Unit) -> Unit
+pub fn MessageHeaders::free_ranges(Self, Range) -> Unit
+pub fn MessageHeaders::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn MessageHeaders::get_list(Self, String) -> String?
+pub fn MessageHeaders::get_one(Self, String) -> String?
+pub fn MessageHeaders::hash(Self) -> Int32
+pub fn MessageHeaders::hash_combine(Self, Hasher) -> Unit
+pub fn MessageHeaders::header_contains(Self, String, String) -> Bool
+pub fn MessageHeaders::header_equals(Self, String, String) -> Bool
+pub fn MessageHeaders::headers_type(Self) -> MessageHeadersType
+pub fn MessageHeaders::new(MessageHeadersType) -> Self
+pub fn MessageHeaders::not_equal(Self, Self) -> Bool
+pub fn MessageHeaders::output(Self, &@builtin.Logger) -> Unit
+pub fn MessageHeaders::remove(Self, String) -> Unit
+pub fn MessageHeaders::replace(Self, String, String) -> Unit
+pub fn MessageHeaders::set_content_disposition(Self, String, params? : @GLib.HashTable) -> Unit
+pub fn MessageHeaders::set_content_length(Self, Int64) -> Unit
+pub fn MessageHeaders::set_content_range(Self, Int64, Int64, Int64) -> Unit
+pub fn MessageHeaders::set_content_type(Self, String, params? : @GLib.HashTable) -> Unit
+pub fn MessageHeaders::set_encoding(Self, Encoding) -> Unit
+pub fn MessageHeaders::set_expectations(Self, Expectation) -> Unit
+pub fn MessageHeaders::set_range(Self, Int64, Int64) -> Unit
+pub fn MessageHeaders::set_ranges(Self, Range, Int32) -> Unit
+pub fn MessageHeaders::static_gtype() -> @LinuxRuntime.GType
+pub fn MessageHeaders::to_repr(Self) -> @debug.Repr
+pub fn MessageHeaders::to_string(Self) -> String
+pub impl Eq for MessageHeaders
+pub impl Hash for MessageHeaders
+pub impl Show for MessageHeaders
+pub impl @debug.Debug for MessageHeaders
+pub impl @LinuxRuntime.BoxedClass for MessageHeaders
+pub impl @LinuxRuntime.IsBoxed for MessageHeaders
+
+pub struct MessageHeadersIter(@LinuxRuntime.BoxedHandle)
+pub fn MessageHeadersIter::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn MessageHeadersIter::equal(Self, Self) -> Bool
+pub fn MessageHeadersIter::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn MessageHeadersIter::hash(Self) -> Int32
+pub fn MessageHeadersIter::hash_combine(Self, Hasher) -> Unit
+pub fn MessageHeadersIter::init_(MessageHeaders) -> Self
+pub fn MessageHeadersIter::new() -> Self
+pub fn MessageHeadersIter::next(Self) -> (String, String)?
+pub fn MessageHeadersIter::not_equal(Self, Self) -> Bool
+pub fn MessageHeadersIter::output(Self, &@builtin.Logger) -> Unit
+pub fn MessageHeadersIter::to_repr(Self) -> @debug.Repr
+pub fn MessageHeadersIter::to_string(Self) -> String
+pub impl Eq for MessageHeadersIter
+pub impl Hash for MessageHeadersIter
+pub impl Show for MessageHeadersIter
+pub impl @debug.Debug for MessageHeadersIter
+pub impl @LinuxRuntime.IsBoxed for MessageHeadersIter
+
+pub(all) enum MessageHeadersType {
+  Request
+  Response
+  Multipart
+  Unknown(Int32)
+}
+pub fn MessageHeadersType::equal(Self, Self) -> Bool
+pub fn MessageHeadersType::from_raw(Int32) -> Self
+pub fn MessageHeadersType::hash(Self) -> Int32
+pub fn MessageHeadersType::hash_combine(Self, Hasher) -> Unit
+pub fn MessageHeadersType::not_equal(Self, Self) -> Bool
+pub fn MessageHeadersType::output(Self, &@builtin.Logger) -> Unit
+pub fn MessageHeadersType::to_raw(Self) -> Int32
+pub fn MessageHeadersType::to_repr(Self) -> @debug.Repr
+pub fn MessageHeadersType::to_string(Self) -> String
+pub impl Eq for MessageHeadersType
+pub impl Hash for MessageHeadersType
+pub impl Show for MessageHeadersType
+pub impl @debug.Debug for MessageHeadersType
+
+pub struct MessageMetrics(@LinuxRuntime.BoxedHandle)
+pub fn MessageMetrics::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn MessageMetrics::copy(Self) -> Self
+pub fn MessageMetrics::dns_end(Self) -> UInt64
+pub fn MessageMetrics::dns_start(Self) -> UInt64
+pub fn MessageMetrics::equal(Self, Self) -> Bool
+pub fn MessageMetrics::fetch_start(Self) -> UInt64
+pub fn MessageMetrics::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn MessageMetrics::get_connect_end(Self) -> UInt64
+pub fn MessageMetrics::get_connect_start(Self) -> UInt64
+pub fn MessageMetrics::hash(Self) -> Int32
+pub fn MessageMetrics::hash_combine(Self, Hasher) -> Unit
+pub fn MessageMetrics::not_equal(Self, Self) -> Bool
+pub fn MessageMetrics::output(Self, &@builtin.Logger) -> Unit
+pub fn MessageMetrics::request_body_bytes_sent(Self) -> UInt64
+pub fn MessageMetrics::request_body_size(Self) -> UInt64
+pub fn MessageMetrics::request_header_bytes_sent(Self) -> UInt64
+pub fn MessageMetrics::request_start(Self) -> UInt64
+pub fn MessageMetrics::response_body_bytes_received(Self) -> UInt64
+pub fn MessageMetrics::response_body_size(Self) -> UInt64
+pub fn MessageMetrics::response_end(Self) -> UInt64
+pub fn MessageMetrics::response_header_bytes_received(Self) -> UInt64
+pub fn MessageMetrics::response_start(Self) -> UInt64
+pub fn MessageMetrics::static_gtype() -> @LinuxRuntime.GType
+pub fn MessageMetrics::tls_start(Self) -> UInt64
+pub fn MessageMetrics::to_repr(Self) -> @debug.Repr
+pub fn MessageMetrics::to_string(Self) -> String
+pub impl Eq for MessageMetrics
+pub impl Hash for MessageMetrics
+pub impl Show for MessageMetrics
+pub impl @debug.Debug for MessageMetrics
+pub impl @LinuxRuntime.BoxedClass for MessageMetrics
+pub impl @LinuxRuntime.IsBoxed for MessageMetrics
+
+pub(all) enum MessagePriority {
+  VeryLow
+  Low
+  Normal
+  High
+  VeryHigh
+  Unknown(Int32)
+}
+pub fn MessagePriority::equal(Self, Self) -> Bool
+pub fn MessagePriority::from_raw(Int32) -> Self
+pub fn MessagePriority::hash(Self) -> Int32
+pub fn MessagePriority::hash_combine(Self, Hasher) -> Unit
+pub fn MessagePriority::not_equal(Self, Self) -> Bool
+pub fn MessagePriority::output(Self, &@builtin.Logger) -> Unit
+pub fn MessagePriority::to_raw(Self) -> Int32
+pub fn MessagePriority::to_repr(Self) -> @debug.Repr
+pub fn MessagePriority::to_string(Self) -> String
+pub impl Eq for MessagePriority
+pub impl Hash for MessagePriority
+pub impl Show for MessagePriority
+pub impl @debug.Debug for MessagePriority
+
+pub struct Multipart(@LinuxRuntime.BoxedHandle)
+pub fn Multipart::append_form_file(Self, String, String?, String?, Bytes) -> Unit
+pub fn Multipart::append_form_string(Self, String, String) -> Unit
+pub fn Multipart::append_part(Self, MessageHeaders, Bytes) -> Unit
+pub fn Multipart::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Multipart::equal(Self, Self) -> Bool
+pub fn Multipart::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Multipart::get_part(Self, Int32) -> (MessageHeaders, Bytes)?
+pub fn Multipart::hash(Self) -> Int32
+pub fn Multipart::hash_combine(Self, Hasher) -> Unit
+pub fn Multipart::length(Self) -> Int32
+pub fn Multipart::new(String) -> Self
+pub fn Multipart::new_from_message(MessageHeaders, Bytes) -> Self?
+pub fn Multipart::not_equal(Self, Self) -> Bool
+pub fn Multipart::output(Self, &@builtin.Logger) -> Unit
+pub fn Multipart::static_gtype() -> @LinuxRuntime.GType
+pub fn Multipart::to_message(Self, MessageHeaders) -> Bytes
+pub fn Multipart::to_repr(Self) -> @debug.Repr
+pub fn Multipart::to_string(Self) -> String
+pub impl Eq for Multipart
+pub impl Hash for Multipart
+pub impl Show for Multipart
+pub impl @debug.Debug for Multipart
+pub impl @LinuxRuntime.BoxedClass for Multipart
+pub impl @LinuxRuntime.IsBoxed for Multipart
+
+pub struct MultipartInputStream(@LinuxRuntime.GObjectHandle)
+pub fn MultipartInputStream::addr(Self) -> UInt64
+pub fn MultipartInputStream::as_gio_filter_input_stream(Self) -> @Gio.FilterInputStream
+pub fn MultipartInputStream::as_gio_input_stream(Self) -> @Gio.InputStream
+pub fn MultipartInputStream::as_gio_pollable_input_stream(Self) -> @Gio.PollableInputStream
+pub fn MultipartInputStream::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn MultipartInputStream::as_gobject_object(Self) -> @GObject.Object
+pub fn MultipartInputStream::as_soup_multipart_input_stream(Self) -> Self
+pub fn MultipartInputStream::base_stream(Self) -> @Gio.InputStream
+pub fn MultipartInputStream::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn MultipartInputStream::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn MultipartInputStream::can_poll(Self) -> Bool
+pub fn[S : @LinuxRuntime.IsGObject] MultipartInputStream::cast(S) -> Self?
+pub fn MultipartInputStream::clear_pending(Self) -> Unit
+pub fn MultipartInputStream::close(Self, cancellable? : &@Gio.IsCancellable) -> Bool raise @LinuxRuntime.GError
+pub async fn MultipartInputStream::close_async(Self, io_priority? : Int32, cancellable? : &@Gio.IsCancellable) -> Bool raise @LinuxRuntime.GError
+pub fn MultipartInputStream::close_base_stream(Self) -> Bool
+pub fn MultipartInputStream::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn MultipartInputStream::create_source(Self, cancellable? : &@Gio.IsCancellable) -> @GLib.Source
+pub fn MultipartInputStream::equal(Self, Self) -> Bool
+pub fn MultipartInputStream::force_floating(Self) -> Unit
+pub fn MultipartInputStream::freeze_notify(Self) -> Unit
+pub fn MultipartInputStream::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn MultipartInputStream::get_property(Self, String, @GObject.Value) -> Unit
+pub fn MultipartInputStream::gir_is_floating(Self) -> Bool
+pub fn MultipartInputStream::has_pending(Self) -> Bool
+pub fn MultipartInputStream::hash(Self) -> Int32
+pub fn MultipartInputStream::hash_combine(Self, Hasher) -> Unit
+pub fn MultipartInputStream::headers(Self) -> MessageHeaders?
+pub fn MultipartInputStream::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn MultipartInputStream::is_closed(Self) -> Bool
+pub fn MultipartInputStream::is_floating(Self) -> Bool
+pub fn MultipartInputStream::is_readable(Self) -> Bool
+pub fn MultipartInputStream::new(&IsMessage, &@Gio.IsInputStream) -> Self
+pub fn MultipartInputStream::next_part(Self, cancellable? : &@Gio.IsCancellable) -> @Gio.InputStream raise @LinuxRuntime.GError
+pub async fn MultipartInputStream::next_part_async(Self, io_priority? : Int32, cancellable? : &@Gio.IsCancellable) -> @Gio.InputStream raise @LinuxRuntime.GError
+pub fn MultipartInputStream::not_equal(Self, Self) -> Bool
+pub fn MultipartInputStream::notify(Self, String) -> Unit
+pub fn MultipartInputStream::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn MultipartInputStream::output(Self, &@builtin.Logger) -> Unit
+pub fn MultipartInputStream::read_bytes(Self, UInt64, cancellable? : &@Gio.IsCancellable) -> Bytes raise @LinuxRuntime.GError
+pub async fn MultipartInputStream::read_bytes_async(Self, UInt64, io_priority? : Int32, cancellable? : &@Gio.IsCancellable) -> Bytes raise @LinuxRuntime.GError
+pub fn MultipartInputStream::read_finish(Self, &@Gio.IsAsyncResult) -> Int64 raise @LinuxRuntime.GError
+pub fn MultipartInputStream::ref_(Self) -> @GObject.Object
+pub fn MultipartInputStream::ref_count(Self) -> Int32
+pub fn MultipartInputStream::ref_sink(Self) -> @GObject.Object
+pub fn MultipartInputStream::run_dispose(Self) -> Unit
+pub fn MultipartInputStream::set_close_base_stream(Self, Bool) -> Unit
+pub fn MultipartInputStream::set_pending(Self) -> Bool raise @LinuxRuntime.GError
+pub fn MultipartInputStream::set_property(Self, String, @GObject.Value) -> Unit
+pub fn MultipartInputStream::skip(Self, UInt64, cancellable? : &@Gio.IsCancellable) -> Int64 raise @LinuxRuntime.GError
+pub async fn MultipartInputStream::skip_async(Self, UInt64, io_priority? : Int32, cancellable? : &@Gio.IsCancellable) -> Int64 raise @LinuxRuntime.GError
+pub fn MultipartInputStream::static_gtype() -> @LinuxRuntime.GType
+pub fn MultipartInputStream::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn MultipartInputStream::thaw_notify(Self) -> Unit
+pub fn MultipartInputStream::to_repr(Self) -> @debug.Repr
+pub fn MultipartInputStream::to_string(Self) -> String
+pub fn MultipartInputStream::type_name(Self) -> String
+pub fn MultipartInputStream::unref(Self) -> Unit
+pub fn MultipartInputStream::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for MultipartInputStream
+pub impl Hash for MultipartInputStream
+pub impl Show for MultipartInputStream
+pub impl @debug.Debug for MultipartInputStream
+pub impl @GObject.IsObject for MultipartInputStream
+pub impl @Gio.IsFilterInputStream for MultipartInputStream
+pub impl @Gio.IsInputStream for MultipartInputStream
+pub impl @Gio.IsPollableInputStream for MultipartInputStream
+pub impl @LinuxRuntime.GObjectClass for MultipartInputStream
+pub impl @LinuxRuntime.IsGObject for MultipartInputStream
+pub impl IsMultipartInputStream for MultipartInputStream
+
+pub struct Range(@LinuxRuntime.BoxedHandle)
+pub fn Range::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Range::end(Self) -> Int64
+pub fn Range::equal(Self, Self) -> Bool
+pub fn Range::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Range::hash(Self) -> Int32
+pub fn Range::hash_combine(Self, Hasher) -> Unit
+pub fn Range::new(start? : Int64, end? : Int64) -> Self
+pub fn Range::not_equal(Self, Self) -> Bool
+pub fn Range::output(Self, &@builtin.Logger) -> Unit
+pub fn Range::set_end(Self, Int64) -> Unit
+pub fn Range::set_start(Self, Int64) -> Unit
+pub fn Range::start(Self) -> Int64
+pub fn Range::to_repr(Self) -> @debug.Repr
+pub fn Range::to_string(Self) -> String
+pub impl Eq for Range
+pub impl Hash for Range
+pub impl Show for Range
+pub impl @debug.Debug for Range
+pub impl @LinuxRuntime.IsBoxed for Range
+
+pub(all) enum SameSitePolicy {
+  None
+  Lax
+  Strict
+  Unknown(Int32)
+}
+pub fn SameSitePolicy::equal(Self, Self) -> Bool
+pub fn SameSitePolicy::from_raw(Int32) -> Self
+pub fn SameSitePolicy::hash(Self) -> Int32
+pub fn SameSitePolicy::hash_combine(Self, Hasher) -> Unit
+pub fn SameSitePolicy::not_equal(Self, Self) -> Bool
+pub fn SameSitePolicy::output(Self, &@builtin.Logger) -> Unit
+pub fn SameSitePolicy::to_raw(Self) -> Int32
+pub fn SameSitePolicy::to_repr(Self) -> @debug.Repr
+pub fn SameSitePolicy::to_string(Self) -> String
+pub impl Eq for SameSitePolicy
+pub impl Hash for SameSitePolicy
+pub impl Show for SameSitePolicy
+pub impl @debug.Debug for SameSitePolicy
+
+pub struct Server(@LinuxRuntime.GObjectHandle)
+pub fn Server::accept_iostream(Self, &@Gio.IsIOStream, local_addr? : &@Gio.IsSocketAddress, remote_addr? : &@Gio.IsSocketAddress) -> Bool raise @LinuxRuntime.GError
+pub fn Server::add_auth_domain(Self, &IsAuthDomain) -> Unit
+pub fn Server::add_early_handler(Self, String?, (Self, ServerMessage, String, @GLib.HashTable?) -> Unit) -> Unit
+pub fn Server::add_handler(Self, String?, (Self, ServerMessage, String, @GLib.HashTable?) -> Unit) -> Unit
+pub fn Server::add_websocket_extension(Self, @LinuxRuntime.GType) -> Unit
+pub fn Server::add_websocket_handler(Self, String?, String?, ArrayView[String]?, (Self, ServerMessage, String, WebsocketConnection) -> Unit) -> Unit
+pub fn Server::addr(Self) -> UInt64
+pub fn Server::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn Server::as_gobject_object(Self) -> @GObject.Object
+pub fn Server::as_soup_server(Self) -> Self
+pub fn Server::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn Server::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] Server::cast(S) -> Self?
+pub fn Server::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Server::connect_request_aborted(Self, (Self, ServerMessage) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Server::connect_request_finished(Self, (Self, ServerMessage) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Server::connect_request_read(Self, (Self, ServerMessage) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Server::connect_request_started(Self, (Self, ServerMessage) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Server::disconnect(Self) -> Unit
+pub fn Server::equal(Self, Self) -> Bool
+pub fn Server::force_floating(Self) -> Unit
+pub fn Server::freeze_notify(Self) -> Unit
+pub fn Server::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn Server::get_property(Self, String, @GObject.Value) -> Unit
+pub fn Server::gir_is_floating(Self) -> Bool
+pub fn Server::hash(Self) -> Int32
+pub fn Server::hash_combine(Self, Hasher) -> Unit
+pub fn Server::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn Server::is_floating(Self) -> Bool
+pub fn Server::is_https(Self) -> Bool
+pub fn Server::listen(Self, &@Gio.IsSocketAddress, options? : ServerListenOptions) -> Bool raise @LinuxRuntime.GError
+pub fn Server::listen_all(Self, UInt32, options? : ServerListenOptions) -> Bool raise @LinuxRuntime.GError
+pub fn Server::listen_local(Self, UInt32, options? : ServerListenOptions) -> Bool raise @LinuxRuntime.GError
+pub fn Server::listen_socket(Self, &@Gio.IsSocket, options? : ServerListenOptions) -> Bool raise @LinuxRuntime.GError
+pub fn Server::listeners(Self) -> Array[@Gio.Socket]
+pub fn Server::not_equal(Self, Self) -> Bool
+pub fn Server::notify(Self, String) -> Unit
+pub fn Server::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn Server::output(Self, &@builtin.Logger) -> Unit
+pub fn Server::pause_message(Self, &IsServerMessage) -> Unit
+pub fn Server::ref_(Self) -> @GObject.Object
+pub fn Server::ref_count(Self) -> Int32
+pub fn Server::ref_sink(Self) -> @GObject.Object
+pub fn Server::remove_auth_domain(Self, &IsAuthDomain) -> Unit
+pub fn Server::remove_handler(Self, String) -> Unit
+pub fn Server::remove_websocket_extension(Self, @LinuxRuntime.GType) -> Unit
+pub fn Server::run_dispose(Self) -> Unit
+pub fn Server::set_property(Self, String, @GObject.Value) -> Unit
+pub fn Server::set_tls_auth_mode(Self, @Gio.TlsAuthenticationMode) -> Unit
+pub fn Server::set_tls_certificate(Self, &@Gio.IsTlsCertificate) -> Unit
+pub fn Server::set_tls_database(Self, &@Gio.IsTlsDatabase) -> Unit
+pub fn Server::static_gtype() -> @LinuxRuntime.GType
+pub fn Server::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn Server::thaw_notify(Self) -> Unit
+pub fn Server::tls_auth_mode(Self) -> @Gio.TlsAuthenticationMode
+pub fn Server::tls_certificate(Self) -> @Gio.TlsCertificate?
+pub fn Server::tls_database(Self) -> @Gio.TlsDatabase?
+pub fn Server::to_repr(Self) -> @debug.Repr
+pub fn Server::to_string(Self) -> String
+pub fn Server::type_name(Self) -> String
+pub fn Server::unpause_message(Self, &IsServerMessage) -> Unit
+pub fn Server::unref(Self) -> Unit
+pub fn Server::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for Server
+pub impl Hash for Server
+pub impl Show for Server
+pub impl @debug.Debug for Server
+pub impl @GObject.IsObject for Server
+pub impl @LinuxRuntime.GObjectClass for Server
+pub impl @LinuxRuntime.IsGObject for Server
+pub impl IsServer for Server
+
+pub(all) struct ServerListenOptions {
+  raw : UInt32
+}
+pub fn ServerListenOptions::contains(Self, Self) -> Bool
+pub fn ServerListenOptions::empty() -> Self
+pub fn ServerListenOptions::equal(Self, Self) -> Bool
+pub fn ServerListenOptions::from_raw(UInt32) -> Self
+pub fn ServerListenOptions::hash(Self) -> Int32
+pub fn ServerListenOptions::hash_combine(Self, Hasher) -> Unit
+pub fn ServerListenOptions::https() -> Self
+pub fn ServerListenOptions::intersects(Self, Self) -> Bool
+pub fn ServerListenOptions::ipv4_only() -> Self
+pub fn ServerListenOptions::ipv6_only() -> Self
+pub fn ServerListenOptions::is_empty(Self) -> Bool
+pub fn ServerListenOptions::land(Self, Self) -> Self
+pub fn ServerListenOptions::lor(Self, Self) -> Self
+pub fn ServerListenOptions::lxor(Self, Self) -> Self
+pub fn ServerListenOptions::not_equal(Self, Self) -> Bool
+pub fn ServerListenOptions::output(Self, &@builtin.Logger) -> Unit
+pub fn ServerListenOptions::to_repr(Self) -> @debug.Repr
+pub fn ServerListenOptions::to_string(Self) -> String
+pub fn ServerListenOptions::without(Self, Self) -> Self
+pub impl BitAnd for ServerListenOptions
+pub impl BitOr for ServerListenOptions
+pub impl BitXOr for ServerListenOptions
+pub impl Eq for ServerListenOptions
+pub impl Hash for ServerListenOptions
+pub impl Show for ServerListenOptions
+pub impl @debug.Debug for ServerListenOptions
+
+pub struct ServerMessage(@LinuxRuntime.GObjectHandle)
+pub fn ServerMessage::addr(Self) -> UInt64
+pub fn ServerMessage::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn ServerMessage::as_gobject_object(Self) -> @GObject.Object
+pub fn ServerMessage::as_soup_server_message(Self) -> Self
+pub fn ServerMessage::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn ServerMessage::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] ServerMessage::cast(S) -> Self?
+pub fn ServerMessage::connect_accept_certificate(Self, (Self, @Gio.TlsCertificate, @Gio.TlsCertificateFlags) -> Bool, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn ServerMessage::connect_connected(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn ServerMessage::connect_disconnected(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn ServerMessage::connect_finished(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn ServerMessage::connect_got_body(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn ServerMessage::connect_got_chunk(Self, (Self, @GLib.GBytes) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn ServerMessage::connect_got_headers(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn ServerMessage::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn ServerMessage::connect_wrote_body(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn ServerMessage::connect_wrote_body_data(Self, (Self, UInt32) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn ServerMessage::connect_wrote_chunk(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn ServerMessage::connect_wrote_headers(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn ServerMessage::connect_wrote_informational(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn ServerMessage::equal(Self, Self) -> Bool
+pub fn ServerMessage::force_floating(Self) -> Unit
+pub fn ServerMessage::freeze_notify(Self) -> Unit
+pub fn ServerMessage::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn ServerMessage::get_method(Self) -> String
+pub fn ServerMessage::get_property(Self, String, @GObject.Value) -> Unit
+pub fn ServerMessage::gir_is_floating(Self) -> Bool
+pub fn ServerMessage::hash(Self) -> Int32
+pub fn ServerMessage::hash_combine(Self, Hasher) -> Unit
+pub fn ServerMessage::http_version(Self) -> HTTPVersion
+pub fn ServerMessage::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn ServerMessage::is_floating(Self) -> Bool
+pub fn ServerMessage::is_options_ping(Self) -> Bool
+pub fn ServerMessage::local_address(Self) -> @Gio.SocketAddress?
+pub fn ServerMessage::not_equal(Self, Self) -> Bool
+pub fn ServerMessage::notify(Self, String) -> Unit
+pub fn ServerMessage::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn ServerMessage::output(Self, &@builtin.Logger) -> Unit
+pub fn ServerMessage::pause(Self) -> Unit
+pub fn ServerMessage::reason_phrase(Self) -> String?
+pub fn ServerMessage::ref_(Self) -> @GObject.Object
+pub fn ServerMessage::ref_count(Self) -> Int32
+pub fn ServerMessage::ref_sink(Self) -> @GObject.Object
+pub fn ServerMessage::remote_address(Self) -> @Gio.SocketAddress?
+pub fn ServerMessage::remote_host(Self) -> String?
+pub fn ServerMessage::request_body(Self) -> MessageBody
+pub fn ServerMessage::request_headers(Self) -> MessageHeaders
+pub fn ServerMessage::response_body(Self) -> MessageBody
+pub fn ServerMessage::response_headers(Self) -> MessageHeaders
+pub fn ServerMessage::run_dispose(Self) -> Unit
+pub fn ServerMessage::set_http_version(Self, HTTPVersion) -> Unit
+pub fn ServerMessage::set_property(Self, String, @GObject.Value) -> Unit
+pub fn ServerMessage::set_redirect(Self, UInt32, String) -> Unit
+pub fn ServerMessage::set_status(Self, UInt32, reason_phrase? : String) -> Unit
+pub fn ServerMessage::socket(Self) -> @Gio.Socket?
+pub fn ServerMessage::static_gtype() -> @LinuxRuntime.GType
+pub fn ServerMessage::status(Self) -> UInt32
+pub fn ServerMessage::steal_connection(Self) -> @Gio.IOStream
+pub fn ServerMessage::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn ServerMessage::thaw_notify(Self) -> Unit
+pub fn ServerMessage::tls_peer_certificate(Self) -> @Gio.TlsCertificate?
+pub fn ServerMessage::tls_peer_certificate_errors(Self) -> @Gio.TlsCertificateFlags
+pub fn ServerMessage::to_repr(Self) -> @debug.Repr
+pub fn ServerMessage::to_string(Self) -> String
+pub fn ServerMessage::type_name(Self) -> String
+pub fn ServerMessage::unpause(Self) -> Unit
+pub fn ServerMessage::unref(Self) -> Unit
+pub fn ServerMessage::uri(Self) -> @GLib.Uri
+pub fn ServerMessage::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for ServerMessage
+pub impl Hash for ServerMessage
+pub impl Show for ServerMessage
+pub impl @debug.Debug for ServerMessage
+pub impl @GObject.IsObject for ServerMessage
+pub impl @LinuxRuntime.GObjectClass for ServerMessage
+pub impl @LinuxRuntime.IsGObject for ServerMessage
+pub impl IsServerMessage for ServerMessage
+
+pub struct Session(@LinuxRuntime.GObjectHandle)
+pub fn Session::abort(Self) -> Unit
+pub fn Session::accept_language(Self) -> String?
+pub fn Session::accept_language_auto(Self) -> Bool
+pub fn Session::add_feature(Self, &IsSessionFeature) -> Unit
+pub fn Session::add_feature_by_type(Self, @LinuxRuntime.GType) -> Unit
+pub fn Session::addr(Self) -> UInt64
+pub fn Session::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn Session::as_gobject_object(Self) -> @GObject.Object
+pub fn Session::as_soup_session(Self) -> Self
+pub fn Session::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn Session::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] Session::cast(S) -> Self?
+pub fn Session::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Session::connect_request_queued(Self, (Self, Message) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Session::connect_request_unqueued(Self, (Self, Message) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn Session::equal(Self, Self) -> Bool
+pub fn Session::force_floating(Self) -> Unit
+pub fn Session::freeze_notify(Self) -> Unit
+pub fn Session::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn Session::get_async_result_message(Self, &@Gio.IsAsyncResult) -> Message?
+pub async fn Session::get_bytes_async(Self, String, headers? : Array[(String, String)], priority? : Int32, cancellable? : &@Gio.IsCancellable) -> (UInt32, Bytes) raise @LinuxRuntime.GError
+pub fn Session::get_feature(Self, @LinuxRuntime.GType) -> SessionFeature?
+pub fn Session::get_feature_for_message(Self, @LinuxRuntime.GType, &IsMessage) -> SessionFeature?
+pub fn Session::get_property(Self, String, @GObject.Value) -> Unit
+pub async fn Session::get_text_async(Self, String, headers? : Array[(String, String)], priority? : Int32, cancellable? : &@Gio.IsCancellable) -> (UInt32, String) raise @LinuxRuntime.GError
+pub fn Session::gir_is_floating(Self) -> Bool
+pub fn Session::has_feature(Self, @LinuxRuntime.GType) -> Bool
+pub fn Session::hash(Self) -> Int32
+pub fn Session::hash_combine(Self, Hasher) -> Unit
+pub fn Session::idle_timeout(Self) -> UInt32
+pub fn Session::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn Session::is_floating(Self) -> Bool
+pub fn Session::local_address(Self) -> @Gio.InetSocketAddress?
+pub fn Session::max_conns(Self) -> UInt32
+pub fn Session::max_conns_per_host(Self) -> UInt32
+pub fn Session::new() -> Self
+pub fn Session::not_equal(Self, Self) -> Bool
+pub fn Session::notify(Self, String) -> Unit
+pub fn Session::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn Session::output(Self, &@builtin.Logger) -> Unit
+pub async fn Session::post_bytes_async(Self, String, String, &@GLib.ToBytes, headers? : Array[(String, String)], priority? : Int32, cancellable? : &@Gio.IsCancellable) -> (UInt32, Bytes) raise @LinuxRuntime.GError
+pub async fn Session::preconnect_async(Self, &IsMessage, io_priority? : Int32, cancellable? : &@Gio.IsCancellable) -> Bool raise @LinuxRuntime.GError
+pub fn Session::proxy_resolver(Self) -> @Gio.ProxyResolver?
+pub fn Session::ref_(Self) -> @GObject.Object
+pub fn Session::ref_count(Self) -> Int32
+pub fn Session::ref_sink(Self) -> @GObject.Object
+pub fn Session::remote_connectable(Self) -> @Gio.SocketConnectable?
+pub fn Session::remove_feature(Self, &IsSessionFeature) -> Unit
+pub fn Session::remove_feature_by_type(Self, @LinuxRuntime.GType) -> Unit
+pub fn Session::run_dispose(Self) -> Unit
+pub fn Session::send(Self, &IsMessage, cancellable? : &@Gio.IsCancellable) -> @Gio.InputStream raise @LinuxRuntime.GError
+pub fn Session::send_and_read(Self, &IsMessage, cancellable? : &@Gio.IsCancellable) -> Bytes raise @LinuxRuntime.GError
+pub async fn Session::send_and_read_async(Self, &IsMessage, io_priority? : Int32, cancellable? : &@Gio.IsCancellable) -> Bytes raise @LinuxRuntime.GError
+pub fn Session::send_and_splice(Self, &IsMessage, &@Gio.IsOutputStream, flags? : @Gio.OutputStreamSpliceFlags, cancellable? : &@Gio.IsCancellable) -> Int64 raise @LinuxRuntime.GError
+pub async fn Session::send_and_splice_async(Self, &IsMessage, &@Gio.IsOutputStream, flags? : @Gio.OutputStreamSpliceFlags, io_priority? : Int32, cancellable? : &@Gio.IsCancellable) -> Int64 raise @LinuxRuntime.GError
+pub async fn Session::send_async(Self, &IsMessage, io_priority? : Int32, cancellable? : &@Gio.IsCancellable) -> @Gio.InputStream raise @LinuxRuntime.GError
+pub fn Session::set_accept_language(Self, String) -> Unit
+pub fn Session::set_accept_language_auto(Self, Bool) -> Unit
+pub fn Session::set_idle_timeout(Self, UInt32) -> Unit
+pub fn Session::set_property(Self, String, @GObject.Value) -> Unit
+pub fn Session::set_proxy_resolver(Self, &@Gio.IsProxyResolver?) -> Unit
+pub fn Session::set_timeout(Self, UInt32) -> Unit
+pub fn Session::set_tls_database(Self, &@Gio.IsTlsDatabase?) -> Unit
+pub fn Session::set_tls_interaction(Self, &@Gio.IsTlsInteraction?) -> Unit
+pub fn Session::set_user_agent(Self, String) -> Unit
+pub fn Session::static_gtype() -> @LinuxRuntime.GType
+pub fn Session::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn Session::thaw_notify(Self) -> Unit
+pub fn Session::timeout(Self) -> UInt32
+pub fn Session::tls_database(Self) -> @Gio.TlsDatabase?
+pub fn Session::tls_interaction(Self) -> @Gio.TlsInteraction?
+pub fn Session::to_repr(Self) -> @debug.Repr
+pub fn Session::to_string(Self) -> String
+pub fn Session::type_name(Self) -> String
+pub fn Session::unref(Self) -> Unit
+pub fn Session::user_agent(Self) -> String?
+pub fn Session::watch_closure(Self, @GObject.Closure) -> Unit
+pub async fn Session::websocket_connect_async(Self, &IsMessage, origin? : String, protocols? : ArrayView[String], io_priority? : Int32, cancellable? : &@Gio.IsCancellable) -> WebsocketConnection raise @LinuxRuntime.GError
+pub impl Eq for Session
+pub impl Hash for Session
+pub impl Show for Session
+pub impl @debug.Debug for Session
+pub impl @GObject.IsObject for Session
+pub impl @LinuxRuntime.GObjectClass for Session
+pub impl @LinuxRuntime.IsGObject for Session
+pub impl IsSession for Session
+
+pub(all) enum SessionError {
+  Parsing
+  Encoding
+  TooManyRedirects
+  TooManyRestarts
+  RedirectNoLocation
+  RedirectBadUri
+  MessageAlreadyInQueue
+  Unknown(Int32)
+}
+pub fn SessionError::equal(Self, Self) -> Bool
+pub fn SessionError::from_raw(Int32) -> Self
+pub fn SessionError::hash(Self) -> Int32
+pub fn SessionError::hash_combine(Self, Hasher) -> Unit
+pub fn SessionError::not_equal(Self, Self) -> Bool
+pub fn SessionError::output(Self, &@builtin.Logger) -> Unit
+pub fn SessionError::quark() -> UInt32
+pub fn SessionError::to_raw(Self) -> Int32
+pub fn SessionError::to_repr(Self) -> @debug.Repr
+pub fn SessionError::to_string(Self) -> String
+pub impl Eq for SessionError
+pub impl Hash for SessionError
+pub impl Show for SessionError
+pub impl @debug.Debug for SessionError
+
+pub struct SessionFeature(@LinuxRuntime.GObjectHandle)
+pub fn SessionFeature::addr(Self) -> UInt64
+pub fn SessionFeature::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn SessionFeature::as_soup_session_feature(Self) -> Self
+pub fn[S : @LinuxRuntime.IsGObject] SessionFeature::cast(S) -> Self?
+pub fn SessionFeature::equal(Self, Self) -> Bool
+pub fn SessionFeature::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn SessionFeature::hash(Self) -> Int32
+pub fn SessionFeature::hash_combine(Self, Hasher) -> Unit
+pub fn SessionFeature::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn SessionFeature::is_floating(Self) -> Bool
+pub fn SessionFeature::not_equal(Self, Self) -> Bool
+pub fn SessionFeature::output(Self, &@builtin.Logger) -> Unit
+pub fn SessionFeature::ref_count(Self) -> Int32
+pub fn SessionFeature::static_gtype() -> @LinuxRuntime.GType
+pub fn SessionFeature::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn SessionFeature::to_repr(Self) -> @debug.Repr
+pub fn SessionFeature::to_string(Self) -> String
+pub fn SessionFeature::type_name(Self) -> String
+pub impl Eq for SessionFeature
+pub impl Hash for SessionFeature
+pub impl Show for SessionFeature
+pub impl @debug.Debug for SessionFeature
+pub impl @LinuxRuntime.GObjectClass for SessionFeature
+pub impl @LinuxRuntime.IsGObject for SessionFeature
+pub impl IsSessionFeature for SessionFeature
+
+pub(all) enum Status {
+  None
+  Continue
+  SwitchingProtocols
+  Processing
+  Ok
+  Created
+  Accepted
+  NonAuthoritative
+  NoContent
+  ResetContent
+  PartialContent
+  MultiStatus
+  MultipleChoices
+  MovedPermanently
+  Found
+  MovedTemporarily
+  SeeOther
+  NotModified
+  UseProxy
+  NotAppearingInThisProtocol
+  TemporaryRedirect
+  PermanentRedirect
+  BadRequest
+  Unauthorized
+  PaymentRequired
+  Forbidden
+  NotFound
+  MethodNotAllowed
+  NotAcceptable
+  ProxyAuthenticationRequired
+  ProxyUnauthorized
+  RequestTimeout
+  Conflict
+  Gone
+  LengthRequired
+  PreconditionFailed
+  RequestEntityTooLarge
+  RequestUriTooLong
+  UnsupportedMediaType
+  RequestedRangeNotSatisfiable
+  InvalidRange
+  ExpectationFailed
+  MisdirectedRequest
+  UnprocessableEntity
+  Locked
+  FailedDependency
+  InternalServerError
+  NotImplemented
+  BadGateway
+  ServiceUnavailable
+  GatewayTimeout
+  HttpVersionNotSupported
+  InsufficientStorage
+  NotExtended
+  Unknown(Int32)
+}
+pub fn Status::equal(Self, Self) -> Bool
+pub fn Status::from_raw(Int32) -> Self
+pub fn Status::get_phrase(UInt32) -> String
+pub fn Status::hash(Self) -> Int32
+pub fn Status::hash_combine(Self, Hasher) -> Unit
+pub fn Status::not_equal(Self, Self) -> Bool
+pub fn Status::output(Self, &@builtin.Logger) -> Unit
+pub fn Status::to_raw(Self) -> Int32
+pub fn Status::to_repr(Self) -> @debug.Repr
+pub fn Status::to_string(Self) -> String
+pub impl Eq for Status
+pub impl Hash for Status
+pub impl Show for Status
+pub impl @debug.Debug for Status
+
+pub(all) enum TLDError {
+  InvalidHostname
+  IsIpAddress
+  NotEnoughDomains
+  NoBaseDomain
+  NoPslData
+  Unknown(Int32)
+}
+pub fn TLDError::equal(Self, Self) -> Bool
+pub fn TLDError::from_raw(Int32) -> Self
+pub fn TLDError::hash(Self) -> Int32
+pub fn TLDError::hash_combine(Self, Hasher) -> Unit
+pub fn TLDError::not_equal(Self, Self) -> Bool
+pub fn TLDError::output(Self, &@builtin.Logger) -> Unit
+pub fn TLDError::quark() -> UInt32
+pub fn TLDError::to_raw(Self) -> Int32
+pub fn TLDError::to_repr(Self) -> @debug.Repr
+pub fn TLDError::to_string(Self) -> String
+pub impl Eq for TLDError
+pub impl Hash for TLDError
+pub impl Show for TLDError
+pub impl @debug.Debug for TLDError
+
+pub(all) enum URIComponent {
+  None
+  Scheme
+  User
+  Password
+  AuthParams
+  Host
+  Port
+  Path
+  Query
+  Fragment
+  Unknown(Int32)
+}
+pub fn URIComponent::equal(Self, Self) -> Bool
+pub fn URIComponent::from_raw(Int32) -> Self
+pub fn URIComponent::hash(Self) -> Int32
+pub fn URIComponent::hash_combine(Self, Hasher) -> Unit
+pub fn URIComponent::not_equal(Self, Self) -> Bool
+pub fn URIComponent::output(Self, &@builtin.Logger) -> Unit
+pub fn URIComponent::to_raw(Self) -> Int32
+pub fn URIComponent::to_repr(Self) -> @debug.Repr
+pub fn URIComponent::to_string(Self) -> String
+pub impl Eq for URIComponent
+pub impl Hash for URIComponent
+pub impl Show for URIComponent
+pub impl @debug.Debug for URIComponent
+
+pub(all) enum WebsocketCloseCode {
+  Normal
+  GoingAway
+  ProtocolError
+  UnsupportedData
+  NoStatus
+  Abnormal
+  BadData
+  PolicyViolation
+  TooBig
+  NoExtension
+  ServerError
+  TlsHandshake
+  Unknown(Int32)
+}
+pub fn WebsocketCloseCode::equal(Self, Self) -> Bool
+pub fn WebsocketCloseCode::from_raw(Int32) -> Self
+pub fn WebsocketCloseCode::hash(Self) -> Int32
+pub fn WebsocketCloseCode::hash_combine(Self, Hasher) -> Unit
+pub fn WebsocketCloseCode::not_equal(Self, Self) -> Bool
+pub fn WebsocketCloseCode::output(Self, &@builtin.Logger) -> Unit
+pub fn WebsocketCloseCode::to_raw(Self) -> Int32
+pub fn WebsocketCloseCode::to_repr(Self) -> @debug.Repr
+pub fn WebsocketCloseCode::to_string(Self) -> String
+pub impl Eq for WebsocketCloseCode
+pub impl Hash for WebsocketCloseCode
+pub impl Show for WebsocketCloseCode
+pub impl @debug.Debug for WebsocketCloseCode
+
+pub struct WebsocketConnection(@LinuxRuntime.GObjectHandle)
+pub fn WebsocketConnection::addr(Self) -> UInt64
+pub fn WebsocketConnection::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn WebsocketConnection::as_gobject_object(Self) -> @GObject.Object
+pub fn WebsocketConnection::as_soup_websocket_connection(Self) -> Self
+pub fn WebsocketConnection::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn WebsocketConnection::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] WebsocketConnection::cast(S) -> Self?
+pub fn WebsocketConnection::close(Self, UInt16, data? : String) -> Unit
+pub fn WebsocketConnection::close_checked(Self, code? : Int32, reason? : String) -> Unit
+pub fn WebsocketConnection::close_code(Self) -> UInt16
+pub fn WebsocketConnection::close_data(Self) -> String
+pub fn WebsocketConnection::connect_closed(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WebsocketConnection::connect_closing(Self, (Self) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WebsocketConnection::connect_error(Self, (Self, @GLib.GError) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WebsocketConnection::connect_message(Self, (Self, Int32, @GLib.GBytes) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WebsocketConnection::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WebsocketConnection::connect_pong(Self, (Self, @GLib.GBytes) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WebsocketConnection::connection_type(Self) -> WebsocketConnectionType
+pub fn WebsocketConnection::equal(Self, Self) -> Bool
+pub fn WebsocketConnection::extensions(Self) -> Array[WebsocketExtension]
+pub fn WebsocketConnection::force_floating(Self) -> Unit
+pub fn WebsocketConnection::freeze_notify(Self) -> Unit
+pub fn WebsocketConnection::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn WebsocketConnection::get_property(Self, String, @GObject.Value) -> Unit
+pub fn WebsocketConnection::gir_is_floating(Self) -> Bool
+pub fn WebsocketConnection::hash(Self) -> Int32
+pub fn WebsocketConnection::hash_combine(Self, Hasher) -> Unit
+pub fn WebsocketConnection::io_stream(Self) -> @Gio.IOStream
+pub fn WebsocketConnection::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn WebsocketConnection::is_floating(Self) -> Bool
+pub fn WebsocketConnection::keepalive_interval(Self) -> UInt32
+pub fn WebsocketConnection::max_incoming_payload_size(Self) -> UInt64
+pub fn WebsocketConnection::new(&@Gio.IsIOStream, @GLib.Uri, WebsocketConnectionType, String?, String?, @GLib.List) -> Self
+pub fn WebsocketConnection::not_equal(Self, Self) -> Bool
+pub fn WebsocketConnection::notify(Self, String) -> Unit
+pub fn WebsocketConnection::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn WebsocketConnection::on_bytes_message(Self, (Bytes) -> Unit) -> @LinuxRuntime.Subscription
+pub fn WebsocketConnection::on_closed(Self, () -> Unit) -> @LinuxRuntime.Subscription
+pub fn WebsocketConnection::on_text_message(Self, (String) -> Unit) -> @LinuxRuntime.Subscription
+pub fn WebsocketConnection::origin(Self) -> String?
+pub fn WebsocketConnection::output(Self, &@builtin.Logger) -> Unit
+pub fn WebsocketConnection::protocol(Self) -> String?
+pub fn WebsocketConnection::ref_(Self) -> @GObject.Object
+pub fn WebsocketConnection::ref_count(Self) -> Int32
+pub fn WebsocketConnection::ref_sink(Self) -> @GObject.Object
+pub fn WebsocketConnection::run_dispose(Self) -> Unit
+pub fn WebsocketConnection::send_bytes(Self, Bytes) -> Unit
+pub fn WebsocketConnection::send_message(Self, WebsocketDataType, Bytes) -> Unit
+pub fn WebsocketConnection::send_text(Self, String) -> Unit
+pub fn WebsocketConnection::set_keepalive_interval(Self, UInt32) -> Unit
+pub fn WebsocketConnection::set_max_incoming_payload_size(Self, UInt64) -> Unit
+pub fn WebsocketConnection::set_property(Self, String, @GObject.Value) -> Unit
+pub fn WebsocketConnection::state(Self) -> WebsocketState
+pub fn WebsocketConnection::static_gtype() -> @LinuxRuntime.GType
+pub fn WebsocketConnection::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn WebsocketConnection::thaw_notify(Self) -> Unit
+pub fn WebsocketConnection::to_repr(Self) -> @debug.Repr
+pub fn WebsocketConnection::to_string(Self) -> String
+pub fn WebsocketConnection::type_name(Self) -> String
+pub fn WebsocketConnection::unref(Self) -> Unit
+pub fn WebsocketConnection::uri(Self) -> @GLib.Uri
+pub fn WebsocketConnection::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for WebsocketConnection
+pub impl Hash for WebsocketConnection
+pub impl Show for WebsocketConnection
+pub impl @debug.Debug for WebsocketConnection
+pub impl @GObject.IsObject for WebsocketConnection
+pub impl @LinuxRuntime.GObjectClass for WebsocketConnection
+pub impl @LinuxRuntime.IsGObject for WebsocketConnection
+pub impl IsWebsocketConnection for WebsocketConnection
+
+pub(all) enum WebsocketConnectionType {
+  UnknownValue
+  Client
+  Server
+  Unknown(Int32)
+}
+pub fn WebsocketConnectionType::equal(Self, Self) -> Bool
+pub fn WebsocketConnectionType::from_raw(Int32) -> Self
+pub fn WebsocketConnectionType::hash(Self) -> Int32
+pub fn WebsocketConnectionType::hash_combine(Self, Hasher) -> Unit
+pub fn WebsocketConnectionType::not_equal(Self, Self) -> Bool
+pub fn WebsocketConnectionType::output(Self, &@builtin.Logger) -> Unit
+pub fn WebsocketConnectionType::to_raw(Self) -> Int32
+pub fn WebsocketConnectionType::to_repr(Self) -> @debug.Repr
+pub fn WebsocketConnectionType::to_string(Self) -> String
+pub impl Eq for WebsocketConnectionType
+pub impl Hash for WebsocketConnectionType
+pub impl Show for WebsocketConnectionType
+pub impl @debug.Debug for WebsocketConnectionType
+
+pub(all) enum WebsocketDataType {
+  Text
+  Binary
+  Unknown(Int32)
+}
+pub fn WebsocketDataType::equal(Self, Self) -> Bool
+pub fn WebsocketDataType::from_raw(Int32) -> Self
+pub fn WebsocketDataType::hash(Self) -> Int32
+pub fn WebsocketDataType::hash_combine(Self, Hasher) -> Unit
+pub fn WebsocketDataType::not_equal(Self, Self) -> Bool
+pub fn WebsocketDataType::output(Self, &@builtin.Logger) -> Unit
+pub fn WebsocketDataType::to_raw(Self) -> Int32
+pub fn WebsocketDataType::to_repr(Self) -> @debug.Repr
+pub fn WebsocketDataType::to_string(Self) -> String
+pub impl Eq for WebsocketDataType
+pub impl Hash for WebsocketDataType
+pub impl Show for WebsocketDataType
+pub impl @debug.Debug for WebsocketDataType
+
+pub(all) enum WebsocketError {
+  Failed
+  NotWebsocket
+  BadHandshake
+  BadOrigin
+  Unknown(Int32)
+}
+pub fn WebsocketError::equal(Self, Self) -> Bool
+pub fn WebsocketError::from_raw(Int32) -> Self
+pub fn WebsocketError::hash(Self) -> Int32
+pub fn WebsocketError::hash_combine(Self, Hasher) -> Unit
+pub fn WebsocketError::not_equal(Self, Self) -> Bool
+pub fn WebsocketError::output(Self, &@builtin.Logger) -> Unit
+pub fn WebsocketError::quark() -> UInt32
+pub fn WebsocketError::to_raw(Self) -> Int32
+pub fn WebsocketError::to_repr(Self) -> @debug.Repr
+pub fn WebsocketError::to_string(Self) -> String
+pub impl Eq for WebsocketError
+pub impl Hash for WebsocketError
+pub impl Show for WebsocketError
+pub impl @debug.Debug for WebsocketError
+
+pub struct WebsocketExtension(@LinuxRuntime.GObjectHandle)
+pub fn WebsocketExtension::addr(Self) -> UInt64
+pub fn WebsocketExtension::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn WebsocketExtension::as_gobject_object(Self) -> @GObject.Object
+pub fn WebsocketExtension::as_soup_websocket_extension(Self) -> Self
+pub fn WebsocketExtension::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn WebsocketExtension::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] WebsocketExtension::cast(S) -> Self?
+pub fn WebsocketExtension::configure(Self, WebsocketConnectionType, params? : @GLib.HashTable) -> Bool raise @LinuxRuntime.GError
+pub fn WebsocketExtension::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WebsocketExtension::equal(Self, Self) -> Bool
+pub fn WebsocketExtension::force_floating(Self) -> Unit
+pub fn WebsocketExtension::freeze_notify(Self) -> Unit
+pub fn WebsocketExtension::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn WebsocketExtension::get_property(Self, String, @GObject.Value) -> Unit
+pub fn WebsocketExtension::gir_is_floating(Self) -> Bool
+pub fn WebsocketExtension::hash(Self) -> Int32
+pub fn WebsocketExtension::hash_combine(Self, Hasher) -> Unit
+pub fn WebsocketExtension::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn WebsocketExtension::is_floating(Self) -> Bool
+pub fn WebsocketExtension::not_equal(Self, Self) -> Bool
+pub fn WebsocketExtension::notify(Self, String) -> Unit
+pub fn WebsocketExtension::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn WebsocketExtension::output(Self, &@builtin.Logger) -> Unit
+pub fn WebsocketExtension::ref_(Self) -> @GObject.Object
+pub fn WebsocketExtension::ref_count(Self) -> Int32
+pub fn WebsocketExtension::ref_sink(Self) -> @GObject.Object
+pub fn WebsocketExtension::request_params(Self) -> String?
+pub fn WebsocketExtension::response_params(Self) -> String?
+pub fn WebsocketExtension::run_dispose(Self) -> Unit
+pub fn WebsocketExtension::set_property(Self, String, @GObject.Value) -> Unit
+pub fn WebsocketExtension::static_gtype() -> @LinuxRuntime.GType
+pub fn WebsocketExtension::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn WebsocketExtension::thaw_notify(Self) -> Unit
+pub fn WebsocketExtension::to_repr(Self) -> @debug.Repr
+pub fn WebsocketExtension::to_string(Self) -> String
+pub fn WebsocketExtension::type_name(Self) -> String
+pub fn WebsocketExtension::unref(Self) -> Unit
+pub fn WebsocketExtension::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for WebsocketExtension
+pub impl Hash for WebsocketExtension
+pub impl Show for WebsocketExtension
+pub impl @debug.Debug for WebsocketExtension
+pub impl @GObject.IsObject for WebsocketExtension
+pub impl @LinuxRuntime.GObjectClass for WebsocketExtension
+pub impl @LinuxRuntime.IsGObject for WebsocketExtension
+pub impl IsWebsocketExtension for WebsocketExtension
+
+pub struct WebsocketExtensionDeflate(@LinuxRuntime.GObjectHandle)
+pub fn WebsocketExtensionDeflate::addr(Self) -> UInt64
+pub fn WebsocketExtensionDeflate::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn WebsocketExtensionDeflate::as_gobject_object(Self) -> @GObject.Object
+pub fn WebsocketExtensionDeflate::as_soup_websocket_extension(Self) -> WebsocketExtension
+pub fn WebsocketExtensionDeflate::as_soup_websocket_extension_deflate(Self) -> Self
+pub fn WebsocketExtensionDeflate::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn WebsocketExtensionDeflate::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] WebsocketExtensionDeflate::cast(S) -> Self?
+pub fn WebsocketExtensionDeflate::configure(Self, WebsocketConnectionType, params? : @GLib.HashTable) -> Bool raise @LinuxRuntime.GError
+pub fn WebsocketExtensionDeflate::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WebsocketExtensionDeflate::equal(Self, Self) -> Bool
+pub fn WebsocketExtensionDeflate::force_floating(Self) -> Unit
+pub fn WebsocketExtensionDeflate::freeze_notify(Self) -> Unit
+pub fn WebsocketExtensionDeflate::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn WebsocketExtensionDeflate::get_property(Self, String, @GObject.Value) -> Unit
+pub fn WebsocketExtensionDeflate::gir_is_floating(Self) -> Bool
+pub fn WebsocketExtensionDeflate::hash(Self) -> Int32
+pub fn WebsocketExtensionDeflate::hash_combine(Self, Hasher) -> Unit
+pub fn WebsocketExtensionDeflate::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn WebsocketExtensionDeflate::is_floating(Self) -> Bool
+pub fn WebsocketExtensionDeflate::not_equal(Self, Self) -> Bool
+pub fn WebsocketExtensionDeflate::notify(Self, String) -> Unit
+pub fn WebsocketExtensionDeflate::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn WebsocketExtensionDeflate::output(Self, &@builtin.Logger) -> Unit
+pub fn WebsocketExtensionDeflate::ref_(Self) -> @GObject.Object
+pub fn WebsocketExtensionDeflate::ref_count(Self) -> Int32
+pub fn WebsocketExtensionDeflate::ref_sink(Self) -> @GObject.Object
+pub fn WebsocketExtensionDeflate::request_params(Self) -> String?
+pub fn WebsocketExtensionDeflate::response_params(Self) -> String?
+pub fn WebsocketExtensionDeflate::run_dispose(Self) -> Unit
+pub fn WebsocketExtensionDeflate::set_property(Self, String, @GObject.Value) -> Unit
+pub fn WebsocketExtensionDeflate::static_gtype() -> @LinuxRuntime.GType
+pub fn WebsocketExtensionDeflate::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn WebsocketExtensionDeflate::thaw_notify(Self) -> Unit
+pub fn WebsocketExtensionDeflate::to_repr(Self) -> @debug.Repr
+pub fn WebsocketExtensionDeflate::to_string(Self) -> String
+pub fn WebsocketExtensionDeflate::type_name(Self) -> String
+pub fn WebsocketExtensionDeflate::unref(Self) -> Unit
+pub fn WebsocketExtensionDeflate::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for WebsocketExtensionDeflate
+pub impl Hash for WebsocketExtensionDeflate
+pub impl Show for WebsocketExtensionDeflate
+pub impl @debug.Debug for WebsocketExtensionDeflate
+pub impl @GObject.IsObject for WebsocketExtensionDeflate
+pub impl @LinuxRuntime.GObjectClass for WebsocketExtensionDeflate
+pub impl @LinuxRuntime.IsGObject for WebsocketExtensionDeflate
+pub impl IsWebsocketExtension for WebsocketExtensionDeflate
+pub impl IsWebsocketExtensionDeflate for WebsocketExtensionDeflate
+
+pub struct WebsocketExtensionManager(@LinuxRuntime.GObjectHandle)
+pub fn WebsocketExtensionManager::addr(Self) -> UInt64
+pub fn WebsocketExtensionManager::as_gobject(Self) -> @LinuxRuntime.GObjectHandle
+pub fn WebsocketExtensionManager::as_gobject_object(Self) -> @GObject.Object
+pub fn WebsocketExtensionManager::as_soup_session_feature(Self) -> SessionFeature
+pub fn WebsocketExtensionManager::as_soup_websocket_extension_manager(Self) -> Self
+pub fn WebsocketExtensionManager::bind_property(Self, String, &@GObject.IsObject, String, flags? : @GObject.BindingFlags) -> @GObject.Binding
+pub fn WebsocketExtensionManager::bind_property_with_closures(Self, String, &@GObject.IsObject, String, @GObject.BindingFlags, @GObject.Closure, @GObject.Closure) -> @GObject.Binding
+pub fn[S : @LinuxRuntime.IsGObject] WebsocketExtensionManager::cast(S) -> Self?
+pub fn WebsocketExtensionManager::connect_notify(Self, (Self, @GObject.ParamSpec) -> Unit, detail? : String, after? : Bool) -> @LinuxRuntime.SignalHandlerId
+pub fn WebsocketExtensionManager::equal(Self, Self) -> Bool
+pub fn WebsocketExtensionManager::force_floating(Self) -> Unit
+pub fn WebsocketExtensionManager::freeze_notify(Self) -> Unit
+pub fn WebsocketExtensionManager::from_gobject(@LinuxRuntime.GObjectHandle) -> Self
+pub fn WebsocketExtensionManager::get_property(Self, String, @GObject.Value) -> Unit
+pub fn WebsocketExtensionManager::gir_is_floating(Self) -> Bool
+pub fn WebsocketExtensionManager::hash(Self) -> Int32
+pub fn WebsocketExtensionManager::hash_combine(Self, Hasher) -> Unit
+pub fn WebsocketExtensionManager::is_a(Self, @LinuxRuntime.GType) -> Bool
+pub fn WebsocketExtensionManager::is_floating(Self) -> Bool
+pub fn WebsocketExtensionManager::not_equal(Self, Self) -> Bool
+pub fn WebsocketExtensionManager::notify(Self, String) -> Unit
+pub fn WebsocketExtensionManager::notify_by_pspec(Self, @GObject.ParamSpec) -> Unit
+pub fn WebsocketExtensionManager::output(Self, &@builtin.Logger) -> Unit
+pub fn WebsocketExtensionManager::ref_(Self) -> @GObject.Object
+pub fn WebsocketExtensionManager::ref_count(Self) -> Int32
+pub fn WebsocketExtensionManager::ref_sink(Self) -> @GObject.Object
+pub fn WebsocketExtensionManager::run_dispose(Self) -> Unit
+pub fn WebsocketExtensionManager::set_property(Self, String, @GObject.Value) -> Unit
+pub fn WebsocketExtensionManager::static_gtype() -> @LinuxRuntime.GType
+pub fn WebsocketExtensionManager::tap(Self, (Self) -> Unit raise?) -> Self raise?
+pub fn WebsocketExtensionManager::thaw_notify(Self) -> Unit
+pub fn WebsocketExtensionManager::to_repr(Self) -> @debug.Repr
+pub fn WebsocketExtensionManager::to_string(Self) -> String
+pub fn WebsocketExtensionManager::type_name(Self) -> String
+pub fn WebsocketExtensionManager::unref(Self) -> Unit
+pub fn WebsocketExtensionManager::watch_closure(Self, @GObject.Closure) -> Unit
+pub impl Eq for WebsocketExtensionManager
+pub impl Hash for WebsocketExtensionManager
+pub impl Show for WebsocketExtensionManager
+pub impl @debug.Debug for WebsocketExtensionManager
+pub impl @GObject.IsObject for WebsocketExtensionManager
+pub impl @LinuxRuntime.GObjectClass for WebsocketExtensionManager
+pub impl @LinuxRuntime.IsGObject for WebsocketExtensionManager
+pub impl IsSessionFeature for WebsocketExtensionManager
+pub impl IsWebsocketExtensionManager for WebsocketExtensionManager
+
+pub(all) enum WebsocketState {
+  Open
+  Closing
+  Closed
+  Unknown(Int32)
+}
+pub fn WebsocketState::equal(Self, Self) -> Bool
+pub fn WebsocketState::from_raw(Int32) -> Self
+pub fn WebsocketState::hash(Self) -> Int32
+pub fn WebsocketState::hash_combine(Self, Hasher) -> Unit
+pub fn WebsocketState::not_equal(Self, Self) -> Bool
+pub fn WebsocketState::output(Self, &@builtin.Logger) -> Unit
+pub fn WebsocketState::to_raw(Self) -> Int32
+pub fn WebsocketState::to_repr(Self) -> @debug.Repr
+pub fn WebsocketState::to_string(Self) -> String
+pub impl Eq for WebsocketState
+pub impl Hash for WebsocketState
+pub impl Show for WebsocketState
+pub impl @debug.Debug for WebsocketState
+
+// Type aliases
+
+// Traits
+pub(open) trait IsAuth : @GObject.IsObject {
+  fn as_soup_auth(Self) -> Auth
+  fn authenticate(Self, String, String) -> Unit = _
+  fn can_authenticate(Self) -> Bool = _
+  fn cancel(Self) -> Unit = _
+  fn authority(Self) -> String = _
+  fn get_authorization(Self, &IsMessage) -> String = _
+  fn info(Self) -> String = _
+  fn get_protection_space(Self, @GLib.Uri) -> Array[String] = _
+  fn realm(Self) -> String = _
+  fn scheme_name(Self) -> String = _
+  fn is_authenticated(Self) -> Bool = _
+  fn is_cancelled(Self) -> Bool = _
+  fn is_for_proxy(Self) -> Bool = _
+  fn is_ready(Self, &IsMessage) -> Bool = _
+  fn update(Self, &IsMessage, String) -> Bool = _
+}
+
+pub(open) trait IsAuthBasic : IsAuth {
+  fn as_soup_auth_basic(Self) -> AuthBasic
+}
+
+pub(open) trait IsAuthDigest : IsAuth {
+  fn as_soup_auth_digest(Self) -> AuthDigest
+}
+
+pub(open) trait IsAuthDomain : @GObject.IsObject {
+  fn as_soup_auth_domain(Self) -> AuthDomain
+  fn accepts(Self, &IsServerMessage) -> String? = _
+  fn add_path(Self, String) -> Unit = _
+  fn challenge(Self, &IsServerMessage) -> Unit = _
+  fn check_password(Self, &IsServerMessage, String, String) -> Bool = _
+  fn covers(Self, &IsServerMessage) -> Bool = _
+  fn realm(Self) -> String = _
+  fn remove_path(Self, String) -> Unit = _
+  fn set_filter(Self, (AuthDomain, ServerMessage) -> Bool) -> Unit = _
+  fn set_generic_auth_callback(Self, (AuthDomain, ServerMessage, String) -> Bool) -> Unit = _
+}
+
+pub(open) trait IsAuthDomainBasic : IsAuthDomain {
+  fn as_soup_auth_domain_basic(Self) -> AuthDomainBasic
+  fn set_auth_callback(Self, (AuthDomainBasic, ServerMessage, String, String) -> Bool) -> Unit = _
+}
+
+pub(open) trait IsAuthDomainDigest : IsAuthDomain {
+  fn as_soup_auth_domain_digest(Self) -> AuthDomainDigest
+}
+
+pub(open) trait IsAuthManager : @GObject.IsObject {
+  fn as_soup_auth_manager(Self) -> AuthManager
+  fn clear_cached_credentials(Self) -> Unit = _
+  fn use_auth(Self, @GLib.Uri, &IsAuth) -> Unit = _
+}
+
+pub(open) trait IsAuthNTLM : IsAuth {
+  fn as_soup_auth_ntlm(Self) -> AuthNTLM
+}
+
+pub(open) trait IsAuthNegotiate : IsAuth {
+  fn as_soup_auth_negotiate(Self) -> AuthNegotiate
+}
+
+pub(open) trait IsCache : @GObject.IsObject {
+  fn as_soup_cache(Self) -> Cache
+  fn clear(Self) -> Unit = _
+  fn dump(Self) -> Unit = _
+  fn flush(Self) -> Unit = _
+  fn max_size(Self) -> UInt32 = _
+  fn load(Self) -> Unit = _
+  fn set_max_size(Self, UInt32) -> Unit = _
+}
+
+pub(open) trait IsContentDecoder : @GObject.IsObject {
+  fn as_soup_content_decoder(Self) -> ContentDecoder
+}
+
+pub(open) trait IsContentSniffer : @GObject.IsObject {
+  fn as_soup_content_sniffer(Self) -> ContentSniffer
+  fn sniff(Self, &IsMessage, Bytes) -> (String, @GLib.HashTable) = _
+}
+
+pub(open) trait IsCookieJar : @GObject.IsObject {
+  fn as_soup_cookie_jar(Self) -> CookieJar
+  fn add_cookie(Self, Cookie) -> Unit = _
+  fn add_cookie_full(Self, Cookie, uri? : @GLib.Uri, first_party? : @GLib.Uri) -> Unit = _
+  fn add_cookie_with_first_party(Self, @GLib.Uri, Cookie) -> Unit = _
+  fn delete_cookie(Self, Cookie) -> Unit = _
+  fn accept_policy(Self) -> CookieJarAcceptPolicy = _
+  fn get_cookies(Self, @GLib.Uri, Bool) -> String? = _
+  fn is_persistent(Self) -> Bool = _
+  fn set_accept_policy(Self, CookieJarAcceptPolicy) -> Unit = _
+  fn set_cookie(Self, @GLib.Uri, String) -> Unit = _
+  fn set_cookie_with_first_party(Self, @GLib.Uri, @GLib.Uri, String) -> Unit = _
+  fn connect_changed(Self, (CookieJar, Cookie, Cookie) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+}
+
+pub(open) trait IsCookieJarDB : IsCookieJar {
+  fn as_soup_cookie_jar_db(Self) -> CookieJarDB
+}
+
+pub(open) trait IsCookieJarText : IsCookieJar {
+  fn as_soup_cookie_jar_text(Self) -> CookieJarText
+}
+
+pub(open) trait IsHSTSEnforcer : @GObject.IsObject {
+  fn as_soup_hsts_enforcer(Self) -> HSTSEnforcer
+  fn get_domains(Self, Bool) -> Array[String] = _
+  fn has_valid_policy(Self, String) -> Bool = _
+  fn is_persistent(Self) -> Bool = _
+  fn set_policy(Self, HSTSPolicy) -> Unit = _
+  fn set_session_policy(Self, String, Bool) -> Unit = _
+  fn connect_changed(Self, (HSTSEnforcer, HSTSPolicy, HSTSPolicy) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+}
+
+pub(open) trait IsHSTSEnforcerDB : IsHSTSEnforcer {
+  fn as_soup_hsts_enforcer_db(Self) -> HSTSEnforcerDB
+}
+
+pub(open) trait IsLogger : @GObject.IsObject {
+  fn as_soup_logger(Self) -> Logger
+  fn max_body_size(Self) -> Int32 = _
+  fn set_max_body_size(Self, Int32) -> Unit = _
+}
+
+pub(open) trait IsMessage : @GObject.IsObject {
+  fn as_soup_message(Self) -> Message
+  fn add_flags(Self, MessageFlags) -> Unit = _
+  fn disable_feature(Self, @LinuxRuntime.GType) -> Unit = _
+  fn connection_id(Self) -> UInt64 = _
+  fn first_party(Self) -> @GLib.Uri = _
+  fn flags(Self) -> MessageFlags = _
+  fn force_http1(Self) -> Bool = _
+  fn http_version(Self) -> HTTPVersion = _
+  fn is_options_ping(Self) -> Bool = _
+  fn is_top_level_navigation(Self) -> Bool = _
+  fn get_method(Self) -> String = _
+  fn metrics(Self) -> MessageMetrics? = _
+  fn priority(Self) -> MessagePriority = _
+  fn reason_phrase(Self) -> String? = _
+  fn remote_address(Self) -> @Gio.SocketAddress? = _
+  fn request_headers(Self) -> MessageHeaders = _
+  fn response_headers(Self) -> MessageHeaders = _
+  fn site_for_cookies(Self) -> @GLib.Uri = _
+  fn status(Self) -> Status = _
+  fn tls_ciphersuite_name(Self) -> String = _
+  fn tls_peer_certificate(Self) -> @Gio.TlsCertificate? = _
+  fn tls_peer_certificate_errors(Self) -> @Gio.TlsCertificateFlags = _
+  fn tls_protocol_version(Self) -> @Gio.TlsProtocolVersion = _
+  fn uri(Self) -> @GLib.Uri = _
+  fn is_feature_disabled(Self, @LinuxRuntime.GType) -> Bool = _
+  fn is_keepalive(Self) -> Bool = _
+  fn query_flags(Self, MessageFlags) -> Bool = _
+  fn remove_flags(Self, MessageFlags) -> Unit = _
+  fn set_first_party(Self, @GLib.Uri) -> Unit = _
+  fn set_flags(Self, MessageFlags) -> Unit = _
+  fn set_force_http1(Self, Bool) -> Unit = _
+  fn set_is_options_ping(Self, Bool) -> Unit = _
+  fn set_is_top_level_navigation(Self, Bool) -> Unit = _
+  fn set_method(Self, String) -> Unit = _
+  fn set_priority(Self, MessagePriority) -> Unit = _
+  fn set_request_body(Self, String?, &@Gio.IsInputStream?, Int64) -> Unit = _
+  fn set_request_body_from_bytes(Self, String?, bytes? : Bytes) -> Unit = _
+  fn set_site_for_cookies(Self, @GLib.Uri?) -> Unit = _
+  fn set_tls_client_certificate(Self, &@Gio.IsTlsCertificate?) -> Unit = _
+  fn set_uri(Self, @GLib.Uri) -> Unit = _
+  fn tls_client_certificate_password_request_complete(Self) -> Unit = _
+  fn connect_accept_certificate(Self, (Message, @Gio.TlsCertificate, @Gio.TlsCertificateFlags) -> Bool, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_authenticate(Self, (Message, Auth, Bool) -> Bool, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_content_sniffed(Self, (Message, String, @GLib.HashTable) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_finished(Self, (Message) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_got_body(Self, (Message) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_got_body_data(Self, (Message, UInt32) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_got_headers(Self, (Message) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_got_informational(Self, (Message) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_hsts_enforced(Self, (Message) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_network_event(Self, (Message, @Gio.SocketClientEvent, @Gio.IOStream) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_request_certificate(Self, (Message, @Gio.TlsClientConnection) -> Bool, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_request_certificate_password(Self, (Message, @Gio.TlsPassword) -> Bool, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_restarted(Self, (Message) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_starting(Self, (Message) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_wrote_body(Self, (Message) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_wrote_body_data(Self, (Message, UInt32) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_wrote_headers(Self, (Message) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+}
+
+pub(open) trait IsMultipartInputStream : @Gio.IsFilterInputStream {
+  fn as_soup_multipart_input_stream(Self) -> MultipartInputStream
+  fn headers(Self) -> MessageHeaders? = _
+  fn next_part(Self, cancellable? : &@Gio.IsCancellable) -> @Gio.InputStream raise @LinuxRuntime.GError = _
+  async fn next_part_async(Self, io_priority? : Int32, cancellable? : &@Gio.IsCancellable) -> @Gio.InputStream raise @LinuxRuntime.GError = _
+}
+
+pub(open) trait IsServer : @GObject.IsObject {
+  fn as_soup_server(Self) -> Server
+  fn accept_iostream(Self, &@Gio.IsIOStream, local_addr? : &@Gio.IsSocketAddress, remote_addr? : &@Gio.IsSocketAddress) -> Bool raise @LinuxRuntime.GError = _
+  fn add_auth_domain(Self, &IsAuthDomain) -> Unit = _
+  fn add_early_handler(Self, String?, (Server, ServerMessage, String, @GLib.HashTable?) -> Unit) -> Unit = _
+  fn add_handler(Self, String?, (Server, ServerMessage, String, @GLib.HashTable?) -> Unit) -> Unit = _
+  fn add_websocket_extension(Self, @LinuxRuntime.GType) -> Unit = _
+  fn add_websocket_handler(Self, String?, String?, ArrayView[String]?, (Server, ServerMessage, String, WebsocketConnection) -> Unit) -> Unit = _
+  fn disconnect(Self) -> Unit = _
+  fn listeners(Self) -> Array[@Gio.Socket] = _
+  fn tls_auth_mode(Self) -> @Gio.TlsAuthenticationMode = _
+  fn tls_certificate(Self) -> @Gio.TlsCertificate? = _
+  fn tls_database(Self) -> @Gio.TlsDatabase? = _
+  fn is_https(Self) -> Bool = _
+  fn listen(Self, &@Gio.IsSocketAddress, options? : ServerListenOptions) -> Bool raise @LinuxRuntime.GError = _
+  fn listen_all(Self, UInt32, options? : ServerListenOptions) -> Bool raise @LinuxRuntime.GError = _
+  fn listen_local(Self, UInt32, options? : ServerListenOptions) -> Bool raise @LinuxRuntime.GError = _
+  fn listen_socket(Self, &@Gio.IsSocket, options? : ServerListenOptions) -> Bool raise @LinuxRuntime.GError = _
+  fn pause_message(Self, &IsServerMessage) -> Unit = _
+  fn remove_auth_domain(Self, &IsAuthDomain) -> Unit = _
+  fn remove_handler(Self, String) -> Unit = _
+  fn remove_websocket_extension(Self, @LinuxRuntime.GType) -> Unit = _
+  fn set_tls_auth_mode(Self, @Gio.TlsAuthenticationMode) -> Unit = _
+  fn set_tls_certificate(Self, &@Gio.IsTlsCertificate) -> Unit = _
+  fn set_tls_database(Self, &@Gio.IsTlsDatabase) -> Unit = _
+  fn unpause_message(Self, &IsServerMessage) -> Unit = _
+  fn connect_request_aborted(Self, (Server, ServerMessage) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_request_finished(Self, (Server, ServerMessage) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_request_read(Self, (Server, ServerMessage) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_request_started(Self, (Server, ServerMessage) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+}
+
+pub(open) trait IsServerMessage : @GObject.IsObject {
+  fn as_soup_server_message(Self) -> ServerMessage
+  fn http_version(Self) -> HTTPVersion = _
+  fn local_address(Self) -> @Gio.SocketAddress? = _
+  fn get_method(Self) -> String = _
+  fn reason_phrase(Self) -> String? = _
+  fn remote_address(Self) -> @Gio.SocketAddress? = _
+  fn remote_host(Self) -> String? = _
+  fn request_body(Self) -> MessageBody = _
+  fn request_headers(Self) -> MessageHeaders = _
+  fn response_body(Self) -> MessageBody = _
+  fn response_headers(Self) -> MessageHeaders = _
+  fn socket(Self) -> @Gio.Socket? = _
+  fn status(Self) -> UInt32 = _
+  fn tls_peer_certificate(Self) -> @Gio.TlsCertificate? = _
+  fn tls_peer_certificate_errors(Self) -> @Gio.TlsCertificateFlags = _
+  fn uri(Self) -> @GLib.Uri = _
+  fn is_options_ping(Self) -> Bool = _
+  fn pause(Self) -> Unit = _
+  fn set_http_version(Self, HTTPVersion) -> Unit = _
+  fn set_redirect(Self, UInt32, String) -> Unit = _
+  fn set_status(Self, UInt32, reason_phrase? : String) -> Unit = _
+  fn steal_connection(Self) -> @Gio.IOStream = _
+  fn unpause(Self) -> Unit = _
+  fn connect_accept_certificate(Self, (ServerMessage, @Gio.TlsCertificate, @Gio.TlsCertificateFlags) -> Bool, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_connected(Self, (ServerMessage) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_disconnected(Self, (ServerMessage) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_finished(Self, (ServerMessage) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_got_body(Self, (ServerMessage) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_got_chunk(Self, (ServerMessage, @GLib.GBytes) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_got_headers(Self, (ServerMessage) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_wrote_body(Self, (ServerMessage) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_wrote_body_data(Self, (ServerMessage, UInt32) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_wrote_chunk(Self, (ServerMessage) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_wrote_headers(Self, (ServerMessage) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_wrote_informational(Self, (ServerMessage) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+}
+
+pub(open) trait IsSession : @GObject.IsObject {
+  fn as_soup_session(Self) -> Session
+  fn abort(Self) -> Unit = _
+  fn add_feature(Self, &IsSessionFeature) -> Unit = _
+  fn add_feature_by_type(Self, @LinuxRuntime.GType) -> Unit = _
+  fn accept_language(Self) -> String? = _
+  fn accept_language_auto(Self) -> Bool = _
+  fn get_async_result_message(Self, &@Gio.IsAsyncResult) -> Message? = _
+  fn get_feature(Self, @LinuxRuntime.GType) -> SessionFeature? = _
+  fn get_feature_for_message(Self, @LinuxRuntime.GType, &IsMessage) -> SessionFeature? = _
+  fn idle_timeout(Self) -> UInt32 = _
+  fn local_address(Self) -> @Gio.InetSocketAddress? = _
+  fn max_conns(Self) -> UInt32 = _
+  fn max_conns_per_host(Self) -> UInt32 = _
+  fn proxy_resolver(Self) -> @Gio.ProxyResolver? = _
+  fn remote_connectable(Self) -> @Gio.SocketConnectable? = _
+  fn timeout(Self) -> UInt32 = _
+  fn tls_database(Self) -> @Gio.TlsDatabase? = _
+  fn tls_interaction(Self) -> @Gio.TlsInteraction? = _
+  fn user_agent(Self) -> String? = _
+  fn has_feature(Self, @LinuxRuntime.GType) -> Bool = _
+  fn remove_feature(Self, &IsSessionFeature) -> Unit = _
+  fn remove_feature_by_type(Self, @LinuxRuntime.GType) -> Unit = _
+  fn send(Self, &IsMessage, cancellable? : &@Gio.IsCancellable) -> @Gio.InputStream raise @LinuxRuntime.GError = _
+  fn send_and_read(Self, &IsMessage, cancellable? : &@Gio.IsCancellable) -> Bytes raise @LinuxRuntime.GError = _
+  fn send_and_splice(Self, &IsMessage, &@Gio.IsOutputStream, flags? : @Gio.OutputStreamSpliceFlags, cancellable? : &@Gio.IsCancellable) -> Int64 raise @LinuxRuntime.GError = _
+  fn set_accept_language(Self, String) -> Unit = _
+  fn set_accept_language_auto(Self, Bool) -> Unit = _
+  fn set_idle_timeout(Self, UInt32) -> Unit = _
+  fn set_proxy_resolver(Self, &@Gio.IsProxyResolver?) -> Unit = _
+  fn set_timeout(Self, UInt32) -> Unit = _
+  fn set_tls_database(Self, &@Gio.IsTlsDatabase?) -> Unit = _
+  fn set_tls_interaction(Self, &@Gio.IsTlsInteraction?) -> Unit = _
+  fn set_user_agent(Self, String) -> Unit = _
+  async fn preconnect_async(Self, &IsMessage, io_priority? : Int32, cancellable? : &@Gio.IsCancellable) -> Bool raise @LinuxRuntime.GError = _
+  async fn send_and_read_async(Self, &IsMessage, io_priority? : Int32, cancellable? : &@Gio.IsCancellable) -> Bytes raise @LinuxRuntime.GError = _
+  async fn send_and_splice_async(Self, &IsMessage, &@Gio.IsOutputStream, flags? : @Gio.OutputStreamSpliceFlags, io_priority? : Int32, cancellable? : &@Gio.IsCancellable) -> Int64 raise @LinuxRuntime.GError = _
+  async fn send_async(Self, &IsMessage, io_priority? : Int32, cancellable? : &@Gio.IsCancellable) -> @Gio.InputStream raise @LinuxRuntime.GError = _
+  async fn websocket_connect_async(Self, &IsMessage, origin? : String, protocols? : ArrayView[String], io_priority? : Int32, cancellable? : &@Gio.IsCancellable) -> WebsocketConnection raise @LinuxRuntime.GError = _
+  fn connect_request_queued(Self, (Session, Message) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_request_unqueued(Self, (Session, Message) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+}
+
+pub(open) trait IsSessionFeature : @LinuxRuntime.IsGObject {
+  fn as_soup_session_feature(Self) -> SessionFeature
+}
+
+pub(open) trait IsWebsocketConnection : @GObject.IsObject {
+  fn as_soup_websocket_connection(Self) -> WebsocketConnection
+  fn close(Self, UInt16, data? : String) -> Unit = _
+  fn close_code(Self) -> UInt16 = _
+  fn close_data(Self) -> String = _
+  fn connection_type(Self) -> WebsocketConnectionType = _
+  fn extensions(Self) -> Array[WebsocketExtension] = _
+  fn io_stream(Self) -> @Gio.IOStream = _
+  fn keepalive_interval(Self) -> UInt32 = _
+  fn max_incoming_payload_size(Self) -> UInt64 = _
+  fn origin(Self) -> String? = _
+  fn protocol(Self) -> String? = _
+  fn state(Self) -> WebsocketState = _
+  fn uri(Self) -> @GLib.Uri = _
+  fn send_message(Self, WebsocketDataType, Bytes) -> Unit = _
+  fn send_text(Self, String) -> Unit = _
+  fn set_keepalive_interval(Self, UInt32) -> Unit = _
+  fn set_max_incoming_payload_size(Self, UInt64) -> Unit = _
+  fn connect_closed(Self, (WebsocketConnection) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_closing(Self, (WebsocketConnection) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_error(Self, (WebsocketConnection, @GLib.GError) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_message(Self, (WebsocketConnection, Int32, @GLib.GBytes) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+  fn connect_pong(Self, (WebsocketConnection, @GLib.GBytes) -> Unit, after? : Bool) -> @LinuxRuntime.SignalHandlerId = _
+}
+
+pub(open) trait IsWebsocketExtension : @GObject.IsObject {
+  fn as_soup_websocket_extension(Self) -> WebsocketExtension
+  fn configure(Self, WebsocketConnectionType, params? : @GLib.HashTable) -> Bool raise @LinuxRuntime.GError = _
+  fn request_params(Self) -> String? = _
+  fn response_params(Self) -> String? = _
+}
+
+pub(open) trait IsWebsocketExtensionDeflate : IsWebsocketExtension {
+  fn as_soup_websocket_extension_deflate(Self) -> WebsocketExtensionDeflate
+}
+
+pub(open) trait IsWebsocketExtensionManager : @GObject.IsObject {
+  fn as_soup_websocket_extension_manager(Self) -> WebsocketExtensionManager
+}

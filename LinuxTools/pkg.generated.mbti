@@ -1,0 +1,514 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/linux/LinuxTools"
+
+// Values
+pub const EMIT_SCHEMA : String = "26"
+
+pub fn build_world(Array[TranslationConfig]) -> Result[GirWorld, String]
+
+pub fn bytes_slice(Bytes, Int32, Int32, Bool) -> String
+
+pub fn collect_trait_methods(ResolvedPackage) -> Map[String, Array[String]]
+
+pub fn collect_trait_signals(ResolvedPackage) -> Map[String, Array[(ResolvedSignal, String)]]
+
+pub fn compute_stamp(TranslationConfig, String, Array[String]) -> String
+
+pub fn discover_configs() -> Array[TranslationConfig]
+
+pub fn emit_link_json(TranslationConfig) -> String
+
+pub fn emit_moon_pkg(String, TranslationConfig, Array[String]) -> String
+
+pub fn emit_package_sources(ResolvedPackage, Map[String, Array[String]], trait_signals? : Map[String, Array[(ResolvedSignal, String)]], extra_imports? : Map[String, Bool]) -> (String, String)
+
+pub fn empty_config(String) -> TranslationConfig
+
+pub fn escape_mbt_ident(String) -> String
+
+pub fn file_exists(String) -> Bool
+
+pub fn file_fingerprint(String) -> String
+
+pub fn fmt_ms(Int64) -> String
+
+pub fn list_dir(String) -> Array[String]
+
+pub fn mkdir_p(String) -> Unit
+
+pub fn now_us() -> Int64
+
+pub fn package_readme(TranslationConfig, String, Array[String]) -> String
+
+pub fn parse_config(String, String) -> Result[TranslationConfig, String]
+
+pub fn parse_gir(XmlNode) -> Result[GirNamespace, String]
+
+pub fn parse_int64_str(String) -> Int64?
+
+pub fn parse_ver_pair(String) -> (Int32, Int32)
+
+pub fn parse_xml(Bytes) -> Result[XmlNode, String]
+
+pub fn read_bytes(String) -> Bytes
+
+pub fn read_utf8_file(String) -> Result[String, String]
+
+pub fn readme_key_types(ResolvedPackage) -> Array[String]
+
+pub fn resolve_package(GirWorld, TranslationConfig) -> Result[ResolvedPackage, String]
+
+pub fn sanitize_type_name(String) -> String
+
+pub fn stamp_matches(String, String) -> Bool
+
+pub fn symlink(String, String) -> Result[Unit, String]
+
+pub fn to_snake_case(String) -> String
+
+pub fn to_upper_snake(String) -> String
+
+pub fn unlink(String) -> Unit
+
+pub fn version_allowed(String, String) -> Bool
+
+pub fn write_package_readme(TranslationConfig, String, Array[String]) -> Unit
+
+pub fn write_stamp(String, String) -> Unit
+
+pub fn write_utf8_file(String, String) -> Result[Unit, String]
+
+// Errors
+
+// Types and methods
+pub struct BoxedOverride {
+  copy_fn : String
+  free_fn : String
+}
+
+pub struct GirAlias {
+  name : String
+  c_type : String
+  version : String
+  target : GirTypeRef
+}
+
+pub struct GirCallable {
+  kind : String
+  name : String
+  c_identifier : String
+  version : String
+  deprecated : Bool
+  introspectable : Bool
+  throws : Bool
+  shadowed_by : String
+  moved_to : String
+  finish_func : String
+  doc : String
+  instance_transfer : String
+  params : Array[GirParam]
+  ret : GirReturn
+}
+
+pub struct GirClass {
+  name : String
+  c_type : String
+  c_symbol_prefix : String
+  parent : String
+  glib_type_name : String
+  glib_get_type : String
+  glib_ref_func : String
+  glib_unref_func : String
+  fundamental : Bool
+  is_abstract : Bool
+  version : String
+  deprecated : Bool
+  doc : String
+  implements : Array[String]
+  constructors : Array[GirCallable]
+  methods : Array[GirCallable]
+  functions : Array[GirCallable]
+  signals : Array[GirSignal]
+}
+
+pub struct GirConstant {
+  name : String
+  value : String
+  c_type : String
+  version : String
+  deprecated : Bool
+  doc : String
+  type_ref : GirTypeRef
+}
+
+pub struct GirEnum {
+  name : String
+  c_type : String
+  glib_type_name : String
+  glib_get_type : String
+  is_bitfield : Bool
+  version : String
+  deprecated : Bool
+  doc : String
+  members : Array[GirEnumMember]
+  functions : Array[GirCallable]
+}
+
+pub struct GirEnumMember {
+  name : String
+  value : String
+  c_identifier : String
+  version : String
+  deprecated : Bool
+  doc : String
+}
+
+pub struct GirField {
+  name : String
+  type_ref : GirTypeRef
+  writable : Bool
+  is_private : Bool
+  has_bits : Bool
+  is_callback : Bool
+  doc : String
+}
+
+pub struct GirInclude {
+  name : String
+  version : String
+}
+
+pub struct GirInterface {
+  name : String
+  c_type : String
+  c_symbol_prefix : String
+  glib_type_name : String
+  glib_get_type : String
+  version : String
+  deprecated : Bool
+  doc : String
+  prerequisites : Array[String]
+  methods : Array[GirCallable]
+  functions : Array[GirCallable]
+  signals : Array[GirSignal]
+}
+
+pub struct GirNamespace {
+  name : String
+  version : String
+  shared_library : String
+  includes : Array[GirInclude]
+  aliases : Array[GirAlias]
+  classes : Array[GirClass]
+  interfaces : Array[GirInterface]
+  records : Array[GirRecord]
+  enums : Array[GirEnum]
+  constants : Array[GirConstant]
+  functions : Array[GirCallable]
+  callbacks : Array[GirCallable]
+}
+
+pub struct GirParam {
+  name : String
+  type_ref : GirTypeRef
+  direction : String
+  transfer : String
+  nullable : Bool
+  optional : Bool
+  caller_allocates : Bool
+  scope : String
+  closure : Int32?
+  destroy : Int32?
+}
+
+pub struct GirRecord {
+  name : String
+  c_type : String
+  c_symbol_prefix : String
+  glib_type_name : String
+  glib_get_type : String
+  glib_is_gtype_struct_for : String
+  disguised : Bool
+  opaque_flag : Bool
+  foreign : Bool
+  version : String
+  deprecated : Bool
+  doc : String
+  fields : Array[GirField]
+  unions : Array[GirUnion]
+  constructors : Array[GirCallable]
+  methods : Array[GirCallable]
+  functions : Array[GirCallable]
+}
+
+pub struct GirReturn {
+  type_ref : GirTypeRef
+  transfer : String
+  nullable : Bool
+  doc : String
+}
+
+pub struct GirSignal {
+  name : String
+  version : String
+  deprecated : Bool
+  detailed : Bool
+  doc : String
+  params : Array[GirParam]
+  ret : GirReturn
+}
+
+pub struct GirTypeRef {
+  name : String
+  c_type : String
+  is_array : Bool
+  array_len_param : Int32?
+  zero_terminated : Bool
+  fixed_size : Int32?
+  elem : GirTypeRef?
+}
+
+pub struct GirUnion {
+  fields : Array[GirField]
+  subrecords : Array[Array[GirField]]
+}
+
+pub struct GirWorld {
+  configs : Map[String, TranslationConfig]
+  ns_to_pkg : Map[String, String]
+  pkg_to_ns : Map[String, String]
+  namespaces : Map[String, GirNamespace]
+  aliases : Map[String, Map[String, GirTypeRef]]
+  classes : Map[String, Map[String, GirClass]]
+  interfaces : Map[String, Map[String, GirInterface]]
+  records : Map[String, Map[String, GirRecord]]
+  enums : Map[String, Map[String, GirEnum]]
+  callbacks : Map[String, Map[String, GirCallable]]
+}
+
+pub(all) enum MbtTypeKind {
+  TUnit
+  TBool
+  TI8
+  TI16
+  TI32
+  TI64
+  TU8
+  TU16
+  TU32
+  TU64
+  TF32
+  TF64
+  TGType
+  TSignalHandlerId
+  TString(Bool)
+  TStrv
+  TBytes
+  TArray(MbtTypeKind, Int32?, Int32)
+  TMutByteBuf
+  TRetArray(MbtTypeKind, Int32, String)
+  TGList(Bool, MbtTypeKind)
+  TGObject(String, String)
+  TBoxed(String, String, String, String, String)
+  TEnum(String, String)
+  TBitfield(String, String)
+}
+
+pub(all) enum OutParamKind {
+  OutScalar(ResolvedParam)
+  OutPtr(ResolvedParam)
+  OutStruct(ResolvedParam, String, Int32)
+}
+
+pub struct ResolvedAsyncMethod {
+  mbt_name : String
+  start_c_id : String
+  finish_c_id : String
+  doc : String
+  throws : Bool
+  finish_extra_nulls : Int32
+  c_arity : Int32
+  cb_c_pos : Int32
+  userdata_c_pos : Int32
+  cancellable_idx : Int32?
+  params : Array[ResolvedParam]
+  ret_ty : MbtTypeKind
+  ret_nullable : Bool
+  ret_transfer : String
+}
+
+pub struct ResolvedCallable {
+  kind : String
+  gir_name : String
+  mbt_name : String
+  c_identifier : String
+  doc : String
+  throws : Bool
+  nogil : Bool
+  self_transfer_full : Bool
+  self_copy_fn : String
+  c_arity : Int32
+  out_params : Array[OutParamKind]
+  cb_param : ResolvedCallbackParam?
+  raw_ret_ty : MbtTypeKind
+  params : Array[ResolvedParam]
+  ret_ty : MbtTypeKind
+  ret_nullable : Bool
+  ret_transfer : String
+  ret_c_type : String
+}
+
+pub struct ResolvedCallbackParam {
+  mbt_name : String
+  scope : String
+  nullable : Bool
+  cb_c_pos : Int32
+  userdata_c_pos : Int32
+  destroy_c_pos : Int32?
+  params : Array[ResolvedParam]
+  ret_ty : MbtTypeKind
+}
+
+pub struct ResolvedClass {
+  pkg : String
+  name : String
+  c_type : String
+  get_type_fn : String
+  is_interface : Bool
+  is_abstract : Bool
+  doc : String
+  ancestors : Array[(String, String)]
+  interfaces : Array[(String, String)]
+  constructors : Array[ResolvedCallable]
+  methods : Array[ResolvedCallable]
+  async_methods : Array[ResolvedAsyncMethod]
+  functions : Array[ResolvedCallable]
+  signals : Array[ResolvedSignal]
+  skips : Array[String]
+}
+
+pub struct ResolvedConstant {
+  mbt_name : String
+  ty : MbtTypeKind
+  raw_value : String
+  doc : String
+}
+
+pub struct ResolvedEnum {
+  pkg : String
+  name : String
+  c_type : String
+  is_bitfield : Bool
+  doc : String
+  members : Array[ResolvedEnumMember]
+  functions : Array[ResolvedCallable]
+  skips : Array[String]
+}
+
+pub struct ResolvedEnumMember {
+  mbt_name : String
+  const_name : String
+  value : Int64
+  c_identifier : String
+  doc : String
+}
+
+pub struct ResolvedPackage {
+  cfg : TranslationConfig
+  ns_name : String
+  imports : Array[String]
+  classes : Array[ResolvedClass]
+  records : Array[ResolvedRecord]
+  enums : Array[ResolvedEnum]
+  constants : Array[ResolvedConstant]
+  functions : Array[ResolvedCallable]
+  skips : Array[String]
+}
+
+pub struct ResolvedParam {
+  name : String
+  ty : MbtTypeKind
+  nullable : Bool
+  transfer : String
+  c_type : String
+  c_pos : Int32
+  bytes_len_pos : Int32?
+  bytes_len_ty : MbtTypeKind
+}
+
+pub struct ResolvedRecord {
+  pkg : String
+  name : String
+  c_type : String
+  get_type_fn : String
+  copy_fn : String
+  free_fn : String
+  is_fundamental : Bool
+  struct_size : Int32
+  parent_fundamental : (String, String)?
+  ancestors : Array[(String, String)]
+  has_subtypes : Bool
+  doc : String
+  fields : Array[ResolvedRecordField]
+  constructors : Array[ResolvedCallable]
+  methods : Array[ResolvedCallable]
+  functions : Array[ResolvedCallable]
+  skips : Array[String]
+}
+
+pub struct ResolvedRecordField {
+  name : String
+  ty : MbtTypeKind
+  c_type : String
+  writable : Bool
+}
+
+pub struct ResolvedSignal {
+  gir_name : String
+  mbt_name : String
+  doc : String
+  detailed : Bool
+  params : Array[ResolvedParam]
+  ret_ty : MbtTypeKind
+}
+
+pub struct TranslationConfig {
+  pkg : String
+  mut gir : String
+  mut stem : String
+  mut soname : String
+  mut lazy_dlopen : String
+  mut docs_base : String
+  mut docs_style : String
+  mut max_version : String
+  mut skip_deprecated : Bool
+  mut allow_experimental_packages : Bool
+  pkg_config : Array[String]
+  required_crates : Array[String]
+  extra_stubs : Array[String]
+  extra_imports : Array[String]
+  allowlist : Map[String, Bool]
+  keep : Map[String, Bool]
+  skiplist : Map[String, Bool]
+  renames : Map[String, String]
+  nogil : Map[String, Bool]
+  boxed : Map[String, BoxedOverride]
+  value_structs : Map[String, Bool]
+  nonnull : Map[String, Bool]
+}
+
+pub struct XmlNode {
+  name : String
+  attrs : Array[(String, String)]
+  children : Array[XmlNode]
+  mut text : String
+}
+pub fn XmlNode::attr(Self, String) -> String?
+pub fn XmlNode::attr_or(Self, String, String) -> String
+pub fn XmlNode::child(Self, String) -> Self?
+pub fn XmlNode::children_named(Self, String) -> Array[Self]
+pub fn XmlNode::flag(Self, String) -> Bool
+
+// Type aliases
+
+// Traits

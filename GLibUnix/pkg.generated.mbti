@@ -1,0 +1,70 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/linux/GLibUnix"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/linux/GLib",
+  "opraying/linux/LinuxRuntime",
+}
+
+// Values
+pub fn closefrom(Int32) -> Int32
+
+pub fn error_quark() -> UInt32
+
+pub fn fd_add_full(Int32, Int32, @GLib.IOCondition, (Int32, @GLib.IOCondition) -> Bool) -> UInt32
+
+pub fn fd_source_new(Int32, condition? : @GLib.IOCondition) -> @GLib.Source
+
+pub fn fdwalk_set_cloexec(Int32) -> Int32
+
+pub fn open_pipe(ArrayView[Int32], Int32) -> Bool raise @LinuxRuntime.GError
+
+pub fn set_fd_nonblocking(Int32, Bool) -> Bool raise @LinuxRuntime.GError
+
+pub fn signal_add_full(Int32, Int32, () -> Bool) -> UInt32
+
+pub fn signal_source_new(Int32) -> @GLib.Source
+
+// Errors
+
+// Types and methods
+pub struct Pipe(@LinuxRuntime.BoxedHandle)
+pub fn Pipe::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Pipe::equal(Self, Self) -> Bool
+pub fn Pipe::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
+pub fn Pipe::hash(Self) -> Int32
+pub fn Pipe::hash_combine(Self, Hasher) -> Unit
+pub fn Pipe::new() -> Self
+pub fn Pipe::not_equal(Self, Self) -> Bool
+pub fn Pipe::output(Self, &Logger) -> Unit
+pub fn Pipe::to_repr(Self) -> @debug.Repr
+pub fn Pipe::to_string(Self) -> String
+pub impl Eq for Pipe
+pub impl Hash for Pipe
+pub impl Show for Pipe
+pub impl @debug.Debug for Pipe
+pub impl @LinuxRuntime.IsBoxed for Pipe
+
+pub(all) enum PipeEnd {
+  Read
+  Write
+  Unknown(Int32)
+}
+pub fn PipeEnd::equal(Self, Self) -> Bool
+pub fn PipeEnd::from_raw(Int32) -> Self
+pub fn PipeEnd::hash(Self) -> Int32
+pub fn PipeEnd::hash_combine(Self, Hasher) -> Unit
+pub fn PipeEnd::not_equal(Self, Self) -> Bool
+pub fn PipeEnd::output(Self, &Logger) -> Unit
+pub fn PipeEnd::to_raw(Self) -> Int32
+pub fn PipeEnd::to_repr(Self) -> @debug.Repr
+pub fn PipeEnd::to_string(Self) -> String
+pub impl Eq for PipeEnd
+pub impl Hash for PipeEnd
+pub impl Show for PipeEnd
+pub impl @debug.Debug for PipeEnd
+
+// Type aliases
+
+// Traits
