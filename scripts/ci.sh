@@ -15,6 +15,9 @@ node ./scripts/check-c-extern-abi.mjs
 echo "==> 1c. mbt-idioms"
 node ./scripts/check-mbt-idioms.mjs
 
+echo "==> 1d. moonfmt (tracked MoonBit sources)"
+./scripts/check-fmt.sh
+
 echo "==> 2. host native tests"
 ./scripts/linux-build.sh test
 
