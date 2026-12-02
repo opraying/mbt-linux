@@ -442,3 +442,306 @@ pub fn AudioOutputStream::close(self : AudioOutputStream) -> Unit {
   c_audio_stream_close(self.handle)
   c_audio_keep_alive(self.handle)
 }
+
+///|
+type InputStreamHandle
+
+///|
+/// Managed native float32 interleaved PCM audio capture stream with an internal
+/// C ring buffer and dedicated capture thread (PulseAudio / PipeWire-pulse ->
+/// ALSA -> NullSink). Automatically closed on GC finalization or via `close`.
+pub struct AudioInputStream {
+  priv handle : InputStreamHandle
+  priv sample_rate : Int32
+  priv channels : Int32
+  priv backend : AudioBackend
+}
+
+///|
+#borrow(p)
+extern "C" fn c_audio_input_assume_stream(
+  p : NullableStreamHandle,
+) -> InputStreamHandle = "mbt_audio_input_assume_stream"
+
+///|
+#borrow(h)
+extern "C" fn c_audio_input_keep_alive(h : InputStreamHandle) -> Unit = "mbt_audio_input_keep_alive"
+
+///|
+#borrow(app_name, stream_name)
+extern "C" fn c_audio_input_open(
+  sample_rate : Int32,
+  channels : Int32,
+  buffer_frames : Int32,
+  prefer_backend : Int32,
+  allow_null_fallback : Int32,
+  app_name : String,
+  stream_name : String,
+) -> NullableStreamHandle = "mbt_audio_input_open"
+
+///|
+#borrow(h, out_samples)
+extern "C" fn c_audio_input_pull_f32(
+  h : InputStreamHandle,
+  out_samples : FixedArray[Float],
+  max_sample_count : Int32,
+) -> Int32 = "mbt_audio_input_pull_f32"
+
+///|
+#borrow(h, samples)
+extern "C" fn c_audio_input_inject_f32(
+  h : InputStreamHandle,
+  samples : FixedArray[Float],
+  sample_count : Int32,
+) -> Int32 = "mbt_audio_input_inject_f32"
+
+///|
+#borrow(h)
+extern "C" fn c_audio_input_set_state(
+  h : InputStreamHandle,
+  state : Int32,
+) -> Int32 = "mbt_audio_input_set_state"
+
+///|
+#borrow(h)
+extern "C" fn c_audio_input_clear_buffer(h : InputStreamHandle) -> Unit = "mbt_audio_input_clear_buffer"
+
+///|
+#borrow(h)
+extern "C" fn c_audio_input_close(h : InputStreamHandle) -> Unit = "mbt_audio_input_close"
+
+///|
+#borrow(h, out_i32, out_u64)
+extern "C" fn c_audio_input_stats(
+  h : InputStreamHandle,
+  out_i32 : FixedArray[Int32],
+  out_u64 : FixedArray[UInt64],
+) -> Unit = "mbt_audio_input_stats"
+
+///|
+/// Open a new native float32 interleaved PCM audio capture stream in the
+/// `Suspended` state. Call `start()` to begin microphone capture.
+pub fn AudioInputStream::open(
+  sample_rate~ : Int32 = 48000,
+  channels~ : Int32 = 1,
+  buffer_frames~ : Int32 = 4096,
+  prefer_backend~ : AudioBackend = AudioBackend::Auto,
+  allow_null_fallback~ : Bool = true,
+  app_name~ : String = "mbt-linux",
+  stream_name~ : String = "AudioInput",
+) -> AudioInputStream raise AudioError {
+  let raw = c_audio_input_open(
+    sample_rate,
+    channels,
+    buffer_frames,
+    prefer_backend.to_raw(),
+    if allow_null_fallback {
+      1
+    } else {
+      0
+    },
+    app_name,
+    stream_name,
+  )
+  @LinuxRuntime.keep_alive_string(app_name)
+  @LinuxRuntime.keep_alive_string(stream_name)
+  if c_audio_is_null(raw) != 0 {
+    let msg = c_audio_take_last_err()
+    raise AudioError(
+      message=if msg.is_empty() {
+        "failed to open audio input stream"
+      } else {
+        msg
+      },
+    )
+  }
+  let handle = c_audio_input_assume_stream(raw)
+  let i32s : FixedArray[Int32] = [0, 0, 0, 0]
+  let u64s : FixedArray[UInt64] = [0UL, 0UL]
+  c_audio_input_stats(handle, i32s, u64s)
+  c_audio_input_keep_alive(handle)
+  { handle, sample_rate, channels, backend: AudioBackend::from_raw(i32s[1]), }
+}
+
+///|
+pub fn AudioInputStream::sample_rate(self : AudioInputStream) -> Int32 {
+  self.sample_rate
+}
+
+///|
+pub fn AudioInputStream::channels(self : AudioInputStream) -> Int32 {
+  self.channels
+}
+
+///|
+pub fn AudioInputStream::backend(self : AudioInputStream) -> AudioBackend {
+  self.backend
+}
+
+///|
+pub fn AudioInputStream::state(self : AudioInputStream) -> AudioState {
+  let i32s : FixedArray[Int32] = [0, 0, 0, 0]
+  let u64s : FixedArray[UInt64] = [0UL, 0UL]
+  c_audio_input_stats(self.handle, i32s, u64s)
+  c_audio_input_keep_alive(self.handle)
+  AudioState::from_raw(i32s[0])
+}
+
+///|
+/// Frames currently buffered in the capture ring waiting to be pulled.
+pub fn AudioInputStream::available_frames(self : AudioInputStream) -> Int32 {
+  let i32s : FixedArray[Int32] = [0, 0, 0, 0]
+  let u64s : FixedArray[UInt64] = [0UL, 0UL]
+  c_audio_input_stats(self.handle, i32s, u64s)
+  c_audio_input_keep_alive(self.handle)
+  i32s[2]
+}
+
+///|
+pub fn AudioInputStream::captured_frames(self : AudioInputStream) -> UInt64 {
+  let i32s : FixedArray[Int32] = [0, 0, 0, 0]
+  let u64s : FixedArray[UInt64] = [0UL, 0UL]
+  c_audio_input_stats(self.handle, i32s, u64s)
+  c_audio_input_keep_alive(self.handle)
+  u64s[0]
+}
+
+///|
+pub fn AudioInputStream::overrun_count(self : AudioInputStream) -> UInt64 {
+  let i32s : FixedArray[Int32] = [0, 0, 0, 0]
+  let u64s : FixedArray[UInt64] = [0UL, 0UL]
+  c_audio_input_stats(self.handle, i32s, u64s)
+  c_audio_input_keep_alive(self.handle)
+  u64s[1]
+}
+
+///|
+/// Pull captured interleaved float32 PCM samples from the ring buffer without
+/// blocking. Returns the number of **frames** pulled, or `-1` if closed.
+pub fn AudioInputStream::pull_f32_samples(
+  self : AudioInputStream,
+  out : FixedArray[Float],
+  max_samples~ : Int32 = -1,
+) -> Int32 {
+  let n = if max_samples < 0 || max_samples > out.length() {
+    out.length()
+  } else {
+    max_samples
+  }
+  if n <= 0 {
+    return 0
+  }
+  let frames = c_audio_input_pull_f32(self.handle, out, n)
+  c_audio_input_keep_alive(self.handle)
+  frames
+}
+
+///|
+/// Inject interleaved float32 PCM test samples directly into the capture ring
+/// (useful for deterministic headless / NullSink microphone tests).
+pub fn AudioInputStream::inject_test_samples(
+  self : AudioInputStream,
+  samples : FixedArray[Float],
+  sample_count~ : Int32 = -1,
+) -> Int32 {
+  let n = if sample_count < 0 || sample_count > samples.length() {
+    samples.length()
+  } else {
+    sample_count
+  }
+  if n <= 0 {
+    return 0
+  }
+  let frames = c_audio_input_inject_f32(self.handle, samples, n)
+  c_audio_input_keep_alive(self.handle)
+  frames
+}
+
+///|
+pub fn AudioInputStream::start(self : AudioInputStream) -> Bool {
+  let ok = c_audio_input_set_state(self.handle, 1) != 0
+  c_audio_input_keep_alive(self.handle)
+  ok
+}
+
+///|
+pub fn AudioInputStream::suspend(self : AudioInputStream) -> Bool {
+  let ok = c_audio_input_set_state(self.handle, 0) != 0
+  c_audio_input_keep_alive(self.handle)
+  ok
+}
+
+///|
+pub fn AudioInputStream::resume_(self : AudioInputStream) -> Bool {
+  self.start()
+}
+
+///|
+pub fn AudioInputStream::clear_buffer(self : AudioInputStream) -> Unit {
+  c_audio_input_clear_buffer(self.handle)
+  c_audio_input_keep_alive(self.handle)
+}
+
+///|
+pub fn AudioInputStream::close(self : AudioInputStream) -> Unit {
+  c_audio_input_close(self.handle)
+  c_audio_input_keep_alive(self.handle)
+}
+
+///|
+/// Decoded interleaved float32 PCM audio buffer.
+#derive(Eq, Debug)
+pub(all) struct DecodedAudio {
+  sample_rate : Int32
+  channels : Int32
+  frames : Int32
+  samples : FixedArray[Float]
+}
+
+///|
+pub extend DecodedAudio with Eq::{equal, not_equal}
+
+///|
+pub extend DecodedAudio with @debug.Debug::{to_repr}
+
+///|
+extern "C" fn c_audio_is_gstreamer_available() -> Int32 = "mbt_audio_is_gstreamer_available"
+
+///|
+#borrow(data, out_meta)
+extern "C" fn c_audio_decode_bytes(
+  data : Bytes,
+  offset : Int32,
+  len : Int32,
+  out_meta : FixedArray[Int32],
+) -> FixedArray[Float] = "mbt_audio_decode_bytes"
+
+///|
+/// Return `true` if `libgstreamer-1.0.so.0` and `libgstapp-1.0.so.0` can be
+/// lazily loaded via `dlopen` for compressed audio decoding.
+pub fn is_gstreamer_available() -> Bool {
+  c_audio_is_gstreamer_available() != 0
+}
+
+///|
+/// Decode encoded audio bytes (WAV via built-in C parser on all hosts; MP3,
+/// AAC, M4A, FLAC, OGG, Opus, etc. via lazy-`dlopen` GStreamer 1.0 on Linux)
+/// into interleaved float32 PCM samples.
+pub fn decode_audio_bytes(data : BytesView) -> DecodedAudio raise AudioError {
+  let backing = data.data()
+  let meta : FixedArray[Int32] = [0, 0, 0, 0]
+  let samples = c_audio_decode_bytes(
+    backing,
+    data.start_offset(),
+    data.length(),
+    meta,
+  )
+  @LinuxRuntime.keep_alive_bytes(backing)
+  if meta[3] == 0 {
+    let msg = c_audio_take_last_err()
+    raise AudioError(
+      message=if msg.is_empty() { "failed to decode audio bytes" } else { msg },
+    )
+  }
+  { sample_rate: meta[0], channels: meta[1], frames: meta[2], samples, }
+}

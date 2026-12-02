@@ -104,3 +104,68 @@ test "audio: Auto backend opens cleanly with null fallback and GC finalizer" {
   }
   scope()
 }
+
+///|
+test "audio: AudioInputStream NullSink inject and pull" {
+  let mic = @Audio.AudioInputStream::open(
+    sample_rate=48000,
+    channels=2,
+    buffer_frames=1024,
+    prefer_backend=@Audio.AudioBackend::NullSink,
+    app_name="mbt-linux-mic-test",
+    stream_name="mic-in",
+  )
+  assert_eq(mic.sample_rate(), 48000)
+  assert_eq(mic.channels(), 2)
+  assert_eq(mic.backend(), @Audio.AudioBackend::NullSink)
+  assert_eq(mic.state(), @Audio.AudioState::Suspended)
+  assert_true(mic.start())
+  assert_eq(mic.state(), @Audio.AudioState::Running)
+
+  let src : FixedArray[Float] = [0.25F, -0.25F, 0.5F, -0.5F, 0.75F, -0.75F]
+  assert_eq(mic.inject_test_samples(src), 3)
+  assert_eq(mic.available_frames(), 3)
+  assert_eq(mic.captured_frames(), 3UL)
+
+  let dst = FixedArray::make(6, 0.0F)
+  assert_eq(mic.pull_f32_samples(dst), 3)
+  assert_eq(dst[0], 0.25F)
+  assert_eq(dst[1], -0.25F)
+  assert_eq(dst[4], 0.75F)
+  assert_eq(dst[5], -0.75F)
+  assert_eq(mic.available_frames(), 0)
+
+  assert_true(mic.suspend())
+  assert_eq(mic.state(), @Audio.AudioState::Suspended)
+  mic.close()
+  assert_eq(mic.state(), @Audio.AudioState::Closed)
+  assert_eq(mic.pull_f32_samples(dst), -1)
+}
+
+///|
+test "audio: decode_audio_bytes WAV PCM16 and invalid bytes error" {
+  let _gst = @Audio.is_gstreamer_available()
+  // Build a minimal 4-frame mono 16-bit 44100 Hz PCM WAV
+  let wav = Bytes::from_array([
+    b'R', b'I', b'F', b'F', 44, 0, 0, 0, b'W', b'A', b'V', b'E', b'f', b'm', b't',
+    b' ', 16, 0, 0, 0, 1, 0, 1, 0, 0x44, 0xAC, 0, 0, 0x88, 0x58, 0x01, 0, 2, 0, 16,
+    0, b'd', b'a', b't', b'a', 8, 0, 0, 0, 0x00, 0x00, 0x00, 0x40, 0x00, 0xC0, 0xFF,
+    0x7F,
+  ])
+  let dec = @Audio.decode_audio_bytes(wav[:])
+  assert_eq(dec.sample_rate, 44100)
+  assert_eq(dec.channels, 1)
+  assert_eq(dec.frames, 4)
+  assert_eq(dec.samples.length(), 4)
+  assert_eq(dec.samples[0], 0.0F)
+  assert_eq(dec.samples[1], 0.5F)
+  assert_eq(dec.samples[2], -0.5F)
+
+  let bad : @Audio.AudioError? = try {
+    let _ = @Audio.decode_audio_bytes(b"not-valid-audio"[:])
+    None
+  } catch {
+    e => Some(e)
+  }
+  assert_true(bad is Some(_))
+}

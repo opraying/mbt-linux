@@ -6,7 +6,11 @@ import {
 }
 
 // Values
+pub fn decode_audio_bytes(BytesView) -> DecodedAudio raise AudioError
+
 pub fn is_alsa_available() -> Bool
+
+pub fn is_gstreamer_available() -> Bool
 
 pub fn is_pulse_available() -> Bool
 
@@ -52,6 +56,25 @@ pub fn AudioClock::equal(Self, Self) -> Bool
 pub fn AudioClock::not_equal(Self, Self) -> Bool
 pub fn AudioClock::to_repr(Self) -> @debug.Repr
 
+pub struct AudioInputStream {
+  // private fields
+}
+pub fn AudioInputStream::available_frames(Self) -> Int32
+pub fn AudioInputStream::backend(Self) -> AudioBackend
+pub fn AudioInputStream::captured_frames(Self) -> UInt64
+pub fn AudioInputStream::channels(Self) -> Int32
+pub fn AudioInputStream::clear_buffer(Self) -> Unit
+pub fn AudioInputStream::close(Self) -> Unit
+pub fn AudioInputStream::inject_test_samples(Self, FixedArray[Float], sample_count? : Int32) -> Int32
+pub fn AudioInputStream::open(sample_rate? : Int32, channels? : Int32, buffer_frames? : Int32, prefer_backend? : AudioBackend, allow_null_fallback? : Bool, app_name? : String, stream_name? : String) -> Self raise AudioError
+pub fn AudioInputStream::overrun_count(Self) -> UInt64
+pub fn AudioInputStream::pull_f32_samples(Self, FixedArray[Float], max_samples? : Int32) -> Int32
+pub fn AudioInputStream::resume_(Self) -> Bool
+pub fn AudioInputStream::sample_rate(Self) -> Int32
+pub fn AudioInputStream::start(Self) -> Bool
+pub fn AudioInputStream::state(Self) -> AudioState
+pub fn AudioInputStream::suspend(Self) -> Bool
+
 pub struct AudioOutputStream {
   // private fields
 }
@@ -84,6 +107,19 @@ pub(all) enum AudioState {
 pub fn AudioState::equal(Self, Self) -> Bool
 pub fn AudioState::not_equal(Self, Self) -> Bool
 pub fn AudioState::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DecodedAudio {
+  sample_rate : Int32
+  channels : Int32
+  frames : Int32
+  samples : FixedArray[Float]
+}
+pub fn DecodedAudio::equal(Self, Self) -> Bool
+pub fn DecodedAudio::not_equal(Self, Self) -> Bool
+pub fn DecodedAudio::to_repr(Self) -> @debug.Repr
+
+type InputStreamHandle
 
 type StreamHandle
 
