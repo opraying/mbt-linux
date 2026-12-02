@@ -1,0 +1,1 @@
+../generated/Adw/adw.generated.mbt

@@ -31,12 +31,14 @@
 # GIR snapshot is generator input, not consumer input.
 /metadata/
 
-# Generated FFI ships. Negatives are here so a later exclude cannot drop them
-# by accident: re-including a directory does not re-include its children.
-!/generated/
-!/generated/**
+# Generated FFI ships via dereferenced `<Pkg>/*.generated.{c,mbt}` symlinks.
+# Keep `generated/*/link.json` (used by `scripts/prebuild.mjs`) and drop the
+# duplicate `generated/*/*.generated.*` sources (must come AFTER `!**/*.generated.*`).
 !**/*.generated.c
 !**/*.generated.mbt
+/generated/*/*.generated.c
+/generated/*/*.generated.mbt
+!/generated/*/link.json
 
 # Generator toolchain and standalone examples do not ship in the registry archive.
 /LinuxTools/

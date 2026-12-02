@@ -65,7 +65,7 @@ rsync -a \
   --exclude '/examples/' \
   --exclude '/reference/' \
   --exclude '/metadata/' \
-  --exclude '.git/' \
+  --exclude '.git' \
   --exclude '.direnv/' \
   --exclude '_build/' \
   --exclude '_cache/' \

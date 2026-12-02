@@ -17,13 +17,9 @@ scripts/logs/
 /reference/
 /metadata/gir/
 
-# Translator emit. Local: `./scripts/linux-build.sh generate` / `moon run LinuxTools`.
-# Git does not track generated stubs; `moon package` uses `.moonignore`, which
-# replaces this file and includes them.
-/generated/*
-!/generated/README.md
-**/*.generated.c
-**/*.generated.mbt
+# Generated stubs live in the `generated/` git submodule (`opraying/mbt-generated`,
+# branch `linux`). Package-level `<Pkg>/*.generated.{c,mbt}` are relative symlinks
+# into `../generated/<Pkg>/...` and ARE tracked by git.
 
 # Local caches and consumer SDK staging (scripts/pack-sdk.sh).
 /_cache/
