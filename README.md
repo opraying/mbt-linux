@@ -37,6 +37,15 @@ fn main {
 
 Each library is one MoonBit package, produced from its GIR file. Typed helpers sit beside the generated code for strings, lists, and errors. Subclassing a widget is a runtime feature, not a generated C type.
 
+## Hand-written sources
+
+Most top-level GTK/GLib/GStreamer directories are generated bindings linked from the [`generated/`](generated/) submodule (`opraying/mbt-generated`, branch `linux`). Focus edits on the hand-written core and generator:
+
+- [LinuxRuntime/](LinuxRuntime/) — GLib/GObject runtime spine, reference counting, properties, errors, and async integration.
+- [LinuxTools/](LinuxTools/) — GIR parser and MoonBit/C stub generator.
+- [Portal/](Portal/), [Audio/](Audio/), [Posix/](Posix/), and [Sqlite3/](Sqlite3/) — hand-written XDG portal, PCM audio, POSIX, and SQLite packages.
+- [scripts/](scripts/) — build/Docker/CI entry points ([`linux-build.sh`](scripts/linux-build.sh), [`prebuild.mjs`](scripts/prebuild.mjs), [`fetch-gir.sh`](scripts/fetch-gir.sh)).
+
 ## License
 
 Apache-2.0. Copyright the opraying contributors.
