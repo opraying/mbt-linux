@@ -253,6 +253,21 @@ static void *mbt_audio_thread_fn(void *arg) {
       pthread_mutex_unlock(&st->mu);
       break;
     }
+    if (st->flush_requested) {
+      st->flush_requested = 0;
+      void *pa = st->pa_handle;
+      void *alsa = st->alsa_handle;
+      int32_t be = st->backend;
+      pthread_mutex_unlock(&st->mu);
+      if (be == MBT_AUDIO_BACKEND_PULSE && pa != NULL) {
+        int err = 0;
+        s_dl.pa_simple_flush(pa, &err);
+      } else if (be == MBT_AUDIO_BACKEND_ALSA && alsa != NULL) {
+        s_dl.snd_pcm_drop(alsa);
+        s_dl.snd_pcm_prepare(alsa);
+      }
+      continue;
+    }
 
     uint32_t avail = st->buffered_frames;
     uint32_t take = avail < period ? avail : period;
@@ -286,11 +301,14 @@ static void *mbt_audio_thread_fn(void *arg) {
 
     uint64_t lat_us = ((uint64_t)(remaining + period) * 1000000ULL) /
                       (uint64_t)st->sample_rate;
+    int wrote_ok = 1;
     if (be == MBT_AUDIO_BACKEND_PULSE && pa != NULL) {
       int err = 0;
-      (void)s_dl.pa_simple_write(pa, chunk, chunk_samples * sizeof(float),
-                                 &err);
-      if (s_dl.pa_simple_get_latency != NULL) {
+      if (s_dl.pa_simple_write(pa, chunk, chunk_samples * sizeof(float),
+                               &err) < 0) {
+        wrote_ok = 0;
+        mbt_sleep_ns(5000000ULL);
+      } else if (s_dl.pa_simple_get_latency != NULL) {
         uint64_t pa_lat = s_dl.pa_simple_get_latency(pa, &err);
         if (pa_lat != (uint64_t)-1) {
           lat_us = pa_lat +
@@ -299,9 +317,17 @@ static void *mbt_audio_thread_fn(void *arg) {
       }
     } else if (be == MBT_AUDIO_BACKEND_ALSA && alsa != NULL) {
       long w = s_dl.snd_pcm_writei(alsa, chunk, (unsigned long)period);
+#ifdef ESTRPIPE
+      if (w == -EPIPE || w == -ESTRPIPE) {
+#else
       if (w == -EPIPE) {
+#endif
         s_dl.snd_pcm_prepare(alsa);
-        (void)s_dl.snd_pcm_writei(alsa, chunk, (unsigned long)period);
+        w = s_dl.snd_pcm_writei(alsa, chunk, (unsigned long)period);
+      }
+      if (w < 0) {
+        wrote_ok = 0;
+        mbt_sleep_ns(5000000ULL);
       }
     } else {
       uint64_t period_ns =
@@ -312,12 +338,14 @@ static void *mbt_audio_thread_fn(void *arg) {
       mbt_sleep_ns(period_ns);
     }
 
-    pthread_mutex_lock(&st->mu);
-    if (st->state == MBT_AUDIO_STATE_RUNNING) {
-      st->played_frames += (uint64_t)period;
-      st->last_latency_us = lat_us;
+    if (wrote_ok) {
+      pthread_mutex_lock(&st->mu);
+      if (st->state == MBT_AUDIO_STATE_RUNNING) {
+        st->played_frames += (uint64_t)period;
+        st->last_latency_us = lat_us;
+      }
+      pthread_mutex_unlock(&st->mu);
     }
-    pthread_mutex_unlock(&st->mu);
   }
 
   free(chunk);
@@ -643,6 +671,7 @@ MOONBIT_FFI_EXPORT void mbt_audio_stream_clear_buffer(void *h) {
   st->write_pos = 0;
   st->buffered_frames = 0;
   st->flush_requested = 1;
+  pthread_cond_broadcast(&st->cond);
   pthread_mutex_unlock(&st->mu);
 }
 
@@ -812,6 +841,21 @@ static void *mbt_audio_input_thread_fn(void *arg) {
     if (st->state == MBT_AUDIO_STATE_CLOSED) {
       pthread_mutex_unlock(&st->mu);
       break;
+    }
+    if (st->flush_requested) {
+      st->flush_requested = 0;
+      void *pa = st->pa_handle;
+      void *alsa = st->alsa_handle;
+      int32_t be = st->backend;
+      pthread_mutex_unlock(&st->mu);
+      if (be == MBT_AUDIO_BACKEND_PULSE && pa != NULL) {
+        int err = 0;
+        s_dl.pa_simple_flush(pa, &err);
+      } else if (be == MBT_AUDIO_BACKEND_ALSA && alsa != NULL) {
+        s_dl.snd_pcm_drop(alsa);
+        s_dl.snd_pcm_prepare(alsa);
+      }
+      continue;
     }
     int32_t be = st->backend;
     void *pa = st->pa_handle;
@@ -1161,6 +1205,7 @@ MOONBIT_FFI_EXPORT void mbt_audio_input_clear_buffer(void *h) {
   st->write_pos = 0;
   st->buffered_frames = 0;
   st->flush_requested = 1;
+  pthread_cond_broadcast(&st->cond);
   pthread_mutex_unlock(&st->mu);
 }
 
@@ -1234,11 +1279,11 @@ static int mbt_try_decode_wav(const uint8_t *buf, size_t len,
   size_t data_len = 0;
 
   size_t pos = 12;
-  while (pos + 8 <= len) {
+  while (pos <= len && len - pos >= 8u) {
     const uint8_t *cid = buf + pos;
     uint32_t csz = mbt_rd_u32le(buf + pos + 4);
     pos += 8;
-    if (pos + csz > len) {
+    if ((size_t)csz > len - pos) {
       csz = (uint32_t)(len - pos);
     }
     if (memcmp(cid, "fmt ", 4) == 0 && csz >= 16) {
@@ -1254,7 +1299,11 @@ static int mbt_try_decode_wav(const uint8_t *buf, size_t len,
       data_ptr = buf + pos;
       data_len = csz;
     }
-    pos += csz + (csz & 1u);
+    size_t step = (size_t)csz + (size_t)(csz & 1u);
+    if (step > len - pos) {
+      break;
+    }
+    pos += step;
   }
 
   if (!have_fmt || data_ptr == NULL || channels < 1 || channels > 32 ||
@@ -1353,6 +1402,11 @@ typedef struct {
   int (*gst_app_src_push_buffer)(void *appsrc, void *buffer);
   int (*gst_app_src_end_of_stream)(void *appsrc);
   void *(*gst_app_sink_pull_sample)(void *appsink);
+  void *(*gst_app_sink_try_pull_sample)(void *appsink, uint64_t timeout);
+  int (*gst_app_sink_is_eos)(void *appsink);
+  void *(*gst_element_get_bus)(void *element);
+  void *(*gst_bus_pop_filtered)(void *bus, uint32_t types);
+  void (*g_error_free)(void *err);
 } mbt_gst_dl_t;
 
 static mbt_gst_dl_t s_gst;
@@ -1396,6 +1450,14 @@ static void mbt_gst_init_once(void) {
   s_gst.gst_app_src_push_buffer = dlsym(alib, "gst_app_src_push_buffer");
   s_gst.gst_app_src_end_of_stream = dlsym(alib, "gst_app_src_end_of_stream");
   s_gst.gst_app_sink_pull_sample = dlsym(alib, "gst_app_sink_pull_sample");
+  s_gst.gst_app_sink_try_pull_sample = dlsym(alib, "gst_app_sink_try_pull_sample");
+  s_gst.gst_app_sink_is_eos = dlsym(alib, "gst_app_sink_is_eos");
+  s_gst.gst_element_get_bus = dlsym(glib, "gst_element_get_bus");
+  s_gst.gst_bus_pop_filtered = dlsym(glib, "gst_bus_pop_filtered");
+  s_gst.g_error_free = dlsym(glib, "g_error_free");
+  if (s_gst.g_error_free == NULL) {
+    s_gst.g_error_free = dlsym(RTLD_DEFAULT, "g_error_free");
+  }
   if (s_gst.gst_init_check && s_gst.gst_parse_launch &&
       s_gst.gst_bin_get_by_name && s_gst.gst_buffer_new_allocate &&
       s_gst.gst_buffer_fill && s_gst.gst_buffer_get_size &&
@@ -1404,10 +1466,13 @@ static void mbt_gst_init_once(void) {
       s_gst.gst_sample_get_caps && s_gst.gst_sample_get_buffer &&
       s_gst.gst_caps_get_structure && s_gst.gst_structure_get_int &&
       s_gst.gst_app_src_push_buffer && s_gst.gst_app_src_end_of_stream &&
-      s_gst.gst_app_sink_pull_sample) {
+      (s_gst.gst_app_sink_try_pull_sample || s_gst.gst_app_sink_pull_sample)) {
     void *err = NULL;
     if (s_gst.gst_init_check(NULL, NULL, &err)) {
       s_gst.ready = 1;
+    }
+    if (err != NULL && s_gst.g_error_free != NULL) {
+      s_gst.g_error_free(err);
     }
   }
 #endif
@@ -1437,7 +1502,7 @@ MOONBIT_FFI_EXPORT float *mbt_audio_decode_bytes(moonbit_bytes_t data,
     return moonbit_make_float_array_raw(0);
   }
   size_t total_len = linux_bytes_len(data);
-  if ((size_t)offset + (size_t)len > total_len) {
+  if ((size_t)offset > total_len || (size_t)len > total_len - (size_t)offset) {
     mbt_audio_set_err("audio byte slice out of bounds");
     return moonbit_make_float_array_raw(0);
   }
@@ -1491,22 +1556,59 @@ MOONBIT_FFI_EXPORT float *mbt_audio_decode_bytes(moonbit_bytes_t data,
         "audio/x-raw,format=F32LE,layout=interleaved ! appsink name=sink "
         "sync=false",
         &err);
+    if (err != NULL && s_gst.g_error_free != NULL) {
+      s_gst.g_error_free(err);
+      err = NULL;
+    }
     if (pipeline != NULL) {
       void *src = s_gst.gst_bin_get_by_name(pipeline, "src");
       void *sink = s_gst.gst_bin_get_by_name(pipeline, "sink");
+      void *bus = s_gst.gst_element_get_bus != NULL
+                      ? s_gst.gst_element_get_bus(pipeline)
+                      : NULL;
       if (src != NULL && sink != NULL) {
         void *gbuf = s_gst.gst_buffer_new_allocate(NULL, (size_t)len, NULL);
         if (gbuf != NULL) {
           s_gst.gst_buffer_fill(gbuf, 0, copy, (size_t)len);
           (void)s_gst.gst_app_src_push_buffer(src, gbuf);
           (void)s_gst.gst_app_src_end_of_stream(src);
-          (void)s_gst.gst_element_set_state(pipeline, 4 /* GST_STATE_PLAYING */);
+          int state_rc =
+              s_gst.gst_element_set_state(pipeline, 4 /* GST_STATE_PLAYING */);
+          int had_error = (state_rc == 0 /* GST_STATE_CHANGE_FAILURE */);
+          int idle_polls = 0;
 
-          for (;;) {
-            void *sample = s_gst.gst_app_sink_pull_sample(sink);
-            if (sample == NULL) {
-              break;
+          while (!had_error) {
+            void *sample = NULL;
+            if (s_gst.gst_app_sink_try_pull_sample != NULL) {
+              sample = s_gst.gst_app_sink_try_pull_sample(
+                  sink, 50ULL * 1000ULL * 1000ULL);
+            } else {
+              sample = s_gst.gst_app_sink_pull_sample(sink);
             }
+            if (sample == NULL) {
+              if (bus != NULL && s_gst.gst_bus_pop_filtered != NULL) {
+                /* GST_MESSAGE_EOS (1<<0) | GST_MESSAGE_ERROR (1<<1) */
+                void *msg = s_gst.gst_bus_pop_filtered(bus, 3u);
+                if (msg != NULL) {
+                  s_gst.gst_mini_object_unref(msg);
+                  break;
+                }
+              }
+              if (s_gst.gst_app_sink_is_eos != NULL &&
+                  s_gst.gst_app_sink_is_eos(sink)) {
+                break;
+              }
+              if (s_gst.gst_app_sink_try_pull_sample == NULL) {
+                break;
+              }
+              idle_polls += 1;
+              if (idle_polls >= 100) { /* 5s bounded timeout */
+                had_error = 1;
+                break;
+              }
+              continue;
+            }
+            idle_polls = 0;
             if (dec_rate == 0 || dec_ch == 0) {
               void *caps = s_gst.gst_sample_get_caps(sample);
               if (caps != NULL) {
@@ -1522,6 +1624,11 @@ MOONBIT_FFI_EXPORT float *mbt_audio_decode_bytes(moonbit_bytes_t data,
               size_t bsz = s_gst.gst_buffer_get_size(sbuf);
               size_t nfloats = bsz / sizeof(float);
               if (nfloats > 0) {
+                if (pcm_len + nfloats > (size_t)INT32_MAX) {
+                  s_gst.gst_mini_object_unref(sample);
+                  had_error = 1;
+                  break;
+                }
                 if (pcm_len + nfloats > pcm_cap) {
                   size_t next_cap = pcm_cap == 0 ? 16384u : pcm_cap * 2u;
                   while (next_cap < pcm_len + nfloats) {
@@ -1533,6 +1640,7 @@ MOONBIT_FFI_EXPORT float *mbt_audio_decode_bytes(moonbit_bytes_t data,
                     free(pcm);
                     pcm = NULL;
                     pcm_len = 0;
+                    had_error = 1;
                     break;
                   }
                   pcm = grown;
@@ -1547,10 +1655,14 @@ MOONBIT_FFI_EXPORT float *mbt_audio_decode_bytes(moonbit_bytes_t data,
           }
 
           (void)s_gst.gst_element_set_state(pipeline, 1 /* GST_STATE_NULL */);
-          if (pcm != NULL && pcm_len > 0 && dec_rate > 0 && dec_ch > 0) {
+          if (!had_error && pcm != NULL && pcm_len > 0 && dec_rate > 0 &&
+              dec_ch > 0) {
             ok = 1;
           }
         }
+      }
+      if (bus != NULL) {
+        s_gst.gst_object_unref(bus);
       }
       if (src != NULL) {
         s_gst.gst_object_unref(src);

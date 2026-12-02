@@ -168,4 +168,17 @@ test "audio: decode_audio_bytes WAV PCM16 and invalid bytes error" {
     e => Some(e)
   }
   assert_true(bad is Some(_))
+
+  // Crafted WAV with 0xFFFFFFFF chunk_size must not overflow/infinite-loop
+  let bad_wav = Bytes::from_array([
+    b'R', b'I', b'F', b'F', 20, 0, 0, 0, b'W', b'A', b'V', b'E', b'J', b'U', b'N',
+    b'K', 0xFF, 0xFF, 0xFF, 0xFF, 0, 0, 0, 0,
+  ])
+  let bad2 : @Audio.AudioError? = try {
+    let _ = @Audio.decode_audio_bytes(bad_wav[:])
+    None
+  } catch {
+    e => Some(e)
+  }
+  assert_true(bad2 is Some(_))
 }
