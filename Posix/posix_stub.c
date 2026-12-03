@@ -281,32 +281,89 @@ MOONBIT_FFI_EXPORT moonbit_bytes_t mbt_posix_read_file_bytes(moonbit_string_t pa
 #ifdef _WIN32
   (void)path;
   mbt_posix_tls_errno = ENOSYS;
-  return moonbit_make_bytes(0, 0);
+  return moonbit_make_bytes_raw(0);
 #else
   char *cpath = mbt_posix_str_to_utf8(path);
   if (cpath == NULL) {
-    return moonbit_make_bytes(0, 0);
+    return moonbit_make_bytes_raw(0);
   }
   int fd = open(cpath, O_RDONLY | O_CLOEXEC);
   int saved = errno;
   free(cpath);
   if (fd < 0) {
     mbt_posix_tls_errno = saved != 0 ? saved : EIO;
-    return moonbit_make_bytes(0, 0);
+    return moonbit_make_bytes_raw(0);
   }
   struct stat st;
   if (fstat(fd, &st) != 0) {
     mbt_posix_tls_errno = errno != 0 ? errno : EIO;
     close(fd);
-    return moonbit_make_bytes(0, 0);
+    return moonbit_make_bytes_raw(0);
   }
-  size_t cap = st.st_size > 0 ? (size_t)st.st_size : 4096;
+  size_t cap = 4096;
   size_t len = 0;
-  uint8_t *buf = (uint8_t *)malloc(cap);
-  if (buf == NULL) {
-    mbt_posix_tls_errno = ENOMEM;
-    close(fd);
-    return moonbit_make_bytes(0, 0);
+  uint8_t *buf = NULL;
+  if (S_ISREG(st.st_mode) && st.st_size > 0 &&
+      (uint64_t)st.st_size <= (uint64_t)INT32_MAX) {
+    size_t expected = (size_t)st.st_size;
+    moonbit_bytes_t out = moonbit_make_bytes_raw((int32_t)expected);
+    size_t got = 0;
+    while (got < expected) {
+      ssize_t n = read(fd, out + got, expected - got);
+      if (n < 0) {
+        if (errno == EINTR) continue;
+        mbt_posix_tls_errno = errno != 0 ? errno : EIO;
+        moonbit_decref(out);
+        close(fd);
+        return moonbit_make_bytes_raw(0);
+      }
+      if (n == 0) break;
+      got += (size_t)n;
+    }
+    if (got == expected) {
+      uint8_t extra[4096];
+      ssize_t more;
+      do {
+        more = read(fd, extra, sizeof(extra));
+      } while (more < 0 && errno == EINTR);
+      if (more == 0) {
+        close(fd);
+        return out;
+      }
+      if (more < 0) {
+        mbt_posix_tls_errno = errno != 0 ? errno : EIO;
+        moonbit_decref(out);
+        close(fd);
+        return moonbit_make_bytes_raw(0);
+      }
+      len = got + (size_t)more;
+      cap = len <= SIZE_MAX / 2 ? len * 2 : len;
+      buf = (uint8_t *)malloc(cap);
+      if (buf == NULL) {
+        mbt_posix_tls_errno = ENOMEM;
+        moonbit_decref(out);
+        close(fd);
+        return moonbit_make_bytes_raw(0);
+      }
+      memcpy(buf, out, got);
+      memcpy(buf + got, extra, (size_t)more);
+      moonbit_decref(out);
+    } else {
+      close(fd);
+      moonbit_bytes_t shrunk = moonbit_make_bytes_raw((int32_t)got);
+      if (got > 0) {
+        memcpy(shrunk, out, got);
+      }
+      moonbit_decref(out);
+      return shrunk;
+    }
+  } else {
+    buf = (uint8_t *)malloc(cap);
+    if (buf == NULL) {
+      mbt_posix_tls_errno = ENOMEM;
+      close(fd);
+      return moonbit_make_bytes_raw(0);
+    }
   }
   while (1) {
     if (len == cap) {
@@ -315,14 +372,14 @@ MOONBIT_FFI_EXPORT moonbit_bytes_t mbt_posix_read_file_bytes(moonbit_string_t pa
         free(buf);
         close(fd);
         mbt_posix_tls_errno = ENOMEM;
-        return moonbit_make_bytes(0, 0);
+        return moonbit_make_bytes_raw(0);
       }
       uint8_t *nb = (uint8_t *)realloc(buf, next_cap);
       if (nb == NULL) {
         free(buf);
         close(fd);
         mbt_posix_tls_errno = ENOMEM;
-        return moonbit_make_bytes(0, 0);
+        return moonbit_make_bytes_raw(0);
       }
       buf = nb;
       cap = next_cap;
@@ -333,7 +390,7 @@ MOONBIT_FFI_EXPORT moonbit_bytes_t mbt_posix_read_file_bytes(moonbit_string_t pa
       mbt_posix_tls_errno = errno != 0 ? errno : EIO;
       free(buf);
       close(fd);
-      return moonbit_make_bytes(0, 0);
+      return moonbit_make_bytes_raw(0);
     }
     if (n == 0) break;
     len += (size_t)n;
@@ -342,9 +399,9 @@ MOONBIT_FFI_EXPORT moonbit_bytes_t mbt_posix_read_file_bytes(moonbit_string_t pa
   if (len > (size_t)INT32_MAX) {
     free(buf);
     mbt_posix_tls_errno = EOVERFLOW;
-    return moonbit_make_bytes(0, 0);
+    return moonbit_make_bytes_raw(0);
   }
-  moonbit_bytes_t out = moonbit_make_bytes((int32_t)len, 0);
+  moonbit_bytes_t out = moonbit_make_bytes_raw((int32_t)len);
   if (len > 0) {
     memcpy(out, buf, len);
   }

@@ -215,6 +215,10 @@ static void *mbt_audio_thread_fn(void *arg) {
   const size_t chunk_samples = (size_t)period * (size_t)ch;
   float *chunk = (float *)malloc(chunk_samples * sizeof(float));
   if (chunk == NULL) {
+    pthread_mutex_lock(&st->mu);
+    st->state = MBT_AUDIO_STATE_CLOSED;
+    pthread_cond_broadcast(&st->cond);
+    pthread_mutex_unlock(&st->mu);
     return NULL;
   }
 
@@ -801,6 +805,10 @@ static void *mbt_audio_input_thread_fn(void *arg) {
   const size_t chunk_samples = (size_t)period * (size_t)ch;
   float *chunk = (float *)malloc(chunk_samples * sizeof(float));
   if (chunk == NULL) {
+    pthread_mutex_lock(&st->mu);
+    st->state = MBT_AUDIO_STATE_CLOSED;
+    pthread_cond_broadcast(&st->cond);
+    pthread_mutex_unlock(&st->mu);
     return NULL;
   }
 

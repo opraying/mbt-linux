@@ -278,13 +278,13 @@ MOONBIT_FFI_EXPORT moonbit_bytes_t mbt_cairo_image_surface_data_bytes(void *s_h)
   unsigned char *data = cairo_image_surface_get_data(s);
   if (data == NULL || stride <= 0 || h <= 0 ||
       (size_t)stride > SIZE_MAX / (size_t)h) {
-    return moonbit_make_bytes(0, 0);
+    return moonbit_make_bytes_raw(0);
   }
   size_t total = (size_t)h * (size_t)stride;
   if (total > (size_t)INT32_MAX) {
-    return moonbit_make_bytes(0, 0);
+    return moonbit_make_bytes_raw(0);
   }
-  moonbit_bytes_t out = moonbit_make_bytes((int32_t)total, 0);
+  moonbit_bytes_t out = moonbit_make_bytes_raw((int32_t)total);
   memcpy(out, data, total);
   return out;
 }

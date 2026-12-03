@@ -1095,3 +1095,77 @@ test "waker: coalescing, re-wake, close, and to_subscription, 0 leaks" {
 
   assert_eq(live_closures(), base_closures)
 }
+
+///|
+extern "C" fn linux_live_weak_watches_ffi() -> Int32 = "linux_live_weak_watches"
+
+///|
+test "weak signal: manual disconnect, with_signal, target dispose, source dispose, 0 watch leaks" {
+  let base_objs = live_gobjects()
+  let base_cls = live_closures()
+  let base_watches = linux_live_weak_watches_ffi()
+
+  fn run_tests() -> Unit raise {
+    let src = new_object(g_object_type()).unwrap()
+    let tgt = new_object(g_object_type()).unwrap()
+
+    // 1. connect_notify_weak + manual disconnect frees watch & weak refs
+    let sid1 = connect_notify_weak(src, "x", tgt, fn(_t) { () })
+    assert_true(sid1.is_valid())
+    assert_eq(linux_live_weak_watches_ffi(), base_watches + 1)
+    disconnect(src, sid1)
+    assert_true(!is_connected(src, sid1))
+    assert_eq(linux_live_weak_watches_ffi(), base_watches)
+
+    // 2. with_signal cleans up weak watch on scope exit
+    let sid2 = connect_notify_weak(src, "x", tgt, fn(_t) { () })
+    assert_eq(linux_live_weak_watches_ffi(), base_watches + 1)
+    with_signal(src, sid2, fn() raise {
+      assert_true(is_connected(src, sid2))
+      assert_eq(linux_live_weak_watches_ffi(), base_watches + 1)
+    })
+    assert_true(!is_connected(src, sid2))
+    assert_eq(linux_live_weak_watches_ffi(), base_watches)
+
+    // 3. Repeated connect_*_weak + manual disconnect on long-lived source/target: 0 leaks
+    for _ in 0..<500 {
+      let sid = connect_notify_weak(src, "x", tgt, fn(_t) { () })
+      disconnect(src, sid)
+    }
+    assert_eq(linux_live_weak_watches_ffi(), base_watches)
+
+    // 4. Target disposed first disconnects handler and frees watch
+    let sid_tgt_gone : Ref[SignalHandlerId] = {
+      val: SignalHandlerId::from_raw(0UL),
+    }
+    fn bind_ephemeral_target() -> Unit raise {
+      let ephem = new_object(g_object_type()).unwrap()
+      let sid = connect_notify_weak(src, "x", ephem, fn(_t) { () })
+      sid_tgt_gone.val = sid
+      assert_eq(linux_live_weak_watches_ffi(), base_watches + 1)
+      keep_alive_gobject(ephem)
+    }
+    bind_ephemeral_target()
+    assert_true(!is_connected(src, sid_tgt_gone.val))
+    assert_eq(linux_live_weak_watches_ffi(), base_watches)
+
+    // 5. Source disposed first frees watch and unrefs target weak ref
+    fn bind_ephemeral_source() -> Unit raise {
+      let ephem_src = new_object(g_object_type()).unwrap()
+      let sid = connect_notify_weak(ephem_src, "x", tgt, fn(_t) { () })
+      assert_true(sid.is_valid())
+      assert_eq(linux_live_weak_watches_ffi(), base_watches + 1)
+      keep_alive_gobject(ephem_src)
+    }
+    bind_ephemeral_source()
+    assert_eq(linux_live_weak_watches_ffi(), base_watches)
+
+    keep_alive_gobject(src)
+    keep_alive_gobject(tgt)
+  }
+
+  run_tests()
+  assert_eq(linux_live_weak_watches_ffi(), base_watches)
+  assert_eq(live_gobjects(), base_objs)
+  assert_eq(live_closures(), base_cls)
+}

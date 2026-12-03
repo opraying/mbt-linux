@@ -131,3 +131,94 @@ test "subclass: LNX-01 extended prop types, typed signals, InstanceStateKey, add
   assert_eq(live_gobjects(), base_obj)
   let _ = base_box
 }
+
+///|
+#borrow(obj, key, closure)
+extern "C" fn test_set_data_closure_ffi(
+  obj : GObjectHandle,
+  key : String,
+  invoke : FuncRef[(() -> Unit) -> Unit],
+  closure : () -> Unit,
+) -> Unit = "linux_object_set_data_closure"
+
+///|
+#borrow(obj, key)
+extern "C" fn test_invoke_data_closure_ffi(
+  obj : GObjectHandle,
+  key : String,
+) -> Int32 = "linux_object_invoke_data_closure"
+
+///|
+test "subclass: lazy set_property null object/string and invoke_data_closure" {
+  let base_obj = live_gobjects()
+  let base_cls = live_closures()
+  let saw_null_obj : Ref[Bool] = { val: false, }
+  let saw_some_obj : Ref[Bool] = { val: false, }
+  let saw_null_str : Ref[Bool] = { val: false, }
+  let last_int : Ref[Int32] = { val: 0, }
+  let last_dbl : Ref[Double] = { val: 0.0, }
+  let held_child : Ref[GObjectHandle?] = { val: None, }
+
+  let gtype = SubclassBuilder::new("MbtTestLazySetPropObj", GType::object())
+    .add_int_property("n", -100, 100, default=0)
+    .add_double_property("d", -100.0, 100.0, default=0.0)
+    .add_string_property("s", default="")
+    .add_object_property("child", GType::object())
+    .on_get_property(fn(_obj, name) {
+      match name {
+        "n" => Some(PInt(last_int.val))
+        "d" => Some(PDouble(last_dbl.val))
+        "child" => Some(PObject(held_child.val))
+        _ => None
+      }
+    })
+    .on_set_property(fn(_obj, name, v) {
+      match (name, v) {
+        ("n", PInt(x)) => last_int.val = x
+        ("d", PDouble(x)) => last_dbl.val = x
+        ("s", PString(None)) => saw_null_str.val = true
+        ("child", PObject(None)) => {
+          saw_null_obj.val = true
+          held_child.val = None
+        }
+        ("child", PObject(Some(h))) => {
+          saw_some_obj.val = true
+          held_child.val = Some(h)
+        }
+        _ => ()
+      }
+    })
+    .register()
+
+  fn scope() -> Unit raise {
+    let inst = new_object(gtype).unwrap()
+    let child = new_object(GType::object()).unwrap()
+
+    set_property_int(inst, "n", 77)
+    assert_eq(last_int.val, 77)
+    set_property_double(inst, "d", 3.5)
+    assert_eq(last_dbl.val, 3.5)
+    set_property_string(inst, "s", None)
+    assert_true(saw_null_str.val)
+
+    set_property_object(inst, "child", Some(child))
+    assert_true(saw_some_obj.val)
+    set_property_object(inst, "child", (None : GObjectHandle?))
+    assert_true(saw_null_obj.val)
+
+    let invoked : Ref[Int32] = { val: 0, }
+    test_set_data_closure_ffi(inst, "cb-key", fn(g) { g() }, fn() {
+      invoked.val += 1
+    })
+    assert_eq(test_invoke_data_closure_ffi(inst, "cb-key"), 1)
+    assert_eq(invoked.val, 1)
+    assert_eq(test_invoke_data_closure_ffi(inst, "missing-key"), 0)
+
+    keep_alive_gobject(child)
+    keep_alive_gobject(inst)
+  }
+
+  scope()
+  assert_eq(live_gobjects(), base_obj)
+  let _ = base_cls
+}

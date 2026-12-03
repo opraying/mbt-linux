@@ -7,10 +7,14 @@
 #include <string.h>
 
 int32_t linux_gil_release(void);
+int32_t linux_gil_leaf_release(void);
 void linux_gil_restore_ptr(int32_t *token);
 #define LINUX_GIL_RELEASE_SCOPE                                                \
   int32_t linux_gil_tok_ __attribute__((cleanup(linux_gil_restore_ptr),        \
                                         unused)) = linux_gil_release()
+#define LINUX_GIL_LEAF_SCOPE                                                   \
+  int32_t linux_gil_tok_ __attribute__((cleanup(linux_gil_restore_ptr),        \
+                                        unused)) = linux_gil_leaf_release()
 
 void *linux_unwrap_boxed(void *wrapped);
 moonbit_bytes_t linux_null_bytes(void);
@@ -65,10 +69,23 @@ MOONBIT_FFI_EXPORT moonbit_bytes_t mbt_gst_video_frame_map_read(
   int32_t s1 = *(const int32_t *)(frame + 108);
   int32_t s2 = *(const int32_t *)(frame + 112);
   size_t total = gst_buffer_get_size(buf);
-  moonbit_bytes_t out = moonbit_make_bytes((int32_t)total, 0);
+  if (total > (size_t)INT32_MAX) {
+    {
+      LINUX_GIL_RELEASE_SCOPE;
+      gst_video_frame_unmap(frame);
+    }
+    return moonbit_make_bytes_raw(0);
+  }
+  moonbit_bytes_t out = moonbit_make_bytes_raw((int32_t)total);
   if (total > 0) {
-    LINUX_GIL_RELEASE_SCOPE;
-    gst_buffer_extract(buf, 0, out, total);
+    size_t copied = 0;
+    {
+      LINUX_GIL_LEAF_SCOPE;
+      copied = gst_buffer_extract(buf, 0, out, total);
+    }
+    if (copied < total) {
+      memset(out + copied, 0, total - copied);
+    }
   }
   {
     LINUX_GIL_RELEASE_SCOPE;

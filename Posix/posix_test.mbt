@@ -77,3 +77,21 @@ test "posix: SocketFd connection failures raise PosixError cleanly" {
   }
   assert_true(bad_port is Some(_))
 }
+
+///|
+test "posix: read_file_bytes regular-file fast path and non-regular fallback" {
+  let base = "/tmp/mbt_linux_posix_fastpath_test"
+  @Posix.mkdir_p(base)
+  let fpath = "\{base}/large_64k.bin"
+  let size = 65536
+  let data = Bytes::makei(size, fn(i) { (i % 251).to_byte() })
+  @Posix.write_file_bytes(fpath, data[:])
+  let got = @Posix.read_file_bytes(fpath)
+  assert_eq(got.length(), size)
+  assert_eq(got, data)
+  @Posix.remove_file(fpath)
+
+  // Non-regular file (/dev/null) exercises the growable-buffer fallback path.
+  let devnull = @Posix.read_file_bytes("/dev/null")
+  assert_eq(devnull, b"")
+}

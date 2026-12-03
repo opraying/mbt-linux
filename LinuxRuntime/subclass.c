@@ -234,12 +234,11 @@ static void linux_subclass_set_property(void *object, unsigned property_id,
   moonbit_string_t pname = linux_utf8_to_string(pd->name, 0);
   int64_t ival = 0;
   double dval = 0.0;
-  moonbit_string_t sval = moonbit_make_string_raw(0);
-  void *oval = linux_null_gobject();
-  void *bval = linux_null_boxed();
+  moonbit_string_t sval = NULL;
+  void *oval = NULL;
+  void *bval = NULL;
   if (pd->kind == LINUX_PROP_STRING) {
     const char *raw = linux_value_get_string_val(value);
-    moonbit_decref(sval);
     sval = raw != NULL ? linux_utf8_to_string(raw, 0) : linux_null_string();
   } else if (pd->kind == LINUX_PROP_INT) {
     ival = (int64_t)linux_value_get_int_val(value);
@@ -256,13 +255,11 @@ static void linux_subclass_set_property(void *object, unsigned property_id,
   } else if (pd->kind == LINUX_PROP_OBJECT) {
     void *ro = linux_value_get_object_val(value);
     if (ro != NULL) {
-      moonbit_decref(oval);
       oval = linux_wrap_gobject_none(ro);
     }
   } else if (pd->kind == LINUX_PROP_BOXED) {
     void *rb = linux_value_get_boxed_val(value);
     if (rb != NULL) {
-      moonbit_decref(bval);
       bval = linux_wrap_boxed(rb, pd->prop_gtype, NULL, NULL, 0);
     }
   } else if (pd->kind == LINUX_PROP_ENUM) {
@@ -272,10 +269,12 @@ static void linux_subclass_set_property(void *object, unsigned property_id,
   } else if (pd->kind == LINUX_PROP_VARIANT) {
     void *rv = linux_value_get_variant_val(value);
     if (rv != NULL) {
-      moonbit_decref(bval);
       bval = linux_wrap_boxed(rv, 0, (void *)g_variant_ref_sink,
                               (void *)g_variant_unref, 0);
     }
+  }
+  if (sval == NULL) {
+    sval = linux_null_string();
   }
   moonbit_incref(closure);
   ((void (*)(void *, void *, moonbit_string_t, int32_t, int64_t, double,
@@ -1041,6 +1040,7 @@ MOONBIT_FFI_EXPORT int32_t linux_object_invoke_data_closure(
     uint32_t q = g_quark_from_string(k);
     linux_cb *cb = (linux_cb *)g_object_get_qdata(obj, q);
     if (cb != NULL && cb->closure != NULL) {
+      LINUX_GIL_HOLD_SCOPE;
       moonbit_incref(cb->closure);
       ((void (*)(void *))cb->invoke)(cb->closure);
       moonbit_decref(cb->closure);

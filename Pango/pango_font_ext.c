@@ -19,25 +19,7 @@
 
 _Static_assert(sizeof(void *) == 8 && sizeof(size_t) == 8, "LP64 required");
 
-int32_t linux_gil_release(void);
-void linux_gil_restore_ptr(int32_t *token);
-#define LINUX_GIL_RELEASE_SCOPE                                                \
-  int32_t linux_gil_tok_ __attribute__((cleanup(linux_gil_restore_ptr),        \
-                                        unused)) = linux_gil_release()
-
-void *linux_unwrap_gobject(void *wrapped);
-void *linux_wrap_gobject_full(void *obj);
-void *linux_wrap_gobject_none(void *obj);
-void *linux_null_gobject(void);
-void *linux_unwrap_boxed(void *wrapped);
-void *linux_wrap_boxed(void *ptr, size_t gtype, void *copy_fn, void *free_fn,
-                       int32_t transfer_full);
-void *linux_null_boxed(void);
-char *linux_string_to_utf8(moonbit_string_t s);
-const void *linux_bytes_ptr(moonbit_bytes_t b);
-size_t linux_bytes_len(moonbit_bytes_t b);
-char **linux_strv_from_mbt(void *arr);
-void linux_strv_free_temp(char **strv);
+#include "../LinuxRuntime/runtime.h"
 
 /* Core libpango-1.0 / gobject symbols (already linked by Pango). */
 void g_object_unref(void *obj);
@@ -371,7 +353,7 @@ MOONBIT_FFI_EXPORT void mbt_pango_font_hb_scale(void *font_h,
 
 MOONBIT_FFI_EXPORT int32_t mbt_pango_register_app_font_file(
     moonbit_string_t path) {
-  char *u = linux_string_to_utf8(path);
+  LINUX_STR_TMP(u, path);
   if (u == NULL) {
     return 0;
   }
@@ -380,7 +362,6 @@ MOONBIT_FFI_EXPORT int32_t mbt_pango_register_app_font_file(
     LINUX_GIL_RELEASE_SCOPE;
     ok = mbt_fc_add_font_path(u, NULL);
   }
-  free(u);
   return ok;
 }
 
@@ -437,9 +418,8 @@ MOONBIT_FFI_EXPORT int32_t mbt_pango_register_app_font_bytes(
 MOONBIT_FFI_EXPORT int32_t mbt_pango_font_map_add_app_font_file(
     void *fm_h, moonbit_string_t path) {
   void *fm = linux_unwrap_gobject(fm_h);
-  char *u = linux_string_to_utf8(path);
+  LINUX_STR_TMP(u, path);
   if (fm == NULL || u == NULL) {
-    free(u);
     return 0;
   }
   int32_t ok = 0;
@@ -447,7 +427,6 @@ MOONBIT_FFI_EXPORT int32_t mbt_pango_font_map_add_app_font_file(
     LINUX_GIL_RELEASE_SCOPE;
     ok = mbt_fc_add_font_path(u, fm);
   }
-  free(u);
   return ok;
 }
 
@@ -706,7 +685,7 @@ MOONBIT_FFI_EXPORT moonbit_bytes_t mbt_pango_layout_measure_lines_bytes(
     void *layout_h) {
   void *layout = linux_unwrap_gobject(layout_h);
   if (layout == NULL) {
-    return moonbit_make_bytes(0, 0);
+    return moonbit_make_bytes_raw(0);
   }
   int32_t n = 0;
   uint8_t *tmp = NULL;
@@ -758,9 +737,9 @@ MOONBIT_FFI_EXPORT moonbit_bytes_t mbt_pango_layout_measure_lines_bytes(
   }
   if (tmp == NULL || total == 0) {
     free(tmp);
-    return moonbit_make_bytes(0, 0);
+    return moonbit_make_bytes_raw(0);
   }
-  moonbit_bytes_t out = moonbit_make_bytes((int32_t)total, 0);
+  moonbit_bytes_t out = moonbit_make_bytes_raw((int32_t)total);
   memcpy(out, tmp, total);
   free(tmp);
   return out;
@@ -774,7 +753,7 @@ MOONBIT_FFI_EXPORT int32_t mbt_pango_context_measure_text(
   if (ctx == NULL || out4 == NULL) {
     return 0;
   }
-  char *utf8 = linux_string_to_utf8(text);
+  LINUX_STR_TMP(utf8, text);
   const char *cstr = utf8 != NULL ? utf8 : "";
   {
     LINUX_GIL_RELEASE_SCOPE;
@@ -799,7 +778,6 @@ MOONBIT_FFI_EXPORT int32_t mbt_pango_context_measure_text(
       }
     }
   }
-  free(utf8);
   return 1;
 }
 

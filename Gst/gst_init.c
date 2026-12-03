@@ -5,6 +5,7 @@
 #include <moonbit.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 
 int32_t linux_gil_release(void);
 void linux_gil_restore_ptr(int32_t *token);
@@ -56,11 +57,19 @@ MOONBIT_FFI_EXPORT moonbit_bytes_t mbt_gst_buffer_map_read(void *buf_h,
   }
   const unsigned char *data = *(const unsigned char *const *)(info + 16);
   size_t sz = *(const size_t *)(info + 24);
-  moonbit_bytes_t out = moonbit_make_bytes((int32_t)sz, 0);
-  if (sz > 0 && data != NULL) {
-    /* Copy bytes inline before unmap */
-    for (size_t i = 0; i < sz; i++) {
-      out[i] = data[i];
+  if (sz > (size_t)INT32_MAX) {
+    {
+      LINUX_GIL_RELEASE_SCOPE;
+      gst_buffer_unmap(buf, info);
+    }
+    return moonbit_make_bytes_raw(0);
+  }
+  moonbit_bytes_t out = moonbit_make_bytes_raw((int32_t)sz);
+  if (sz > 0) {
+    if (data != NULL) {
+      memcpy(out, data, sz);
+    } else {
+      memset(out, 0, sz);
     }
   }
   {
