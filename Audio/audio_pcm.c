@@ -22,17 +22,7 @@
 #include <string.h>
 #include <time.h>
 
-int32_t linux_gil_release(void);
-void linux_gil_restore_ptr(int32_t *token);
-#define LINUX_GIL_RELEASE_SCOPE                                                \
-  int32_t linux_gil_tok_ __attribute__((cleanup(linux_gil_restore_ptr),        \
-                                        unused)) = linux_gil_release()
-
-char *linux_string_to_utf8(moonbit_string_t s);
-moonbit_string_t linux_utf8_to_string_nonnull(const char *p,
-                                              int32_t free_after);
-const void *linux_bytes_ptr(moonbit_bytes_t b);
-size_t linux_bytes_len(moonbit_bytes_t b);
+#include "../LinuxRuntime/runtime.h"
 
 /* Stream states */
 #define MBT_AUDIO_STATE_SUSPENDED 0
@@ -447,8 +437,8 @@ MOONBIT_FFI_EXPORT void *mbt_audio_stream_open(
 
   mbt_audio_ensure_dl();
 
-  char *app_u = linux_string_to_utf8(app_name);
-  char *stream_u = linux_string_to_utf8(stream_name);
+  LINUX_STR_TMP(app_u, app_name);
+  LINUX_STR_TMP(stream_u, stream_name);
   const char *app_c = (app_u != NULL && app_u[0] != '\0') ? app_u : "mbt-linux";
   const char *stream_c =
       (stream_u != NULL && stream_u[0] != '\0') ? stream_u : "AudioContext";
@@ -505,9 +495,6 @@ MOONBIT_FFI_EXPORT void *mbt_audio_stream_open(
       chosen_backend = MBT_AUDIO_BACKEND_NULL;
     }
   }
-
-  free(app_u);
-  free(stream_u);
 
   if (chosen_backend == 0) {
     mbt_audio_set_err(
@@ -984,8 +971,8 @@ MOONBIT_FFI_EXPORT void *mbt_audio_input_open(
 
   mbt_audio_ensure_dl();
 
-  char *app_u = linux_string_to_utf8(app_name);
-  char *stream_u = linux_string_to_utf8(stream_name);
+  LINUX_STR_TMP(app_u, app_name);
+  LINUX_STR_TMP(stream_u, stream_name);
   const char *app_c = (app_u != NULL && app_u[0] != '\0') ? app_u : "mbt-linux";
   const char *stream_c =
       (stream_u != NULL && stream_u[0] != '\0') ? stream_u : "AudioInput";
@@ -1044,9 +1031,6 @@ MOONBIT_FFI_EXPORT void *mbt_audio_input_open(
       chosen_backend = MBT_AUDIO_BACKEND_NULL;
     }
   }
-
-  free(app_u);
-  free(stream_u);
 
   if (chosen_backend == 0) {
     mbt_audio_set_err(

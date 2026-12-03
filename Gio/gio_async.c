@@ -8,20 +8,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-int32_t linux_gil_release(void);
-void linux_gil_restore_ptr(int32_t *token);
-#define LINUX_GIL_RELEASE_SCOPE                                                \
-  int32_t linux_gil_tok_ __attribute__((cleanup(linux_gil_restore_ptr),        \
-                                        unused)) = linux_gil_release()
+#include "../LinuxRuntime/runtime.h"
 
-void *linux_unwrap_gobject(void *wrapped);
 void *linux_wrap_variant_addr(uint64_t addr, int32_t transfer_full);
-void *linux_fixed_bytes_ptr(void *arr);
-size_t linux_fixed_bytes_len(void *arr);
-void linux_stash_gerror(void *gerror);
 void g_free(void *mem);
-char *linux_string_to_utf8(moonbit_string_t s);
-void *linux_unwrap_boxed(void *wrapped);
 
 void g_file_load_contents_async(void *file, void *cancellable, void *callback,
                                 void *user_data);
@@ -120,10 +110,10 @@ MOONBIT_FFI_EXPORT void mbt_gio_dbus_call_with_unix_fd_list_start(
     void *params_h, void *reply_type_h, uint32_t flags, int32_t timeout_msec,
     void *fd_list_h, void *cancel_h, uint64_t cb_addr, uint64_t user_data) {
   void *conn = linux_unwrap_gobject(conn_h);
-  char *c_bus = linux_string_to_utf8(bus_name);
-  char *c_path = linux_string_to_utf8(object_path);
-  char *c_iface = linux_string_to_utf8(interface_name);
-  char *c_method = linux_string_to_utf8(method_name);
+  LINUX_STR_TMP(c_bus, bus_name);
+  LINUX_STR_TMP(c_path, object_path);
+  LINUX_STR_TMP(c_iface, interface_name);
+  LINUX_STR_TMP(c_method, method_name);
   void *params = linux_unwrap_boxed(params_h);
   void *rtype = linux_unwrap_boxed(reply_type_h);
   void *fd_list = linux_unwrap_gobject(fd_list_h);
@@ -135,10 +125,6 @@ MOONBIT_FFI_EXPORT void mbt_gio_dbus_call_with_unix_fd_list_start(
         (int)timeout_msec, fd_list, cancel, (void *)(uintptr_t)cb_addr,
         (void *)(uintptr_t)user_data);
   }
-  free(c_bus);
-  free(c_path);
-  free(c_iface);
-  free(c_method);
 }
 
 MOONBIT_FFI_EXPORT void *mbt_gio_dbus_call_with_unix_fd_list_finish(

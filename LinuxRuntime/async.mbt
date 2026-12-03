@@ -2,6 +2,9 @@
 extern "C" fn linux_is_main_thread_ffi() -> Int32 = "linux_is_main_thread"
 
 ///|
+extern "C" fn linux_is_realtime_thread_ffi() -> Int32 = "linux_is_realtime_thread"
+
+///|
 extern "C" fn linux_glib_driver_wakeup_ffi() -> Unit = "linux_glib_driver_wakeup"
 
 ///|
@@ -30,6 +33,15 @@ extern "C" fn linux_dispatch_main_once_ffi(
 /// Returns `true` when executing on the home/main thread.
 pub fn is_main_thread() -> Bool {
   linux_is_main_thread_ffi() != 0
+}
+
+///|
+/// Returns `true` when the calling thread runs under a real-time POSIX
+/// scheduling policy (`SCHED_FIFO`, `SCHED_RR`, or Linux `SCHED_DEADLINE`).
+/// Real-time audio/GStreamer threads must not enter the MoonBit GIL
+/// (enforced when `LINUX_ABORT_ON_RT_GIL=1`).
+pub fn is_realtime_thread() -> Bool {
+  linux_is_realtime_thread_ffi() != 0
 }
 
 ///|

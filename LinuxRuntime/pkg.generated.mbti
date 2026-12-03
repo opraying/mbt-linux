@@ -117,6 +117,8 @@ pub fn[T : IsGObject] is_connected(T, SignalHandlerId) -> Bool
 
 pub fn is_main_thread() -> Bool
 
+pub fn is_realtime_thread() -> Bool
+
 pub fn keep_alive_boxed(BoxedHandle) -> Unit
 
 pub fn keep_alive_bytes(Bytes) -> Unit

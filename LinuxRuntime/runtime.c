@@ -19,7 +19,9 @@
 
 #include <errno.h>
 #include <pthread.h>
+#include <sched.h>
 #include <stdatomic.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
@@ -310,11 +312,62 @@ void linux_gil_restore_ptr(int32_t *token) {
   }
 }
 
+static _Atomic int32_t linux_abort_on_rt_gil_state = -1;
+
+static inline int linux_should_abort_on_rt_gil(void) {
+  int32_t st = atomic_load_explicit(&linux_abort_on_rt_gil_state,
+                                    memory_order_relaxed);
+  if (__builtin_expect(st < 0, 0)) {
+    const char *env = getenv("LINUX_ABORT_ON_RT_GIL");
+    st = (env != NULL && env[0] == '1' && env[1] == '\0') ? 1 : 0;
+    atomic_store_explicit(&linux_abort_on_rt_gil_state, st,
+                          memory_order_relaxed);
+  }
+  return st != 0;
+}
+
+MOONBIT_FFI_EXPORT int32_t linux_is_realtime_thread(void) {
+#if defined(__linux__)
+  int policy = sched_getscheduler(0);
+  if (policy >= 0) {
+#ifdef SCHED_RESET_ON_FORK
+    policy &= ~SCHED_RESET_ON_FORK;
+#endif
+    if (policy == SCHED_FIFO || policy == SCHED_RR
+#ifdef SCHED_DEADLINE
+        || policy == SCHED_DEADLINE
+#endif
+    ) {
+      return 1;
+    }
+    return 0;
+  }
+#endif
+#if defined(SCHED_FIFO) && defined(SCHED_RR)
+  int ppolicy = 0;
+  struct sched_param sp;
+  if (pthread_getschedparam(pthread_self(), &ppolicy, &sp) == 0) {
+    return (ppolicy == SCHED_FIFO || ppolicy == SCHED_RR) ? 1 : 0;
+  }
+#endif
+  return 0;
+}
+
 int32_t linux_gil_enter(void) {
   linux_gil_tls_t *t = &linux_gil_tls;
   if (LINUX_GIL_HELD_TLS(t)) {
     t->depth += 1;
     return 0;
+  }
+  if (__builtin_expect(linux_should_abort_on_rt_gil(), 0) &&
+      linux_is_realtime_thread()) {
+    fprintf(stderr,
+            "mbt-linux: fatal: real-time thread (SCHED_FIFO/SCHED_RR) attempted "
+            "to enter MoonBit GIL (LINUX_ABORT_ON_RT_GIL=1). Use lock-free "
+            "ring buffers / AsyncStream instead of calling MoonBit from RT "
+            "audio/GStreamer callbacks.\n");
+    fflush(stderr);
+    abort();
   }
   if (atomic_load_explicit(&linux_gil_sources, memory_order_acquire) <= 0 &&
       linux_is_home_thread_tls(t)) {
@@ -521,12 +574,9 @@ MOONBIT_FFI_EXPORT void *linux_wrap_gobject_nosink_addr(uint64_t addr) {
 }
 
 uint32_t g_quark_from_string(const char *string);
-char *linux_string_to_utf8(moonbit_string_t s);
 MOONBIT_FFI_EXPORT uint32_t linux_quark_from_string(moonbit_string_t s) {
-  char *u = linux_string_to_utf8(s);
-  uint32_t q = u != NULL ? g_quark_from_string(u) : 0;
-  free(u);
-  return q;
+  LINUX_STR_TMP(u, s);
+  return u != NULL ? g_quark_from_string(u) : 0;
 }
 
 MOONBIT_FFI_EXPORT void linux_exit_process(int32_t code) { exit(code); }
@@ -687,11 +737,9 @@ void linux_disarm_borrowed_boxed(void *wrapped) {
 }
 
 char *linux_string_to_gstrdup(moonbit_string_t s) {
-  char *u = linux_string_to_utf8(s);
+  LINUX_STR_TMP(u, s);
   if (u == NULL) return NULL;
-  char *g = g_strdup(u);
-  free(u);
-  return g;
+  return g_strdup(u);
 }
 
 void **linux_pack_gobject_array(void *arr, int32_t transfer_full,
@@ -798,7 +846,7 @@ static void linux_weak_finalize(void *p) {
   if (w->weak != NULL) {
     void *x = w->weak;
     w->weak = NULL;
-    LINUX_GIL_RELEASE_SCOPE;
+    LINUX_GIL_LEAF_SCOPE;
     g_weak_ref_clear(x);
     free(x);
   }
@@ -807,7 +855,10 @@ static void linux_weak_finalize(void *p) {
 MOONBIT_FFI_EXPORT void *linux_weak_new(void *wrapped) {
   void *obj = linux_unwrap_gobject(wrapped);
   void *slot = calloc(1, sizeof(void *) * 2);
-  g_weak_ref_init(slot, obj);
+  {
+    LINUX_GIL_LEAF_SCOPE;
+    g_weak_ref_init(slot, obj);
+  }
   LINUX_GIL_HOLD_SCOPE;
   linux_weak_t *w = (linux_weak_t *)moonbit_make_external_object(
       linux_weak_finalize, sizeof(linux_weak_t));
@@ -821,7 +872,12 @@ MOONBIT_FFI_EXPORT void *linux_weak_get(void *weak) {
   if (w == NULL || w->weak == NULL) {
     return NULL;
   }
-  void *obj = g_weak_ref_get(w->weak); /* +1 */
+  void *slot = w->weak;
+  void *obj;
+  {
+    LINUX_GIL_LEAF_SCOPE;
+    obj = g_weak_ref_get(slot); /* +1 */
+  }
   return linux_wrap_gobject_full(obj);
 }
 
@@ -883,8 +939,20 @@ static char *linux_string_to_utf8_impl(moonbit_string_t s, char *stack_buf,
     return NULL;
   }
   int32_t n = (int32_t)Moonbit_array_length(s);
-  size_t cap = (size_t)n * 3 + 1;
-  char *out = (stack_buf != NULL && cap <= stack_cap) ? stack_buf : (char *)malloc(cap);
+  size_t nu = (size_t)(n > 0 ? n : 0);
+  size_t cap = nu * 3 + 1;
+  int speculative_stack = 0;
+  char *out;
+  if (stack_buf != NULL && cap <= stack_cap) {
+    out = stack_buf;
+  } else if (stack_buf != NULL && nu + 1 <= stack_cap) {
+    /* Pure-ASCII strings up to stack_cap-1 chars fit directly in stack_buf;
+     * spill to heap only if a non-ASCII code unit is encountered. */
+    out = stack_buf;
+    speculative_stack = 1;
+  } else {
+    out = (char *)malloc(cap);
+  }
   if (out == NULL) {
     return NULL;
   }
@@ -921,6 +989,17 @@ static char *linux_string_to_utf8_impl(moonbit_string_t s, char *stack_buf,
     if (c < 0x80) {
       out[o++] = (char)c;
       continue;
+    }
+    if (speculative_stack) {
+      char *heap = (char *)malloc(cap);
+      if (heap == NULL) {
+        return NULL;
+      }
+      if (o > 0) {
+        memcpy(heap, stack_buf, o);
+      }
+      out = heap;
+      speculative_stack = 0;
     }
     if (c >= 0xD800 && c <= 0xDBFF) {
       if (i + 1 < n && s[i + 1] >= 0xDC00 && s[i + 1] <= 0xDFFF) {
@@ -960,10 +1039,6 @@ char *linux_string_to_utf8_buf(moonbit_string_t s, char *stack_buf,
 
 char *linux_string_to_utf8(moonbit_string_t s) {
   return linux_string_to_utf8_impl(s, NULL, 0, NULL);
-}
-
-static char *linux_string_to_utf8_len(moonbit_string_t s, size_t *len) {
-  return linux_string_to_utf8_impl(s, NULL, 0, len);
 }
 
 /* Decode one UTF-8 scalar at `p` (len bytes left). Returns the number of
@@ -1012,12 +1087,11 @@ static int linux_utf8_next(const unsigned char *p, size_t left, uint32_t *cp) {
   return need + 1;
 }
 
-MOONBIT_FFI_EXPORT moonbit_string_t linux_utf8_to_string(const char *p,
-                                                         int32_t free_after) {
+static moonbit_string_t linux_utf8_to_string_n(const char *p, size_t len,
+                                               int32_t free_after) {
   if (p == NULL) {
     return linux_null_string();
   }
-  size_t len = strlen(p);
   const unsigned char *u = (const unsigned char *)p;
   /* SIMD 16-byte ASCII check + widening fast path. */
   size_t ascii_prefix = 0;
@@ -1094,6 +1168,14 @@ MOONBIT_FFI_EXPORT moonbit_string_t linux_utf8_to_string(const char *p,
     g_free((void *)p);
   }
   return out;
+}
+
+MOONBIT_FFI_EXPORT moonbit_string_t linux_utf8_to_string(const char *p,
+                                                         int32_t free_after) {
+  if (p == NULL) {
+    return linux_null_string();
+  }
+  return linux_utf8_to_string_n(p, strlen(p), free_after);
 }
 
 MOONBIT_FFI_EXPORT moonbit_string_t linux_utf8_to_string_nonnull(
@@ -1201,10 +1283,8 @@ MOONBIT_FFI_EXPORT uint64_t linux_signal_connect(void *wrapped,
                                                  void *tramp, void *invoke,
                                                  void *closure, int32_t after) {
   void *inst = linux_unwrap_gobject(wrapped);
-  char name_buf[256];
-  char *name = linux_string_to_utf8_buf(detailed, name_buf, sizeof(name_buf));
+  LINUX_STR_TMP(name, detailed);
   if (inst == NULL || name == NULL) {
-    if (name != name_buf) free(name);
     return 0;
   }
   linux_cb *cb = linux_cb_new(invoke, closure);
@@ -1214,7 +1294,6 @@ MOONBIT_FFI_EXPORT uint64_t linux_signal_connect(void *wrapped,
     id = g_signal_connect_data(inst, name, tramp, cb, linux_cb_destroy,
                                after ? 1u : 0u);
   }
-  if (name != name_buf) free(name);
   if (id == 0) {
     /* g_signal_connect_data did not take the data (unknown signal). */
     void *c = cb->closure;
@@ -1371,13 +1450,11 @@ MOONBIT_FFI_EXPORT void linux_object_weak_notify(void *wrapped, void *invoke,
 MOONBIT_FFI_EXPORT void linux_signal_emit_void(void *wrapped,
                                                moonbit_string_t detailed) {
   void *inst = linux_unwrap_gobject(wrapped);
-  char name_buf[256];
-  char *name = linux_string_to_utf8_buf(detailed, name_buf, sizeof(name_buf));
+  LINUX_STR_TMP(name, detailed);
   if (inst != NULL && name != NULL) {
     LINUX_GIL_RELEASE_SCOPE;
     g_signal_emit_by_name(inst, name);
   }
-  if (name != name_buf) free(name);
 }
 
 /* MoonBit passes a closure to a FuncRef callee *borrowed*: the callee neither
@@ -1917,14 +1994,11 @@ MOONBIT_FFI_EXPORT int32_t linux_application_run(void *wrapped) {
 
 /* --- GType / property helpers ------------------------------------------- */
 MOONBIT_FFI_EXPORT uint64_t linux_type_from_name(moonbit_string_t name) {
-  char n_buf[256];
-  char *n = linux_string_to_utf8_buf(name, n_buf, sizeof(n_buf));
+  LINUX_STR_TMP(n, name);
   if (n == NULL) {
     return 0;
   }
-  uint64_t t = (uint64_t)g_type_from_name(n);
-  if (n != n_buf) free(n);
-  return t;
+  return (uint64_t)g_type_from_name(n);
 }
 
 MOONBIT_FFI_EXPORT moonbit_string_t linux_type_name(uint64_t type) {
@@ -1961,25 +2035,18 @@ typedef struct {
   uint64_t v[3];
 } linux_value_t;
 
-#define LINUX_PROP_NAME(var, var_buf, str)                                     \
-  char var_buf[128];                                                           \
-  char *var = linux_string_to_utf8_buf(str, var_buf, sizeof(var_buf));         \
+#define LINUX_PROP_NAME(var, str)                                              \
+  LINUX_STR_TMP(var, str);                                                     \
   if (var == NULL) {                                                           \
     return;                                                                    \
-  }
-
-#define LINUX_PROP_FREE(var, var_buf)                                          \
-  if (var != var_buf) {                                                        \
-    free(var);                                                                 \
   }
 
 MOONBIT_FFI_EXPORT void linux_set_property_string(void *wrapped,
                                                   moonbit_string_t name,
                                                   moonbit_string_t v) {
   void *o = linux_unwrap_gobject(wrapped);
-  LINUX_PROP_NAME(n, n_buf, name)
-  char s_buf[256];
-  char *s = linux_string_to_utf8_buf(v, s_buf, sizeof(s_buf));
+  LINUX_PROP_NAME(n, name)
+  LINUX_STR_TMP(s, v);
   if (o != NULL) {
     linux_value_t val = {{0, 0, 0}};
     g_value_init(&val, LINUX_G_TYPE_STRING);
@@ -1987,15 +2054,12 @@ MOONBIT_FFI_EXPORT void linux_set_property_string(void *wrapped,
     g_object_set_property(o, n, &val);
     g_value_unset(&val);
   }
-  if (s != s_buf) free(s);
-  LINUX_PROP_FREE(n, n_buf)
 }
 
 MOONBIT_FFI_EXPORT moonbit_string_t linux_get_property_string(
     void *wrapped, moonbit_string_t name) {
   void *o = linux_unwrap_gobject(wrapped);
-  char n_buf[128];
-  char *n = linux_string_to_utf8_buf(name, n_buf, sizeof(n_buf));
+  LINUX_STR_TMP(n, name);
   moonbit_string_t out = NULL;
   if (o != NULL && n != NULL) {
     linux_value_t val = {{0, 0, 0}};
@@ -2004,7 +2068,6 @@ MOONBIT_FFI_EXPORT moonbit_string_t linux_get_property_string(
     out = linux_utf8_to_string(g_value_get_string(&val), 0);
     g_value_unset(&val);
   }
-  if (n != n_buf) free(n);
   return out != NULL ? out : linux_null_string();
 }
 
@@ -2012,7 +2075,7 @@ MOONBIT_FFI_EXPORT moonbit_string_t linux_get_property_string(
   MOONBIT_FFI_EXPORT void linux_set_property_##suffix(                         \
       void *wrapped, moonbit_string_t name, ctype v) {                         \
     void *o = linux_unwrap_gobject(wrapped);                                   \
-    LINUX_PROP_NAME(n, n_buf, name)                                            \
+    LINUX_PROP_NAME(n, name)                                                   \
     if (o != NULL) {                                                           \
       linux_value_t val = {{0, 0, 0}};                                         \
       g_value_init(&val, gtype_const);                                         \
@@ -2020,13 +2083,11 @@ MOONBIT_FFI_EXPORT moonbit_string_t linux_get_property_string(
       g_object_set_property(o, n, &val);                                       \
       g_value_unset(&val);                                                     \
     }                                                                          \
-    LINUX_PROP_FREE(n, n_buf)                                                  \
   }                                                                            \
   MOONBIT_FFI_EXPORT ctype linux_get_property_##suffix(void *wrapped,          \
                                                        moonbit_string_t name) {\
     void *o = linux_unwrap_gobject(wrapped);                                   \
-    char n_buf[128];                                                           \
-    char *n = linux_string_to_utf8_buf(name, n_buf, sizeof(n_buf));            \
+    LINUX_STR_TMP(n, name);                                                    \
     ctype out = zero;                                                          \
     if (o != NULL && n != NULL) {                                              \
       linux_value_t val = {{0, 0, 0}};                                         \
@@ -2035,7 +2096,6 @@ MOONBIT_FFI_EXPORT moonbit_string_t linux_get_property_string(
       out = get_fn(&val);                                                      \
       g_value_unset(&val);                                                     \
     }                                                                          \
-    if (n != n_buf) free(n);                                                   \
     return out;                                                                \
   }
 
@@ -2054,7 +2114,7 @@ MOONBIT_FFI_EXPORT void linux_set_property_object(void *wrapped,
                                                   moonbit_string_t name,
                                                   void *value_wrapped) {
   void *o = linux_unwrap_gobject(wrapped);
-  LINUX_PROP_NAME(n, n_buf, name)
+  LINUX_PROP_NAME(n, name)
   if (o != NULL) {
     linux_value_t val = {{0, 0, 0}};
     g_value_init(&val, LINUX_G_TYPE_OBJECT);
@@ -2062,15 +2122,13 @@ MOONBIT_FFI_EXPORT void linux_set_property_object(void *wrapped,
     g_object_set_property(o, n, &val);
     g_value_unset(&val);
   }
-  LINUX_PROP_FREE(n, n_buf)
 }
 
 /* New strong handle, or NULL when the property holds NULL. */
 MOONBIT_FFI_EXPORT void *linux_get_property_object(void *wrapped,
                                                    moonbit_string_t name) {
   void *o = linux_unwrap_gobject(wrapped);
-  char n_buf[128];
-  char *n = linux_string_to_utf8_buf(name, n_buf, sizeof(n_buf));
+  LINUX_STR_TMP(n, name);
   void *out = NULL;
   if (o != NULL && n != NULL) {
     linux_value_t val = {{0, 0, 0}};
@@ -2079,7 +2137,6 @@ MOONBIT_FFI_EXPORT void *linux_get_property_object(void *wrapped,
     out = linux_wrap_gobject_none(g_value_get_object(&val));
     g_value_unset(&val);
   }
-  if (n != n_buf) free(n);
   return out;
 }
 
@@ -2109,7 +2166,7 @@ MOONBIT_FFI_EXPORT void linux_set_property_enum(void *wrapped,
                                                 moonbit_string_t name,
                                                 int32_t v) {
   void *o = linux_unwrap_gobject(wrapped);
-  LINUX_PROP_NAME(n, n_buf, name)
+  LINUX_PROP_NAME(n, name)
   size_t vt = linux_find_prop_value_type(o, n);
   if (o != NULL && vt != 0) {
     linux_value_t val = {{0, 0, 0}};
@@ -2118,14 +2175,12 @@ MOONBIT_FFI_EXPORT void linux_set_property_enum(void *wrapped,
     g_object_set_property(o, n, &val);
     g_value_unset(&val);
   }
-  LINUX_PROP_FREE(n, n_buf)
 }
 
 MOONBIT_FFI_EXPORT int32_t linux_get_property_enum(void *wrapped,
                                                    moonbit_string_t name) {
   void *o = linux_unwrap_gobject(wrapped);
-  char n_buf[128];
-  char *n = linux_string_to_utf8_buf(name, n_buf, sizeof(n_buf));
+  LINUX_STR_TMP(n, name);
   int32_t out = 0;
   size_t vt = linux_find_prop_value_type(o, n);
   if (o != NULL && n != NULL && vt != 0) {
@@ -2135,7 +2190,6 @@ MOONBIT_FFI_EXPORT int32_t linux_get_property_enum(void *wrapped,
     out = g_value_get_enum(&val);
     g_value_unset(&val);
   }
-  if (n != n_buf) free(n);
   return out;
 }
 
@@ -2143,7 +2197,7 @@ MOONBIT_FFI_EXPORT void linux_set_property_flags(void *wrapped,
                                                  moonbit_string_t name,
                                                  uint32_t v) {
   void *o = linux_unwrap_gobject(wrapped);
-  LINUX_PROP_NAME(n, n_buf, name)
+  LINUX_PROP_NAME(n, name)
   size_t vt = linux_find_prop_value_type(o, n);
   if (o != NULL && vt != 0) {
     linux_value_t val = {{0, 0, 0}};
@@ -2152,14 +2206,12 @@ MOONBIT_FFI_EXPORT void linux_set_property_flags(void *wrapped,
     g_object_set_property(o, n, &val);
     g_value_unset(&val);
   }
-  LINUX_PROP_FREE(n, n_buf)
 }
 
 MOONBIT_FFI_EXPORT uint32_t linux_get_property_flags(void *wrapped,
                                                      moonbit_string_t name) {
   void *o = linux_unwrap_gobject(wrapped);
-  char n_buf[128];
-  char *n = linux_string_to_utf8_buf(name, n_buf, sizeof(n_buf));
+  LINUX_STR_TMP(n, name);
   uint32_t out = 0;
   size_t vt = linux_find_prop_value_type(o, n);
   if (o != NULL && n != NULL && vt != 0) {
@@ -2169,7 +2221,6 @@ MOONBIT_FFI_EXPORT uint32_t linux_get_property_flags(void *wrapped,
     out = g_value_get_flags(&val);
     g_value_unset(&val);
   }
-  if (n != n_buf) free(n);
   return out;
 }
 
@@ -2177,7 +2228,7 @@ MOONBIT_FFI_EXPORT void linux_set_property_boxed(void *wrapped,
                                                  moonbit_string_t name,
                                                  void *value_wrapped) {
   void *o = linux_unwrap_gobject(wrapped);
-  LINUX_PROP_NAME(n, n_buf, name)
+  LINUX_PROP_NAME(n, name)
   size_t vt = linux_find_prop_value_type(o, n);
   if (o != NULL && vt != 0) {
     linux_value_t val = {{0, 0, 0}};
@@ -2186,14 +2237,12 @@ MOONBIT_FFI_EXPORT void linux_set_property_boxed(void *wrapped,
     g_object_set_property(o, n, &val);
     g_value_unset(&val);
   }
-  LINUX_PROP_FREE(n, n_buf)
 }
 
 MOONBIT_FFI_EXPORT void *linux_get_property_boxed(void *wrapped,
                                                   moonbit_string_t name) {
   void *o = linux_unwrap_gobject(wrapped);
-  char n_buf[128];
-  char *n = linux_string_to_utf8_buf(name, n_buf, sizeof(n_buf));
+  LINUX_STR_TMP(n, name);
   void *out = NULL;
   size_t vt = linux_find_prop_value_type(o, n);
   if (o != NULL && n != NULL && vt != 0) {
@@ -2204,7 +2253,6 @@ MOONBIT_FFI_EXPORT void *linux_get_property_boxed(void *wrapped,
     out = linux_wrap_boxed(dup, vt, NULL, NULL, 1);
     g_value_unset(&val);
   }
-  if (n != n_buf) free(n);
   return out;
 }
 
@@ -2212,7 +2260,7 @@ MOONBIT_FFI_EXPORT void linux_set_property_variant(void *wrapped,
                                                    moonbit_string_t name,
                                                    void *value_wrapped) {
   void *o = linux_unwrap_gobject(wrapped);
-  LINUX_PROP_NAME(n, n_buf, name)
+  LINUX_PROP_NAME(n, name)
   if (o != NULL) {
     linux_value_t val = {{0, 0, 0}};
     g_value_init(&val, LINUX_G_TYPE_VARIANT);
@@ -2220,14 +2268,12 @@ MOONBIT_FFI_EXPORT void linux_set_property_variant(void *wrapped,
     g_object_set_property(o, n, &val);
     g_value_unset(&val);
   }
-  LINUX_PROP_FREE(n, n_buf)
 }
 
 MOONBIT_FFI_EXPORT void *linux_get_property_variant(void *wrapped,
                                                     moonbit_string_t name) {
   void *o = linux_unwrap_gobject(wrapped);
-  char n_buf[128];
-  char *n = linux_string_to_utf8_buf(name, n_buf, sizeof(n_buf));
+  LINUX_STR_TMP(n, name);
   void *out = NULL;
   if (o != NULL && n != NULL) {
     linux_value_t val = {{0, 0, 0}};
@@ -2238,7 +2284,6 @@ MOONBIT_FFI_EXPORT void *linux_get_property_variant(void *wrapped,
                            (void *)g_variant_unref, 1);
     g_value_unset(&val);
   }
-  if (n != n_buf) free(n);
   return out;
 }
 
@@ -2465,38 +2510,42 @@ MOONBIT_FFI_EXPORT void *linux_closure_new(void *invoke, void *closure,
 
 /* UTF-8 bytes of `s` (no trailing NUL). Empty Bytes for the `None` sentinel. */
 MOONBIT_FFI_EXPORT moonbit_bytes_t linux_string_to_utf8_bytes(moonbit_string_t s) {
+  char stack_buf[256];
   size_t n = 0;
-  char *u = linux_string_to_utf8_len(s, &n);
+  char *u = linux_string_to_utf8_impl(s, stack_buf, sizeof(stack_buf), &n);
   moonbit_bytes_t out = moonbit_make_bytes_raw((int32_t)n);
-  if (n > 0) {
+  if (n > 0 && u != NULL) {
     memcpy(out, u, n);
   }
-  free(u);
+  if (u != stack_buf) {
+    free(u);
+  }
   return out;
 }
 
 /* Like linux_string_to_utf8_bytes, plus a trailing NUL: a C string. */
 MOONBIT_FFI_EXPORT moonbit_bytes_t linux_string_to_utf8_cstr(moonbit_string_t s) {
+  char stack_buf[256];
   size_t n = 0;
-  char *u = linux_string_to_utf8_len(s, &n);
+  char *u = linux_string_to_utf8_impl(s, stack_buf, sizeof(stack_buf), &n);
   moonbit_bytes_t out = moonbit_make_bytes_raw((int32_t)n + 1);
-  if (n > 0) {
+  if (n > 0 && u != NULL) {
     memcpy(out, u, n);
   }
   out[n] = 0;
-  free(u);
+  if (u != stack_buf) {
+    free(u);
+  }
   return out;
 }
 
-/* UTF-8 bytes (not necessarily NUL-terminated) -> String. */
+/* UTF-8 bytes (not necessarily NUL-terminated; embedded NULs preserved) -> String. */
 MOONBIT_FFI_EXPORT moonbit_string_t linux_utf8_bytes_to_string(moonbit_bytes_t b) {
+  if (b == NULL) {
+    return moonbit_make_string_raw(0);
+  }
   size_t n = (size_t)Moonbit_array_length(b);
-  char *tmp = (char *)malloc(n + 1);
-  memcpy(tmp, b, n);
-  tmp[n] = 0;
-  moonbit_string_t s = linux_utf8_to_string(tmp, 0);
-  free(tmp);
-  return s;
+  return linux_utf8_to_string_n((const char *)b, n, 0);
 }
 
 /* Take ownership of a raw `GError *` (for hand-written bindings). */
@@ -2578,7 +2627,12 @@ void *linux_strv_to_mbt_nonnull(char **strv, int32_t transfer_mode) {
 /* --- GLib GBytes <-> MoonBit Bytes -------------------------------------- */
 MOONBIT_FFI_EXPORT void *linux_gbytes_new_from_bytes(moonbit_bytes_t b) {
   size_t n = (size_t)Moonbit_array_length(b);
-  void *gb = g_bytes_new(n > 0 ? (const void *)b : (const void *)"", n);
+  const void *src = n > 0 ? (const void *)b : (const void *)"";
+  void *gb;
+  {
+    LINUX_GIL_LEAF_SCOPE;
+    gb = g_bytes_new(src, n);
+  }
   return linux_wrap_boxed(gb, g_bytes_get_type(), (void *)g_bytes_ref,
                           (void *)g_bytes_unref, 1);
 }
@@ -2591,9 +2645,14 @@ MOONBIT_FFI_EXPORT void *linux_gbytes_new_from_bytes_slice(moonbit_bytes_t b,
   if (len < 0) len = 0;
   if (off > total) off = total;
   if (len > total - off) len = total - off;
-  void *gb = g_bytes_new(
-      (len > 0 && b != NULL) ? (const void *)((const uint8_t *)b + off) : (const void *)"",
-      (size_t)len);
+  const void *src = (len > 0 && b != NULL)
+                        ? (const void *)((const uint8_t *)b + off)
+                        : (const void *)"";
+  void *gb;
+  {
+    LINUX_GIL_LEAF_SCOPE;
+    gb = g_bytes_new(src, (size_t)len);
+  }
   return linux_wrap_boxed(gb, g_bytes_get_type(), (void *)g_bytes_ref,
                           (void *)g_bytes_unref, 1);
 }
@@ -2607,6 +2666,7 @@ MOONBIT_FFI_EXPORT moonbit_bytes_t linux_gbytes_to_bytes(void *wrapped) {
   const void *data = g_bytes_get_data(gb, &sz);
   moonbit_bytes_t out = moonbit_make_bytes_raw((int32_t)sz);
   if (sz > 0 && data != NULL) {
+    LINUX_GIL_LEAF_SCOPE;
     memcpy(out, data, sz);
   }
   return out;
@@ -2619,7 +2679,10 @@ MOONBIT_FFI_EXPORT moonbit_string_t linux_gvariant_get_string(void *wrapped) {
   }
   size_t len = 0;
   const char *s = g_variant_get_string(gv, &len);
-  return linux_utf8_to_string_nonnull(s, 0);
+  if (s == NULL) {
+    return moonbit_make_string_raw(0);
+  }
+  return linux_utf8_to_string_n(s, len, 0);
 }
 
 /* --- GLib MainContext external event loop driver ------------------------ */
@@ -3014,8 +3077,7 @@ MOONBIT_FFI_EXPORT void linux_signal_emit_gvalues(void *wrapped,
                                                   void *params_arr,
                                                   void *ret_gval_wrapped) {
   void *obj = linux_unwrap_gobject(wrapped);
-  char n_buf[128];
-  char *n = linux_string_to_utf8_buf(name, n_buf, sizeof(n_buf));
+  LINUX_STR_TMP(n, name);
   if (obj != NULL && n != NULL) {
     size_t gt = ((const size_t **)obj)[0][0];
     unsigned sig_id = g_signal_lookup(n, (linux_gtype_t)gt);
@@ -3045,7 +3107,6 @@ MOONBIT_FFI_EXPORT void linux_signal_emit_gvalues(void *wrapped,
       free(args);
     }
   }
-  if (n != n_buf) free(n);
 }
 
 /* --- NativeAsyncStream (thread-safe C MPSC queue -> MoonBit async) ------ */

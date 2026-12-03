@@ -168,6 +168,61 @@ test "strings: utf-8 / utf-16 round trips" {
 }
 
 ///|
+test "strings: embedded NUL bytes preserved in string_from_utf8" {
+  let s = string_from_utf8(b"ab\x00cd")
+  assert_eq(s.length(), 5)
+  assert_eq(s.code_unit_at(0), 97)
+  assert_eq(s.code_unit_at(1), 98)
+  assert_eq(s.code_unit_at(2), 0)
+  assert_eq(s.code_unit_at(3), 99)
+  assert_eq(s.code_unit_at(4), 100)
+  assert_eq(utf8_bytes(s), b"ab\x00cd")
+
+  // Embedded NUL combined with multi-byte UTF-8
+  let s2 = string_from_utf8(b"a\x00\xc3\xa9")
+  assert_eq(s2.length(), 3)
+  assert_eq(s2.code_unit_at(0), 97)
+  assert_eq(s2.code_unit_at(1), 0)
+  assert_eq(s2.code_unit_at(2), 0xE9)
+  assert_eq(utf8_bytes(s2), b"a\x00\xc3\xa9")
+}
+
+///|
+test "strings: 180-char ASCII stack fast path and non-ASCII fallback" {
+  let buf = StringBuilder()
+  for i in 0..<180 {
+    buf.write_char(Int32::unsafe_to_char(97 + i % 26))
+  }
+  let ascii180 = buf.to_string()
+  assert_eq(ascii180.length(), 180)
+  let b180 = utf8_bytes(ascii180)
+  assert_eq(b180.length(), 180)
+  assert_eq(string_from_utf8(b180), ascii180)
+  let cstr180 = utf8_cstr(ascii180)
+  assert_eq(cstr180.length(), 181)
+  assert_eq(cstr180[180], b'\x00')
+
+  // Boundary 255-char pure ASCII (max stack_buf[256] fit) and 256-char (heap)
+  let buf255 = StringBuilder()
+  for i in 0..<255 {
+    buf255.write_char(Int32::unsafe_to_char(65 + i % 26))
+  }
+  let ascii255 = buf255.to_string()
+  assert_eq(string_from_utf8(utf8_bytes(ascii255)), ascii255)
+  let ascii256 = ascii255 + "Z"
+  assert_eq(string_from_utf8(utf8_bytes(ascii256)), ascii256)
+
+  // Speculative ASCII stack -> heap spill when non-ASCII appears past index 85
+  let mixed = ascii180 + "é😀"
+  assert_eq(string_from_utf8(utf8_bytes(mixed)), mixed)
+}
+
+///|
+test "runtime: is_realtime_thread is false on normal host thread" {
+  assert_true(!is_realtime_thread())
+}
+
+///|
 test "strings: None sentinel is distinct from the empty string" {
   assert_true(string_or_none(string_or_null(None)) is None)
   assert_true(string_or_none(string_or_null(Some(""))) is Some(""))

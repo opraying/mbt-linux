@@ -523,13 +523,28 @@ impl @io.BinaryWriterImpl for GioStreamWriter with fn raw_write_impl(
   if len <= 0 {
     return 0
   }
-  let slice = if offset == 0 && len == buf.length() {
-    buf
-  } else {
-    buf[offset:offset + len].to_owned()
-  }
-  let written = self.stream.write_bytes_async(slice)
-  written.to_int()
+  let self_h = self.stream.as_gio_output_stream().0
+  let arg_0 = @LinuxRuntime.gbytes_from_bytes_view(buf[offset:offset + len])
+  let arg_2 = @LinuxRuntime.new_cancellable()
+  let box_ = @LinuxRuntime.GioAsyncBox::new()
+  defer @LinuxRuntime.keep_alive_gobject(self_h)
+  defer @LinuxRuntime.keep_alive_boxed(arg_0)
+  defer @LinuxRuntime.keep_alive_gobject(arg_2)
+  c_g_output_stream_write_bytes_async_async_start_OutputStream(
+    self_h,
+    arg_0,
+    0,
+    arg_2,
+    box_.callback_addr(),
+    box_.retain_userdata(),
+  )
+  let res = box_.wait(cancellable=arg_2)
+  defer @LinuxRuntime.keep_alive_gobject(res)
+  let raw = c_g_output_stream_write_bytes_finish_async_finish_OutputStream(
+    self_h, res,
+  )
+  @LinuxRuntime.check_gerror()
+  raw.to_int()
 }
 
 ///|

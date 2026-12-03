@@ -15,17 +15,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-int32_t linux_gil_release(void);
-void linux_gil_restore_ptr(int32_t *token);
-#define LINUX_GIL_RELEASE_SCOPE                                                \
-  int32_t linux_gil_tok_ __attribute__((cleanup(linux_gil_restore_ptr),        \
-                                        unused)) = linux_gil_release()
-
-char *linux_string_to_utf8(moonbit_string_t s);
-moonbit_string_t linux_utf8_to_string_nonnull(const char *p,
-                                              int32_t free_after);
-const void *linux_bytes_ptr(moonbit_bytes_t b);
-size_t linux_bytes_len(moonbit_bytes_t b);
+#include "../LinuxRuntime/runtime.h"
 
 #define MBT_SQLITE_OK 0
 #define MBT_SQLITE_ERROR 1
@@ -311,7 +301,7 @@ static void *mbt_sqlite_open_with_flags(moonbit_string_t path, int32_t flags) {
     mbt_sqlite_stash_err(MBT_SQLITE_ERROR, s_api.load_err);
     return NULL;
   }
-  char *u = linux_string_to_utf8(path);
+  LINUX_STR_TMP(u, path);
   if (u == NULL) {
     mbt_sqlite_stash_err(MBT_SQLITE_MISUSE, "invalid database path");
     return NULL;
@@ -322,7 +312,6 @@ static void *mbt_sqlite_open_with_flags(moonbit_string_t path, int32_t flags) {
     LINUX_GIL_RELEASE_SCOPE;
     rc = s_api.open_v2(u, &db, (int)flags, NULL);
   }
-  free(u);
   if (rc != MBT_SQLITE_OK || db == NULL) {
     mbt_sqlite_stash_db_err(db, rc != MBT_SQLITE_OK ? rc : MBT_SQLITE_ERROR);
     if (db != NULL) {
@@ -410,7 +399,7 @@ MOONBIT_FFI_EXPORT int32_t mbt_sqlite_exec(void *db_h, moonbit_string_t sql) {
     mbt_sqlite_stash_err(MBT_SQLITE_MISUSE, "database is closed");
     return MBT_SQLITE_MISUSE;
   }
-  char *u = linux_string_to_utf8(sql);
+  LINUX_STR_TMP(u, sql);
   if (u == NULL) {
     mbt_sqlite_stash_err(MBT_SQLITE_MISUSE, "invalid SQL string");
     return MBT_SQLITE_MISUSE;
@@ -421,7 +410,6 @@ MOONBIT_FFI_EXPORT int32_t mbt_sqlite_exec(void *db_h, moonbit_string_t sql) {
     LINUX_GIL_RELEASE_SCOPE;
     rc = s_api.exec(h->db, u, NULL, NULL, &err_msg);
   }
-  free(u);
   if (rc != MBT_SQLITE_OK) {
     if (err_msg != NULL) {
       mbt_sqlite_stash_err(rc, err_msg);
@@ -441,14 +429,13 @@ MOONBIT_FFI_EXPORT void *mbt_sqlite_prepare(void *db_h, moonbit_string_t sql) {
     mbt_sqlite_stash_err(MBT_SQLITE_MISUSE, "database is closed");
     return NULL;
   }
-  char *u = linux_string_to_utf8(sql);
+  LINUX_STR_TMP(u, sql);
   if (u == NULL) {
     mbt_sqlite_stash_err(MBT_SQLITE_MISUSE, "invalid SQL string");
     return NULL;
   }
   size_t len = strlen(u);
   if (len > (size_t)INT_MAX) {
-    free(u);
     mbt_sqlite_stash_err(MBT_SQLITE_MISUSE, "SQL string too large");
     return NULL;
   }
@@ -458,7 +445,6 @@ MOONBIT_FFI_EXPORT void *mbt_sqlite_prepare(void *db_h, moonbit_string_t sql) {
     LINUX_GIL_RELEASE_SCOPE;
     rc = s_api.prepare_v2(h->db, u, (int)len, &stmt, NULL);
   }
-  free(u);
   if (rc != MBT_SQLITE_OK) {
     mbt_sqlite_stash_db_err(h->db, rc);
     if (stmt != NULL) {
@@ -549,19 +535,17 @@ MOONBIT_FFI_EXPORT int32_t mbt_sqlite_bind_text(void *stmt_h, int32_t idx,
     mbt_sqlite_stash_err(MBT_SQLITE_MISUSE, "statement is finalized");
     return MBT_SQLITE_MISUSE;
   }
-  char *u = linux_string_to_utf8(val);
+  LINUX_STR_TMP(u, val);
   if (u == NULL) {
     mbt_sqlite_stash_err(MBT_SQLITE_MISUSE, "invalid text value");
     return MBT_SQLITE_MISUSE;
   }
   size_t len = strlen(u);
   if (len > (size_t)INT_MAX) {
-    free(u);
     mbt_sqlite_stash_err(MBT_SQLITE_MISUSE, "text value too large");
     return MBT_SQLITE_MISUSE;
   }
   int rc = s_api.bind_text(h->stmt, (int)idx, u, (int)len, MBT_SQLITE_TRANSIENT);
-  free(u);
   if (rc != MBT_SQLITE_OK) {
     mbt_sqlite_stash_stmt_err(h->stmt, rc);
   }

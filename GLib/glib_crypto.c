@@ -15,15 +15,8 @@
 #include <string.h>
 #include <unistd.h>
 
-int32_t linux_gil_release(void);
-void linux_gil_restore_ptr(int32_t *token);
-void *linux_unwrap_boxed(void *wrapped);
-void linux_stash_gerror(void *gerror);
-char *linux_string_to_utf8(moonbit_string_t s);
-moonbit_string_t linux_utf8_to_string(const char *p, int32_t free_after);
-moonbit_string_t linux_null_string(void);
-void *linux_null_strv(void);
-void *linux_strv_n_to_mbt(const char *const *p, size_t n, int32_t transfer_mode);
+#include "../LinuxRuntime/runtime.h"
+
 void g_free(void *mem);
 char *g_key_file_to_data(void *key_file, size_t *length, void **error);
 int32_t g_file_get_contents(const char *filename, char **contents,
@@ -177,7 +170,7 @@ MOONBIT_FFI_EXPORT moonbit_bytes_t mbt_glib_key_file_to_bytes(void *kf_h) {
 
 MOONBIT_FFI_EXPORT moonbit_bytes_t mbt_glib_file_get_contents(
     moonbit_string_t filename) {
-  char *path = linux_string_to_utf8(filename);
+  LINUX_STR_TMP(path, filename);
   if (path == NULL) {
     return moonbit_make_bytes_raw(0);
   }
@@ -190,7 +183,6 @@ MOONBIT_FFI_EXPORT moonbit_bytes_t mbt_glib_file_get_contents(
     ok = g_file_get_contents(path, &data, &length, &gerr);
     linux_gil_restore_ptr(&tok);
   }
-  free(path);
   linux_stash_gerror(gerr);
   if (!ok || data == NULL || length > (size_t)INT32_MAX) {
     g_free(data);
@@ -206,7 +198,7 @@ MOONBIT_FFI_EXPORT moonbit_bytes_t mbt_glib_file_get_contents(
 
 MOONBIT_FFI_EXPORT int32_t mbt_glib_file_set_contents_slice(
     moonbit_string_t filename, moonbit_bytes_t data, int32_t off, int32_t len) {
-  char *path = linux_string_to_utf8(filename);
+  LINUX_STR_TMP(path, filename);
   if (path == NULL) {
     return 0;
   }
@@ -224,7 +216,6 @@ MOONBIT_FFI_EXPORT int32_t mbt_glib_file_set_contents_slice(
     ok = g_file_set_contents(path, ptr, (ptrdiff_t)len, &gerr);
     linux_gil_restore_ptr(&tok);
   }
-  free(path);
   linux_stash_gerror(gerr);
   return ok ? 1 : 0;
 }

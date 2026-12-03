@@ -9,24 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-int32_t linux_gil_release(void);
-int32_t linux_gil_leaf_release(void);
-void linux_gil_restore_ptr(int32_t *token);
-#define LINUX_GIL_RELEASE_SCOPE                                                \
-  int32_t linux_gil_tok_ __attribute__((cleanup(linux_gil_restore_ptr),        \
-                                        unused)) = linux_gil_release()
-#define LINUX_GIL_LEAF_SCOPE                                                   \
-  int32_t linux_gil_tok_ __attribute__((cleanup(linux_gil_restore_ptr),        \
-                                        unused)) = linux_gil_leaf_release()
-
-void *linux_unwrap_boxed(void *wrapped);
-void *linux_wrap_boxed(void *ptr, size_t gtype, void *copy_fn, void *free_fn,
-                       int32_t transfer_full);
-void *linux_null_boxed(void);
-char *linux_string_to_utf8(moonbit_string_t s);
-moonbit_bytes_t linux_null_bytes(void);
-const void *linux_bytes_ptr(moonbit_bytes_t b);
-size_t linux_bytes_len(moonbit_bytes_t b);
+#include "../LinuxRuntime/runtime.h"
 
 size_t cairo_gobject_context_get_type(void);
 size_t cairo_gobject_surface_get_type(void);
@@ -355,13 +338,12 @@ MOONBIT_FFI_EXPORT int32_t mbt_cairo_image_surface_write_pixels(
 MOONBIT_FFI_EXPORT int32_t mbt_cairo_surface_write_to_png(void *s_h,
                                                           moonbit_string_t path) {
   void *s = linux_unwrap_boxed(s_h);
-  char *u = linux_string_to_utf8(path);
+  LINUX_STR_TMP(u, path);
   int32_t st = 3;
   if (s != NULL && u != NULL) {
     LINUX_GIL_RELEASE_SCOPE;
     st = cairo_surface_write_to_png(s, u);
   }
-  free(u);
   return st;
 }
 

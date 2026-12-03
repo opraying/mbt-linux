@@ -4,6 +4,7 @@
 #include <moonbit.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <stdlib.h>
 
 /*
  * Shared ABI of LinuxRuntime. Generated `*.generated.c` stubs do not include
@@ -31,6 +32,7 @@ void linux_gil_exit(int32_t acquired);
 void linux_gil_exit_ptr(int32_t *acquired);
 void linux_gil_source_acquire(void);
 void linux_gil_source_release(void);
+int32_t linux_is_realtime_thread(void);
 
 #define LINUX_GIL_RELEASE_SCOPE                                                \
   int32_t linux_gil_tok_ __attribute__((cleanup(linux_gil_restore_ptr),        \
@@ -90,6 +92,26 @@ char *linux_string_to_utf8_buf(moonbit_string_t s, char *stack_buf,
 /* malloc'ed NUL-terminated UTF-8; NULL for the `None` sentinel. Caller frees
  * with `free`. */
 char *linux_string_to_utf8(moonbit_string_t s);
+
+typedef struct {
+  char *ptr;
+  char buf[256];
+} linux_str_tmp_t;
+
+static inline void linux_str_tmp_cleanup(linux_str_tmp_t *t) {
+  if (t->ptr != NULL && t->ptr != t->buf) {
+    free(t->ptr);
+  }
+}
+
+/* Stack-buffered temporary UTF-8 C string (256-byte stack fast path, automatic
+ * cleanup on scope exit when spilled to heap). */
+#define LINUX_STR_TMP(name, s)                                                 \
+  linux_str_tmp_t name##_tmp_                                                  \
+      __attribute__((cleanup(linux_str_tmp_cleanup)));                         \
+  name##_tmp_.ptr =                                                            \
+      linux_string_to_utf8_buf((s), name##_tmp_.buf, sizeof(name##_tmp_.buf)); \
+  char *name = name##_tmp_.ptr
 /* UTF-8 -> String; NULL -> the `None` sentinel. `free_after` g_free's `p`. */
 moonbit_string_t linux_utf8_to_string(const char *p, int32_t free_after);
 moonbit_string_t linux_utf8_to_string_nonnull(const char *p, int32_t free_after);

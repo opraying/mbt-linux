@@ -9,19 +9,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 
-int32_t linux_gil_release(void);
-void linux_gil_restore_ptr(int32_t *token);
-#define LINUX_GIL_RELEASE_SCOPE                                                \
-  int32_t linux_gil_tok_ __attribute__((cleanup(linux_gil_restore_ptr),        \
-                                        unused)) = linux_gil_release()
-
-void *linux_unwrap_gobject(void *wrapped);
-void *linux_wrap_gobject_full(void *obj);
-void *linux_null_gobject(void);
-char *linux_string_to_utf8(moonbit_string_t s);
-char **linux_strv_from_mbt(void *arr);
-void linux_strv_free_temp(char **strv);
-void linux_stash_gerror(void *gerror);
+#include "../LinuxRuntime/runtime.h"
 
 void *gdk_dmabuf_texture_builder_build(void *builder, void *destroy, void *data,
                                       void **err);
@@ -56,12 +44,11 @@ MOONBIT_FFI_EXPORT void mbt_gdk_clipboard_set_text(void *cb_h,
   if (cb == NULL) {
     return;
   }
-  char *u = linux_string_to_utf8(text);
+  LINUX_STR_TMP(u, text);
   if (u != NULL) {
     LINUX_GIL_RELEASE_SCOPE;
     gdk_clipboard_set_text(cb, u);
   }
-  free(u);
 }
 
 MOONBIT_FFI_EXPORT void mbt_gdk_clipboard_set_texture(void *cb_h, void *tex_h) {

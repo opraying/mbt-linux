@@ -262,7 +262,16 @@ pub impl ToVariant for Array[String] with fn to_variant(self) {
 
 ///|
 pub impl ToVariant for BytesView with fn to_variant(self) {
-  Variant::new_from_bytes(VariantType::new("ay"), self.to_owned(), true)
+  let ty = VariantType::new("ay")
+  let arg_0 = ty.as_boxed()
+  let arg_1 = @LinuxRuntime.gbytes_from_bytes_view(self)
+  defer @LinuxRuntime.keep_alive_boxed(arg_0)
+  defer @LinuxRuntime.keep_alive_boxed(arg_1)
+  let raw = c_g_variant_new_from_bytes_constructor_Variant(arg_0, arg_1, true)
+  match @LinuxRuntime.adopt_boxed(raw) {
+    Some(h) => Variant::from_boxed(h)
+    None => abort("unexpected NULL from g_variant_new_from_bytes")
+  }
 }
 
 ///|
