@@ -346,3 +346,67 @@ test "cairo: Stage 3 Context::with_save & Context::with_group RAII, 0 leaks" {
   scope()
   assert_eq(@LinuxRuntime.live_boxed(), before_box)
 }
+
+///|
+test "cairo: Region::create, create_rectangle, union_rectangle, and 0 leaks" {
+  let before_box = @LinuxRuntime.live_boxed()
+  fn scope() -> Unit raise {
+    assert_true(@Cairo.Region::static_gtype().raw() != 0UL)
+
+    // 1. Empty region (WindowPointerEvents::None equivalent)
+    let empty = @Cairo.Region::create()
+    assert_true(empty.as_boxed().addr() != 0UL)
+    assert_eq(empty.status(), @Cairo.Status::Success)
+    assert_true(empty.is_empty())
+    assert_eq(empty.num_rectangles(), 0)
+    assert_true(!empty.contains_point(0, 0))
+
+    // 2. Single-rectangle region via Region::create_rectangle
+    let r0 = @Cairo.RectangleInt::new(x=10, y=20, width=30, height=40)
+    let single = @Cairo.Region::create_rectangle(r0)
+    assert_true(single.as_boxed().addr() != 0UL)
+    assert_eq(single.status(), @Cairo.Status::Success)
+    assert_true(!single.is_empty())
+    assert_eq(single.num_rectangles(), 1)
+    assert_true(single.contains_point(10, 20))
+    assert_true(single.contains_point(39, 59))
+    assert_true(!single.contains_point(40, 60))
+
+    // 3. Multi-rectangle union (WindowPointerEvents::Painted equivalent)
+    let reg = @Cairo.Region::create()
+    reg.union_rectangle(@Cairo.RectangleInt::new(x=0, y=0, width=10, height=10))
+    assert_eq(reg.status(), @Cairo.Status::Success)
+    assert_true(!reg.is_empty())
+    assert_eq(reg.num_rectangles(), 1)
+    assert_true(reg.contains_point(5, 5))
+    assert_true(!reg.contains_point(15, 5))
+
+    // Disjoint rectangle -> 2 rectangles
+    reg.union_rectangle(
+      @Cairo.RectangleInt::new(x=20, y=20, width=12, height=8),
+    )
+    assert_eq(reg.num_rectangles(), 2)
+    assert_true(reg.contains_point(25, 24))
+    assert_true(!reg.contains_point(15, 15))
+
+    // Adjacent rectangle coalesces horizontally with (0, 0, 10, 10) -> still 2 rectangles
+    reg.union_rectangle(
+      @Cairo.RectangleInt::new(x=10, y=0, width=10, height=10),
+    )
+    assert_eq(reg.num_rectangles(), 2)
+    assert_true(reg.contains_point(15, 5))
+
+    // Native Cairo semantics: zero-area rectangles are a no-op
+    reg.union_rectangle(
+      @Cairo.RectangleInt::new(x=50, y=50, width=0, height=10),
+    )
+    reg.union_rectangle(
+      @Cairo.RectangleInt::new(x=50, y=50, width=10, height=0),
+    )
+    assert_eq(reg.status(), @Cairo.Status::Success)
+    assert_eq(reg.num_rectangles(), 2)
+    assert_true(!reg.contains_point(50, 50))
+  }
+  scope()
+  assert_eq(@LinuxRuntime.live_boxed(), before_box)
+}

@@ -14,6 +14,7 @@
 size_t cairo_gobject_context_get_type(void);
 size_t cairo_gobject_surface_get_type(void);
 size_t cairo_gobject_pattern_get_type(void);
+size_t cairo_gobject_region_get_type(void);
 
 void *cairo_image_surface_create(int32_t format, int32_t width, int32_t height);
 void *cairo_image_surface_create_for_data(unsigned char *data, int32_t format,
@@ -104,6 +105,14 @@ void cairo_pattern_add_color_stop_rgb(void *pattern, double offset, double red,
 void cairo_pattern_add_color_stop_rgba(void *pattern, double offset, double red,
                                        double green, double blue, double alpha);
 void cairo_pattern_destroy(void *pattern);
+
+void *cairo_region_create(void);
+void *cairo_region_create_rectangle(const void *rectangle);
+int32_t cairo_region_status(const void *region);
+int32_t cairo_region_union_rectangle(void *dst, const void *rectangle);
+int32_t cairo_region_is_empty(const void *region);
+int32_t cairo_region_num_rectangles(const void *region);
+int32_t cairo_region_contains_point(const void *region, int32_t x, int32_t y);
 
 MOONBIT_FFI_EXPORT void mbt_cairo_draw_save(void *cr_h) {
   void *cr = linux_unwrap_boxed(cr_h);
@@ -1130,4 +1139,51 @@ MOONBIT_FFI_EXPORT int32_t mbt_cairo_replay_draw_commands(
     }
   }
   return executed;
+}
+
+/* --- Cairo.Region (cairo_region_t, GBoxed via cairo_gobject_region_get_type) --- */
+
+MOONBIT_FFI_EXPORT void *mbt_cairo_region_create(void) {
+  void *r = cairo_region_create();
+  if (r == NULL) { return linux_null_boxed(); }
+  return linux_wrap_boxed(r, cairo_gobject_region_get_type(), NULL, NULL, 1);
+}
+
+MOONBIT_FFI_EXPORT void *mbt_cairo_region_create_rectangle(void *rect_h) {
+  const void *rect = linux_unwrap_boxed(rect_h);
+  if (rect == NULL) { return linux_null_boxed(); }
+  void *r = cairo_region_create_rectangle(rect);
+  if (r == NULL) { return linux_null_boxed(); }
+  return linux_wrap_boxed(r, cairo_gobject_region_get_type(), NULL, NULL, 1);
+}
+
+MOONBIT_FFI_EXPORT void mbt_cairo_region_union_rectangle(void *region_h,
+                                                         void *rect_h) {
+  void *region = linux_unwrap_boxed(region_h);
+  const void *rect = linux_unwrap_boxed(rect_h);
+  if (region != NULL && rect != NULL) {
+    (void)cairo_region_union_rectangle(region, rect);
+  }
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_cairo_region_status(void *region_h) {
+  const void *region = linux_unwrap_boxed(region_h);
+  return region != NULL ? cairo_region_status(region) : 7 /* CAIRO_STATUS_NULL_POINTER */;
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_cairo_region_is_empty(void *region_h) {
+  const void *region = linux_unwrap_boxed(region_h);
+  return region == NULL || cairo_region_is_empty(region) != 0 ? 1 : 0;
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_cairo_region_num_rectangles(void *region_h) {
+  const void *region = linux_unwrap_boxed(region_h);
+  return region != NULL ? cairo_region_num_rectangles(region) : 0;
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_cairo_region_contains_point(void *region_h,
+                                                           int32_t x,
+                                                           int32_t y) {
+  const void *region = linux_unwrap_boxed(region_h);
+  return region != NULL && cairo_region_contains_point(region, x, y) != 0 ? 1 : 0;
 }

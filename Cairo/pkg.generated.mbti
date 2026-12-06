@@ -692,15 +692,22 @@ pub impl @LinuxRuntime.IsBoxed for RectangleInt
 
 pub struct Region(@LinuxRuntime.BoxedHandle)
 pub fn Region::as_boxed(Self) -> @LinuxRuntime.BoxedHandle
+pub fn Region::contains_point(Self, Int32, Int32) -> Bool
+pub fn Region::create() -> Self
+pub fn Region::create_rectangle(RectangleInt) -> Self
 pub fn Region::equal(Self, Self) -> Bool
 pub fn Region::from_boxed(@LinuxRuntime.BoxedHandle) -> Self
 pub fn Region::hash(Self) -> Int32
 pub fn Region::hash_combine(Self, Hasher) -> Unit
+pub fn Region::is_empty(Self) -> Bool
 pub fn Region::not_equal(Self, Self) -> Bool
+pub fn Region::num_rectangles(Self) -> Int32
 pub fn Region::output(Self, &Logger) -> Unit
 pub fn Region::static_gtype() -> @LinuxRuntime.GType
+pub fn Region::status(Self) -> Status
 pub fn Region::to_repr(Self) -> @debug.Repr
 pub fn Region::to_string(Self) -> String
+pub fn Region::union_rectangle(Self, RectangleInt) -> Unit
 pub impl Eq for Region
 pub impl Hash for Region
 pub impl Show for Region

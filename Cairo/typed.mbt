@@ -1120,3 +1120,109 @@ pub fn Context::with_group(
   popped = true
   self.pop_group()
 }
+
+///|
+extern "C" fn c_cairo_region_create() -> @LinuxRuntime.BoxedHandle = "mbt_cairo_region_create"
+
+///|
+#borrow(rect)
+extern "C" fn c_cairo_region_create_rectangle(
+  rect : @LinuxRuntime.BoxedHandle,
+) -> @LinuxRuntime.BoxedHandle = "mbt_cairo_region_create_rectangle"
+
+///|
+#borrow(region, rect)
+extern "C" fn c_cairo_region_union_rectangle(
+  region : @LinuxRuntime.BoxedHandle,
+  rect : @LinuxRuntime.BoxedHandle,
+) -> Unit = "mbt_cairo_region_union_rectangle"
+
+///|
+#borrow(region)
+extern "C" fn c_cairo_region_status(
+  region : @LinuxRuntime.BoxedHandle,
+) -> Int32 = "mbt_cairo_region_status"
+
+///|
+#borrow(region)
+extern "C" fn c_cairo_region_is_empty(
+  region : @LinuxRuntime.BoxedHandle,
+) -> Int32 = "mbt_cairo_region_is_empty"
+
+///|
+#borrow(region)
+extern "C" fn c_cairo_region_num_rectangles(
+  region : @LinuxRuntime.BoxedHandle,
+) -> Int32 = "mbt_cairo_region_num_rectangles"
+
+///|
+#borrow(region)
+extern "C" fn c_cairo_region_contains_point(
+  region : @LinuxRuntime.BoxedHandle,
+  x : Int32,
+  y : Int32,
+) -> Int32 = "mbt_cairo_region_contains_point"
+
+///|
+/// Allocate a new empty `Region` (`cairo_region_create`).
+/// Owned by the returned `BoxedHandle` via `cairo_gobject_region_get_type()`.
+pub fn Region::create() -> Region {
+  Region::from_boxed(c_cairo_region_create())
+}
+
+///|
+/// Allocate a new `Region` initialized to `rect` (`cairo_region_create_rectangle`).
+/// Follows Cairo's native rectangle semantics; owned by the returned `BoxedHandle`.
+pub fn Region::create_rectangle(rect : RectangleInt) -> Region {
+  let rh = rect.as_boxed()
+  let region = Region::from_boxed(c_cairo_region_create_rectangle(rh))
+  @LinuxRuntime.keep_alive_boxed(rh)
+  region
+}
+
+///|
+/// Compute the union of `self` with `rect` in place (`cairo_region_union_rectangle`).
+/// Follows Cairo's native rectangle semantics (zero-area rectangles are a no-op).
+pub fn Region::union_rectangle(self : Region, rect : RectangleInt) -> Unit {
+  let h = self.as_boxed()
+  let rh = rect.as_boxed()
+  c_cairo_region_union_rectangle(h, rh)
+  @LinuxRuntime.keep_alive_boxed(h)
+  @LinuxRuntime.keep_alive_boxed(rh)
+}
+
+///|
+/// Query the current error status of `self` (`cairo_region_status`).
+pub fn Region::status(self : Region) -> Status {
+  let h = self.as_boxed()
+  let st = c_cairo_region_status(h)
+  @LinuxRuntime.keep_alive_boxed(h)
+  Status::from_raw(st)
+}
+
+///|
+/// Return `true` when `self` contains zero area (`cairo_region_is_empty`).
+pub fn Region::is_empty(self : Region) -> Bool {
+  let h = self.as_boxed()
+  let v = c_cairo_region_is_empty(h)
+  @LinuxRuntime.keep_alive_boxed(h)
+  v != 0
+}
+
+///|
+/// Return the number of non-overlapping rectangles in `self` (`cairo_region_num_rectangles`).
+pub fn Region::num_rectangles(self : Region) -> Int32 {
+  let h = self.as_boxed()
+  let n = c_cairo_region_num_rectangles(h)
+  @LinuxRuntime.keep_alive_boxed(h)
+  n
+}
+
+///|
+/// Return `true` when `(x, y)` lies inside `self` (`cairo_region_contains_point`).
+pub fn Region::contains_point(self : Region, x : Int32, y : Int32) -> Bool {
+  let h = self.as_boxed()
+  let v = c_cairo_region_contains_point(h, x, y)
+  @LinuxRuntime.keep_alive_boxed(h)
+  v != 0
+}
