@@ -78,6 +78,7 @@ fi
 lib_dirs=()
 has_sanitize=0
 is_compile_only=0
+is_compile_obj=0
 prev_L=0
 for arg in "$@"; do
   if [[ "${prev_L}" -eq 1 ]]; then
@@ -89,7 +90,8 @@ for arg in "$@"; do
     -L) prev_L=1 ;;
     -L*) lib_dirs+=("${arg#-L}") ;;
     -fsanitize=*) has_sanitize=1 ;;
-    -c|-S|-E|-M|-MM|-fsyntax-only) is_compile_only=1 ;;
+    -c) is_compile_only=1; is_compile_obj=1 ;;
+    -S|-E|-M|-MM|-fsyntax-only) is_compile_only=1 ;;
   esac
 done
 
@@ -146,8 +148,13 @@ if [[ "${is_compile_only}" -eq 0 && ${#mapped_args[@]} -gt 0 ]]; then
   fi
 fi
 
+extra_flags=()
+if [[ "${is_compile_obj}" -eq 1 ]]; then
+  extra_flags+=("-ffunction-sections" "-fdata-sections")
+fi
+
 if [[ "${has_sanitize}" -eq 0 ]]; then
-  exec "${ZIG_BIN}" cc -target "${triple}" -fno-sanitize=undefined "${mapped_args[@]}"
+  exec "${ZIG_BIN}" cc -target "${triple}" -fno-sanitize=undefined ${extra_flags[@]+"${extra_flags[@]}"} "${mapped_args[@]}"
 else
-  exec "${ZIG_BIN}" cc -target "${triple}" "${mapped_args[@]}"
+  exec "${ZIG_BIN}" cc -target "${triple}" ${extra_flags[@]+"${extra_flags[@]}"} "${mapped_args[@]}"
 fi

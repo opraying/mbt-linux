@@ -522,7 +522,7 @@ async function main() {
   if (fs.existsSync(path.join(root, "LinuxRuntime")) && fs.statSync(path.join(root, "LinuxRuntime")).isDirectory()) {
     let gcFlag = null;
     if (process.platform.startsWith("linux")) {
-      gcFlag = "-Wl,--gc-sections";
+      gcFlag = "-Wl,--gc-sections -Wl,--as-needed";
     } else if (process.platform === "darwin") {
       gcFlag = "-Wl,-dead_strip";
     }
