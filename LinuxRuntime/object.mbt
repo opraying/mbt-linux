@@ -89,6 +89,9 @@ extern "C" fn linux_live_boxed_ffi() -> Int32 = "linux_live_boxed"
 extern "C" fn linux_live_closures_ffi() -> Int32 = "linux_live_closures"
 
 ///|
+extern "C" fn linux_drain_deferred_releases_ffi() -> Unit = "linux_drain_deferred_releases"
+
+///|
 #borrow(h)
 extern "C" fn linux_keep_alive_gobject_ffi(h : GObjectHandle) -> Unit = "linux_keep_alive"
 
@@ -243,6 +246,13 @@ pub fn live_boxed() -> Int32 {
 /// Number of live signal / source closures held by C.
 pub fn live_closures() -> Int32 {
   linux_live_closures_ffi()
+}
+
+///|
+/// Drain any same-thread deferred native GObject/Boxed/Waker releases and
+/// cross-thread deferred MoonBit decrefs queued by GC finalizers.
+pub fn drain_deferred_releases() -> Unit {
+  linux_drain_deferred_releases_ffi()
 }
 
 ///|

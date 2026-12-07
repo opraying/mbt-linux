@@ -13,7 +13,7 @@ extern "C" fn c_gio_file_load_contents_start(
   cancel : @LinuxRuntime.GObjectHandle,
   cb_addr : UInt64,
   user_data : UInt64,
-) -> Unit = "mbt_gio_file_load_contents_start"
+) -> Int32 = "mbt_gio_file_load_contents_start"
 
 ///|
 #borrow(file, res)
@@ -35,7 +35,7 @@ pub async fn File::load_contents_async(
     None => @LinuxRuntime.new_cancellable()
   }
   let box_ = @LinuxRuntime.GioAsyncBox::new()
-  c_gio_file_load_contents_start(
+  let started = c_gio_file_load_contents_start(
     file_h,
     cancel_h,
     box_.callback_addr(),
@@ -43,6 +43,11 @@ pub async fn File::load_contents_async(
   )
   @LinuxRuntime.keep_alive_gobject(file_h)
   @LinuxRuntime.keep_alive_gobject(cancel_h)
+  if started == 0 {
+    raise @LinuxRuntime.GError::new(
+      "g-io-error-quark", 0, "invalid or null GFile handle",
+    )
+  }
   let res = box_.wait(cancellable=cancel_h)
   let data = c_gio_file_load_contents_finish(file_h, res)
   @LinuxRuntime.keep_alive_gobject(file_h)

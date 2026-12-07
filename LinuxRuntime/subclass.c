@@ -227,10 +227,11 @@ static void linux_subclass_set_property(void *object, unsigned property_id,
   linux_prop_def_t *pd = &def->props[property_id - 1];
   LINUX_GIL_HOLD_SCOPE;
   void *closure = def->set_prop_cb->closure;
-  if (closure == NULL) {
+  void *invoke = def->set_prop_cb->invoke;
+  if (closure == NULL || invoke == NULL) {
     return;
   }
-  void *wobj = linux_wrap_gobject_none(object);
+  void *wobj = linux_wrap_gobject_nosink(object);
   moonbit_string_t pname = linux_utf8_to_string(pd->name, 0);
   int64_t ival = 0;
   double dval = 0.0;
@@ -255,7 +256,7 @@ static void linux_subclass_set_property(void *object, unsigned property_id,
   } else if (pd->kind == LINUX_PROP_OBJECT) {
     void *ro = linux_value_get_object_val(value);
     if (ro != NULL) {
-      oval = linux_wrap_gobject_none(ro);
+      oval = linux_wrap_gobject_nosink(ro);
     }
   } else if (pd->kind == LINUX_PROP_BOXED) {
     void *rb = linux_value_get_boxed_val(value);
@@ -278,7 +279,7 @@ static void linux_subclass_set_property(void *object, unsigned property_id,
   }
   moonbit_incref(closure);
   ((void (*)(void *, void *, moonbit_string_t, int32_t, int64_t, double,
-             moonbit_string_t, void *, void *))def->set_prop_cb->invoke)(
+             moonbit_string_t, void *, void *))invoke)(
       closure, wobj, pname, pd->kind, ival, dval, sval, oval, bval);
   moonbit_decref(closure);
 }
@@ -298,15 +299,15 @@ static void linux_subclass_get_property(void *object, unsigned property_id,
   linux_prop_def_t *pd = &def->props[property_id - 1];
   LINUX_GIL_HOLD_SCOPE;
   void *closure = def->get_prop_cb->closure;
-  if (closure == NULL) {
+  void *invoke = def->get_prop_cb->invoke;
+  if (closure == NULL || invoke == NULL) {
     return;
   }
-  void *wobj = linux_wrap_gobject_none(object);
+  void *wobj = linux_wrap_gobject_nosink(object);
   moonbit_string_t pname = linux_utf8_to_string(pd->name, 0);
   moonbit_incref(closure);
-  ((void (*)(void *, void *, moonbit_string_t, int32_t, uint64_t))
-       def->get_prop_cb->invoke)(closure, wobj, pname, pd->kind,
-                                 (uint64_t)(uintptr_t)value);
+  ((void (*)(void *, void *, moonbit_string_t, int32_t, uint64_t))invoke)(
+      closure, wobj, pname, pd->kind, (uint64_t)(uintptr_t)value);
   moonbit_decref(closure);
 }
 
@@ -319,13 +320,15 @@ static void linux_subclass_dispose(void *object) {
   if (def != NULL && def->dispose_cb != NULL) {
     LINUX_GIL_HOLD_SCOPE;
     void *closure = def->dispose_cb->closure;
-    if (closure != NULL) {
+    void *invoke = def->dispose_cb->invoke;
+    if (closure != NULL && invoke != NULL) {
       moonbit_incref(closure);
-      ((void (*)(void *, uint64_t))def->dispose_cb->invoke)(
+      ((void (*)(void *, uint64_t))invoke)(
           closure, (uint64_t)(uintptr_t)object);
       moonbit_decref(closure);
     }
   }
+  linux_drain_deferred_for_object(object);
   if (def != NULL && def->parent_dispose != NULL) {
     def->parent_dispose(object);
   }
@@ -340,9 +343,10 @@ static void linux_subclass_finalize(void *object) {
   if (def != NULL && def->finalize_cb != NULL) {
     LINUX_GIL_HOLD_SCOPE;
     void *closure = def->finalize_cb->closure;
-    if (closure != NULL) {
+    void *invoke = def->finalize_cb->invoke;
+    if (closure != NULL && invoke != NULL) {
       moonbit_incref(closure);
-      ((void (*)(void *, uint64_t))def->finalize_cb->invoke)(
+      ((void (*)(void *, uint64_t))invoke)(
           closure, (uint64_t)(uintptr_t)object);
       moonbit_decref(closure);
     }
@@ -377,11 +381,11 @@ static unsigned linux_subclass_list_get_n_items(void *list) {
   {
     LINUX_GIL_HOLD_SCOPE;
     void *closure = def->lm_get_n_items_cb->closure;
-    if (closure != NULL) {
-      void *wobj = linux_wrap_gobject_none(list);
+    void *invoke = def->lm_get_n_items_cb->invoke;
+    if (closure != NULL && invoke != NULL) {
+      void *wobj = linux_wrap_gobject_nosink(list);
       moonbit_incref(closure);
-      n = ((uint32_t (*)(void *, void *))def->lm_get_n_items_cb->invoke)(
-          closure, wobj);
+      n = ((uint32_t (*)(void *, void *))invoke)(closure, wobj);
       moonbit_decref(closure);
     }
   }
@@ -401,12 +405,12 @@ static void *linux_subclass_list_get_item(void *list, unsigned position) {
   {
     LINUX_GIL_HOLD_SCOPE;
     void *closure = def->lm_get_item_cb->closure;
-    if (closure != NULL) {
-      void *wobj = linux_wrap_gobject_none(list);
+    void *invoke = def->lm_get_item_cb->invoke;
+    if (closure != NULL && invoke != NULL) {
+      void *wobj = linux_wrap_gobject_nosink(list);
       moonbit_incref(closure);
-      ((void (*)(void *, void *, uint32_t, uint64_t))
-           def->lm_get_item_cb->invoke)(closure, wobj, (uint32_t)position,
-                                        (uint64_t)(uintptr_t)&out_obj);
+      ((void (*)(void *, void *, uint32_t, uint64_t))invoke)(
+          closure, wobj, (uint32_t)position, (uint64_t)(uintptr_t)&out_obj);
       moonbit_decref(closure);
     }
   }
@@ -420,8 +424,12 @@ static void linux_subclass_custom_iface_init(void *g_iface, void *iface_data) {
   }
   LINUX_GIL_HOLD_SCOPE;
   void *closure = idef->init_cb->closure;
+  void *invoke = idef->init_cb->invoke;
+  if (closure == NULL || invoke == NULL) {
+    return;
+  }
   moonbit_incref(closure);
-  ((void (*)(void *, uint64_t))idef->init_cb->invoke)(
+  ((void (*)(void *, uint64_t))invoke)(
       closure, (uint64_t)(uintptr_t)g_iface);
   moonbit_decref(closure);
 }
@@ -520,11 +528,15 @@ static void linux_subclass_class_init(void *klass, void *class_data) {
     linux_cb *hook = def->class_init_hooks[i];
     if (hook != NULL && hook->closure != NULL) {
       LINUX_GIL_HOLD_SCOPE;
-      moonbit_incref(hook->closure);
-      ((void (*)(void *, uint64_t, uint64_t))hook->invoke)(
-          hook->closure, (uint64_t)(uintptr_t)klass,
-          (uint64_t)(uintptr_t)parent_class);
-      moonbit_decref(hook->closure);
+      void *closure = hook->closure;
+      void *invoke = hook->invoke;
+      if (closure != NULL && invoke != NULL) {
+        moonbit_incref(closure);
+        ((void (*)(void *, uint64_t, uint64_t))invoke)(
+            closure, (uint64_t)(uintptr_t)klass,
+            (uint64_t)(uintptr_t)parent_class);
+        moonbit_decref(closure);
+      }
     }
   }
 }
@@ -541,9 +553,10 @@ static void linux_subclass_instance_init(void *instance, void *klass) {
   }
   LINUX_GIL_HOLD_SCOPE;
   void *closure = def->init_cb->closure;
-  if (closure != NULL) {
+  void *invoke = def->init_cb->invoke;
+  if (closure != NULL && invoke != NULL) {
     moonbit_incref(closure);
-    ((void (*)(void *, uint64_t))def->init_cb->invoke)(
+    ((void (*)(void *, uint64_t))invoke)(
         closure, (uint64_t)(uintptr_t)instance);
     moonbit_decref(closure);
   }
@@ -740,19 +753,34 @@ MOONBIT_FFI_EXPORT void linux_subclass_add_signal_typed(
   if (def == NULL) return;
   if (def->n_signals == def->cap_signals) {
     int32_t nc = def->cap_signals == 0 ? 4 : def->cap_signals * 2;
-    def->signals = (linux_signal_def_t *)realloc(
+    linux_signal_def_t *grown = (linux_signal_def_t *)realloc(
         def->signals, (size_t)nc * sizeof(linux_signal_def_t));
+    if (grown == NULL) return;
+    def->signals = grown;
     def->cap_signals = nc;
   }
   linux_signal_def_t sd;
   sd.name = linux_string_to_utf8(name);
   sd.return_type = (size_t)return_type;
-  sd.n_params = n_params > 0 ? (unsigned)n_params : 0;
+  int32_t eff_n = n_params > 0 ? n_params : 0;
+  if (param_types != NULL && eff_n > 0) {
+    int32_t arr_len = Moonbit_array_length(param_types);
+    if (eff_n > arr_len) {
+      eff_n = arr_len;
+    }
+  } else {
+    eff_n = 0;
+  }
+  sd.n_params = (unsigned)eff_n;
   sd.param_types = NULL;
   if (sd.n_params > 0 && param_types != NULL) {
     sd.param_types = (size_t *)calloc(sd.n_params, sizeof(size_t));
-    for (unsigned i = 0; i < sd.n_params; i++) {
-      sd.param_types[i] = (size_t)param_types[i];
+    if (sd.param_types != NULL) {
+      for (unsigned i = 0; i < sd.n_params; i++) {
+        sd.param_types[i] = (size_t)param_types[i];
+      }
+    } else {
+      sd.n_params = 0;
     }
   }
   def->signals[def->n_signals++] = sd;
@@ -794,15 +822,62 @@ MOONBIT_FFI_EXPORT void linux_subclass_add_class_init_hook(
   def->class_init_hooks[def->n_class_hooks++] = linux_cb_new(invoke, closure);
 }
 
+static void linux_subclass_def_free(linux_subclass_def_t *def) {
+  if (def == NULL) {
+    return;
+  }
+  free(def->type_name);
+  for (int32_t i = 0; i < def->n_props; i++) {
+    free(def->props[i].name);
+    free(def->props[i].def_str);
+  }
+  free(def->props);
+  for (int32_t i = 0; i < def->n_signals; i++) {
+    free(def->signals[i].name);
+    free(def->signals[i].param_types);
+  }
+  free(def->signals);
+  for (int32_t i = 0; i < def->n_ifaces; i++) {
+    if (def->ifaces[i].init_cb != NULL) {
+      linux_cb_destroy_notify(def->ifaces[i].init_cb);
+    }
+  }
+  free(def->ifaces);
+  for (int32_t i = 0; i < def->n_class_hooks; i++) {
+    if (def->class_init_hooks[i] != NULL) {
+      linux_cb_destroy_notify(def->class_init_hooks[i]);
+    }
+  }
+  free(def->class_init_hooks);
+  if (def->get_prop_cb != NULL) linux_cb_destroy_notify(def->get_prop_cb);
+  if (def->set_prop_cb != NULL) linux_cb_destroy_notify(def->set_prop_cb);
+  if (def->init_cb != NULL) linux_cb_destroy_notify(def->init_cb);
+  if (def->dispose_cb != NULL) linux_cb_destroy_notify(def->dispose_cb);
+  if (def->finalize_cb != NULL) linux_cb_destroy_notify(def->finalize_cb);
+  if (def->lm_get_n_items_cb != NULL) {
+    linux_cb_destroy_notify(def->lm_get_n_items_cb);
+  }
+  if (def->lm_get_item_cb != NULL) {
+    linux_cb_destroy_notify(def->lm_get_item_cb);
+  }
+  free(def);
+}
+
 MOONBIT_FFI_EXPORT void linux_subclass_set_handlers(
     uint64_t def_ptr, void *get_invoke, void *get_closure, void *set_invoke,
     void *set_closure) {
   linux_subclass_def_t *def = (linux_subclass_def_t *)(uintptr_t)def_ptr;
   if (def == NULL) return;
   if (get_invoke != NULL && get_closure != NULL) {
+    if (def->get_prop_cb != NULL) {
+      linux_cb_destroy_notify(def->get_prop_cb);
+    }
     def->get_prop_cb = linux_cb_new(get_invoke, get_closure);
   }
   if (set_invoke != NULL && set_closure != NULL) {
+    if (def->set_prop_cb != NULL) {
+      linux_cb_destroy_notify(def->set_prop_cb);
+    }
     def->set_prop_cb = linux_cb_new(set_invoke, set_closure);
   }
 }
@@ -811,6 +886,9 @@ MOONBIT_FFI_EXPORT void linux_subclass_set_init(uint64_t def_ptr, void *invoke,
                                                 void *closure) {
   linux_subclass_def_t *def = (linux_subclass_def_t *)(uintptr_t)def_ptr;
   if (def != NULL && invoke != NULL && closure != NULL) {
+    if (def->init_cb != NULL) {
+      linux_cb_destroy_notify(def->init_cb);
+    }
     def->init_cb = linux_cb_new(invoke, closure);
   }
 }
@@ -820,6 +898,9 @@ MOONBIT_FFI_EXPORT void linux_subclass_set_dispose(uint64_t def_ptr,
                                                    void *closure) {
   linux_subclass_def_t *def = (linux_subclass_def_t *)(uintptr_t)def_ptr;
   if (def != NULL && invoke != NULL && closure != NULL) {
+    if (def->dispose_cb != NULL) {
+      linux_cb_destroy_notify(def->dispose_cb);
+    }
     def->dispose_cb = linux_cb_new(invoke, closure);
   }
 }
@@ -829,6 +910,9 @@ MOONBIT_FFI_EXPORT void linux_subclass_set_finalize(uint64_t def_ptr,
                                                     void *closure) {
   linux_subclass_def_t *def = (linux_subclass_def_t *)(uintptr_t)def_ptr;
   if (def != NULL && invoke != NULL && closure != NULL) {
+    if (def->finalize_cb != NULL) {
+      linux_cb_destroy_notify(def->finalize_cb);
+    }
     def->finalize_cb = linux_cb_new(invoke, closure);
   }
 }
@@ -843,40 +927,68 @@ MOONBIT_FFI_EXPORT void linux_subclass_set_list_model(
   def->has_list_model = 1;
   def->lm_item_type = (size_t)item_type;
   if (get_n_invoke != NULL && get_n_closure != NULL) {
+    if (def->lm_get_n_items_cb != NULL) {
+      linux_cb_destroy_notify(def->lm_get_n_items_cb);
+    }
     def->lm_get_n_items_cb = linux_cb_new(get_n_invoke, get_n_closure);
   }
   if (get_item_invoke != NULL && get_item_closure != NULL) {
+    if (def->lm_get_item_cb != NULL) {
+      linux_cb_destroy_notify(def->lm_get_item_cb);
+    }
     def->lm_get_item_cb = linux_cb_new(get_item_invoke, get_item_closure);
   }
 }
 
 MOONBIT_FFI_EXPORT uint64_t linux_subclass_register(uint64_t def_ptr) {
   linux_subclass_def_t *def = (linux_subclass_def_t *)(uintptr_t)def_ptr;
-  if (def == NULL || def->type_name == NULL) {
+  if (def == NULL) {
+    return 0;
+  }
+  if (def->type_name == NULL) {
+    linux_subclass_def_free(def);
     return 0;
   }
   size_t existing = g_type_from_name(def->type_name);
   if (existing != 0) {
+    linux_subclass_def_free(def);
     return (uint64_t)existing;
   }
   linux_gtype_query_t q;
   memset(&q, 0, sizeof(q));
   g_type_query(def->parent_type, &q);
   if (q.class_size == 0 || q.instance_size == 0) {
+    linux_subclass_def_free(def);
     return 0;
   }
   pthread_mutex_lock(&linux_sub_mu);
   if (linux_sub_count == linux_sub_cap) {
     int32_t nc = linux_sub_cap == 0 ? 8 : linux_sub_cap * 2;
-    linux_sub_defs = (linux_subclass_def_t **)realloc(
+    linux_subclass_def_t **grown = (linux_subclass_def_t **)realloc(
         linux_sub_defs, (size_t)nc * sizeof(linux_subclass_def_t *));
+    if (grown == NULL) {
+      pthread_mutex_unlock(&linux_sub_mu);
+      linux_subclass_def_free(def);
+      return 0;
+    }
+    linux_sub_defs = grown;
     linux_sub_cap = nc;
   }
-  linux_sub_defs[linux_sub_count++] = def;
+  int32_t slot = linux_sub_count++;
+  linux_sub_defs[slot] = def;
   size_t gt = g_type_register_static_simple(
       def->parent_type, def->type_name, q.class_size,
       linux_subclass_class_init, q.instance_size,
       linux_subclass_instance_init, 0);
+  if (gt == 0) {
+    linux_sub_defs[slot] = NULL;
+    if (slot == linux_sub_count - 1) {
+      linux_sub_count--;
+    }
+    pthread_mutex_unlock(&linux_sub_mu);
+    linux_subclass_def_free(def);
+    return 0;
+  }
   def->gtype = gt;
   pthread_mutex_unlock(&linux_sub_mu);
   if (gt != 0 && def->has_list_model) {
@@ -994,11 +1106,15 @@ static void linux_qdata_cleanup_notify(void *data) {
   if (cb == NULL) {
     return;
   }
-  if (cb->closure != NULL) {
+  {
     LINUX_GIL_HOLD_SCOPE;
-    moonbit_incref(cb->closure);
-    ((void (*)(void *))cb->invoke)(cb->closure);
-    moonbit_decref(cb->closure);
+    void *closure = cb->closure;
+    void *invoke = cb->invoke;
+    if (closure != NULL && invoke != NULL) {
+      moonbit_incref(closure);
+      ((void (*)(void *))invoke)(closure);
+      moonbit_decref(closure);
+    }
   }
   linux_cb_destroy_notify(cb);
 }
@@ -1039,12 +1155,16 @@ MOONBIT_FFI_EXPORT int32_t linux_object_invoke_data_closure(
   if (obj != NULL && k != NULL) {
     uint32_t q = g_quark_from_string(k);
     linux_cb *cb = (linux_cb *)g_object_get_qdata(obj, q);
-    if (cb != NULL && cb->closure != NULL) {
+    if (cb != NULL) {
       LINUX_GIL_HOLD_SCOPE;
-      moonbit_incref(cb->closure);
-      ((void (*)(void *))cb->invoke)(cb->closure);
-      moonbit_decref(cb->closure);
-      found = 1;
+      void *closure = cb->closure;
+      void *invoke = cb->invoke;
+      if (closure != NULL && invoke != NULL) {
+        moonbit_incref(closure);
+        ((void (*)(void *))invoke)(closure);
+        moonbit_decref(closure);
+        found = 1;
+      }
     }
   }
   if (k != kbuf) free(k);

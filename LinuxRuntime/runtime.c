@@ -168,13 +168,18 @@ static _Atomic int64_t linux_live_gobjects_n = 0;
 static _Atomic int64_t linux_live_boxed_n = 0;
 static _Atomic int64_t linux_live_closures_n = 0;
 
+void linux_drain_deferred_releases(void);
+
 MOONBIT_FFI_EXPORT int32_t linux_live_gobjects(void) {
+  linux_drain_deferred_releases();
   return (int32_t)atomic_load(&linux_live_gobjects_n);
 }
 MOONBIT_FFI_EXPORT int32_t linux_live_boxed(void) {
+  linux_drain_deferred_releases();
   return (int32_t)atomic_load(&linux_live_boxed_n);
 }
 MOONBIT_FFI_EXPORT int32_t linux_live_closures(void) {
+  linux_drain_deferred_releases();
   return (int32_t)atomic_load(&linux_live_closures_n);
 }
 
@@ -201,6 +206,43 @@ typedef struct {
 static _Thread_local linux_gil_tls_t linux_gil_tls = {0, 0, 0, 0};
 static _Atomic int64_t linux_gil_sources = 0;
 static _Atomic int32_t linux_gil_waiters = 0;
+static _Atomic int32_t linux_gil_foreign_active = 0;
+
+/* Same-thread _Thread_local deferred native release queue so GC finalizers
+ * never release the GIL or synchronously invoke arbitrary g_object_unref /
+ * g_boxed_free / dispose / weak_notify callbacks inside moonbit_decref,
+ * while preserving thread affinity (GTK4/GDK/Cairo/Pango stay on home thread). */
+#define LINUX_DEFERRED_NATIVE_INLINE 64
+enum {
+  LINUX_DEFER_REL_GOBJECT = 0,
+  LINUX_DEFER_REL_BOXED = 1,
+  LINUX_DEFER_REL_WAKER = 2,
+};
+typedef struct {
+  void *ptr;
+  size_t gtype;
+  void *free_fn;
+  uint8_t kind;
+} linux_deferred_rel_item_t;
+typedef struct {
+  linux_deferred_rel_item_t inline_buf[LINUX_DEFERRED_NATIVE_INLINE];
+  linux_deferred_rel_item_t *heap_buf;
+  size_t heap_cap;
+  size_t len;
+  int32_t drain_depth;
+  int32_t tls_registered;
+} linux_deferred_native_tls_t;
+static _Thread_local linux_deferred_native_tls_t linux_deferred_native_tls = {
+    {{NULL, 0, NULL, 0}}, NULL, 0, 0, 0, 0};
+static _Atomic int32_t linux_home_deferred_native_scheduled = 0;
+static _Atomic int32_t linux_process_exiting = 0;
+static pthread_key_t linux_deferred_tls_key;
+static pthread_once_t linux_deferred_tls_once = PTHREAD_ONCE_INIT;
+
+static void linux_waker_deferred_dispose(void *raw);
+static void linux_drain_deferred_native_releases(void);
+static void linux_defer_native_release(void *ptr, size_t gtype, void *free_fn,
+                                       uint8_t kind);
 
 static pthread_t linux_home_thread;
 static int linux_home_thread_set = 0;
@@ -237,7 +279,9 @@ static inline void linux_gil_lock_raw(void) {
 
 static inline void linux_gil_maybe_drop_tls(linux_gil_tls_t *t) {
   if (t->base &&
-      atomic_load_explicit(&linux_gil_sources, memory_order_acquire) <= 0) {
+      atomic_load_explicit(&linux_gil_sources, memory_order_acquire) <= 0 &&
+      atomic_load_explicit(&linux_gil_foreign_active, memory_order_acquire) <=
+          0) {
     t->base = 0;
     if (t->depth == 0) {
       pthread_mutex_unlock(&linux_gil);
@@ -264,22 +308,26 @@ void linux_gil_source_release(void) {
 int32_t linux_gil_release(void) {
   linux_gil_tls_t *t = &linux_gil_tls;
   if (!LINUX_GIL_HELD_TLS(t)) {
+    linux_drain_deferred_native_releases();
     return 0;
   }
   int32_t token = (t->depth << 1) | (t->base ? 1 : 0);
   t->depth = 0;
   t->base = 0;
   pthread_mutex_unlock(&linux_gil);
+  linux_drain_deferred_native_releases();
   return token;
 }
 
 int32_t linux_gil_leaf_release(void) {
   linux_gil_tls_t *t = &linux_gil_tls;
   if (!LINUX_GIL_HELD_TLS(t)) {
+    linux_drain_deferred_native_releases();
     return 0;
   }
   if (__builtin_expect(
-          atomic_load_explicit(&linux_gil_waiters, memory_order_relaxed) == 0,
+          atomic_load_explicit(&linux_gil_waiters, memory_order_relaxed) == 0 &&
+              linux_deferred_native_tls.len < LINUX_DEFERRED_NATIVE_INLINE,
           1)) {
     return 0;
   }
@@ -287,6 +335,7 @@ int32_t linux_gil_leaf_release(void) {
   t->depth = 0;
   t->base = 0;
   pthread_mutex_unlock(&linux_gil);
+  linux_drain_deferred_native_releases();
   return token;
 }
 
@@ -369,13 +418,20 @@ int32_t linux_gil_enter(void) {
     fflush(stderr);
     abort();
   }
-  if (atomic_load_explicit(&linux_gil_sources, memory_order_acquire) <= 0 &&
-      linux_is_home_thread_tls(t)) {
+  int is_home = linux_is_home_thread_tls(t);
+  if (is_home &&
+      atomic_load_explicit(&linux_gil_sources, memory_order_acquire) <= 0 &&
+      atomic_load_explicit(&linux_gil_foreign_active, memory_order_acquire) <=
+          0) {
     return 2; /* single-threaded fast path */
+  }
+  if (!is_home) {
+    atomic_fetch_add_explicit(&linux_gil_foreign_active, 1,
+                              memory_order_acq_rel);
   }
   linux_gil_lock_raw();
   t->depth = 1;
-  if (!linux_is_home_thread_tls(t)) {
+  if (!is_home) {
     t->foreign += 1;
   }
   return 1;
@@ -383,25 +439,39 @@ int32_t linux_gil_enter(void) {
 
 void linux_gil_exit(int32_t acquired) {
   if (acquired == 2) {
+    linux_drain_deferred_native_releases();
     return;
   }
   linux_gil_tls_t *t = &linux_gil_tls;
+  int drop_foreign = 0;
   if (acquired == 1 && !linux_is_home_thread_tls(t) && t->foreign > 0) {
     t->foreign -= 1;
+    drop_foreign = 1;
   }
+  int unlocked = 0;
   if (t->depth > 0) {
     t->depth -= 1;
     if (!LINUX_GIL_HELD_TLS(t)) {
       pthread_mutex_unlock(&linux_gil);
+      unlocked = 1;
     }
   }
+  if (drop_foreign) {
+    atomic_fetch_sub_explicit(&linux_gil_foreign_active, 1,
+                              memory_order_acq_rel);
+  }
   linux_gil_maybe_drop_tls(t);
+  if (unlocked || !LINUX_GIL_HELD_TLS(t)) {
+    linux_drain_deferred_native_releases();
+  }
 }
 
 void linux_gil_exit_ptr(int32_t *acquired) {
   int32_t acq = *acquired;
   if (acq != 2) {
     linux_gil_exit(acq);
+  } else if (linux_deferred_native_tls.len > 0) {
+    linux_drain_deferred_native_releases();
   }
 }
 
@@ -515,6 +585,205 @@ __attribute__((noinline)) MOONBIT_FFI_EXPORT void linux_keep_alive_bytes(void *p
   __asm__ __volatile__("" : : "r"(p) : "memory");
 }
 
+/* --- Same-thread deferred native release queue -------------------------- */
+static void linux_exec_deferred_rel_item(linux_deferred_rel_item_t item) {
+  if (item.ptr == NULL) {
+    return;
+  }
+  switch (item.kind) {
+    case LINUX_DEFER_REL_BOXED:
+      if (item.free_fn != NULL) {
+        ((void (*)(void *))item.free_fn)(item.ptr);
+      } else if (item.gtype != 0) {
+        g_boxed_free(item.gtype, item.ptr);
+      }
+      break;
+    case LINUX_DEFER_REL_WAKER:
+      linux_waker_deferred_dispose(item.ptr);
+      break;
+    default:
+      g_object_unref(item.ptr);
+      break;
+  }
+}
+
+#define LINUX_DEFERRED_MAX_DRAIN_DEPTH 16
+
+static void linux_drain_deferred_native_releases_q(
+    linux_deferred_native_tls_t *q) {
+  if (__builtin_expect(
+          q == NULL || q->len == 0 ||
+              q->drain_depth >= LINUX_DEFERRED_MAX_DRAIN_DEPTH,
+          1)) {
+    return;
+  }
+  if (LINUX_GIL_HELD()) {
+    return;
+  }
+  q->drain_depth += 1;
+  for (;;) {
+    size_t n = q->len;
+    if (n == 0) {
+      break;
+    }
+    linux_deferred_rel_item_t stack_batch[LINUX_DEFERRED_NATIVE_INLINE];
+    linux_deferred_rel_item_t *batch = stack_batch;
+    int heap_owned = 0;
+    if (q->heap_buf != NULL) {
+      batch = q->heap_buf;
+      q->heap_buf = NULL;
+      q->heap_cap = 0;
+      heap_owned = 1;
+    } else {
+      memcpy(stack_batch, q->inline_buf, n * sizeof(linux_deferred_rel_item_t));
+    }
+    q->len = 0;
+    for (size_t i = 0; i < n; i++) {
+      linux_exec_deferred_rel_item(batch[i]);
+    }
+    if (heap_owned) {
+      free(batch);
+    }
+  }
+  if (q->drain_depth == 1 && q->heap_buf != NULL) {
+    free(q->heap_buf);
+    q->heap_buf = NULL;
+    q->heap_cap = 0;
+  }
+  q->drain_depth -= 1;
+}
+
+void linux_drain_deferred_for_object(void *obj) {
+  if (obj == NULL || LINUX_GIL_HELD()) {
+    return;
+  }
+  linux_deferred_native_tls_t *q = &linux_deferred_native_tls;
+  if (q->len == 0) {
+    return;
+  }
+  size_t matches = 0;
+  linux_deferred_rel_item_t *buf =
+      q->heap_buf != NULL ? q->heap_buf : q->inline_buf;
+  size_t w = 0;
+  for (size_t i = 0; i < q->len; i++) {
+    if (buf[i].kind == LINUX_DEFER_REL_GOBJECT && buf[i].ptr == obj) {
+      matches++;
+    } else {
+      if (w != i) {
+        buf[w] = buf[i];
+      }
+      w++;
+    }
+  }
+  q->len = w;
+  for (size_t i = 0; i < matches; i++) {
+    g_object_unref(obj);
+  }
+}
+
+static void linux_drain_deferred_native_releases(void) {
+  linux_drain_deferred_native_releases_q(&linux_deferred_native_tls);
+}
+
+static void linux_deferred_tls_destructor(void *val) {
+  linux_deferred_native_tls_t *q = (linux_deferred_native_tls_t *)val;
+  if (q != NULL) {
+    q->tls_registered = 0;
+    linux_drain_deferred_native_releases_q(q);
+  }
+}
+
+static void linux_deferred_tls_key_init(void) {
+  pthread_key_create(&linux_deferred_tls_key, linux_deferred_tls_destructor);
+}
+
+static int linux_drain_deferred_native_idle(void *data) {
+  (void)data;
+  atomic_store_explicit(&linux_home_deferred_native_scheduled, 0,
+                        memory_order_release);
+  LINUX_GIL_RELEASE_SCOPE;
+  linux_drain_deferred_native_releases();
+  return 0; /* G_SOURCE_REMOVE */
+}
+
+static void linux_defer_native_release(void *ptr, size_t gtype, void *free_fn,
+                                       uint8_t kind) {
+  if (ptr == NULL) {
+    return;
+  }
+  linux_deferred_rel_item_t item = {ptr, gtype, free_fn, kind};
+  linux_deferred_native_tls_t *q = &linux_deferred_native_tls;
+  if (q->heap_buf == NULL && q->len < LINUX_DEFERRED_NATIVE_INLINE) {
+    q->inline_buf[q->len++] = item;
+  } else {
+    if (q->heap_buf == NULL) {
+      size_t cap = LINUX_DEFERRED_NATIVE_INLINE * 2;
+      linux_deferred_rel_item_t *buf = (linux_deferred_rel_item_t *)malloc(
+          cap * sizeof(linux_deferred_rel_item_t));
+      if (buf == NULL) {
+        return;
+      }
+      memcpy(buf, q->inline_buf, q->len * sizeof(linux_deferred_rel_item_t));
+      q->heap_buf = buf;
+      q->heap_cap = cap;
+    } else if (q->len == q->heap_cap) {
+      size_t next_cap = q->heap_cap * 2;
+      linux_deferred_rel_item_t *next = (linux_deferred_rel_item_t *)realloc(
+          q->heap_buf, next_cap * sizeof(linux_deferred_rel_item_t));
+      if (next == NULL) {
+        return;
+      }
+      q->heap_buf = next;
+      q->heap_cap = next_cap;
+    }
+    q->heap_buf[q->len++] = item;
+  }
+  if (!linux_is_home_thread()) {
+    if (!q->tls_registered) {
+      pthread_once(&linux_deferred_tls_once, linux_deferred_tls_key_init);
+      pthread_setspecific(linux_deferred_tls_key, q);
+      q->tls_registered = 1;
+    }
+  } else if (atomic_load_explicit(&linux_process_exiting,
+                                  memory_order_acquire) == 0 &&
+             atomic_exchange_explicit(&linux_home_deferred_native_scheduled, 1,
+                                      memory_order_acq_rel) == 0) {
+    if (g_idle_add_full(LINUX_G_PRIORITY_HIGH, linux_drain_deferred_native_idle,
+                        NULL, NULL) == 0) {
+      atomic_store_explicit(&linux_home_deferred_native_scheduled, 0,
+                            memory_order_release);
+    }
+  }
+}
+
+static inline void linux_release_gobject_gil_safe(void *obj) {
+  if (obj == NULL) {
+    return;
+  }
+  if (LINUX_GIL_HELD()) {
+    linux_defer_native_release(obj, 0, NULL, LINUX_DEFER_REL_GOBJECT);
+  } else {
+    g_object_unref(obj);
+  }
+}
+
+void linux_drain_deferred_releases(void) {
+  if (linux_deferred_native_tls.len > 0) {
+    LINUX_GIL_RELEASE_SCOPE;
+    linux_drain_deferred_native_releases();
+  }
+  linux_maybe_drain_deferred();
+  if (linux_deferred_native_tls.len > 0) {
+    LINUX_GIL_RELEASE_SCOPE;
+    linux_drain_deferred_native_releases();
+  }
+}
+
+__attribute__((destructor)) static void linux_runtime_fini_deferred(void) {
+  atomic_store_explicit(&linux_process_exiting, 1, memory_order_release);
+  linux_drain_deferred_releases();
+}
+
 /* --- GObject handles ---------------------------------------------------- */
 typedef struct {
   void *obj;
@@ -526,10 +795,11 @@ static void linux_gobject_finalize(void *p) {
     void *x = o->obj;
     o->obj = NULL;
     atomic_fetch_sub(&linux_live_gobjects_n, 1);
-    /* dispose / destroy notifies may run MoonBit closures synchronously on
-     * this thread (`LINUX_GIL_HELD_TLS` handles same-thread re-entry). */
-    LINUX_GIL_LEAF_SCOPE;
-    g_object_unref(x);
+    /* Never release GIL or synchronously call g_object_unref inside a GC
+     * finalizer; enqueue onto this thread's deferred release queue so
+     * GTK4/GDK/Cairo/Pango thread affinity is preserved and re-entrant
+     * dispose/weak_notify callbacks run safely at the next safepoint. */
+    linux_defer_native_release(x, 0, NULL, LINUX_DEFER_REL_GOBJECT);
   }
 }
 
@@ -562,15 +832,18 @@ MOONBIT_FFI_EXPORT void *linux_wrap_gobject_none(void *obj) {
 }
 
 /* Wrap a borrowed object with a plain g_object_ref (never sinks a floating
- * reference): used for SubclassBuilder hooks that run while the instance is
- * still being constructed (instance_init) or disposed. */
-MOONBIT_FFI_EXPORT void *linux_wrap_gobject_nosink_addr(uint64_t addr) {
-  void *obj = (void *)(uintptr_t)addr;
+ * reference): used for SubclassBuilder / GtkWidget vfunc hooks that run while
+ * a GInitiallyUnowned widget may still have a floating reference. */
+MOONBIT_FFI_EXPORT void *linux_wrap_gobject_nosink(void *obj) {
   if (obj == NULL) {
     return NULL;
   }
   g_object_ref(obj);
   return linux_make_gobject(obj);
+}
+
+MOONBIT_FFI_EXPORT void *linux_wrap_gobject_nosink_addr(uint64_t addr) {
+  return linux_wrap_gobject_nosink((void *)(uintptr_t)addr);
 }
 
 uint32_t g_quark_from_string(const char *string);
@@ -610,12 +883,15 @@ MOONBIT_FFI_EXPORT void *linux_clone_handle(void *p) {
 }
 
 MOONBIT_FFI_EXPORT int32_t linux_gobject_ref_count(void *wrapped) {
+  linux_drain_deferred_releases();
   void *o = linux_unwrap_gobject(wrapped);
   if (o == NULL) {
     return 0;
   }
   /* GObject { GTypeInstance g_type_instance; guint ref_count; ... } */
-  return (int32_t) * (unsigned *)((char *)o + sizeof(void *));
+  const _Atomic unsigned *rc_ptr =
+      (const _Atomic unsigned *)((const char *)o + sizeof(void *));
+  return (int32_t)atomic_load_explicit(rc_ptr, memory_order_acquire);
 }
 
 MOONBIT_FFI_EXPORT int32_t linux_gobject_is_floating(void *wrapped) {
@@ -642,12 +918,7 @@ static void linux_boxed_finalize(void *p) {
     void *free_fn = b->free_fn;
     b->ptr = NULL;
     atomic_fetch_sub(&linux_live_boxed_n, 1);
-    LINUX_GIL_LEAF_SCOPE;
-    if (free_fn != NULL) {
-      ((void (*)(void *))free_fn)(x);
-    } else if (gt != 0) {
-      g_boxed_free(gt, x);
-    }
+    linux_defer_native_release(x, gt, free_fn, LINUX_DEFER_REL_BOXED);
   }
 }
 
@@ -777,7 +1048,7 @@ void *linux_pack_boxed_array(void *arr, size_t elem_size, size_t fixed_count,
 }
 
 void *linux_f32_array_to_mbt(const float *p, size_t n, int32_t transfer_full) {
-  if (p == NULL || n == 0) {
+  if (p == NULL || n == 0 || n > (size_t)INT32_MAX) {
     if (transfer_full && p != NULL) g_free((void *)p);
     return moonbit_make_float_array_raw(0);
   }
@@ -789,7 +1060,7 @@ void *linux_f32_array_to_mbt(const float *p, size_t n, int32_t transfer_full) {
 
 void *linux_gtype_array_to_mbt(const size_t *p, size_t n,
                                int32_t transfer_full) {
-  if (p == NULL || n == 0) {
+  if (p == NULL || n == 0 || n > (size_t)INT32_MAX) {
     if (transfer_full && p != NULL) g_free((void *)p);
     return moonbit_make_int64_array_raw(0);
   }
@@ -803,7 +1074,11 @@ void *linux_gtype_array_to_mbt(const size_t *p, size_t n,
 
 void *linux_strv_n_to_mbt(const char *const *p, size_t n,
                           int32_t transfer_mode) {
-  if (p == NULL || n == 0) {
+  if (p == NULL || n == 0 || n > (size_t)INT32_MAX) {
+    if (p != NULL) {
+      if (transfer_mode == 2) g_strfreev((char **)p);
+      else if (transfer_mode == 1) g_free((void *)p);
+    }
     return moonbit_make_ref_array_raw(0);
   }
   void **arr = moonbit_make_ref_array_raw((int32_t)n);
@@ -846,7 +1121,6 @@ static void linux_weak_finalize(void *p) {
   if (w->weak != NULL) {
     void *x = w->weak;
     w->weak = NULL;
-    LINUX_GIL_LEAF_SCOPE;
     g_weak_ref_clear(x);
     free(x);
   }
@@ -868,6 +1142,7 @@ MOONBIT_FFI_EXPORT void *linux_weak_new(void *wrapped) {
 
 /* A new strong handle, or NULL when the object is gone. */
 MOONBIT_FFI_EXPORT void *linux_weak_get(void *weak) {
+  linux_drain_deferred_releases();
   linux_weak_t *w = (linux_weak_t *)weak;
   if (w == NULL || w->weak == NULL) {
     return NULL;
@@ -1251,9 +1526,11 @@ MOONBIT_FFI_EXPORT moonbit_string_t linux_gerror_domain_name(void) {
 
 /* --- Signals, closures, sources ---------------------------------------- */
 typedef struct linux_weak_watch {
-  void *source;
-  void *target;
+  void *source_key;    /* lookup key only; never dereferenced */
+  void *source_weak[2]; /* embedded GWeakRef */
+  void *target_weak[2]; /* embedded GWeakRef */
   unsigned long handler_id;
+  _Atomic int32_t refs;
   int active;
   struct linux_weak_watch *next;
   struct linux_weak_watch **pprev;
@@ -1263,6 +1540,8 @@ typedef struct linux_cb_full {
   linux_cb base; /* MUST stay first: ABI-compatible with `linux_cb` */
   void *sig_source;
   _Atomic unsigned long sig_id;
+  _Atomic int32_t refs;
+  _Atomic int32_t destroyed;
 } linux_cb_full;
 
 #define LINUX_WEAK_WATCH_BUCKETS 256u
@@ -1271,6 +1550,7 @@ static linux_weak_watch_t *linux_weak_watch_buckets[LINUX_WEAK_WATCH_BUCKETS];
 static _Atomic int64_t linux_live_weak_watches_n = 0;
 
 MOONBIT_FFI_EXPORT int32_t linux_live_weak_watches(void) {
+  linux_drain_deferred_releases();
   return (int32_t)atomic_load_explicit(&linux_live_weak_watches_n,
                                        memory_order_acquire);
 }
@@ -1300,23 +1580,37 @@ static void linux_weak_watch_detach_signal(void *source, unsigned long hid);
 void *linux_cb_closure(void *data) { return ((linux_cb *)data)->closure; }
 void *linux_cb_invoke(void *data) { return ((linux_cb *)data)->invoke; }
 
+static void linux_cb_unref_mem(linux_cb_full *cb) {
+  if (cb == NULL) {
+    return;
+  }
+  if (atomic_fetch_sub_explicit(&cb->refs, 1, memory_order_acq_rel) == 1) {
+    free(cb);
+  }
+}
+
 static void linux_cb_destroy(void *data, void *gclosure) {
   (void)gclosure;
   linux_cb_full *cb = (linux_cb_full *)data;
-  void *sig_source = cb->sig_source;
-  unsigned long sig_id =
-      atomic_load_explicit(&cb->sig_id, memory_order_acquire);
-  void *closure = cb->base.closure;
-  cb->base.closure = NULL;
-  free(cb);
-  if (sig_source != NULL && sig_id != 0 &&
-      atomic_load_explicit(&linux_live_weak_watches_n, memory_order_acquire) >
-          0) {
-    linux_weak_watch_detach_signal(sig_source, sig_id);
+  if (cb == NULL) {
+    return;
   }
-  atomic_fetch_sub(&linux_live_closures_n, 1);
-  linux_release_mbt_ptr(closure);
-  linux_gil_source_release();
+  if (atomic_exchange_explicit(&cb->destroyed, 1, memory_order_acq_rel) == 0) {
+    void *sig_source = cb->sig_source;
+    unsigned long sig_id =
+        atomic_load_explicit(&cb->sig_id, memory_order_acquire);
+    void *closure = cb->base.closure;
+    cb->base.closure = NULL;
+    if (sig_source != NULL && sig_id != 0 &&
+        atomic_load_explicit(&linux_live_weak_watches_n, memory_order_acquire) >
+            0) {
+      linux_weak_watch_detach_signal(sig_source, sig_id);
+    }
+    atomic_fetch_sub(&linux_live_closures_n, 1);
+    linux_release_mbt_ptr(closure);
+    linux_gil_source_release();
+  }
+  linux_cb_unref_mem(cb);
 }
 
 void linux_cb_destroy_notify(void *data) { linux_cb_destroy(data, NULL); }
@@ -1328,6 +1622,8 @@ linux_cb *linux_cb_new(void *invoke, void *closure) {
   cb->base.closure = closure;
   cb->sig_source = NULL;
   atomic_init(&cb->sig_id, 0);
+  atomic_init(&cb->refs, 1);
+  atomic_init(&cb->destroyed, 0);
   atomic_fetch_add(&linux_live_closures_n, 1);
   linux_gil_source_acquire();
   return &cb->base;
@@ -1346,6 +1642,9 @@ MOONBIT_FFI_EXPORT uint64_t linux_signal_connect(void *wrapped,
   }
   linux_cb_full *cb = (linux_cb_full *)linux_cb_new(invoke, closure);
   cb->sig_source = inst;
+  /* Retain a local ref across g_signal_connect_data so concurrent disconnect
+   * cannot free `cb` before we store `cb->sig_id`. */
+  atomic_fetch_add_explicit(&cb->refs, 1, memory_order_relaxed);
   unsigned long id;
   {
     LINUX_GIL_RELEASE_SCOPE;
@@ -1354,14 +1653,11 @@ MOONBIT_FFI_EXPORT uint64_t linux_signal_connect(void *wrapped,
   }
   if (id == 0) {
     /* g_signal_connect_data did not take the data (unknown signal). */
-    void *c = cb->base.closure;
-    cb->base.closure = NULL;
-    free(cb);
-    atomic_fetch_sub(&linux_live_closures_n, 1);
-    moonbit_decref(c);
-    linux_gil_source_release();
+    linux_cb_destroy(cb, NULL);
+    linux_cb_unref_mem(cb);
   } else {
     atomic_store_explicit(&cb->sig_id, id, memory_order_release);
+    linux_cb_unref_mem(cb);
   }
   return (uint64_t)id;
 }
@@ -1390,6 +1686,7 @@ MOONBIT_FFI_EXPORT void linux_signal_unblock(void *wrapped, uint64_t id) {
 }
 
 MOONBIT_FFI_EXPORT int32_t linux_signal_is_connected(void *wrapped, uint64_t id) {
+  linux_drain_deferred_releases();
   void *inst = linux_unwrap_gobject(wrapped);
   if (inst == NULL || id == 0) {
     return 0;
@@ -1402,6 +1699,19 @@ MOONBIT_FFI_EXPORT int32_t linux_signal_is_connected(void *wrapped, uint64_t id)
  * rules; a global mutex still serializes teardown so on_target_gone,
  * on_source_gone, and manual disconnect (linux_cb_destroy) cannot
  * double-disconnect or double-free `w`. */
+static void linux_weak_watch_unref(linux_weak_watch_t *w) {
+  if (w == NULL) {
+    return;
+  }
+  if (atomic_fetch_sub_explicit(&w->refs, 1, memory_order_acq_rel) == 1) {
+    g_weak_ref_clear(&w->source_weak);
+    g_weak_ref_clear(&w->target_weak);
+    free(w);
+    atomic_fetch_sub_explicit(&linux_live_weak_watches_n, 1,
+                              memory_order_acq_rel);
+  }
+}
+
 static void linux_weak_watch_source_gone(void *data,
                                          void *where_the_object_was);
 
@@ -1409,45 +1719,51 @@ static void linux_weak_watch_target_gone(void *data,
                                          void *where_the_object_was) {
   (void)where_the_object_was;
   linux_weak_watch_t *w = (linux_weak_watch_t *)data;
+  int claimed = 0;
+  unsigned long hid = 0;
   pthread_mutex_lock(&linux_weak_watch_mu);
-  if (!w->active) {
-    pthread_mutex_unlock(&linux_weak_watch_mu);
-    return;
+  if (w->active) {
+    w->active = 0;
+    linux_weak_watch_unlink_locked(w);
+    hid = w->handler_id;
+    claimed = 1;
   }
-  w->active = 0;
-  linux_weak_watch_unlink_locked(w);
-  void *src = w->source;
-  unsigned long hid = w->handler_id;
   pthread_mutex_unlock(&linux_weak_watch_mu);
-  g_object_weak_unref(src, linux_weak_watch_source_gone, w);
-  {
-    LINUX_GIL_RELEASE_SCOPE;
-    if (g_signal_handler_is_connected(src, hid)) {
-      g_signal_handler_disconnect(src, hid);
+  if (claimed) {
+    void *src = g_weak_ref_get(&w->source_weak);
+    if (src != NULL) {
+      g_object_weak_unref(src, linux_weak_watch_source_gone, w);
+      linux_weak_watch_unref(w);
+      if (g_signal_handler_is_connected(src, hid)) {
+        g_signal_handler_disconnect(src, hid);
+      }
+      linux_release_gobject_gil_safe(src);
     }
   }
-  free(w);
-  atomic_fetch_sub_explicit(&linux_live_weak_watches_n, 1,
-                            memory_order_acq_rel);
+  linux_weak_watch_unref(w);
 }
 
 static void linux_weak_watch_source_gone(void *data,
                                          void *where_the_object_was) {
   (void)where_the_object_was;
   linux_weak_watch_t *w = (linux_weak_watch_t *)data;
+  int claimed = 0;
   pthread_mutex_lock(&linux_weak_watch_mu);
-  if (!w->active) {
-    pthread_mutex_unlock(&linux_weak_watch_mu);
-    return;
+  if (w->active) {
+    w->active = 0;
+    linux_weak_watch_unlink_locked(w);
+    claimed = 1;
   }
-  w->active = 0;
-  linux_weak_watch_unlink_locked(w);
-  void *tgt = w->target;
   pthread_mutex_unlock(&linux_weak_watch_mu);
-  g_object_weak_unref(tgt, linux_weak_watch_target_gone, w);
-  free(w);
-  atomic_fetch_sub_explicit(&linux_live_weak_watches_n, 1,
-                            memory_order_acq_rel);
+  if (claimed) {
+    void *tgt = g_weak_ref_get(&w->target_weak);
+    if (tgt != NULL) {
+      g_object_weak_unref(tgt, linux_weak_watch_target_gone, w);
+      linux_weak_watch_unref(w);
+      linux_release_gobject_gil_safe(tgt);
+    }
+  }
+  linux_weak_watch_unref(w);
 }
 
 static void linux_weak_watch_detach_signal(void *source, unsigned long hid) {
@@ -1457,10 +1773,11 @@ static void linux_weak_watch_detach_signal(void *source, unsigned long hid) {
   linux_weak_watch_t *cur = linux_weak_watch_buckets[b];
   while (cur != NULL) {
     linux_weak_watch_t *next = cur->next;
-    if (cur->source == source && cur->handler_id == hid) {
+    if (cur->source_key == source && cur->handler_id == hid) {
       linux_weak_watch_unlink_locked(cur);
       if (cur->active) {
         cur->active = 0;
+        atomic_fetch_add_explicit(&cur->refs, 1, memory_order_relaxed);
         cur->next = claimed;
         claimed = cur;
       }
@@ -1471,11 +1788,20 @@ static void linux_weak_watch_detach_signal(void *source, unsigned long hid) {
   while (claimed != NULL) {
     linux_weak_watch_t *w = claimed;
     claimed = w->next;
-    g_object_weak_unref(w->source, linux_weak_watch_source_gone, w);
-    g_object_weak_unref(w->target, linux_weak_watch_target_gone, w);
-    free(w);
-    atomic_fetch_sub_explicit(&linux_live_weak_watches_n, 1,
-                              memory_order_acq_rel);
+    w->next = NULL;
+    void *src = g_weak_ref_get(&w->source_weak);
+    if (src != NULL) {
+      g_object_weak_unref(src, linux_weak_watch_source_gone, w);
+      linux_weak_watch_unref(w);
+      linux_release_gobject_gil_safe(src);
+    }
+    void *tgt = g_weak_ref_get(&w->target_weak);
+    if (tgt != NULL) {
+      g_object_weak_unref(tgt, linux_weak_watch_target_gone, w);
+      linux_weak_watch_unref(w);
+      linux_release_gobject_gil_safe(tgt);
+    }
+    linux_weak_watch_unref(w);
   }
 }
 
@@ -1493,13 +1819,15 @@ MOONBIT_FFI_EXPORT void linux_signal_bind_lifetime(void *source_wrapped,
     return;
   }
   linux_weak_watch_t *w =
-      (linux_weak_watch_t *)malloc(sizeof(linux_weak_watch_t));
+      (linux_weak_watch_t *)calloc(1, sizeof(linux_weak_watch_t));
   if (w == NULL) {
     return;
   }
-  w->source = source;
-  w->target = target;
+  w->source_key = source;
+  g_weak_ref_init(&w->source_weak, source);
+  g_weak_ref_init(&w->target_weak, target);
   w->handler_id = hid;
+  atomic_init(&w->refs, 2); /* 1 for target_gone, 1 for source_gone */
   w->active = 1;
   size_t b = linux_weak_watch_bucket(source, hid);
   pthread_mutex_lock(&linux_weak_watch_mu);
@@ -2055,29 +2383,46 @@ MOONBIT_FFI_EXPORT void linux_dispatch_main_once(void *invoke, void *closure) {
 }
 
 /* --- Main loop helpers -------------------------------------------------- */
-static int linux_quit_loop(void *loop) {
-  g_main_loop_quit(loop);
+typedef struct {
+  void *loop;
+  int fired;
+} linux_quit_loop_ctx_t;
+
+static int linux_quit_loop(void *data) {
+  linux_quit_loop_ctx_t *ctx = (linux_quit_loop_ctx_t *)data;
+  ctx->fired = 1;
+  g_main_loop_quit(ctx->loop);
   return 0;
 }
 
 /* Run the default main context for `ms` milliseconds, then return. */
 MOONBIT_FFI_EXPORT void linux_main_run_for(uint32_t ms) {
+  linux_drain_deferred_releases();
   void *loop = g_main_loop_new(NULL, 0);
-  g_timeout_add(ms, linux_quit_loop, loop);
+  linux_quit_loop_ctx_t ctx = {loop, 0};
+  unsigned tid = g_timeout_add(ms, linux_quit_loop, &ctx);
   {
     LINUX_GIL_RELEASE_SCOPE;
     g_main_loop_run(loop);
   }
+  if (tid != 0 && !ctx.fired) {
+    g_source_remove(tid);
+  }
   g_main_loop_unref(loop);
+  linux_drain_deferred_releases();
 }
 
 /* Dispatch whatever is pending without blocking. Returns the count handled. */
 MOONBIT_FFI_EXPORT int32_t linux_main_iterate_pending(void) {
+  linux_drain_deferred_releases();
   int32_t n = 0;
-  LINUX_GIL_RELEASE_SCOPE;
-  while (g_main_context_iteration(NULL, 0)) {
-    n += 1;
+  {
+    LINUX_GIL_RELEASE_SCOPE;
+    while (g_main_context_iteration(NULL, 0)) {
+      n += 1;
+    }
   }
+  linux_drain_deferred_releases();
   return n;
 }
 
@@ -2124,7 +2469,11 @@ MOONBIT_FFI_EXPORT int32_t linux_type_is_a(uint64_t type, uint64_t parent) {
 }
 
 MOONBIT_FFI_EXPORT void *linux_object_new(uint64_t type) {
-  void *o = g_object_new_with_properties((linux_gtype_t)type, 0, NULL, NULL);
+  void *o = NULL;
+  {
+    LINUX_GIL_RELEASE_SCOPE;
+    o = g_object_new_with_properties((linux_gtype_t)type, 0, NULL, NULL);
+  }
   return linux_wrap_gobject_full(o);
 }
 
@@ -2146,6 +2495,7 @@ MOONBIT_FFI_EXPORT void linux_set_property_string(void *wrapped,
   LINUX_PROP_NAME(n, name)
   LINUX_STR_TMP(s, v);
   if (o != NULL) {
+    LINUX_GIL_RELEASE_SCOPE;
     linux_value_t val = {{0, 0, 0}};
     g_value_init(&val, LINUX_G_TYPE_STRING);
     g_value_set_string(&val, s);
@@ -2160,11 +2510,22 @@ MOONBIT_FFI_EXPORT moonbit_string_t linux_get_property_string(
   LINUX_STR_TMP(n, name);
   moonbit_string_t out = NULL;
   if (o != NULL && n != NULL) {
-    linux_value_t val = {{0, 0, 0}};
-    g_value_init(&val, LINUX_G_TYPE_STRING);
-    g_object_get_property(o, n, &val);
-    out = linux_utf8_to_string(g_value_get_string(&val), 0);
-    g_value_unset(&val);
+    char *copy = NULL;
+    {
+      LINUX_GIL_RELEASE_SCOPE;
+      linux_value_t val = {{0, 0, 0}};
+      g_value_init(&val, LINUX_G_TYPE_STRING);
+      g_object_get_property(o, n, &val);
+      const char *raw = g_value_get_string(&val);
+      if (raw != NULL) {
+        copy = strdup(raw);
+      }
+      g_value_unset(&val);
+    }
+    if (copy != NULL) {
+      out = linux_utf8_to_string(copy, 0);
+      free(copy);
+    }
   }
   return out != NULL ? out : linux_null_string();
 }
@@ -2175,6 +2536,7 @@ MOONBIT_FFI_EXPORT moonbit_string_t linux_get_property_string(
     void *o = linux_unwrap_gobject(wrapped);                                   \
     LINUX_PROP_NAME(n, name)                                                   \
     if (o != NULL) {                                                           \
+      LINUX_GIL_RELEASE_SCOPE;                                                 \
       linux_value_t val = {{0, 0, 0}};                                         \
       g_value_init(&val, gtype_const);                                         \
       set_fn(&val, v);                                                         \
@@ -2188,6 +2550,7 @@ MOONBIT_FFI_EXPORT moonbit_string_t linux_get_property_string(
     LINUX_STR_TMP(n, name);                                                    \
     ctype out = zero;                                                          \
     if (o != NULL && n != NULL) {                                              \
+      LINUX_GIL_RELEASE_SCOPE;                                                 \
       linux_value_t val = {{0, 0, 0}};                                         \
       g_value_init(&val, gtype_const);                                         \
       g_object_get_property(o, n, &val);                                       \
@@ -2212,11 +2575,13 @@ MOONBIT_FFI_EXPORT void linux_set_property_object(void *wrapped,
                                                   moonbit_string_t name,
                                                   void *value_wrapped) {
   void *o = linux_unwrap_gobject(wrapped);
+  void *v = linux_unwrap_gobject(value_wrapped);
   LINUX_PROP_NAME(n, name)
   if (o != NULL) {
+    LINUX_GIL_RELEASE_SCOPE;
     linux_value_t val = {{0, 0, 0}};
     g_value_init(&val, LINUX_G_TYPE_OBJECT);
-    g_value_set_object(&val, linux_unwrap_gobject(value_wrapped));
+    g_value_set_object(&val, v);
     g_object_set_property(o, n, &val);
     g_value_unset(&val);
   }
@@ -2227,15 +2592,19 @@ MOONBIT_FFI_EXPORT void *linux_get_property_object(void *wrapped,
                                                    moonbit_string_t name) {
   void *o = linux_unwrap_gobject(wrapped);
   LINUX_STR_TMP(n, name);
-  void *out = NULL;
+  void *raw_obj = NULL;
   if (o != NULL && n != NULL) {
+    LINUX_GIL_RELEASE_SCOPE;
     linux_value_t val = {{0, 0, 0}};
     g_value_init(&val, LINUX_G_TYPE_OBJECT);
     g_object_get_property(o, n, &val);
-    out = linux_wrap_gobject_none(g_value_get_object(&val));
+    raw_obj = g_value_get_object(&val);
+    if (raw_obj != NULL) {
+      g_object_ref_sink(raw_obj);
+    }
     g_value_unset(&val);
   }
-  return out;
+  return raw_obj != NULL ? linux_make_gobject(raw_obj) : NULL;
 }
 
 static size_t linux_find_prop_value_type(void *obj, const char *name) {
@@ -2267,6 +2636,7 @@ MOONBIT_FFI_EXPORT void linux_set_property_enum(void *wrapped,
   LINUX_PROP_NAME(n, name)
   size_t vt = linux_find_prop_value_type(o, n);
   if (o != NULL && vt != 0) {
+    LINUX_GIL_RELEASE_SCOPE;
     linux_value_t val = {{0, 0, 0}};
     g_value_init(&val, vt);
     g_value_set_enum(&val, v);
@@ -2282,6 +2652,7 @@ MOONBIT_FFI_EXPORT int32_t linux_get_property_enum(void *wrapped,
   int32_t out = 0;
   size_t vt = linux_find_prop_value_type(o, n);
   if (o != NULL && n != NULL && vt != 0) {
+    LINUX_GIL_RELEASE_SCOPE;
     linux_value_t val = {{0, 0, 0}};
     g_value_init(&val, vt);
     g_object_get_property(o, n, &val);
@@ -2298,6 +2669,7 @@ MOONBIT_FFI_EXPORT void linux_set_property_flags(void *wrapped,
   LINUX_PROP_NAME(n, name)
   size_t vt = linux_find_prop_value_type(o, n);
   if (o != NULL && vt != 0) {
+    LINUX_GIL_RELEASE_SCOPE;
     linux_value_t val = {{0, 0, 0}};
     g_value_init(&val, vt);
     g_value_set_flags(&val, v);
@@ -2313,6 +2685,7 @@ MOONBIT_FFI_EXPORT uint32_t linux_get_property_flags(void *wrapped,
   uint32_t out = 0;
   size_t vt = linux_find_prop_value_type(o, n);
   if (o != NULL && n != NULL && vt != 0) {
+    LINUX_GIL_RELEASE_SCOPE;
     linux_value_t val = {{0, 0, 0}};
     g_value_init(&val, vt);
     g_object_get_property(o, n, &val);
@@ -2326,12 +2699,14 @@ MOONBIT_FFI_EXPORT void linux_set_property_boxed(void *wrapped,
                                                  moonbit_string_t name,
                                                  void *value_wrapped) {
   void *o = linux_unwrap_gobject(wrapped);
+  void *v = linux_unwrap_boxed(value_wrapped);
   LINUX_PROP_NAME(n, name)
   size_t vt = linux_find_prop_value_type(o, n);
   if (o != NULL && vt != 0) {
+    LINUX_GIL_RELEASE_SCOPE;
     linux_value_t val = {{0, 0, 0}};
     g_value_init(&val, vt);
-    g_value_set_boxed(&val, linux_unwrap_boxed(value_wrapped));
+    g_value_set_boxed(&val, v);
     g_object_set_property(o, n, &val);
     g_value_unset(&val);
   }
@@ -2341,28 +2716,30 @@ MOONBIT_FFI_EXPORT void *linux_get_property_boxed(void *wrapped,
                                                   moonbit_string_t name) {
   void *o = linux_unwrap_gobject(wrapped);
   LINUX_STR_TMP(n, name);
-  void *out = NULL;
+  void *dup = NULL;
   size_t vt = linux_find_prop_value_type(o, n);
   if (o != NULL && n != NULL && vt != 0) {
+    LINUX_GIL_RELEASE_SCOPE;
     linux_value_t val = {{0, 0, 0}};
     g_value_init(&val, vt);
     g_object_get_property(o, n, &val);
-    void *dup = g_value_dup_boxed(&val);
-    out = linux_wrap_boxed(dup, vt, NULL, NULL, 1);
+    dup = g_value_dup_boxed(&val);
     g_value_unset(&val);
   }
-  return out;
+  return dup != NULL ? linux_wrap_boxed(dup, vt, NULL, NULL, 1) : NULL;
 }
 
 MOONBIT_FFI_EXPORT void linux_set_property_variant(void *wrapped,
                                                    moonbit_string_t name,
                                                    void *value_wrapped) {
   void *o = linux_unwrap_gobject(wrapped);
+  void *v = linux_unwrap_boxed(value_wrapped);
   LINUX_PROP_NAME(n, name)
   if (o != NULL) {
+    LINUX_GIL_RELEASE_SCOPE;
     linux_value_t val = {{0, 0, 0}};
     g_value_init(&val, LINUX_G_TYPE_VARIANT);
-    g_value_set_variant(&val, linux_unwrap_boxed(value_wrapped));
+    g_value_set_variant(&val, v);
     g_object_set_property(o, n, &val);
     g_value_unset(&val);
   }
@@ -2372,17 +2749,18 @@ MOONBIT_FFI_EXPORT void *linux_get_property_variant(void *wrapped,
                                                     moonbit_string_t name) {
   void *o = linux_unwrap_gobject(wrapped);
   LINUX_STR_TMP(n, name);
-  void *out = NULL;
+  void *dup = NULL;
   if (o != NULL && n != NULL) {
+    LINUX_GIL_RELEASE_SCOPE;
     linux_value_t val = {{0, 0, 0}};
     g_value_init(&val, LINUX_G_TYPE_VARIANT);
     g_object_get_property(o, n, &val);
-    void *dup = g_value_dup_variant(&val);
-    out = linux_wrap_boxed(dup, 0, (void *)g_variant_ref_sink,
-                           (void *)g_variant_unref, 1);
+    dup = g_value_dup_variant(&val);
     g_value_unset(&val);
   }
-  return out;
+  return dup != NULL ? linux_wrap_boxed(dup, 0, (void *)g_variant_ref_sink,
+                                        (void *)g_variant_unref, 1)
+                     : NULL;
 }
 
 /* Construct-only / multi-property object construction (`g_object_new_with_properties`). */
@@ -2390,15 +2768,32 @@ MOONBIT_FFI_EXPORT void *linux_object_new_with_properties(
     uint64_t type, void *names_arr, int32_t *kinds, int64_t *ivals,
     double *dvals, void *svals, void *objs, void *boxes) {
   int32_t n = names_arr != NULL ? Moonbit_array_length(names_arr) : 0;
+  if (n <= 0 || kinds == NULL) {
+    return linux_object_new(type);
+  }
+  int32_t kinds_n = Moonbit_array_length(kinds);
+  if (kinds_n < n) {
+    n = kinds_n;
+  }
   if (n <= 0) {
     return linux_object_new(type);
   }
+  int32_t ivals_n = ivals != NULL ? Moonbit_array_length(ivals) : 0;
+  int32_t dvals_n = dvals != NULL ? Moonbit_array_length(dvals) : 0;
+  int32_t svals_n = svals != NULL ? Moonbit_array_length(svals) : 0;
+  int32_t objs_n = objs != NULL ? Moonbit_array_length(objs) : 0;
+  int32_t boxes_n = boxes != NULL ? Moonbit_array_length(boxes) : 0;
   moonbit_string_t *mnames = (moonbit_string_t *)names_arr;
   moonbit_string_t *mstrs = (moonbit_string_t *)svals;
   void **mobjs = (void **)objs;
   void **mboxes = (void **)boxes;
   const char **cnames = (const char **)calloc((size_t)n, sizeof(char *));
   linux_value_t *vals = (linux_value_t *)calloc((size_t)n, sizeof(linux_value_t));
+  if (cnames == NULL || vals == NULL) {
+    free(cnames);
+    free(vals);
+    return NULL;
+  }
   int32_t actual = 0;
   for (int32_t i = 0; i < n; i++) {
     char *cn = linux_string_to_utf8(mnames[i]);
@@ -2423,31 +2818,31 @@ MOONBIT_FFI_EXPORT void *linux_object_new_with_properties(
     cnames[actual] = cn;
     g_value_init(&vals[actual], vt);
     if (k == 1) {
-      char *sv = linux_string_to_utf8(mstrs[i]);
+      char *sv = (mstrs != NULL && i < svals_n) ? linux_string_to_utf8(mstrs[i]) : NULL;
       g_value_set_string(&vals[actual], sv);
       free(sv);
     } else if (k == 2) {
-      g_value_set_int(&vals[actual], (int32_t)ivals[i]);
+      g_value_set_int(&vals[actual], (ivals != NULL && i < ivals_n) ? (int32_t)ivals[i] : 0);
     } else if (k == 3) {
-      g_value_set_boolean(&vals[actual], ivals[i] != 0 ? 1 : 0);
+      g_value_set_boolean(&vals[actual], (ivals != NULL && i < ivals_n && ivals[i] != 0) ? 1 : 0);
     } else if (k == 4) {
-      g_value_set_double(&vals[actual], dvals[i]);
+      g_value_set_double(&vals[actual], (dvals != NULL && i < dvals_n) ? dvals[i] : 0.0);
     } else if (k == 5) {
-      g_value_set_int64(&vals[actual], ivals[i]);
+      g_value_set_int64(&vals[actual], (ivals != NULL && i < ivals_n) ? ivals[i] : 0);
     } else if (k == 6) {
-      g_value_set_uint(&vals[actual], (uint32_t)ivals[i]);
+      g_value_set_uint(&vals[actual], (ivals != NULL && i < ivals_n) ? (uint32_t)ivals[i] : 0u);
     } else if (k == 7) {
-      g_value_set_float(&vals[actual], (float)dvals[i]);
+      g_value_set_float(&vals[actual], (dvals != NULL && i < dvals_n) ? (float)dvals[i] : 0.0f);
     } else if (k == 8) {
-      g_value_set_object(&vals[actual], linux_unwrap_gobject(mobjs[i]));
+      g_value_set_object(&vals[actual], (mobjs != NULL && i < objs_n) ? linux_unwrap_gobject(mobjs[i]) : NULL);
     } else if (k == 9) {
-      g_value_set_boxed(&vals[actual], linux_unwrap_boxed(mboxes[i]));
+      g_value_set_boxed(&vals[actual], (mboxes != NULL && i < boxes_n) ? linux_unwrap_boxed(mboxes[i]) : NULL);
     } else if (k == 10) {
-      g_value_set_enum(&vals[actual], (int32_t)ivals[i]);
+      g_value_set_enum(&vals[actual], (ivals != NULL && i < ivals_n) ? (int32_t)ivals[i] : 0);
     } else if (k == 11) {
-      g_value_set_flags(&vals[actual], (uint32_t)ivals[i]);
+      g_value_set_flags(&vals[actual], (ivals != NULL && i < ivals_n) ? (uint32_t)ivals[i] : 0u);
     } else if (k == 12) {
-      g_value_set_variant(&vals[actual], linux_unwrap_boxed(mboxes[i]));
+      g_value_set_variant(&vals[actual], (mboxes != NULL && i < boxes_n) ? linux_unwrap_boxed(mboxes[i]) : NULL);
     }
     actual++;
   }
@@ -2473,11 +2868,23 @@ MOONBIT_FFI_EXPORT void *linux_object_new_with_gvalues(uint64_t type,
   if (n <= 0 || gvals_arr == NULL) {
     return linux_object_new(type);
   }
+  int32_t gvals_n = Moonbit_array_length(gvals_arr);
+  if (gvals_n < n) {
+    n = gvals_n;
+  }
+  if (n <= 0) {
+    return linux_object_new(type);
+  }
   moonbit_string_t *mnames = (moonbit_string_t *)names_arr;
   void **mgvals = (void **)gvals_arr;
   const char **cnames = (const char **)calloc((size_t)n, sizeof(char *));
   linux_value_t *vals =
       (linux_value_t *)calloc((size_t)n, sizeof(linux_value_t));
+  if (cnames == NULL || vals == NULL) {
+    free(cnames);
+    free(vals);
+    return NULL;
+  }
   int32_t actual = 0;
   for (int32_t i = 0; i < n; i++) {
     char *cn = linux_string_to_utf8(mnames[i]);
@@ -2574,9 +2981,15 @@ static void linux_gclosure_marshal(void *closure, void *return_value,
     }
     arr[i] = linux_wrap_boxed(copy, gv_gt, NULL, NULL, 1);
   }
-  moonbit_incref(cb->closure);
-  void *ret_wrapped = ((void *(*)(void *, void *))cb->invoke)(cb->closure, arr);
-  moonbit_decref(cb->closure);
+  void *mbt_closure = cb->closure;
+  void *mbt_invoke = cb->invoke;
+  if (mbt_closure == NULL || mbt_invoke == NULL) {
+    moonbit_decref(arr);
+    return;
+  }
+  moonbit_incref(mbt_closure);
+  void *ret_wrapped = ((void *(*)(void *, void *))mbt_invoke)(mbt_closure, arr);
+  moonbit_decref(mbt_closure);
   if (return_value != NULL && ret_wrapped != NULL) {
     void *rv = linux_unwrap_boxed(ret_wrapped);
     if (rv != NULL) {
@@ -2762,6 +3175,9 @@ MOONBIT_FFI_EXPORT moonbit_bytes_t linux_gbytes_to_bytes(void *wrapped) {
   }
   size_t sz = 0;
   const void *data = g_bytes_get_data(gb, &sz);
+  if (sz > (size_t)INT32_MAX) {
+    return moonbit_make_bytes_raw(0);
+  }
   moonbit_bytes_t out = moonbit_make_bytes_raw((int32_t)sz);
   if (sz > 0 && data != NULL) {
     LINUX_GIL_LEAF_SCOPE;
@@ -2820,7 +3236,7 @@ MOONBIT_FFI_EXPORT void linux_glib_driver_wakeup(void) {
 }
 
 MOONBIT_FFI_EXPORT void linux_glib_driver_poll(int32_t timeout_ms) {
-  linux_maybe_drain_deferred();
+  linux_drain_deferred_releases();
   void *ctx = g_main_context_default();
   {
     LINUX_GIL_RELEASE_SCOPE;
@@ -2870,7 +3286,7 @@ MOONBIT_FFI_EXPORT void linux_glib_driver_poll(int32_t timeout_ms) {
       }
     }
   }
-  linux_maybe_drain_deferred();
+  linux_drain_deferred_releases();
 }
 
 /* --- GioAsyncBox (thread-safe GAsyncReadyCallback -> MoonBit async) ----- */
@@ -2886,18 +3302,28 @@ typedef struct {
   linux_gio_async_box_t *box;
 } linux_gio_async_handle_t;
 
-static void linux_gio_async_box_drop_raw(linux_gio_async_box_t *b) {
+static void linux_gio_async_box_drop_internal(linux_gio_async_box_t *b,
+                                              int defer_unref) {
   if (b == NULL) {
     return;
   }
-  if (atomic_fetch_sub(&b->refs, 1) == 1) {
-    if (b->result_obj != NULL) {
-      g_object_unref(b->result_obj);
-      b->result_obj = NULL;
-    }
+  if (atomic_fetch_sub_explicit(&b->refs, 1, memory_order_acq_rel) == 1) {
+    void *res = b->result_obj;
+    b->result_obj = NULL;
     pthread_mutex_destroy(&b->mu);
     free(b);
+    if (res != NULL) {
+      if (defer_unref || LINUX_GIL_HELD()) {
+        linux_defer_native_release(res, 0, NULL, LINUX_DEFER_REL_GOBJECT);
+      } else {
+        g_object_unref(res);
+      }
+    }
   }
+}
+
+static void linux_gio_async_box_drop_raw(linux_gio_async_box_t *b) {
+  linux_gio_async_box_drop_internal(b, 0);
 }
 
 static void linux_gio_async_handle_finalize(void *p) {
@@ -2905,8 +3331,7 @@ static void linux_gio_async_handle_finalize(void *p) {
   if (h->box != NULL) {
     linux_gio_async_box_t *b = h->box;
     h->box = NULL;
-    LINUX_GIL_RELEASE_SCOPE;
-    linux_gio_async_box_drop_raw(b);
+    linux_gio_async_box_drop_internal(b, 1);
   }
 }
 
@@ -2937,11 +3362,13 @@ static void linux_gio_async_ready_cb(void *source_object, void *res,
   }
   int fd = b->wake_fd;
   b->wake_fd = -1;
+  if (fd >= 0) {
+    linux_write_wake_byte(fd);
+  }
   pthread_mutex_unlock(&b->mu);
   if (held != NULL) {
-    g_object_unref(held);
+    linux_release_gobject_gil_safe(held);
   }
-  linux_write_wake_byte(fd);
   linux_async_signal_notify();
   linux_gio_async_box_drop_raw(b);
 }
@@ -3181,8 +3608,13 @@ MOONBIT_FFI_EXPORT void linux_signal_emit_gvalues(void *wrapped,
     unsigned sig_id = g_signal_lookup(n, (linux_gtype_t)gt);
     if (sig_id != 0) {
       int32_t np = params_arr != NULL ? Moonbit_array_length(params_arr) : 0;
+      if (np < 0) np = 0;
       void **pboxes = (void **)params_arr;
-      linux_value_t *args = (linux_value_t *)calloc((size_t)(np + 1), sizeof(linux_value_t));
+      linux_value_t *args =
+          (linux_value_t *)calloc((size_t)(np + 1), sizeof(linux_value_t));
+      if (args == NULL) {
+        return;
+      }
       g_value_init(&args[0], (linux_gtype_t)gt);
       g_value_set_object(&args[0], obj);
       for (int32_t i = 0; i < np; i++) {
@@ -3226,23 +3658,35 @@ typedef struct {
   linux_async_stream_box_t *box;
 } linux_async_stream_handle_t;
 
-void linux_async_stream_drop_raw(linux_async_stream_box_t *b) {
+static void linux_async_stream_drop_internal(linux_async_stream_box_t *b,
+                                             int defer_unref) {
   if (b == NULL) {
     return;
   }
-  if (atomic_fetch_sub(&b->refs, 1) == 1) {
+  if (atomic_fetch_sub_explicit(&b->refs, 1, memory_order_acq_rel) == 1) {
     linux_stream_node_t *cur = b->head;
-    while (cur != NULL) {
-      linux_stream_node_t *next = cur->next;
-      if (cur->obj != NULL) {
-        g_object_unref(cur->obj);
-      }
-      free(cur);
-      cur = next;
-    }
+    b->head = NULL;
+    b->tail = NULL;
     pthread_mutex_destroy(&b->mu);
     free(b);
+    while (cur != NULL) {
+      linux_stream_node_t *next = cur->next;
+      void *obj = cur->obj;
+      free(cur);
+      if (obj != NULL) {
+        if (defer_unref || LINUX_GIL_HELD()) {
+          linux_defer_native_release(obj, 0, NULL, LINUX_DEFER_REL_GOBJECT);
+        } else {
+          g_object_unref(obj);
+        }
+      }
+      cur = next;
+    }
   }
+}
+
+void linux_async_stream_drop_raw(linux_async_stream_box_t *b) {
+  linux_async_stream_drop_internal(b, 0);
 }
 
 static void linux_async_stream_finalize(void *p) {
@@ -3250,8 +3694,7 @@ static void linux_async_stream_finalize(void *p) {
   if (h->box != NULL) {
     linux_async_stream_box_t *b = h->box;
     h->box = NULL;
-    LINUX_GIL_RELEASE_SCOPE;
-    linux_async_stream_drop_raw(b);
+    linux_async_stream_drop_internal(b, 1);
   }
 }
 
@@ -3408,11 +3851,11 @@ MOONBIT_FFI_EXPORT int32_t linux_async_stream_try_pop_i64(void *wrapped,
       b->tail = NULL;
     }
     pthread_mutex_unlock(&b->mu);
-    if (out_val != NULL) {
+    if (out_val != NULL && Moonbit_array_length(out_val) >= 1) {
       *out_val = n->val;
     }
     if (n->obj != NULL) {
-      g_object_unref(n->obj);
+      linux_release_gobject_gil_safe(n->obj);
     }
     free(n);
     return 1;
@@ -3425,9 +3868,10 @@ MOONBIT_FFI_EXPORT int32_t linux_async_stream_try_pop_i64(void *wrapped,
 /* out_state[0]: 1 = popped GObject, 0 = open & empty, -1 = closed & empty. */
 MOONBIT_FFI_EXPORT void *linux_async_stream_try_pop_gobject(
     void *wrapped, int32_t *out_state) {
+  int has_out = (out_state != NULL && Moonbit_array_length(out_state) >= 1);
   linux_async_stream_handle_t *h = (linux_async_stream_handle_t *)wrapped;
   if (h == NULL || h->box == NULL) {
-    if (out_state != NULL) {
+    if (has_out) {
       *out_state = -1;
     }
     return NULL;
@@ -3443,32 +3887,47 @@ MOONBIT_FFI_EXPORT void *linux_async_stream_try_pop_gobject(
     pthread_mutex_unlock(&b->mu);
     void *obj = n->obj;
     free(n);
-    if (out_state != NULL) {
+    if (has_out) {
       *out_state = 1;
     }
     return linux_wrap_gobject_full(obj);
   }
   int closed = b->closed;
   pthread_mutex_unlock(&b->mu);
-  if (out_state != NULL) {
+  if (has_out) {
     *out_state = closed ? -1 : 0;
   }
   return NULL;
 }
 
 /* --- Lock-free MainLoopWaker -------------------------------------------- */
-typedef struct {
-  _Atomic int refs;
-  _Atomic int active;
-  _Atomic int pending;
-  _Atomic int source_held;
+struct linux_waker_state {
+  _Atomic int32_t refs;
+  _Atomic int32_t active;
+  _Atomic int32_t pending;
+  _Atomic int32_t source_held;
   void *invoke;
-  void *box;
-} linux_waker_state_t;
+  _Atomic(void *) box;
+};
 
 typedef struct {
-  linux_waker_state_t *state;
+  _Atomic(linux_waker_state_t *) state;
 } linux_waker_handle_t;
+
+static int linux_waker_state_try_retain(linux_waker_state_t *s) {
+  if (s == NULL) {
+    return 0;
+  }
+  int32_t cur = atomic_load_explicit(&s->refs, memory_order_acquire);
+  while (cur > 0) {
+    if (atomic_compare_exchange_weak_explicit(
+            &s->refs, &cur, cur + 1, memory_order_acq_rel,
+            memory_order_acquire)) {
+      return 1;
+    }
+  }
+  return 0;
+}
 
 static void linux_waker_state_unref(void *data) {
   linux_waker_state_t *s = (linux_waker_state_t *)data;
@@ -3476,8 +3935,40 @@ static void linux_waker_state_unref(void *data) {
     return;
   }
   if (atomic_fetch_sub_explicit(&s->refs, 1, memory_order_acq_rel) == 1) {
+    void *box = atomic_exchange_explicit(&s->box, NULL, memory_order_acq_rel);
+    if (box != NULL) {
+      atomic_fetch_sub(&linux_live_closures_n, 1);
+      linux_release_mbt_ptr(box);
+    }
+    if (atomic_exchange_explicit(&s->source_held, 0, memory_order_acq_rel) ==
+        1) {
+      linux_gil_source_release();
+    }
     free(s);
   }
+}
+
+static void linux_waker_release_box_under_gil(linux_waker_state_t *s) {
+  void *box = NULL;
+  {
+    LINUX_GIL_HOLD_SCOPE;
+    box = atomic_exchange_explicit(&s->box, NULL, memory_order_acq_rel);
+  }
+  if (box != NULL) {
+    atomic_fetch_sub(&linux_live_closures_n, 1);
+    linux_release_mbt_ptr(box);
+  }
+}
+
+static void linux_waker_deferred_dispose(void *raw) {
+  linux_waker_state_t *s = (linux_waker_state_t *)raw;
+  if (s == NULL) {
+    return;
+  }
+  atomic_store_explicit(&s->active, 0, memory_order_release);
+  atomic_store_explicit(&s->pending, 0, memory_order_release);
+  linux_waker_release_box_under_gil(s);
+  linux_waker_state_unref(s);
 }
 
 static void linux_waker_close_state(linux_waker_state_t *s) {
@@ -3488,24 +3979,22 @@ static void linux_waker_close_state(linux_waker_state_t *s) {
     return;
   }
   atomic_store_explicit(&s->pending, 0, memory_order_release);
-  void *box = s->box;
-  s->box = NULL;
-  if (box != NULL) {
-    atomic_fetch_sub(&linux_live_closures_n, 1);
-    linux_release_mbt_ptr(box);
-  }
-  if (atomic_exchange_explicit(&s->source_held, 0, memory_order_acq_rel) == 1) {
-    linux_gil_source_release();
-  }
+  linux_waker_release_box_under_gil(s);
 }
 
 static void linux_waker_handle_finalize(void *wrapped) {
   linux_waker_handle_t *h = (linux_waker_handle_t *)wrapped;
-  if (h != NULL && h->state != NULL) {
-    linux_waker_state_t *s = h->state;
-    h->state = NULL;
-    linux_waker_close_state(s);
-    linux_waker_state_unref(s);
+  if (h == NULL) {
+    return;
+  }
+  linux_waker_state_t *s =
+      atomic_exchange_explicit(&h->state, NULL, memory_order_acq_rel);
+  if (s != NULL) {
+    /* Never release GIL, call linux_gil_source_release(), or synchronously
+     * decref `box` inside a GC finalizer. Mark inactive and defer disposal. */
+    atomic_store_explicit(&s->active, 0, memory_order_release);
+    atomic_store_explicit(&s->pending, 0, memory_order_release);
+    linux_defer_native_release(s, 0, NULL, LINUX_DEFER_REL_WAKER);
   }
 }
 
@@ -3517,11 +4006,13 @@ static int linux_waker_idle_cb(void *data) {
   }
   atomic_store_explicit(&s->pending, 0, memory_order_release);
   LINUX_GIL_HOLD_SCOPE;
-  if (atomic_load_explicit(&s->active, memory_order_acquire) != 1 ||
-      s->box == NULL) {
+  if (atomic_load_explicit(&s->active, memory_order_acquire) != 1) {
     return 0;
   }
-  void *box = s->box;
+  void *box = atomic_load_explicit(&s->box, memory_order_acquire);
+  if (box == NULL) {
+    return 0;
+  }
   moonbit_incref(box);
   ((void (*)(void *))s->invoke)(box);
   moonbit_decref(box);
@@ -3538,28 +4029,44 @@ MOONBIT_FFI_EXPORT void *linux_waker_new(void *invoke, void *box) {
   atomic_init(&s->source_held, 1);
   s->invoke = invoke;
   moonbit_incref(box);
-  s->box = box;
+  atomic_init(&s->box, box);
   atomic_fetch_add(&linux_live_closures_n, 1);
   linux_gil_source_acquire();
   linux_waker_handle_t *h =
       (linux_waker_handle_t *)moonbit_make_external_object(
           linux_waker_handle_finalize, sizeof(linux_waker_handle_t));
-  h->state = s;
+  atomic_init(&h->state, s);
   return h;
 }
 
-/* Lock-free, zero-GIL, zero-MoonBit-alloc wakeup safe from any foreign thread. */
-MOONBIT_FFI_EXPORT void linux_waker_wake(void *wrapped) {
+/* Retain a cross-thread raw waker handle from a GC-managed MainLoopWaker. */
+MOONBIT_FFI_EXPORT void *linux_waker_retain_raw(void *wrapped) {
   linux_waker_handle_t *h = (linux_waker_handle_t *)wrapped;
   if (h == NULL) {
-    return;
+    return NULL;
   }
-  linux_waker_state_t *s = h->state;
+  linux_waker_state_t *s = atomic_load_explicit(&h->state, memory_order_acquire);
+  return linux_waker_state_try_retain(s) ? (void *)s : NULL;
+}
+
+MOONBIT_FFI_EXPORT void *linux_waker_try_retain_raw(void *raw_waker) {
+  linux_waker_state_t *s = (linux_waker_state_t *)raw_waker;
+  return linux_waker_state_try_retain(s) ? raw_waker : NULL;
+}
+
+MOONBIT_FFI_EXPORT void linux_waker_release_raw(void *raw_waker) {
+  linux_waker_state_unref(raw_waker);
+}
+
+/* Lock-free, zero-GIL, zero-MoonBit-GC wakeup safe from any foreign thread
+ * holding a retained raw waker handle (`linux_waker_retain_raw`). */
+MOONBIT_FFI_EXPORT void linux_waker_wake_raw(void *raw_waker) {
+  linux_waker_state_t *s = (linux_waker_state_t *)raw_waker;
   if (s == NULL ||
       atomic_load_explicit(&s->active, memory_order_acquire) != 1) {
     return;
   }
-  int expected = 0;
+  int32_t expected = 0;
   if (atomic_compare_exchange_strong_explicit(
           &s->pending, &expected, 1, memory_order_acq_rel,
           memory_order_acquire)) {
@@ -3567,25 +4074,57 @@ MOONBIT_FFI_EXPORT void linux_waker_wake(void *wrapped) {
       atomic_store_explicit(&s->pending, 0, memory_order_release);
       return;
     }
-    atomic_fetch_add_explicit(&s->refs, 1, memory_order_relaxed);
+    if (!linux_waker_state_try_retain(s)) {
+      atomic_store_explicit(&s->pending, 0, memory_order_release);
+      return;
+    }
     /* G_PRIORITY_HIGH_IDLE = 100 */
-    g_idle_add_full(100, linux_waker_idle_cb, s, linux_waker_state_unref);
+    if (g_idle_add_full(100, linux_waker_idle_cb, s, linux_waker_state_unref) ==
+        0) {
+      atomic_store_explicit(&s->pending, 0, memory_order_release);
+      linux_waker_state_unref(s);
+    }
   }
+}
+
+MOONBIT_FFI_EXPORT uint64_t linux_waker_retain_raw_addr(void *wrapped) {
+  return (uint64_t)(uintptr_t)linux_waker_retain_raw(wrapped);
+}
+
+MOONBIT_FFI_EXPORT void linux_waker_wake_raw_addr(uint64_t raw_addr) {
+  linux_waker_wake_raw((void *)(uintptr_t)raw_addr);
+}
+
+MOONBIT_FFI_EXPORT void linux_waker_release_raw_addr(uint64_t raw_addr) {
+  linux_waker_release_raw((void *)(uintptr_t)raw_addr);
+}
+
+MOONBIT_FFI_EXPORT void linux_waker_wake(void *wrapped) {
+  void *raw = linux_waker_retain_raw(wrapped);
+  if (raw == NULL) {
+    return;
+  }
+  linux_waker_wake_raw(raw);
+  linux_waker_release_raw(raw);
 }
 
 MOONBIT_FFI_EXPORT int32_t linux_waker_is_active(void *wrapped) {
   linux_waker_handle_t *h = (linux_waker_handle_t *)wrapped;
-  if (h == NULL || h->state == NULL) {
+  if (h == NULL) {
     return 0;
   }
-  return atomic_load_explicit(&h->state->active, memory_order_acquire) == 1 ? 1
-                                                                            : 0;
+  linux_waker_state_t *s = atomic_load_explicit(&h->state, memory_order_acquire);
+  if (s == NULL) {
+    return 0;
+  }
+  return atomic_load_explicit(&s->active, memory_order_acquire) == 1 ? 1 : 0;
 }
 
 MOONBIT_FFI_EXPORT void linux_waker_close(void *wrapped) {
-  linux_waker_handle_t *h = (linux_waker_handle_t *)wrapped;
-  if (h == NULL || h->state == NULL) {
+  void *raw = linux_waker_retain_raw(wrapped);
+  if (raw == NULL) {
     return;
   }
-  linux_waker_close_state(h->state);
+  linux_waker_close_state((linux_waker_state_t *)raw);
+  linux_waker_release_raw(raw);
 }

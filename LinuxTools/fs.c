@@ -7,6 +7,7 @@
 
 #include <dirent.h>
 #include <errno.h>
+#include <limits.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -19,6 +20,12 @@
 static char *gtools_utf8(moonbit_string_t s, size_t *len) {
   int32_t n = (int32_t)Moonbit_array_length(s);
   char *out = (char *)malloc((size_t)n * 3 + 1);
+  if (out == NULL) {
+    if (len != NULL) {
+      *len = 0;
+    }
+    return NULL;
+  }
   size_t o = 0;
   for (int32_t i = 0; i < n; i++) {
     uint32_t c = s[i];
@@ -57,6 +64,9 @@ static char *gtools_utf8(moonbit_string_t s, size_t *len) {
 static moonbit_string_t gtools_decode(const unsigned char *p, size_t len,
                                       int unescape) {
   uint16_t *tmp = (uint16_t *)malloc((len + 1) * sizeof(uint16_t) * 2);
+  if (tmp == NULL) {
+    return moonbit_make_string_raw(0);
+  }
   size_t o = 0;
   for (size_t i = 0; i < len;) {
     uint32_t cp;
@@ -141,6 +151,9 @@ static moonbit_string_t gtools_decode(const unsigned char *p, size_t len,
 
 MOONBIT_FFI_EXPORT int32_t gtools_file_exists(moonbit_string_t path) {
   char *p = gtools_utf8(path, NULL);
+  if (p == NULL) {
+    return 0;
+  }
   struct stat st;
   int r = stat(p, &st) == 0;
   free(p);
@@ -150,18 +163,28 @@ MOONBIT_FFI_EXPORT int32_t gtools_file_exists(moonbit_string_t path) {
 /* Whole file as raw bytes; empty Bytes when it cannot be read. */
 MOONBIT_FFI_EXPORT moonbit_bytes_t gtools_read_bytes(moonbit_string_t path) {
   char *p = gtools_utf8(path, NULL);
+  if (p == NULL) {
+    return moonbit_make_bytes_raw(0);
+  }
   FILE *f = fopen(p, "rb");
   free(p);
   if (f == NULL) {
     return moonbit_make_bytes_raw(0);
   }
-  fseek(f, 0, SEEK_END);
+  if (fseek(f, 0, SEEK_END) != 0) {
+    fclose(f);
+    return moonbit_make_bytes_raw(0);
+  }
   long n = ftell(f);
-  fseek(f, 0, SEEK_SET);
+  if (n < 0 || n > (long)INT32_MAX || fseek(f, 0, SEEK_SET) != 0) {
+    fclose(f);
+    return moonbit_make_bytes_raw(0);
+  }
   moonbit_bytes_t out = moonbit_make_bytes_raw((int32_t)n);
   size_t got = n > 0 ? fread(out, 1, (size_t)n, f) : 0;
   fclose(f);
-  if ((long)got != n) {
+  if (got != (size_t)n) {
+    moonbit_decref(out);
     return moonbit_make_bytes_raw(0);
   }
   return out;
@@ -183,7 +206,10 @@ MOONBIT_FFI_EXPORT moonbit_string_t gtools_slice_to_string(moonbit_bytes_t b,
 
 MOONBIT_FFI_EXPORT moonbit_string_t gtools_read_utf8_file(moonbit_string_t path) {
   moonbit_bytes_t b = gtools_read_bytes(path);
-  return gtools_decode((const unsigned char *)b, (size_t)Moonbit_array_length(b), 0);
+  moonbit_string_t out = gtools_decode(
+      (const unsigned char *)b, (size_t)Moonbit_array_length(b), 0);
+  moonbit_decref(b);
+  return out;
 }
 
 MOONBIT_FFI_EXPORT int32_t gtools_write_utf8_file(moonbit_string_t path,

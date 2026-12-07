@@ -104,6 +104,16 @@ extern "C" fn linux_waker_close_ffi(w : MainLoopWaker) -> Unit = "linux_waker_cl
 extern "C" fn linux_keep_alive_waker_ffi(w : MainLoopWaker) -> Unit = "linux_keep_alive"
 
 ///|
+#borrow(w)
+extern "C" fn linux_waker_retain_raw_addr_ffi(w : MainLoopWaker) -> UInt64 = "linux_waker_retain_raw_addr"
+
+///|
+extern "C" fn linux_waker_wake_raw_addr_ffi(raw : UInt64) -> Unit = "linux_waker_wake_raw_addr"
+
+///|
+extern "C" fn linux_waker_release_raw_addr_ffi(raw : UInt64) -> Unit = "linux_waker_release_raw_addr"
+
+///|
 /// Create a `MainLoopWaker` that invokes `on_wake` on the GLib main loop.
 pub fn MainLoopWaker::new(on_wake : () -> Unit) -> MainLoopWaker {
   let box : WakerBox = { handler: on_wake, }
@@ -132,6 +142,34 @@ pub fn MainLoopWaker::is_active(self : MainLoopWaker) -> Bool {
 pub fn MainLoopWaker::close(self : MainLoopWaker) -> Unit {
   linux_waker_close_ffi(self)
   linux_keep_alive_waker_ffi(self)
+}
+
+///|
+/// Retain a raw refcounted C waker handle (`linux_waker_state_t *`) suitable
+/// for foreign threads calling `MainLoopWaker::wake_raw` without touching
+/// MoonBit GC or the GIL. Every non-zero handle must be paired with
+/// `MainLoopWaker::release_raw`.
+pub fn MainLoopWaker::retain_raw(self : MainLoopWaker) -> UInt64 {
+  let raw = linux_waker_retain_raw_addr_ffi(self)
+  linux_keep_alive_waker_ffi(self)
+  raw
+}
+
+///|
+/// Signal a retained raw waker handle (`retain_raw`) from any thread without
+/// acquiring the MoonBit GIL or touching MoonBit GC handles.
+pub fn MainLoopWaker::wake_raw(raw : UInt64) -> Unit {
+  if raw != 0UL {
+    linux_waker_wake_raw_addr_ffi(raw)
+  }
+}
+
+///|
+/// Release a retained raw waker handle obtained from `retain_raw`.
+pub fn MainLoopWaker::release_raw(raw : UInt64) -> Unit {
+  if raw != 0UL {
+    linux_waker_release_raw_addr_ffi(raw)
+  }
 }
 
 ///|

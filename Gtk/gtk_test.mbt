@@ -1397,3 +1397,62 @@ test "gtk: P4-1 Snapshot retained GPU render-node helpers, scoped clip/opacity/s
   assert_eq(@LinuxRuntime.live_boxed(), before_box)
   assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
 }
+
+///|
+test "gtk: GtkWidget (GInitiallyUnowned) subclass construct set_property preserves floating ref" {
+  assert_true(@Gtk.init_check())
+  let state_title : Ref[String?] = { val: Some("init"), }
+  let state_count : Ref[Int32] = { val: 0, }
+  let set_floating_seen : Ref[Int32] = { val: 0, }
+  let gtype = @LinuxRuntime.SubclassBuilder::new(
+      "MbtGtkFloatingPropWidget",
+      @Gtk.Widget::static_gtype(),
+    )
+    .add_string_property("title", default="init")
+    .add_int_property("count", 0, 1000, default=0)
+    .on_get_property(fn(_obj, name) {
+      match name {
+        "title" => Some(@LinuxRuntime.PString(state_title.val))
+        "count" => Some(@LinuxRuntime.PInt(state_count.val))
+        _ => None
+      }
+    })
+    .on_set_property(fn(obj, name, v) {
+      if obj.is_floating() {
+        set_floating_seen.val += 1
+      }
+      match (name, v) {
+        ("title", @LinuxRuntime.PString(s)) => state_title.val = s
+        ("count", @LinuxRuntime.PInt(n)) => state_count.val = n
+        _ => ()
+      }
+    })
+    .register()
+  assert_true(!gtype.is_invalid())
+
+  let before_obj = @LinuxRuntime.live_gobjects()
+  fn scope() -> Unit raise {
+    let raw = @LinuxRuntime.new_object_with_properties(gtype, [
+      ("title", @LinuxRuntime.PString(Some("floating-ok"))),
+      ("count", @LinuxRuntime.PInt(42)),
+    ]).unwrap()
+    assert_true(set_floating_seen.val >= 2)
+    assert_eq(
+      @LinuxRuntime.get_property_string(raw, "title"),
+      Some("floating-ok"),
+    )
+    assert_eq(@LinuxRuntime.get_property_int(raw, "count"), 42)
+    let widget : @Gtk.Widget = @LinuxRuntime.cast(raw).unwrap()
+    let box_ = @Gtk.Box::new(@Gtk.Orientation::Vertical, 4)
+    box_.append(widget)
+    assert_eq(
+      @LinuxRuntime.get_property_string(widget.as_gobject(), "title"),
+      Some("floating-ok"),
+    )
+    box_.remove(widget)
+  }
+
+  scope()
+  @LinuxRuntime.drain_deferred_releases()
+  assert_eq(@LinuxRuntime.live_gobjects(), before_obj)
+}

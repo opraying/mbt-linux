@@ -8,6 +8,10 @@ import {
   "moonbitlang/core/debug",
 }
 
+import {
+  "opraying/linux/Posix",
+} for "wbtest"
+
 supported_targets = "native"
 
 options(

@@ -59,6 +59,8 @@ pub fn[T : IsGObject] disconnect(T, SignalHandlerId) -> Unit
 
 pub fn dispatch_main(() -> Unit) -> Unit
 
+pub fn drain_deferred_releases() -> Unit
+
 pub fn[T : IsGObject] emit_void(T, String) -> Unit
 
 pub fn exit_process(Int32) -> Unit
@@ -428,8 +430,11 @@ pub type MainLoopWaker
 pub fn MainLoopWaker::close(Self) -> Unit
 pub fn MainLoopWaker::is_active(Self) -> Bool
 pub fn MainLoopWaker::new(() -> Unit) -> Self
+pub fn MainLoopWaker::release_raw(UInt64) -> Unit
+pub fn MainLoopWaker::retain_raw(Self) -> UInt64
 pub fn MainLoopWaker::to_subscription(Self) -> Subscription
 pub fn MainLoopWaker::wake(Self) -> Unit
+pub fn MainLoopWaker::wake_raw(UInt64) -> Unit
 
 pub struct MainThreadMarker {
   // private fields

@@ -126,6 +126,7 @@ test "subclass: LNX-01 extended prop types, typed signals, InstanceStateKey, add
     signal_emit_gvalues(inst, "compute", [p0, p1], ret_gvalue=rv)
   }
   scope()
+  drain_deferred_releases()
   assert_eq(cleaned_on_dispose.val, 1)
   assert_eq(state_key.len(), 0)
   assert_eq(live_gobjects(), base_obj)

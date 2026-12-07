@@ -84,7 +84,7 @@ MOONBIT_FFI_EXPORT void *mbt_gsk_color_stop_create(float offset, float r,
 MOONBIT_FFI_EXPORT int32_t mbt_gsk_color_stop_read(void *stop_h, float *out5) {
   const mbt_gsk_color_stop_t *s =
       (const mbt_gsk_color_stop_t *)linux_unwrap_boxed(stop_h);
-  if (s == NULL || out5 == NULL) {
+  if (s == NULL || out5 == NULL || Moonbit_array_length(out5) < 5) {
     return 0;
   }
   out5[0] = s->offset;
@@ -117,7 +117,7 @@ MOONBIT_FFI_EXPORT void *mbt_gsk_shadow_create(float r, float g, float b,
 MOONBIT_FFI_EXPORT int32_t mbt_gsk_shadow_read(void *sh_h, float *out7) {
   const mbt_gsk_shadow_t *sh =
       (const mbt_gsk_shadow_t *)linux_unwrap_boxed(sh_h);
-  if (sh == NULL || out7 == NULL) {
+  if (sh == NULL || out7 == NULL || Moonbit_array_length(out7) < 7) {
     return 0;
   }
   out7[0] = sh->color.red;

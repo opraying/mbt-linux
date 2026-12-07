@@ -715,6 +715,7 @@ test "signals: on_dispose_weak, with_signal, with_signal_blocked, 0 leaks" {
     keep_alive_gobject(o)
   }
   run_weak_scope()
+  drain_deferred_releases()
   assert_eq(disposed.val, 1)
   assert_eq(live_closures(), base_closures)
   assert_eq(live_gobjects(), base_objs)
@@ -949,6 +950,7 @@ test "subclass: on_init, on_dispose, on_finalize, implement_list_model, 0 leaks"
   }
 
   let addr = run_model()
+  drain_deferred_releases()
   assert_eq(dispose_log, [addr])
   assert_eq(finalize_log, [addr])
   assert_eq(live_gobjects(), before_objs)

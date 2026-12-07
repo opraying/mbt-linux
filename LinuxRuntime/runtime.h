@@ -50,6 +50,13 @@ int32_t linux_is_realtime_thread(void);
 void *linux_wrap_gobject_full(void *obj);
 /* Transfer-none: take our own reference (`g_object_ref_sink`). */
 void *linux_wrap_gobject_none(void *obj);
+/* Transfer-none without sinking floating references (subclass / vfunc hooks). */
+void *linux_wrap_gobject_nosink(void *obj);
+/* Drain same-thread deferred native releases and cross-thread MoonBit decrefs. */
+void linux_drain_deferred_releases(void);
+/* Drain any deferred g_object_unref queued specifically for `obj` on this thread
+ * (used at the end of GObjectClass::dispose before returning to g_object_unref). */
+void linux_drain_deferred_for_object(void *obj);
 /* MoonBit GObjectHandle payload -> inner `GObject *` (NULL stays NULL). */
 void *linux_unwrap_gobject(void *wrapped);
 static inline void *linux_unwrap_gobject_inline(void *wrapped) {
@@ -200,5 +207,12 @@ void linux_async_stream_close_raw(linux_async_stream_box_t *b);
 
 /* Drop a MoonBit reference from any thread (deferred to the home thread). */
 void linux_release_mbt_ptr(void *p);
+
+/* Cross-thread refcounted raw MainLoopWaker handle (zero MoonBit GC / GIL). */
+typedef struct linux_waker_state linux_waker_state_t;
+void *linux_waker_retain_raw(void *wrapped);
+void *linux_waker_try_retain_raw(void *raw_waker);
+void linux_waker_release_raw(void *raw_waker);
+void linux_waker_wake_raw(void *raw_waker);
 
 #endif

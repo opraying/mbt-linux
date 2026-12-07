@@ -1,6 +1,7 @@
 /*
  * Headerless GStreamer video frame & info helpers (LNX-08).
  */
+#include <limits.h>
 #include <moonbit.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -28,7 +29,7 @@ size_t gst_buffer_extract(void *buffer, size_t offset, void *dest, size_t size);
 MOONBIT_FFI_EXPORT void mbt_gst_video_info_metrics(void *info_h,
                                                    int32_t *out6) {
   const unsigned char *info = (const unsigned char *)linux_unwrap_boxed(info_h);
-  if (info == NULL || out6 == NULL) {
+  if (info == NULL || out6 == NULL || Moonbit_array_length(out6) < 6) {
     return;
   }
   const int32_t *finfo = *(const int32_t *const *)(info + 0);
@@ -42,7 +43,8 @@ MOONBIT_FFI_EXPORT void mbt_gst_video_info_metrics(void *info_h,
 
 MOONBIT_FFI_EXPORT moonbit_bytes_t mbt_gst_video_frame_map_read(
     void *buf_h, void *info_h, int32_t *out_meta) {
-  if (out_meta != NULL) {
+  int has_meta = (out_meta != NULL && Moonbit_array_length(out_meta) >= 7);
+  if (has_meta) {
     memset(out_meta, 0, sizeof(int32_t) * 7);
   }
   void *buf = linux_unwrap_boxed(buf_h);
@@ -91,7 +93,7 @@ MOONBIT_FFI_EXPORT moonbit_bytes_t mbt_gst_video_frame_map_read(
     LINUX_GIL_RELEASE_SCOPE;
     gst_video_frame_unmap(frame);
   }
-  if (out_meta != NULL) {
+  if (has_meta) {
     out_meta[0] = 1;
     out_meta[1] = fmt;
     out_meta[2] = width;

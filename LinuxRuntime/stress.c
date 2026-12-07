@@ -3,10 +3,16 @@
  */
 #include "runtime.h"
 
+#include <errno.h>
+#include <fcntl.h>
 #include <pthread.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+#include <termios.h>
+#include <time.h>
+#include <unistd.h>
 
 #if defined(__APPLE__)
 #include <mach/mach.h>
@@ -180,4 +186,160 @@ MOONBIT_FFI_EXPORT void linux_stress_push_stream_bg(void *stream_h,
     linux_async_stream_drop_raw(box);
     free(c);
   }
+}
+
+typedef struct {
+  void *raw_waker;
+  int32_t wakes;
+} stress_waker_worker_arg_t;
+
+typedef struct {
+  pthread_t *threads;
+  stress_waker_worker_arg_t *args;
+  int32_t count;
+} stress_waker_group_t;
+
+static void *stress_waker_worker(void *arg) {
+  stress_waker_worker_arg_t *w = (stress_waker_worker_arg_t *)arg;
+  for (int32_t i = 0; i < w->wakes; i++) {
+    linux_waker_wake_raw(w->raw_waker);
+  }
+  linux_waker_release_raw(w->raw_waker);
+  return NULL;
+}
+
+MOONBIT_FFI_EXPORT uint64_t linux_stress_waker_start_bg(uint64_t raw_addr,
+                                                        int32_t threads,
+                                                        int32_t wakes) {
+  void *raw = (void *)(uintptr_t)raw_addr;
+  if (raw == NULL || threads <= 0 || wakes <= 0) {
+    return 0;
+  }
+  stress_waker_group_t *g =
+      (stress_waker_group_t *)calloc(1, sizeof(stress_waker_group_t));
+  if (g == NULL) {
+    return 0;
+  }
+  g->threads = (pthread_t *)calloc((size_t)threads, sizeof(pthread_t));
+  g->args = (stress_waker_worker_arg_t *)calloc(
+      (size_t)threads, sizeof(stress_waker_worker_arg_t));
+  if (g->threads == NULL || g->args == NULL) {
+    free(g->threads);
+    free(g->args);
+    free(g);
+    return 0;
+  }
+  int32_t started = 0;
+  for (int32_t i = 0; i < threads; i++) {
+    void *held = linux_waker_try_retain_raw(raw);
+    if (held == NULL) {
+      break;
+    }
+    g->args[started].raw_waker = held;
+    g->args[started].wakes = wakes;
+    if (pthread_create(&g->threads[started], NULL, stress_waker_worker,
+                       &g->args[started]) != 0) {
+      linux_waker_release_raw(held);
+      break;
+    }
+    started++;
+  }
+  g->count = started;
+  return (uint64_t)(uintptr_t)g;
+}
+
+MOONBIT_FFI_EXPORT void linux_stress_waker_join(uint64_t handle) {
+  stress_waker_group_t *g = (stress_waker_group_t *)(uintptr_t)handle;
+  if (g == NULL) {
+    return;
+  }
+  {
+    LINUX_GIL_RELEASE_SCOPE;
+    for (int32_t i = 0; i < g->count; i++) {
+      pthread_join(g->threads[i], NULL);
+    }
+  }
+  free(g->threads);
+  free(g->args);
+  free(g);
+}
+
+typedef struct {
+  int slave_fd;
+  pthread_t th;
+  int started;
+} stress_pty_gil_ctx_t;
+
+static void *stress_pty_gil_worker(void *arg) {
+  stress_pty_gil_ctx_t *ctx = (stress_pty_gil_ctx_t *)arg;
+  struct timespec ts = {0, 15 * 1000 * 1000};
+  nanosleep(&ts, NULL);
+  /* Acquire and exercise MoonBit GIL while main thread is blocked inside
+   * Posix read(). This would deadlock if Posix did not release the GIL. */
+  void *obj = NULL;
+  {
+    LINUX_GIL_HOLD_SCOPE;
+    obj = moonbit_make_external_object(stress_dummy_finalize, 8);
+  }
+  linux_release_mbt_ptr(obj);
+  const char msg[] = "gil-ok";
+  size_t off = 0;
+  while (off < 6) {
+    ssize_t w = write(ctx->slave_fd, msg + off, 6 - off);
+    if (w < 0) {
+      if (errno == EINTR) continue;
+      break;
+    }
+    if (w == 0) break;
+    off += (size_t)w;
+  }
+  close(ctx->slave_fd);
+  ctx->slave_fd = -1;
+  return NULL;
+}
+
+MOONBIT_FFI_EXPORT uint64_t
+linux_stress_pty_gil_write_bg(moonbit_string_t slave_path) {
+  LINUX_STR_TMP(cpath, slave_path);
+  if (cpath == NULL) {
+    return 0;
+  }
+  int sfd = open(cpath, O_RDWR | O_NOCTTY | O_CLOEXEC);
+  if (sfd < 0) {
+    return 0;
+  }
+  struct termios tio;
+  if (tcgetattr(sfd, &tio) == 0) {
+    tio.c_lflag &= (tcflag_t)~(ECHO | ICANON);
+    (void)tcsetattr(sfd, TCSANOW, &tio);
+  }
+  stress_pty_gil_ctx_t *ctx =
+      (stress_pty_gil_ctx_t *)calloc(1, sizeof(stress_pty_gil_ctx_t));
+  if (ctx == NULL) {
+    close(sfd);
+    return 0;
+  }
+  ctx->slave_fd = sfd;
+  if (pthread_create(&ctx->th, NULL, stress_pty_gil_worker, ctx) != 0) {
+    close(sfd);
+    free(ctx);
+    return 0;
+  }
+  ctx->started = 1;
+  return (uint64_t)(uintptr_t)ctx;
+}
+
+MOONBIT_FFI_EXPORT void linux_stress_pty_gil_join(uint64_t handle) {
+  stress_pty_gil_ctx_t *ctx = (stress_pty_gil_ctx_t *)(uintptr_t)handle;
+  if (ctx == NULL) {
+    return;
+  }
+  if (ctx->started) {
+    LINUX_GIL_RELEASE_SCOPE;
+    pthread_join(ctx->th, NULL);
+  }
+  if (ctx->slave_fd >= 0) {
+    close(ctx->slave_fd);
+  }
+  free(ctx);
 }

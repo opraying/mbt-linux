@@ -2,6 +2,9 @@
  * Zero-GTK / zero-GLib POSIX primitives for opraying/linux/Posix.
  * Pure libc only (0 pkg-config flags, 0 extra DT_NEEDED entries).
  */
+#if defined(__APPLE__) && !defined(_DARWIN_C_SOURCE)
+#define _DARWIN_C_SOURCE
+#endif
 #if !defined(_WIN32) && !defined(_GNU_SOURCE)
 #define _GNU_SOURCE
 #endif
@@ -13,7 +16,9 @@
 #endif
 
 #include <errno.h>
+#include <limits.h>
 #include <moonbit.h>
+#include <stdatomic.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -23,9 +28,11 @@
 #ifndef _WIN32
 #include <arpa/inet.h>
 #include <dirent.h>
+#include <dlfcn.h>
 #include <fcntl.h>
 #include <netdb.h>
 #include <netinet/in.h>
+#include <pthread.h>
 #include <sys/ioctl.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
@@ -36,6 +43,60 @@
 #if defined(__APPLE__)
 #include <util.h>
 #endif
+
+/* Optional MoonBit GIL hooks resolved lazily without linking LinuxRuntime.
+ * On ELF/Linux, static linking does not export executable symbols to dlsym
+ * unless -rdynamic is set, so we also declare weak references that resolve
+ * directly when LinuxRuntime is linked and stay NULL in standalone Posix
+ * binaries. */
+#if defined(__ELF__) || defined(__linux__)
+extern int32_t linux_gil_release(void) __attribute__((weak));
+extern void linux_gil_restore_ptr(int32_t *token) __attribute__((weak));
+#endif
+
+typedef int32_t (*mbt_posix_gil_release_fn)(void);
+typedef void (*mbt_posix_gil_restore_ptr_fn)(int32_t *);
+static pthread_once_t mbt_posix_gil_once = PTHREAD_ONCE_INIT;
+static mbt_posix_gil_release_fn mbt_posix_gil_release_sym = NULL;
+static mbt_posix_gil_restore_ptr_fn mbt_posix_gil_restore_ptr_sym = NULL;
+
+static void mbt_posix_gil_init_once(void) {
+#if defined(__ELF__) || defined(__linux__)
+  mbt_posix_gil_release_fn w_rel = linux_gil_release;
+  mbt_posix_gil_restore_ptr_fn w_res = linux_gil_restore_ptr;
+  if (w_rel != NULL && w_res != NULL) {
+    mbt_posix_gil_release_sym = w_rel;
+    mbt_posix_gil_restore_ptr_sym = w_res;
+    return;
+  }
+#endif
+  mbt_posix_gil_release_fn d_rel =
+      (mbt_posix_gil_release_fn)dlsym(RTLD_DEFAULT, "linux_gil_release");
+  mbt_posix_gil_restore_ptr_fn d_res =
+      (mbt_posix_gil_restore_ptr_fn)dlsym(RTLD_DEFAULT, "linux_gil_restore_ptr");
+  if (d_rel != NULL && d_res != NULL) {
+    mbt_posix_gil_release_sym = d_rel;
+    mbt_posix_gil_restore_ptr_sym = d_res;
+  }
+}
+
+static inline int32_t mbt_posix_gil_release(void) {
+  pthread_once(&mbt_posix_gil_once, mbt_posix_gil_init_once);
+  if (mbt_posix_gil_release_sym != NULL) {
+    return mbt_posix_gil_release_sym();
+  }
+  return 0;
+}
+
+static inline void mbt_posix_gil_restore_ptr(int32_t *token) {
+  if (mbt_posix_gil_restore_ptr_sym != NULL) {
+    mbt_posix_gil_restore_ptr_sym(token);
+  }
+}
+
+#define MBT_POSIX_GIL_RELEASE_SCOPE                                            \
+  int32_t mbt_posix_gil_tok_ __attribute__((                                   \
+      cleanup(mbt_posix_gil_restore_ptr), unused)) = mbt_posix_gil_release()
 #endif
 
 static _Thread_local int32_t mbt_posix_tls_errno = 0;
@@ -44,8 +105,9 @@ MOONBIT_FFI_EXPORT int32_t mbt_posix_last_errno(void) {
   return mbt_posix_tls_errno;
 }
 
-MOONBIT_FFI_EXPORT void mbt_posix_keep_alive(void *obj) {
-  (void)obj;
+MOONBIT_FFI_EXPORT __attribute__((noinline)) void mbt_posix_keep_alive(
+    void *obj) {
+  __asm__ volatile("" : : "r"(obj) : "memory");
 }
 
 /* --- UTF-16LE (MoonBit String) <-> NUL-terminated UTF-8 (malloc) -------- */
@@ -65,6 +127,11 @@ static char *mbt_posix_str_to_utf8(moonbit_string_t s) {
   size_t o = 0;
   for (int32_t i = 0; i < n; i++) {
     uint32_t c = s[i];
+    if (c == 0) {
+      free(out);
+      mbt_posix_tls_errno = EINVAL;
+      return NULL;
+    }
     if (c < 0x80) {
       out[o++] = (char)c;
       continue;
@@ -170,22 +237,46 @@ static moonbit_string_t mbt_posix_utf8_to_str(const char *p) {
 }
 
 MOONBIT_FFI_EXPORT moonbit_string_t mbt_posix_strerror(int32_t err) {
-  const char *msg = strerror((int)err);
+#ifdef _WIN32
+  char buf[256];
+  if (strerror_s(buf, sizeof(buf), (int)err) == 0) {
+    buf[sizeof(buf) - 1] = '\0';
+    return mbt_posix_utf8_to_str(buf);
+  }
+  return mbt_posix_utf8_to_str("unknown error");
+#elif defined(__GLIBC__) && defined(_GNU_SOURCE) && !defined(__APPLE__)
+  char buf[256];
+  buf[0] = '\0';
+  const char *msg = strerror_r((int)err, buf, sizeof(buf));
   return mbt_posix_utf8_to_str(msg != NULL ? msg : "unknown error");
+#else
+  char buf[256];
+  buf[0] = '\0';
+  if (strerror_r((int)err, buf, sizeof(buf)) == 0 && buf[0] != '\0') {
+    buf[sizeof(buf) - 1] = '\0';
+    return mbt_posix_utf8_to_str(buf);
+  }
+  return mbt_posix_utf8_to_str("unknown error");
+#endif
 }
 
 /* --- GC-tracked fd & DIR boxes ------------------------------------------ */
 
 typedef struct {
-  int fd;
+  _Atomic int fd;
+  int32_t _pad; /* Keep external-object payload a multiple of sizeof(void *). */
 } mbt_posix_fd_box_t;
+_Static_assert(sizeof(mbt_posix_fd_box_t) % sizeof(void *) == 0,
+               "mbt_posix_fd_box_t must be pointer-size aligned");
 
 static void mbt_posix_fd_finalize(void *ptr) {
   mbt_posix_fd_box_t *b = (mbt_posix_fd_box_t *)ptr;
 #ifndef _WIN32
-  if (b != NULL && b->fd >= 0) {
-    close(b->fd);
-    b->fd = -1;
+  if (b != NULL) {
+    int fd = atomic_exchange_explicit(&b->fd, -1, memory_order_acq_rel);
+    if (fd >= 0) {
+      close(fd);
+    }
   }
 #else
   (void)b;
@@ -195,21 +286,25 @@ static void mbt_posix_fd_finalize(void *ptr) {
 static void *mbt_posix_make_fd_box(int fd) {
   mbt_posix_fd_box_t *b = (mbt_posix_fd_box_t *)moonbit_make_external_object(
       mbt_posix_fd_finalize, sizeof(mbt_posix_fd_box_t));
-  b->fd = fd;
+  atomic_init(&b->fd, fd);
   return b;
 }
 
 MOONBIT_FFI_EXPORT int32_t mbt_posix_fd_get(void *box) {
   mbt_posix_fd_box_t *b = (mbt_posix_fd_box_t *)box;
-  return b != NULL ? (int32_t)b->fd : -1;
+  return b != NULL
+             ? (int32_t)atomic_load_explicit(&b->fd, memory_order_acquire)
+             : -1;
 }
 
 MOONBIT_FFI_EXPORT void mbt_posix_fd_close(void *box) {
   mbt_posix_fd_box_t *b = (mbt_posix_fd_box_t *)box;
 #ifndef _WIN32
-  if (b != NULL && b->fd >= 0) {
-    close(b->fd);
-    b->fd = -1;
+  if (b != NULL) {
+    int fd = atomic_exchange_explicit(&b->fd, -1, memory_order_acq_rel);
+    if (fd >= 0) {
+      close(fd);
+    }
   }
 #else
   (void)b;
@@ -218,14 +313,18 @@ MOONBIT_FFI_EXPORT void mbt_posix_fd_close(void *box) {
 
 #ifndef _WIN32
 typedef struct {
+  pthread_mutex_t mu;
   DIR *dir;
 } mbt_posix_dir_box_t;
 
 static void mbt_posix_dir_finalize(void *ptr) {
   mbt_posix_dir_box_t *b = (mbt_posix_dir_box_t *)ptr;
-  if (b != NULL && b->dir != NULL) {
-    closedir(b->dir);
-    b->dir = NULL;
+  if (b != NULL) {
+    if (b->dir != NULL) {
+      closedir(b->dir);
+      b->dir = NULL;
+    }
+    pthread_mutex_destroy(&b->mu);
   }
 }
 
@@ -234,6 +333,23 @@ static void set_cloexec(int fd) {
   if (flags >= 0) {
     (void)fcntl(fd, F_SETFD, flags | FD_CLOEXEC);
   }
+}
+
+static int mbt_posix_socket_cloexec(int domain, int type, int protocol) {
+#ifdef SOCK_CLOEXEC
+  int fd = socket(domain, type | SOCK_CLOEXEC, protocol);
+  if (fd >= 0) {
+    return fd;
+  }
+  if (errno != EINVAL && errno != EPROTOTYPE) {
+    return -1;
+  }
+#endif
+  int fd2 = socket(domain, type, protocol);
+  if (fd2 >= 0) {
+    set_cloexec(fd2);
+  }
+  return fd2;
 }
 
 static ssize_t write_full_fd(int fd, const uint8_t *ptr, size_t len) {
@@ -287,115 +403,65 @@ MOONBIT_FFI_EXPORT moonbit_bytes_t mbt_posix_read_file_bytes(moonbit_string_t pa
   if (cpath == NULL) {
     return moonbit_make_bytes_raw(0);
   }
-  int fd = open(cpath, O_RDONLY | O_CLOEXEC);
-  int saved = errno;
-  free(cpath);
-  if (fd < 0) {
-    mbt_posix_tls_errno = saved != 0 ? saved : EIO;
-    return moonbit_make_bytes_raw(0);
-  }
-  struct stat st;
-  if (fstat(fd, &st) != 0) {
-    mbt_posix_tls_errno = errno != 0 ? errno : EIO;
-    close(fd);
-    return moonbit_make_bytes_raw(0);
-  }
-  size_t cap = 4096;
-  size_t len = 0;
   uint8_t *buf = NULL;
-  if (S_ISREG(st.st_mode) && st.st_size > 0 &&
-      (uint64_t)st.st_size <= (uint64_t)INT32_MAX) {
-    size_t expected = (size_t)st.st_size;
-    moonbit_bytes_t out = moonbit_make_bytes_raw((int32_t)expected);
-    size_t got = 0;
-    while (got < expected) {
-      ssize_t n = read(fd, out + got, expected - got);
-      if (n < 0) {
-        if (errno == EINTR) continue;
-        mbt_posix_tls_errno = errno != 0 ? errno : EIO;
-        moonbit_decref(out);
-        close(fd);
-        return moonbit_make_bytes_raw(0);
-      }
-      if (n == 0) break;
-      got += (size_t)n;
-    }
-    if (got == expected) {
-      uint8_t extra[4096];
-      ssize_t more;
-      do {
-        more = read(fd, extra, sizeof(extra));
-      } while (more < 0 && errno == EINTR);
-      if (more == 0) {
-        close(fd);
-        return out;
-      }
-      if (more < 0) {
-        mbt_posix_tls_errno = errno != 0 ? errno : EIO;
-        moonbit_decref(out);
-        close(fd);
-        return moonbit_make_bytes_raw(0);
-      }
-      len = got + (size_t)more;
-      cap = len <= SIZE_MAX / 2 ? len * 2 : len;
-      buf = (uint8_t *)malloc(cap);
-      if (buf == NULL) {
-        mbt_posix_tls_errno = ENOMEM;
-        moonbit_decref(out);
-        close(fd);
-        return moonbit_make_bytes_raw(0);
-      }
-      memcpy(buf, out, got);
-      memcpy(buf + got, extra, (size_t)more);
-      moonbit_decref(out);
+  size_t len = 0;
+  int err = 0;
+  {
+    MBT_POSIX_GIL_RELEASE_SCOPE;
+    int fd = open(cpath, O_RDONLY | O_CLOEXEC);
+    if (fd < 0) {
+      err = errno != 0 ? errno : EIO;
     } else {
-      close(fd);
-      moonbit_bytes_t shrunk = moonbit_make_bytes_raw((int32_t)got);
-      if (got > 0) {
-        memcpy(shrunk, out, got);
+      struct stat st;
+      if (fstat(fd, &st) != 0) {
+        err = errno != 0 ? errno : EIO;
+        close(fd);
+      } else {
+        size_t cap = 4096;
+        if (S_ISREG(st.st_mode) && st.st_size > 0 &&
+            (uint64_t)st.st_size <= (uint64_t)INT32_MAX) {
+          cap = (size_t)st.st_size;
+        }
+        buf = (uint8_t *)malloc(cap);
+        if (buf == NULL) {
+          err = ENOMEM;
+          close(fd);
+        } else {
+          while (1) {
+            if (len == cap) {
+              size_t next_cap = cap <= SIZE_MAX / 2 ? cap * 2 : 0;
+              if (next_cap == 0) {
+                err = ENOMEM;
+                break;
+              }
+              uint8_t *nb = (uint8_t *)realloc(buf, next_cap);
+              if (nb == NULL) {
+                err = ENOMEM;
+                break;
+              }
+              buf = nb;
+              cap = next_cap;
+            }
+            ssize_t n = read(fd, buf + len, cap - len);
+            if (n < 0) {
+              if (errno == EINTR) continue;
+              err = errno != 0 ? errno : EIO;
+              break;
+            }
+            if (n == 0) break;
+            len += (size_t)n;
+          }
+          close(fd);
+        }
       }
-      moonbit_decref(out);
-      return shrunk;
-    }
-  } else {
-    buf = (uint8_t *)malloc(cap);
-    if (buf == NULL) {
-      mbt_posix_tls_errno = ENOMEM;
-      close(fd);
-      return moonbit_make_bytes_raw(0);
     }
   }
-  while (1) {
-    if (len == cap) {
-      size_t next_cap = cap * 2;
-      if (next_cap < cap) {
-        free(buf);
-        close(fd);
-        mbt_posix_tls_errno = ENOMEM;
-        return moonbit_make_bytes_raw(0);
-      }
-      uint8_t *nb = (uint8_t *)realloc(buf, next_cap);
-      if (nb == NULL) {
-        free(buf);
-        close(fd);
-        mbt_posix_tls_errno = ENOMEM;
-        return moonbit_make_bytes_raw(0);
-      }
-      buf = nb;
-      cap = next_cap;
-    }
-    ssize_t n = read(fd, buf + len, cap - len);
-    if (n < 0) {
-      if (errno == EINTR) continue;
-      mbt_posix_tls_errno = errno != 0 ? errno : EIO;
-      free(buf);
-      close(fd);
-      return moonbit_make_bytes_raw(0);
-    }
-    if (n == 0) break;
-    len += (size_t)n;
+  free(cpath);
+  if (err != 0) {
+    free(buf);
+    mbt_posix_tls_errno = err;
+    return moonbit_make_bytes_raw(0);
   }
-  close(fd);
   if (len > (size_t)INT32_MAX) {
     free(buf);
     mbt_posix_tls_errno = EOVERFLOW;
@@ -427,21 +493,41 @@ MOONBIT_FFI_EXPORT int32_t mbt_posix_write_file_bytes(
   if (cpath == NULL) {
     return mbt_posix_tls_errno != 0 ? mbt_posix_tls_errno : EINVAL;
   }
-  int fd = open(cpath, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
-  int saved = errno;
-  free(cpath);
-  if (fd < 0) {
-    return saved != 0 ? saved : EIO;
-  }
-  int32_t err = 0;
+  uint8_t stack_buf[4096];
+  uint8_t *heap_buf = NULL;
+  const uint8_t *src = stack_buf;
   if (len > 0) {
-    if (write_full_fd(fd, (const uint8_t *)data + off, (size_t)len) < 0) {
-      err = errno != 0 ? errno : EIO;
+    if ((size_t)len <= sizeof(stack_buf)) {
+      memcpy(stack_buf, (const uint8_t *)data + off, (size_t)len);
+    } else {
+      heap_buf = (uint8_t *)malloc((size_t)len);
+      if (heap_buf == NULL) {
+        free(cpath);
+        return ENOMEM;
+      }
+      memcpy(heap_buf, (const uint8_t *)data + off, (size_t)len);
+      src = heap_buf;
     }
   }
-  if (close(fd) != 0 && err == 0) {
-    err = errno != 0 ? errno : EIO;
+  int32_t err = 0;
+  {
+    MBT_POSIX_GIL_RELEASE_SCOPE;
+    int fd = open(cpath, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
+    if (fd < 0) {
+      err = errno != 0 ? errno : EIO;
+    } else {
+      if (len > 0) {
+        if (write_full_fd(fd, src, (size_t)len) < 0) {
+          err = errno != 0 ? errno : EIO;
+        }
+      }
+      if (close(fd) != 0 && err == 0) {
+        err = errno != 0 ? errno : EIO;
+      }
+    }
   }
+  free(heap_buf);
+  free(cpath);
   return err;
 #endif
 }
@@ -453,8 +539,12 @@ MOONBIT_FFI_EXPORT int32_t mbt_posix_file_exists(moonbit_string_t path) {
 #else
   char *cpath = mbt_posix_str_to_utf8(path);
   if (cpath == NULL) return 0;
-  struct stat st;
-  int ok = (stat(cpath, &st) == 0) ? 1 : 0;
+  int ok = 0;
+  {
+    MBT_POSIX_GIL_RELEASE_SCOPE;
+    struct stat st;
+    ok = (stat(cpath, &st) == 0) ? 1 : 0;
+  }
   free(cpath);
   return ok;
 #endif
@@ -467,8 +557,12 @@ MOONBIT_FFI_EXPORT int32_t mbt_posix_is_dir(moonbit_string_t path) {
 #else
   char *cpath = mbt_posix_str_to_utf8(path);
   if (cpath == NULL) return 0;
-  struct stat st;
-  int ok = (stat(cpath, &st) == 0 && S_ISDIR(st.st_mode)) ? 1 : 0;
+  int ok = 0;
+  {
+    MBT_POSIX_GIL_RELEASE_SCOPE;
+    struct stat st;
+    ok = (stat(cpath, &st) == 0 && S_ISDIR(st.st_mode)) ? 1 : 0;
+  }
   free(cpath);
   return ok;
 #endif
@@ -491,28 +585,32 @@ MOONBIT_FFI_EXPORT int32_t mbt_posix_mkdir_p(moonbit_string_t path) {
   while (n > 1 && cpath[n - 1] == '/') {
     cpath[--n] = '\0';
   }
-  for (size_t i = 1; i <= n; i++) {
-    if (cpath[i] == '/' || cpath[i] == '\0') {
-      char saved = cpath[i];
-      cpath[i] = '\0';
-      if (mkdir(cpath, 0755) != 0) {
-        int err = errno;
-        if (err == EEXIST) {
-          struct stat st;
-          if (stat(cpath, &st) != 0 || !S_ISDIR(st.st_mode)) {
-            free(cpath);
-            return ENOTDIR;
+  int32_t err = 0;
+  {
+    MBT_POSIX_GIL_RELEASE_SCOPE;
+    for (size_t i = 1; i <= n; i++) {
+      if (cpath[i] == '/' || cpath[i] == '\0') {
+        char saved = cpath[i];
+        cpath[i] = '\0';
+        if (mkdir(cpath, 0755) != 0) {
+          int e = errno;
+          if (e == EEXIST) {
+            struct stat st;
+            if (stat(cpath, &st) != 0 || !S_ISDIR(st.st_mode)) {
+              err = ENOTDIR;
+              break;
+            }
+          } else {
+            err = e != 0 ? e : EIO;
+            break;
           }
-        } else {
-          free(cpath);
-          return err != 0 ? err : EIO;
         }
+        cpath[i] = saved;
       }
-      cpath[i] = saved;
     }
   }
   free(cpath);
-  return 0;
+  return err;
 #endif
 }
 
@@ -525,8 +623,13 @@ MOONBIT_FFI_EXPORT int32_t mbt_posix_remove_file(moonbit_string_t path) {
   if (cpath == NULL) {
     return mbt_posix_tls_errno != 0 ? mbt_posix_tls_errno : EINVAL;
   }
-  int rc = unlink(cpath);
-  int saved = errno;
+  int rc = 0;
+  int saved = 0;
+  {
+    MBT_POSIX_GIL_RELEASE_SCOPE;
+    rc = unlink(cpath);
+    saved = errno;
+  }
   free(cpath);
   return rc == 0 ? 0 : (saved != 0 ? saved : EIO);
 #endif
@@ -541,23 +644,26 @@ MOONBIT_FFI_EXPORT void *mbt_posix_dir_open(moonbit_string_t path) {
 #ifdef _WIN32
   (void)path;
   mbt_posix_tls_errno = ENOSYS;
-  return moonbit_make_external_object(mbt_posix_noop_finalize, sizeof(int));
+  return moonbit_make_external_object(mbt_posix_noop_finalize, sizeof(void *));
 #else
+  char *cpath = mbt_posix_str_to_utf8(path);
+  DIR *d = NULL;
+  int saved = 0;
+  if (cpath != NULL) {
+    {
+      MBT_POSIX_GIL_RELEASE_SCOPE;
+      d = opendir(cpath);
+      saved = errno;
+    }
+    free(cpath);
+    if (d == NULL) {
+      mbt_posix_tls_errno = saved != 0 ? saved : EIO;
+    }
+  }
   mbt_posix_dir_box_t *box = (mbt_posix_dir_box_t *)moonbit_make_external_object(
       mbt_posix_dir_finalize, sizeof(mbt_posix_dir_box_t));
-  box->dir = NULL;
-  char *cpath = mbt_posix_str_to_utf8(path);
-  if (cpath == NULL) {
-    return box;
-  }
-  DIR *d = opendir(cpath);
-  int saved = errno;
-  free(cpath);
-  if (d == NULL) {
-    mbt_posix_tls_errno = saved != 0 ? saved : EIO;
-  } else {
-    box->dir = d;
-  }
+  pthread_mutex_init(&box->mu, NULL);
+  box->dir = d;
   return box;
 #endif
 }
@@ -568,7 +674,15 @@ MOONBIT_FFI_EXPORT int32_t mbt_posix_dir_is_open(void *box) {
   return 0;
 #else
   mbt_posix_dir_box_t *b = (mbt_posix_dir_box_t *)box;
-  return (b != NULL && b->dir != NULL) ? 1 : 0;
+  if (b == NULL) return 0;
+  int32_t open_flag = 0;
+  {
+    MBT_POSIX_GIL_RELEASE_SCOPE;
+    pthread_mutex_lock(&b->mu);
+    open_flag = (b->dir != NULL) ? 1 : 0;
+    pthread_mutex_unlock(&b->mu);
+  }
+  return open_flag;
 #endif
 }
 
@@ -580,22 +694,60 @@ MOONBIT_FFI_EXPORT moonbit_string_t mbt_posix_dir_next(void *box) {
   return moonbit_make_string_raw(0);
 #else
   mbt_posix_dir_box_t *b = (mbt_posix_dir_box_t *)box;
-  if (b == NULL || b->dir == NULL) {
+  if (b == NULL) {
     mbt_posix_tls_errno = EBADF;
     return moonbit_make_string_raw(0);
   }
-  while (1) {
-    errno = 0;
-    struct dirent *ent = readdir(b->dir);
-    if (ent == NULL) {
-      mbt_posix_tls_errno = errno;
-      return moonbit_make_string_raw(0);
+  char stack_name[512];
+  char *heap_name = NULL;
+  const char *found = NULL;
+  int saved_errno = 0;
+  int is_ebadf = 0;
+  {
+    MBT_POSIX_GIL_RELEASE_SCOPE;
+    pthread_mutex_lock(&b->mu);
+    if (b->dir == NULL) {
+      is_ebadf = 1;
+    } else {
+      while (1) {
+        errno = 0;
+        struct dirent *ent = readdir(b->dir);
+        if (ent == NULL) {
+          saved_errno = errno;
+          break;
+        }
+        if (strcmp(ent->d_name, ".") == 0 || strcmp(ent->d_name, "..") == 0) {
+          continue;
+        }
+        size_t nlen = strlen(ent->d_name);
+        if (nlen < sizeof(stack_name)) {
+          memcpy(stack_name, ent->d_name, nlen + 1);
+          found = stack_name;
+        } else {
+          heap_name = (char *)malloc(nlen + 1);
+          if (heap_name != NULL) {
+            memcpy(heap_name, ent->d_name, nlen + 1);
+            found = heap_name;
+          } else {
+            saved_errno = ENOMEM;
+          }
+        }
+        break;
+      }
     }
-    if (strcmp(ent->d_name, ".") == 0 || strcmp(ent->d_name, "..") == 0) {
-      continue;
-    }
-    return mbt_posix_utf8_to_str(ent->d_name);
+    pthread_mutex_unlock(&b->mu);
   }
+  if (is_ebadf) {
+    mbt_posix_tls_errno = EBADF;
+    return moonbit_make_string_raw(0);
+  }
+  if (found == NULL) {
+    mbt_posix_tls_errno = saved_errno;
+    return moonbit_make_string_raw(0);
+  }
+  moonbit_string_t out = mbt_posix_utf8_to_str(found);
+  free(heap_name);
+  return out;
 #endif
 }
 
@@ -604,9 +756,15 @@ MOONBIT_FFI_EXPORT void mbt_posix_dir_close(void *box) {
   (void)box;
 #else
   mbt_posix_dir_box_t *b = (mbt_posix_dir_box_t *)box;
-  if (b != NULL && b->dir != NULL) {
-    closedir(b->dir);
-    b->dir = NULL;
+  if (b == NULL) return;
+  {
+    MBT_POSIX_GIL_RELEASE_SCOPE;
+    pthread_mutex_lock(&b->mu);
+    if (b->dir != NULL) {
+      closedir(b->dir);
+      b->dir = NULL;
+    }
+    pthread_mutex_unlock(&b->mu);
   }
 #endif
 }
@@ -630,66 +788,68 @@ MOONBIT_FFI_EXPORT void *mbt_posix_socket_connect_ipv4(moonbit_string_t host,
   if (chost == NULL) {
     return mbt_posix_make_fd_box(-1);
   }
-  struct sockaddr_in sin;
-  memset(&sin, 0, sizeof(sin));
-  sin.sin_family = AF_INET;
-  sin.sin_port = htons((uint16_t)port);
   int fd = -1;
   int err = 0;
-  if (inet_pton(AF_INET, chost, &sin.sin_addr) == 1) {
-    fd = socket(AF_INET, SOCK_STREAM, 0);
-    if (fd < 0) {
-      err = errno != 0 ? errno : EIO;
-    } else {
-      set_cloexec(fd);
-#ifdef SO_NOSIGPIPE
-      int one = 1;
-      (void)setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &one, sizeof(one));
-#endif
-      while (connect(fd, (struct sockaddr *)&sin, sizeof(sin)) != 0) {
-        if (errno == EINTR) continue;
-        err = errno != 0 ? errno : ECONNREFUSED;
-        close(fd);
-        fd = -1;
-        break;
-      }
-    }
-  } else {
-    char port_buf[16];
-    snprintf(port_buf, sizeof(port_buf), "%d", (int)port);
-    struct addrinfo hints;
-    memset(&hints, 0, sizeof(hints));
-    hints.ai_family = AF_INET;
-    hints.ai_socktype = SOCK_STREAM;
-    struct addrinfo *res = NULL;
-    int gai = getaddrinfo(chost, port_buf, &hints, &res);
-    if (gai != 0 || res == NULL) {
-      err = (gai == EAI_SYSTEM && errno != 0) ? errno : EINVAL;
-    } else {
-      for (struct addrinfo *it = res; it != NULL; it = it->ai_next) {
-        int s = socket(it->ai_family, it->ai_socktype, it->ai_protocol);
-        if (s < 0) {
-          err = errno != 0 ? errno : EIO;
-          continue;
-        }
-        set_cloexec(s);
+  {
+    MBT_POSIX_GIL_RELEASE_SCOPE;
+    struct sockaddr_in sin;
+    memset(&sin, 0, sizeof(sin));
+    sin.sin_family = AF_INET;
+    sin.sin_port = htons((uint16_t)port);
+    if (inet_pton(AF_INET, chost, &sin.sin_addr) == 1) {
+      fd = mbt_posix_socket_cloexec(AF_INET, SOCK_STREAM, 0);
+      if (fd < 0) {
+        err = errno != 0 ? errno : EIO;
+      } else {
 #ifdef SO_NOSIGPIPE
         int one = 1;
-        (void)setsockopt(s, SOL_SOCKET, SO_NOSIGPIPE, &one, sizeof(one));
+        (void)setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &one, sizeof(one));
 #endif
-        int rc;
-        do {
-          rc = connect(s, it->ai_addr, it->ai_addrlen);
-        } while (rc != 0 && errno == EINTR);
-        if (rc == 0) {
-          fd = s;
-          err = 0;
+        while (connect(fd, (struct sockaddr *)&sin, sizeof(sin)) != 0) {
+          if (errno == EINTR) continue;
+          err = errno != 0 ? errno : ECONNREFUSED;
+          close(fd);
+          fd = -1;
           break;
         }
-        err = errno != 0 ? errno : ECONNREFUSED;
-        close(s);
       }
-      freeaddrinfo(res);
+    } else {
+      char port_buf[16];
+      snprintf(port_buf, sizeof(port_buf), "%d", (int)port);
+      struct addrinfo hints;
+      memset(&hints, 0, sizeof(hints));
+      hints.ai_family = AF_INET;
+      hints.ai_socktype = SOCK_STREAM;
+      struct addrinfo *res = NULL;
+      int gai = getaddrinfo(chost, port_buf, &hints, &res);
+      if (gai != 0 || res == NULL) {
+        err = (gai == EAI_SYSTEM && errno != 0) ? errno : EINVAL;
+      } else {
+        for (struct addrinfo *it = res; it != NULL; it = it->ai_next) {
+          int s = mbt_posix_socket_cloexec(it->ai_family, it->ai_socktype,
+                                           it->ai_protocol);
+          if (s < 0) {
+            err = errno != 0 ? errno : EIO;
+            continue;
+          }
+#ifdef SO_NOSIGPIPE
+          int one = 1;
+          (void)setsockopt(s, SOL_SOCKET, SO_NOSIGPIPE, &one, sizeof(one));
+#endif
+          int rc;
+          do {
+            rc = connect(s, it->ai_addr, it->ai_addrlen);
+          } while (rc != 0 && errno == EINTR);
+          if (rc == 0) {
+            fd = s;
+            err = 0;
+            break;
+          }
+          err = errno != 0 ? errno : ECONNREFUSED;
+          close(s);
+        }
+        freeaddrinfo(res);
+      }
     }
   }
   free(chost);
@@ -723,24 +883,31 @@ MOONBIT_FFI_EXPORT void *mbt_posix_socket_connect_unix(moonbit_string_t path) {
   memcpy(addr.sun_path, cpath, plen + 1);
   free(cpath);
 
-  int fd = socket(AF_UNIX, SOCK_STREAM, 0);
-  if (fd < 0) {
-    mbt_posix_tls_errno = errno != 0 ? errno : EIO;
-    return mbt_posix_make_fd_box(-1);
-  }
-  set_cloexec(fd);
+  int fd = -1;
+  int err = 0;
+  {
+    MBT_POSIX_GIL_RELEASE_SCOPE;
+    fd = mbt_posix_socket_cloexec(AF_UNIX, SOCK_STREAM, 0);
+    if (fd < 0) {
+      err = errno != 0 ? errno : EIO;
+    } else {
 #ifdef SO_NOSIGPIPE
-  int one = 1;
-  (void)setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &one, sizeof(one));
+      int one = 1;
+      (void)setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &one, sizeof(one));
 #endif
-  int rc;
-  do {
-    rc = connect(fd, (struct sockaddr *)&addr, sizeof(addr));
-  } while (rc != 0 && errno == EINTR);
-  if (rc != 0) {
-    mbt_posix_tls_errno = errno != 0 ? errno : ECONNREFUSED;
-    close(fd);
-    fd = -1;
+      int rc;
+      do {
+        rc = connect(fd, (struct sockaddr *)&addr, sizeof(addr));
+      } while (rc != 0 && errno == EINTR);
+      if (rc != 0) {
+        err = errno != 0 ? errno : ECONNREFUSED;
+        close(fd);
+        fd = -1;
+      }
+    }
+  }
+  if (fd < 0) {
+    mbt_posix_tls_errno = err != 0 ? err : ECONNREFUSED;
   }
   return mbt_posix_make_fd_box(fd);
 #endif
@@ -758,7 +925,8 @@ MOONBIT_FFI_EXPORT int32_t mbt_posix_fd_read(
   return -1;
 #else
   mbt_posix_fd_box_t *b = (mbt_posix_fd_box_t *)box;
-  if (b == NULL || b->fd < 0) {
+  int fd = b != NULL ? atomic_load_explicit(&b->fd, memory_order_acquire) : -1;
+  if (fd < 0) {
     mbt_posix_tls_errno = EBADF;
     return -1;
   }
@@ -770,15 +938,41 @@ MOONBIT_FFI_EXPORT int32_t mbt_posix_fd_read(
   if (len == 0) {
     return 0;
   }
-  while (1) {
-    ssize_t n = read(b->fd, (uint8_t *)buf + off, (size_t)len);
-    if (n < 0) {
-      if (errno == EINTR) continue;
-      mbt_posix_tls_errno = errno != 0 ? errno : EIO;
+  uint8_t stack_buf[4096];
+  uint8_t *heap_buf = NULL;
+  uint8_t *dst = stack_buf;
+  if ((size_t)len > sizeof(stack_buf)) {
+    heap_buf = (uint8_t *)malloc((size_t)len);
+    if (heap_buf == NULL) {
+      mbt_posix_tls_errno = ENOMEM;
       return -1;
     }
-    return (int32_t)n;
+    dst = heap_buf;
   }
+  ssize_t n = -1;
+  int err = 0;
+  {
+    MBT_POSIX_GIL_RELEASE_SCOPE;
+    while (1) {
+      n = read(fd, dst, (size_t)len);
+      if (n < 0) {
+        if (errno == EINTR) continue;
+        err = errno != 0 ? errno : EIO;
+        break;
+      }
+      break;
+    }
+  }
+  if (n < 0) {
+    free(heap_buf);
+    mbt_posix_tls_errno = err;
+    return -1;
+  }
+  if (n > 0) {
+    memcpy((uint8_t *)buf + off, dst, (size_t)n);
+  }
+  free(heap_buf);
+  return (int32_t)n;
 #endif
 }
 
@@ -792,7 +986,8 @@ MOONBIT_FFI_EXPORT int32_t mbt_posix_socket_write_all(
   return ENOSYS;
 #else
   mbt_posix_fd_box_t *b = (mbt_posix_fd_box_t *)box;
-  if (b == NULL || b->fd < 0) {
+  int fd = b != NULL ? atomic_load_explicit(&b->fd, memory_order_acquire) : -1;
+  if (fd < 0) {
     return EBADF;
   }
   if (data == NULL || off < 0 || len < 0 ||
@@ -802,7 +997,26 @@ MOONBIT_FFI_EXPORT int32_t mbt_posix_socket_write_all(
   if (len == 0) {
     return 0;
   }
-  return send_full_sock(b->fd, (const uint8_t *)data + off, (size_t)len);
+  uint8_t stack_buf[4096];
+  uint8_t *heap_buf = NULL;
+  const uint8_t *src = stack_buf;
+  if ((size_t)len <= sizeof(stack_buf)) {
+    memcpy(stack_buf, (const uint8_t *)data + off, (size_t)len);
+  } else {
+    heap_buf = (uint8_t *)malloc((size_t)len);
+    if (heap_buf == NULL) {
+      return ENOMEM;
+    }
+    memcpy(heap_buf, (const uint8_t *)data + off, (size_t)len);
+    src = heap_buf;
+  }
+  int32_t err = 0;
+  {
+    MBT_POSIX_GIL_RELEASE_SCOPE;
+    err = send_full_sock(fd, src, (size_t)len);
+  }
+  free(heap_buf);
+  return err;
 #endif
 }
 
@@ -814,16 +1028,24 @@ MOONBIT_FFI_EXPORT void *mbt_posix_pty_open(void) {
   mbt_posix_tls_errno = ENOSYS;
   return mbt_posix_make_fd_box(-1);
 #else
-  int fd = posix_openpt(O_RDWR | O_NOCTTY);
-  if (fd < 0) {
-    mbt_posix_tls_errno = errno != 0 ? errno : EIO;
-    return mbt_posix_make_fd_box(-1);
+  int fd = -1;
+  int err = 0;
+  {
+    MBT_POSIX_GIL_RELEASE_SCOPE;
+    fd = posix_openpt(O_RDWR | O_NOCTTY);
+    if (fd < 0) {
+      err = errno != 0 ? errno : EIO;
+    } else {
+      set_cloexec(fd);
+      if (grantpt(fd) != 0 || unlockpt(fd) != 0) {
+        err = errno != 0 ? errno : EIO;
+        close(fd);
+        fd = -1;
+      }
+    }
   }
-  set_cloexec(fd);
-  if (grantpt(fd) != 0 || unlockpt(fd) != 0) {
-    mbt_posix_tls_errno = errno != 0 ? errno : EIO;
-    close(fd);
-    return mbt_posix_make_fd_box(-1);
+  if (fd < 0) {
+    mbt_posix_tls_errno = err != 0 ? err : EIO;
   }
   return mbt_posix_make_fd_box(fd);
 #endif
@@ -835,20 +1057,17 @@ MOONBIT_FFI_EXPORT moonbit_string_t mbt_posix_pty_pts_name(void *box) {
   return moonbit_make_string_raw(0);
 #else
   mbt_posix_fd_box_t *b = (mbt_posix_fd_box_t *)box;
-  if (b == NULL || b->fd < 0) {
+  int fd = b != NULL ? atomic_load_explicit(&b->fd, memory_order_acquire) : -1;
+  if (fd < 0) {
     return moonbit_make_string_raw(0);
   }
-#if defined(__APPLE__)
-  const char *name = ptsname(b->fd);
-  return mbt_posix_utf8_to_str(name);
-#else
   char buf[256];
-  if (ptsname_r(b->fd, buf, sizeof(buf)) != 0) {
+  memset(buf, 0, sizeof(buf));
+  if (ptsname_r(fd, buf, sizeof(buf)) != 0) {
     return moonbit_make_string_raw(0);
   }
   buf[sizeof(buf) - 1] = '\0';
   return mbt_posix_utf8_to_str(buf);
-#endif
 #endif
 }
 
@@ -864,7 +1083,8 @@ MOONBIT_FFI_EXPORT int32_t mbt_posix_pty_write(
   return -1;
 #else
   mbt_posix_fd_box_t *b = (mbt_posix_fd_box_t *)box;
-  if (b == NULL || b->fd < 0) {
+  int fd = b != NULL ? atomic_load_explicit(&b->fd, memory_order_acquire) : -1;
+  if (fd < 0) {
     mbt_posix_tls_errno = EBADF;
     return -1;
   }
@@ -876,15 +1096,40 @@ MOONBIT_FFI_EXPORT int32_t mbt_posix_pty_write(
   if (len == 0) {
     return 0;
   }
-  while (1) {
-    ssize_t n = write(b->fd, (const uint8_t *)data + off, (size_t)len);
-    if (n < 0) {
-      if (errno == EINTR) continue;
-      mbt_posix_tls_errno = errno != 0 ? errno : EIO;
+  uint8_t stack_buf[4096];
+  uint8_t *heap_buf = NULL;
+  const uint8_t *src = stack_buf;
+  if ((size_t)len <= sizeof(stack_buf)) {
+    memcpy(stack_buf, (const uint8_t *)data + off, (size_t)len);
+  } else {
+    heap_buf = (uint8_t *)malloc((size_t)len);
+    if (heap_buf == NULL) {
+      mbt_posix_tls_errno = ENOMEM;
       return -1;
     }
-    return (int32_t)n;
+    memcpy(heap_buf, (const uint8_t *)data + off, (size_t)len);
+    src = heap_buf;
   }
+  ssize_t n = -1;
+  int err = 0;
+  {
+    MBT_POSIX_GIL_RELEASE_SCOPE;
+    while (1) {
+      n = write(fd, src, (size_t)len);
+      if (n < 0) {
+        if (errno == EINTR) continue;
+        err = errno != 0 ? errno : EIO;
+        break;
+      }
+      break;
+    }
+  }
+  free(heap_buf);
+  if (n < 0) {
+    mbt_posix_tls_errno = err;
+    return -1;
+  }
+  return (int32_t)n;
 #endif
 }
 
@@ -897,7 +1142,8 @@ MOONBIT_FFI_EXPORT int32_t mbt_posix_pty_set_winsize(
   return ENOSYS;
 #else
   mbt_posix_fd_box_t *b = (mbt_posix_fd_box_t *)box;
-  if (b == NULL || b->fd < 0) {
+  int fd = b != NULL ? atomic_load_explicit(&b->fd, memory_order_acquire) : -1;
+  if (fd < 0) {
     return EBADF;
   }
   if (cols < 0 || cols > 65535 || rows < 0 || rows > 65535) {
@@ -907,7 +1153,7 @@ MOONBIT_FFI_EXPORT int32_t mbt_posix_pty_set_winsize(
   memset(&ws, 0, sizeof(ws));
   ws.ws_col = (unsigned short)cols;
   ws.ws_row = (unsigned short)rows;
-  if (ioctl(b->fd, TIOCSWINSZ, &ws) != 0) {
+  if (ioctl(fd, TIOCSWINSZ, &ws) != 0) {
     return errno != 0 ? errno : EIO;
   }
   return 0;
@@ -920,9 +1166,8 @@ MOONBIT_FFI_EXPORT int32_t mbt_posix_test_listen_ipv4(void) {
 #ifdef _WIN32
   return -1;
 #else
-  int s = socket(AF_INET, SOCK_STREAM, 0);
+  int s = mbt_posix_socket_cloexec(AF_INET, SOCK_STREAM, 0);
   if (s < 0) return -1;
-  set_cloexec(s);
   int one = 1;
   (void)setsockopt(s, SOL_SOCKET, SO_REUSEADDR, &one, sizeof(one));
   struct sockaddr_in sin;
@@ -969,9 +1214,8 @@ MOONBIT_FFI_EXPORT int32_t mbt_posix_test_listen_unix(moonbit_string_t path) {
   unlink(cpath);
   memcpy(addr.sun_path, cpath, plen + 1);
   free(cpath);
-  int s = socket(AF_UNIX, SOCK_STREAM, 0);
+  int s = mbt_posix_socket_cloexec(AF_UNIX, SOCK_STREAM, 0);
   if (s < 0) return -1;
-  set_cloexec(s);
   if (bind(s, (struct sockaddr *)&addr, sizeof(addr)) != 0 || listen(s, 4) != 0) {
     close(s);
     return -1;
@@ -981,8 +1225,6 @@ MOONBIT_FFI_EXPORT int32_t mbt_posix_test_listen_unix(moonbit_string_t path) {
 }
 
 #ifndef _WIN32
-#include <pthread.h>
-
 typedef struct {
   int listen_fd;
   uint8_t reply[64];
@@ -1019,6 +1261,9 @@ MOONBIT_FFI_EXPORT int32_t mbt_posix_test_serve_once_bg(
   return -1;
 #else
   if (listen_fd < 0 || len < 0 || len > 64) return -1;
+  if (len > 0 && (reply == NULL || len > (int32_t)Moonbit_array_length(reply))) {
+    return -1;
+  }
   mbt_posix_test_srv_t *arg = (mbt_posix_test_srv_t *)malloc(sizeof(*arg));
   if (arg == NULL) return -1;
   arg->listen_fd = (int)listen_fd;
@@ -1073,8 +1318,29 @@ MOONBIT_FFI_EXPORT int32_t mbt_posix_test_raw_write(int32_t fd,
   (void)len;
   return -1;
 #else
-  if (fd < 0 || data == NULL || len < 0) return -1;
-  return (int32_t)write_full_fd((int)fd, (const uint8_t *)data, (size_t)len);
+  if (fd < 0 || data == NULL || len < 0 ||
+      len > (int32_t)Moonbit_array_length(data)) {
+    return -1;
+  }
+  if (len == 0) return 0;
+  uint8_t stack_buf[4096];
+  uint8_t *heap_buf = NULL;
+  const uint8_t *src = stack_buf;
+  if ((size_t)len <= sizeof(stack_buf)) {
+    memcpy(stack_buf, (const uint8_t *)data, (size_t)len);
+  } else {
+    heap_buf = (uint8_t *)malloc((size_t)len);
+    if (heap_buf == NULL) return -1;
+    memcpy(heap_buf, (const uint8_t *)data, (size_t)len);
+    src = heap_buf;
+  }
+  ssize_t n = -1;
+  {
+    MBT_POSIX_GIL_RELEASE_SCOPE;
+    n = write_full_fd((int)fd, src, (size_t)len);
+  }
+  free(heap_buf);
+  return (int32_t)n;
 #endif
 }
 
@@ -1086,11 +1352,31 @@ MOONBIT_FFI_EXPORT int32_t mbt_posix_test_raw_read(int32_t fd, void *buf,
   (void)len;
   return -1;
 #else
-  if (fd < 0 || buf == NULL || len <= 0) return -1;
-  while (1) {
-    ssize_t n = read((int)fd, buf, (size_t)len);
-    if (n < 0 && errno == EINTR) continue;
-    return (int32_t)n;
+  if (fd < 0 || buf == NULL || len <= 0 ||
+      len > (int32_t)Moonbit_array_length(buf)) {
+    return -1;
   }
+  uint8_t stack_buf[4096];
+  uint8_t *heap_buf = NULL;
+  uint8_t *dst = stack_buf;
+  if ((size_t)len > sizeof(stack_buf)) {
+    heap_buf = (uint8_t *)malloc((size_t)len);
+    if (heap_buf == NULL) return -1;
+    dst = heap_buf;
+  }
+  ssize_t n = -1;
+  {
+    MBT_POSIX_GIL_RELEASE_SCOPE;
+    while (1) {
+      n = read((int)fd, dst, (size_t)len);
+      if (n < 0 && errno == EINTR) continue;
+      break;
+    }
+  }
+  if (n > 0) {
+    memcpy(buf, dst, (size_t)n);
+  }
+  free(heap_buf);
+  return (int32_t)n;
 #endif
 }

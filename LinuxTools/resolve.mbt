@@ -270,7 +270,13 @@ pub fn parse_int64_str(s : String) -> Int64? {
   if start >= t.length() {
     return None
   }
-  let mut acc = 0L
+  let mut acc : UInt64 = 0UL
+  let ubase = base.to_uint64()
+  let limit : UInt64 = if neg {
+    9223372036854775808UL
+  } else {
+    9223372036854775807UL
+  }
   for i = start; i < t.length(); i = i + 1 {
     let c = t.code_unit_at(i).to_int().unsafe_to_char()
     let d = if c is ('0'..<='9') {
@@ -282,13 +288,21 @@ pub fn parse_int64_str(s : String) -> Int64? {
     } else {
       return None
     }
-    let next = acc * base.to_int64() + d.to_int64()
-    if next < acc {
+    let ud = d.to_uint64()
+    if acc > (limit - ud) / ubase {
       return None
     }
-    acc = next
+    acc = acc * ubase + ud
   }
-  Some(if neg { -acc } else { acc })
+  if neg {
+    if acc == 9223372036854775808UL {
+      Some(-9223372036854775808L)
+    } else {
+      Some(-acc.reinterpret_as_int64())
+    }
+  } else {
+    Some(acc.reinterpret_as_int64())
+  }
 }
 
 ///|
@@ -1710,13 +1724,14 @@ fn is_safe_nogil(
   params : Array[ResolvedParam],
   out_params : Array[OutParamKind],
   has_cb : Bool,
+  is_interface_method : Bool,
 ) -> Bool {
   if cfg.nogil.contains(c.c_identifier) ||
     cfg.nogil.contains("\{owner}::\{c.name}") ||
     cfg.nogil.contains(c.name) {
     return true
   }
-  if c.throws || !out_params.is_empty() || has_cb {
+  if c.throws || !out_params.is_empty() || has_cb || is_interface_method {
     return false
   }
   for p in params {
@@ -1738,7 +1753,6 @@ fn is_safe_nogil(
     mbt_name == "size" ||
     mbt_name == "width" ||
     mbt_name == "height" ||
-    mbt_name == "get_n_items" ||
     mbt_name == "get_type" ||
     mbt_name == "major_version" ||
     mbt_name == "minor_version" ||
@@ -1753,7 +1767,9 @@ fn is_safe_nogil(
       "close", "connect", "emit", "activate", "present", "show", "destroy", "unref",
       "flush", "sync", "exec", "spawn", "query_info", "enumerate", "mount", "unmount",
       "send", "recv", "resolve", "lookup", "parse", "new_from_file", "dispatch",
-      "main", "async", "finish",
+      "main", "async", "finish", "get_property", "get_properties", "get_default",
+      "default_", "get_n_items", "get_item", "get_current_image", "get_intrinsic",
+      "preferred_size", "request_mode",
     ] {
     if has_sub(c.c_identifier, bad) {
       return false
@@ -1794,6 +1810,7 @@ fn resolve_callable(
   is_gobject : Bool,
   allow_override_ret : MbtTypeKind?,
   self_boxed_copy : String,
+  is_interface_method~ : Bool = false,
 ) -> Result[ResolvedCallable, String] {
   if !version_allowed(c.version, cfg.max_version) {
     return Err("version \{c.version} > \{cfg.max_version}")
@@ -2146,6 +2163,7 @@ fn resolve_callable(
     rparams,
     out_params,
     cb_param is Some(_),
+    is_interface_method,
   )
   Ok({
     kind: c.kind,
@@ -2812,6 +2830,7 @@ pub fn resolve_package(
           true,
           None,
           "",
+          is_interface_method=true,
         ) {
         Ok(rc) =>
           if !seen.contains(rc.mbt_name) {

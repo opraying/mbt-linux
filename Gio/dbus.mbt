@@ -19,7 +19,7 @@ extern "C" fn c_gio_dbus_call_with_unix_fd_list_start(
   cancel_h : @LinuxRuntime.GObjectHandle,
   cb_addr : UInt64,
   user_data : UInt64,
-) -> Unit = "mbt_gio_dbus_call_with_unix_fd_list_start"
+) -> Int32 = "mbt_gio_dbus_call_with_unix_fd_list_start"
 
 ///|
 #borrow(conn_h, res_h, out_fd_list)
@@ -45,9 +45,10 @@ pub async fn bus_get_async(
   bus_type : BusType,
   cancellable? : &IsCancellable,
 ) -> DBusConnection raise @LinuxRuntime.GError {
-  let cancel_h = @LinuxRuntime.gobject_or_none(
-    cancellable.map(fn(c) { @LinuxRuntime.IsGObject::as_gobject(c) }),
-  )
+  let cancel_h = match cancellable {
+    Some(c) => @LinuxRuntime.IsGObject::as_gobject(c)
+    None => @LinuxRuntime.new_cancellable()
+  }
   let box_ = @LinuxRuntime.GioAsyncBox::new()
   c_gio_bus_get_start(
     bus_type.to_raw(),
@@ -56,10 +57,7 @@ pub async fn bus_get_async(
     box_.retain_userdata(),
   )
   @LinuxRuntime.keep_alive_gobject(cancel_h)
-  let res = match cancellable {
-    Some(c) => box_.wait(cancellable=@LinuxRuntime.IsGObject::as_gobject(c))
-    None => box_.wait()
-  }
+  let res = box_.wait(cancellable=cancel_h)
   bus_get_finish(AsyncResult::from_gobject(res))
 }
 
@@ -117,11 +115,12 @@ pub async fn DBusConnection::call_with_unix_fd_list_async(
   let arg_fds = @LinuxRuntime.gobject_or_none(
     fd_list.map(fn(l) { l.as_gobject() }),
   )
-  let cancel_h = @LinuxRuntime.gobject_or_none(
-    cancellable.map(fn(c) { @LinuxRuntime.IsGObject::as_gobject(c) }),
-  )
+  let cancel_h = match cancellable {
+    Some(c) => @LinuxRuntime.IsGObject::as_gobject(c)
+    None => @LinuxRuntime.new_cancellable()
+  }
   let box_ = @LinuxRuntime.GioAsyncBox::new()
-  c_gio_dbus_call_with_unix_fd_list_start(
+  let started = c_gio_dbus_call_with_unix_fd_list_start(
     conn_h,
     arg_bus,
     object_path,
@@ -145,10 +144,12 @@ pub async fn DBusConnection::call_with_unix_fd_list_async(
   @LinuxRuntime.keep_alive_boxed(arg_rtype)
   @LinuxRuntime.keep_alive_gobject(arg_fds)
   @LinuxRuntime.keep_alive_gobject(cancel_h)
-  let res = match cancellable {
-    Some(c) => box_.wait(cancellable=@LinuxRuntime.IsGObject::as_gobject(c))
-    None => box_.wait()
+  if started == 0 {
+    raise @LinuxRuntime.GError::new(
+      "g-dbus-error", 0, "invalid or null GDBusConnection handle",
+    )
   }
+  let res = box_.wait(cancellable=cancel_h)
   let out_fd_list_raw : FixedArray[UInt64] = [0UL]
   let raw_variant = c_gio_dbus_call_with_unix_fd_list_finish(
     conn_h, res, out_fd_list_raw,

@@ -7,6 +7,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include <string.h>
 
 int32_t linux_gil_release(void);
 void linux_gil_restore_ptr(int32_t *token);
@@ -65,11 +66,21 @@ static void *mbt_secret_build_attr_table(void *keys_arr, void *vals_arr) {
   return ht;
 }
 
+static void mbt_secret_secure_zero(void *p, size_t n) {
+  if (p == NULL || n == 0) {
+    return;
+  }
+  volatile uint8_t *vp = (volatile uint8_t *)p;
+  for (size_t i = 0; i < n; i++) {
+    vp[i] = 0;
+  }
+}
+
 MOONBIT_FFI_EXPORT void *mbt_secret_schema_for_attributes(
     moonbit_string_t name_s, uint32_t flags, void *attr_names_arr) {
   char *name = linux_string_to_utf8(name_s);
   if (name == NULL) {
-    return linux_null_boxed();
+    return NULL;
   }
   void *ht = g_hash_table_new_full((void *)g_str_hash, (void *)g_str_equal,
                                    (void *)g_free, NULL);
@@ -89,7 +100,7 @@ MOONBIT_FFI_EXPORT void *mbt_secret_schema_for_attributes(
   }
   free(name);
   if (schema == NULL) {
-    return linux_null_boxed();
+    return NULL;
   }
   return linux_wrap_boxed(schema, secret_schema_get_type(),
                           (void *)secret_schema_ref,
@@ -101,6 +112,9 @@ MOONBIT_FFI_EXPORT int32_t mbt_secret_password_store_attrs_sync(
     moonbit_string_t collection_s, moonbit_string_t label_s,
     moonbit_string_t password_s, void *cancel_h) {
   void *schema = linux_unwrap_boxed(schema_h);
+  if (schema == NULL) {
+    return 0;
+  }
   void *cancel = linux_unwrap_gobject(cancel_h);
   char *collection = linux_string_to_utf8(collection_s);
   char *label = linux_string_to_utf8(label_s);
@@ -118,7 +132,10 @@ MOONBIT_FFI_EXPORT int32_t mbt_secret_password_store_attrs_sync(
   }
   free(collection);
   free(label);
-  free(password);
+  if (password != NULL) {
+    mbt_secret_secure_zero(password, strlen(password));
+    free(password);
+  }
   linux_stash_gerror(gerr);
   return ret ? 1 : 0;
 }
@@ -126,6 +143,9 @@ MOONBIT_FFI_EXPORT int32_t mbt_secret_password_store_attrs_sync(
 MOONBIT_FFI_EXPORT moonbit_string_t mbt_secret_password_lookup_attrs_sync(
     void *schema_h, void *keys_arr, void *vals_arr, void *cancel_h) {
   void *schema = linux_unwrap_boxed(schema_h);
+  if (schema == NULL) {
+    return linux_null_string();
+  }
   void *cancel = linux_unwrap_gobject(cancel_h);
   void *ht = mbt_secret_build_attr_table(keys_arr, vals_arr);
   void *gerr = NULL;
@@ -147,6 +167,9 @@ MOONBIT_FFI_EXPORT moonbit_string_t mbt_secret_password_lookup_attrs_sync(
 MOONBIT_FFI_EXPORT int32_t mbt_secret_password_clear_attrs_sync(
     void *schema_h, void *keys_arr, void *vals_arr, void *cancel_h) {
   void *schema = linux_unwrap_boxed(schema_h);
+  if (schema == NULL) {
+    return 0;
+  }
   void *cancel = linux_unwrap_gobject(cancel_h);
   void *ht = mbt_secret_build_attr_table(keys_arr, vals_arr);
   void *gerr = NULL;

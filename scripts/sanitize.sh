@@ -1,17 +1,19 @@
 #!/usr/bin/env bash
-# Run core tests under AddressSanitizer or ThreadSanitizer via MOON_CC.
+# Run core tests under AddressSanitizer+UBSan or ThreadSanitizer via MOON_CC.
 #
 # Usage:
-#   ./scripts/sanitize.sh address
-#   ./scripts/sanitize.sh thread
+#   ./scripts/sanitize.sh address [Pkg ...]
+#   ./scripts/sanitize.sh thread [Pkg ...]
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 SAN="${1:-address}"
 case "${SAN}" in
-  address|thread) ;;
+  address|thread)
+    if [[ $# -gt 0 ]]; then shift; fi
+    ;;
   *)
-    echo "usage: $0 [address|thread]" >&2
+    echo "usage: $0 [address|thread] [Pkg ...]" >&2
     exit 2
     ;;
 esac
@@ -23,11 +25,25 @@ if [[ "$(uname -s)" == "Darwin" && "${SAN}" == "address" ]]; then
 else
   export ASAN_OPTIONS="${ASAN_OPTIONS:-halt_on_error=1}"
 fi
+export UBSAN_OPTIONS="${UBSAN_OPTIONS:-print_stacktrace=1:halt_on_error=1}"
 export TSAN_OPTIONS="${TSAN_OPTIONS:-halt_on_error=1}"
 
-PKGS=(LinuxRuntime GLib GObject Gio)
-echo "==> sanitizer=${SAN} MOON_CC=${MOON_CC} pkgs=${PKGS[*]}"
+PKGS=("$@")
+if [[ ${#PKGS[@]} -eq 0 ]]; then
+  PKGS=(LinuxRuntime Posix GLib GObject Gio Sqlite3 Audio Cairo)
+  pc_has() {
+    pkg-config --exists "$1" 2>/dev/null ||
+      PKG_CONFIG_PATH="/opt/homebrew/lib/pkgconfig:/usr/local/lib/pkgconfig" pkg-config --exists "$1" 2>/dev/null
+  }
+  if pc_has pango; then PKGS+=(Pango); fi
+  if pc_has gtk4; then PKGS+=(Gdk Gsk); fi
+  if pc_has libsecret-1; then PKGS+=(Secret); fi
+  if pc_has gstreamer-video-1.0; then PKGS+=(GstVideo); fi
+fi
+
+TARGET_DIR="_build/sanitize-${SAN}"
+echo "==> sanitizer=${SAN} MOON_CC=${MOON_CC} target_dir=${TARGET_DIR} pkgs=${PKGS[*]}"
 for p in "${PKGS[@]}"; do
   echo "==> moon test ${p} (${SAN})"
-  moon test "${p}" --target native
+  moon test "${p}" --target native --target-dir "${TARGET_DIR}"
 done

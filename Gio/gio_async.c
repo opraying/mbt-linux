@@ -30,6 +30,9 @@ void *g_dbus_connection_call_with_unix_fd_list_finish(void *connection,
                                                       void **out_fd_list,
                                                       void *res, void **error);
 
+typedef void (*mbt_gio_ready_cb_t)(void *source_object, void *res,
+                                   void *user_data);
+
 MOONBIT_FFI_EXPORT void mbt_gio_bus_get_start(int32_t bus_type, void *cancel_h,
                                               uint64_t cb_addr,
                                               uint64_t user_data) {
@@ -39,19 +42,32 @@ MOONBIT_FFI_EXPORT void mbt_gio_bus_get_start(int32_t bus_type, void *cancel_h,
             (void *)(uintptr_t)user_data);
 }
 
-MOONBIT_FFI_EXPORT void mbt_gio_file_load_contents_start(
+MOONBIT_FFI_EXPORT int32_t mbt_gio_file_load_contents_start(
     void *file_h, void *cancel_h, uint64_t cb_addr, uint64_t user_data) {
   void *file = linux_unwrap_gobject(file_h);
+  if (file == NULL) {
+    if (cb_addr != 0) {
+      ((mbt_gio_ready_cb_t)(uintptr_t)cb_addr)(NULL, NULL,
+                                               (void *)(uintptr_t)user_data);
+    }
+    return 0;
+  }
   void *cancel = linux_unwrap_gobject(cancel_h);
-  LINUX_GIL_RELEASE_SCOPE;
-  g_file_load_contents_async(file, cancel, (void *)(uintptr_t)cb_addr,
-                             (void *)(uintptr_t)user_data);
+  {
+    LINUX_GIL_RELEASE_SCOPE;
+    g_file_load_contents_async(file, cancel, (void *)(uintptr_t)cb_addr,
+                               (void *)(uintptr_t)user_data);
+  }
+  return 1;
 }
 
 MOONBIT_FFI_EXPORT moonbit_bytes_t mbt_gio_file_load_contents_finish(
     void *file_h, void *res_h) {
   void *file = linux_unwrap_gobject(file_h);
   void *res = linux_unwrap_gobject(res_h);
+  if (file == NULL || res == NULL) {
+    return moonbit_make_bytes_raw(0);
+  }
   char *contents = NULL;
   size_t length = 0;
   void *gerr = NULL;
@@ -76,7 +92,7 @@ MOONBIT_FFI_EXPORT moonbit_bytes_t mbt_gio_file_load_contents_finish(
 MOONBIT_FFI_EXPORT int64_t mbt_gio_input_stream_read_into(
     void *stream_h, void *buf_arr, int32_t offset, int32_t max_len,
     void *cancel_h) {
-  if (offset < 0 || max_len <= 0) {
+  if (offset < 0 || max_len <= 0 || buf_arr == NULL) {
     return 0;
   }
   size_t total = linux_fixed_bytes_len(buf_arr);
@@ -90,21 +106,36 @@ MOONBIT_FFI_EXPORT int64_t mbt_gio_input_stream_read_into(
   size_t avail = total - (size_t)offset;
   size_t count = (size_t)max_len < avail ? (size_t)max_len : avail;
   void *stream = linux_unwrap_gobject(stream_h);
+  if (stream == NULL) {
+    return -1;
+  }
   void *cancel = linux_unwrap_gobject(cancel_h);
+  uint8_t stack_buf[4096];
+  uint8_t *heap_buf = NULL;
+  uint8_t *dst = stack_buf;
+  if (count > sizeof(stack_buf)) {
+    heap_buf = (uint8_t *)malloc(count);
+    if (heap_buf == NULL) {
+      return -1;
+    }
+    dst = heap_buf;
+  }
   void *gerr = NULL;
   int64_t n;
-  moonbit_incref(buf_arr);
   {
     LINUX_GIL_RELEASE_SCOPE;
-    n = g_input_stream_read(stream, (char *)ptr + offset, count, cancel,
-                            &gerr);
+    n = g_input_stream_read(stream, dst, count, cancel, &gerr);
   }
-  moonbit_decref(buf_arr);
+  if (n > 0) {
+    size_t copy_n = (size_t)n <= count ? (size_t)n : count;
+    memcpy((uint8_t *)ptr + (size_t)offset, dst, copy_n);
+  }
+  free(heap_buf);
   linux_stash_gerror(gerr);
   return n;
 }
 
-MOONBIT_FFI_EXPORT void mbt_gio_dbus_call_with_unix_fd_list_start(
+MOONBIT_FFI_EXPORT int32_t mbt_gio_dbus_call_with_unix_fd_list_start(
     void *conn_h, moonbit_string_t bus_name, moonbit_string_t object_path,
     moonbit_string_t interface_name, moonbit_string_t method_name,
     void *params_h, void *reply_type_h, uint32_t flags, int32_t timeout_msec,
@@ -114,6 +145,13 @@ MOONBIT_FFI_EXPORT void mbt_gio_dbus_call_with_unix_fd_list_start(
   LINUX_STR_TMP(c_path, object_path);
   LINUX_STR_TMP(c_iface, interface_name);
   LINUX_STR_TMP(c_method, method_name);
+  if (conn == NULL || c_path == NULL || c_iface == NULL || c_method == NULL) {
+    if (cb_addr != 0) {
+      ((mbt_gio_ready_cb_t)(uintptr_t)cb_addr)(NULL, NULL,
+                                               (void *)(uintptr_t)user_data);
+    }
+    return 0;
+  }
   void *params = linux_unwrap_boxed(params_h);
   void *rtype = linux_unwrap_boxed(reply_type_h);
   void *fd_list = linux_unwrap_gobject(fd_list_h);
@@ -125,12 +163,21 @@ MOONBIT_FFI_EXPORT void mbt_gio_dbus_call_with_unix_fd_list_start(
         (int)timeout_msec, fd_list, cancel, (void *)(uintptr_t)cb_addr,
         (void *)(uintptr_t)user_data);
   }
+  return 1;
 }
 
 MOONBIT_FFI_EXPORT void *mbt_gio_dbus_call_with_unix_fd_list_finish(
     void *conn_h, void *res_h, uint64_t *out_fd_list_raw) {
+  int has_out =
+      (out_fd_list_raw != NULL && Moonbit_array_length(out_fd_list_raw) >= 1);
+  if (has_out) {
+    out_fd_list_raw[0] = 0;
+  }
   void *conn = linux_unwrap_gobject(conn_h);
   void *res = linux_unwrap_gobject(res_h);
+  if (conn == NULL || res == NULL) {
+    return NULL;
+  }
   void *out_fd_list = NULL;
   void *gerr = NULL;
   void *ret = NULL;
@@ -139,7 +186,7 @@ MOONBIT_FFI_EXPORT void *mbt_gio_dbus_call_with_unix_fd_list_finish(
     ret = g_dbus_connection_call_with_unix_fd_list_finish(conn, &out_fd_list,
                                                           res, &gerr);
   }
-  if (out_fd_list_raw != NULL) {
+  if (has_out) {
     out_fd_list_raw[0] = (uint64_t)(uintptr_t)out_fd_list;
   }
   linux_stash_gerror(gerr);

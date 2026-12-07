@@ -2,6 +2,7 @@
  * Thin headerless C shim for `gst_init(NULL, NULL)` and `gst_init_check(NULL, NULL, &err)`
  * whose `inout` argc/argv parameters are skipped by GIR generation.
  */
+#include <limits.h>
 #include <moonbit.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -42,7 +43,8 @@ void gst_buffer_unmap(void *buffer, void *info);
 
 MOONBIT_FFI_EXPORT moonbit_bytes_t mbt_gst_buffer_map_read(void *buf_h,
                                                            int32_t *out_ok) {
-  if (out_ok != NULL) { *out_ok = 0; }
+  int has_ok = (out_ok != NULL && Moonbit_array_length(out_ok) >= 1);
+  if (has_ok) { *out_ok = 0; }
   void *buf = linux_unwrap_boxed(buf_h);
   if (buf == NULL) { return linux_null_bytes(); }
   /* GstMapInfo: sizeof=104, data@16, size@24, GST_MAP_READ=1 */
@@ -76,6 +78,6 @@ MOONBIT_FFI_EXPORT moonbit_bytes_t mbt_gst_buffer_map_read(void *buf_h,
     LINUX_GIL_RELEASE_SCOPE;
     gst_buffer_unmap(buf, info);
   }
-  if (out_ok != NULL) { *out_ok = 1; }
+  if (has_ok) { *out_ok = 1; }
   return out;
 }

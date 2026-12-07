@@ -8,6 +8,8 @@
 #define _GNU_SOURCE
 #include <dlfcn.h>
 #include <errno.h>
+#include <fcntl.h>
+#include <limits.h>
 #include <moonbit.h>
 #include <pthread.h>
 #include <stddef.h>
@@ -287,7 +289,7 @@ static int32_t mbt_fc_add_font_path(const char *path, void *target_fm) {
 MOONBIT_FFI_EXPORT int32_t mbt_pango_font_hb_metric(void *font_h, uint32_t tag,
                                                     int32_t *out_val) {
   void *font = linux_unwrap_gobject(font_h);
-  if (font == NULL || out_val == NULL) {
+  if (font == NULL || out_val == NULL || Moonbit_array_length(out_val) < 1) {
     return 0;
   }
   fn_pango_font_get_hb_font_t get_hb =
@@ -319,7 +321,7 @@ MOONBIT_FFI_EXPORT int32_t mbt_pango_font_hb_metric(void *font_h, uint32_t tag,
 
 MOONBIT_FFI_EXPORT void mbt_pango_font_hb_scale(void *font_h,
                                                 int32_t *out_xy) {
-  if (out_xy == NULL) {
+  if (out_xy == NULL || Moonbit_array_length(out_xy) < 2) {
     return;
   }
   out_xy[0] = 0;
@@ -385,7 +387,17 @@ MOONBIT_FFI_EXPORT int32_t mbt_pango_register_app_font_bytes(
   moonbit_incref(data);
   {
     LINUX_GIL_RELEASE_SCOPE;
+#if defined(__linux__)
+    int fd = mkostemp(tmpl, O_CLOEXEC);
+#else
     int fd = mkstemp(tmpl);
+    if (fd >= 0) {
+      int fd_flags = fcntl(fd, F_GETFD);
+      if (fd_flags >= 0) {
+        (void)fcntl(fd, F_SETFD, fd_flags | FD_CLOEXEC);
+      }
+    }
+#endif
     if (fd >= 0) {
       size_t off = 0;
       int write_ok = 1;
@@ -395,6 +407,10 @@ MOONBIT_FFI_EXPORT int32_t mbt_pango_register_app_font_bytes(
           if (errno == EINTR) {
             continue;
           }
+          write_ok = 0;
+          break;
+        }
+        if (w == 0) {
           write_ok = 0;
           break;
         }
@@ -436,7 +452,7 @@ MOONBIT_FFI_EXPORT void *mbt_pango_ft2_font_map_new(void) {
           "pango_ft2_font_map_new", &mbt_dl_pangoft2, "libpangoft2-1.0.so.0",
           "libpangoft2-1.0.0.dylib");
   if (fn_new == NULL) {
-    return linux_null_gobject();
+    return NULL;
   }
   void *fm = NULL;
   {
@@ -457,8 +473,8 @@ MOONBIT_FFI_EXPORT int32_t mbt_pango_glyph_string_glyph_at(void *gs_h,
                                                            int32_t *out5) {
   mbt_pango_glyph_string_t *gs =
       (mbt_pango_glyph_string_t *)linux_unwrap_boxed(gs_h);
-  if (gs == NULL || out5 == NULL || idx < 0 || idx >= gs->num_glyphs ||
-      gs->glyphs == NULL) {
+  if (gs == NULL || out5 == NULL || Moonbit_array_length(out5) < 5 || idx < 0 ||
+      idx >= gs->num_glyphs || gs->glyphs == NULL) {
     return 0;
   }
   const mbt_pango_glyph_info_t *gi = &gs->glyphs[idx];
@@ -474,8 +490,9 @@ MOONBIT_FFI_EXPORT int32_t mbt_pango_glyph_string_log_cluster_at(
     void *gs_h, int32_t idx, int32_t *out_cluster) {
   mbt_pango_glyph_string_t *gs =
       (mbt_pango_glyph_string_t *)linux_unwrap_boxed(gs_h);
-  if (gs == NULL || out_cluster == NULL || idx < 0 || idx >= gs->num_glyphs ||
-      gs->log_clusters == NULL) {
+  if (gs == NULL || out_cluster == NULL ||
+      Moonbit_array_length(out_cluster) < 1 || idx < 0 ||
+      idx >= gs->num_glyphs || gs->log_clusters == NULL) {
     return 0;
   }
   out_cluster[0] = gs->log_clusters[idx];
@@ -486,7 +503,7 @@ MOONBIT_FFI_EXPORT int32_t mbt_pango_glyph_info_fields(void *gi_h,
                                                        int32_t *out5) {
   const mbt_pango_glyph_info_t *gi =
       (const mbt_pango_glyph_info_t *)linux_unwrap_boxed(gi_h);
-  if (gi == NULL || out5 == NULL) {
+  if (gi == NULL || out5 == NULL || Moonbit_array_length(out5) < 5) {
     return 0;
   }
   out5[0] = (int32_t)gi->glyph;
@@ -515,13 +532,13 @@ MOONBIT_FFI_EXPORT void *mbt_pango_layout_line_run_at(void *line_h,
   mbt_pango_layout_line_t *line =
       (mbt_pango_layout_line_t *)linux_unwrap_boxed(line_h);
   if (line == NULL || idx < 0) {
-    return linux_null_boxed();
+    return NULL;
   }
   int32_t i = 0;
   for (mbt_gslist_t *it = line->runs; it != NULL; it = it->next) {
     if (i == idx) {
       if (it->data == NULL) {
-        return linux_null_boxed();
+        return NULL;
       }
       return linux_wrap_boxed(it->data, pango_glyph_item_get_type(),
                               (void *)pango_glyph_item_copy,
@@ -529,13 +546,13 @@ MOONBIT_FFI_EXPORT void *mbt_pango_layout_line_run_at(void *line_h,
     }
     i++;
   }
-  return linux_null_boxed();
+  return NULL;
 }
 
 MOONBIT_FFI_EXPORT void *mbt_pango_layout_iter_get_run_ext(void *iter_h) {
   void *iter = linux_unwrap_boxed(iter_h);
   if (iter == NULL) {
-    return linux_null_boxed();
+    return NULL;
   }
   void *run = NULL;
   {
@@ -543,7 +560,7 @@ MOONBIT_FFI_EXPORT void *mbt_pango_layout_iter_get_run_ext(void *iter_h) {
     run = pango_layout_iter_get_run(iter);
   }
   if (run == NULL) {
-    return linux_null_boxed();
+    return NULL;
   }
   return linux_wrap_boxed(run, pango_glyph_item_get_type(),
                           (void *)pango_glyph_item_copy,
@@ -554,7 +571,7 @@ MOONBIT_FFI_EXPORT void *mbt_pango_layout_iter_get_run_readonly_ext(
     void *iter_h) {
   void *iter = linux_unwrap_boxed(iter_h);
   if (iter == NULL) {
-    return linux_null_boxed();
+    return NULL;
   }
   void *run = NULL;
   {
@@ -562,7 +579,7 @@ MOONBIT_FFI_EXPORT void *mbt_pango_layout_iter_get_run_readonly_ext(
     run = pango_layout_iter_get_run_readonly(iter);
   }
   if (run == NULL) {
-    return linux_null_boxed();
+    return NULL;
   }
   return linux_wrap_boxed(run, pango_glyph_item_get_type(),
                           (void *)pango_glyph_item_copy,
@@ -573,7 +590,7 @@ MOONBIT_FFI_EXPORT void *mbt_pango_glyph_item_glyphs(void *gi_h) {
   mbt_pango_glyph_item_t *gi =
       (mbt_pango_glyph_item_t *)linux_unwrap_boxed(gi_h);
   if (gi == NULL || gi->glyphs == NULL) {
-    return linux_null_boxed();
+    return NULL;
   }
   return linux_wrap_boxed(gi->glyphs, pango_glyph_string_get_type(),
                           (void *)pango_glyph_string_copy,
@@ -584,7 +601,7 @@ MOONBIT_FFI_EXPORT void *mbt_pango_glyph_item_item(void *gi_h) {
   mbt_pango_glyph_item_t *gi =
       (mbt_pango_glyph_item_t *)linux_unwrap_boxed(gi_h);
   if (gi == NULL || gi->item == NULL) {
-    return linux_null_boxed();
+    return NULL;
   }
   return linux_wrap_boxed(gi->item, pango_item_get_type(),
                           (void *)pango_item_copy, (void *)pango_item_free, 0);
@@ -593,7 +610,7 @@ MOONBIT_FFI_EXPORT void *mbt_pango_glyph_item_item(void *gi_h) {
 MOONBIT_FFI_EXPORT int32_t mbt_pango_item_metrics(void *item_h, int32_t *out3) {
   const mbt_pango_item_t *item =
       (const mbt_pango_item_t *)linux_unwrap_boxed(item_h);
-  if (item == NULL || out3 == NULL) {
+  if (item == NULL || out3 == NULL || Moonbit_array_length(out3) < 3) {
     return 0;
   }
   out3[0] = item->offset;
@@ -606,7 +623,7 @@ MOONBIT_FFI_EXPORT void *mbt_pango_item_font(void *item_h) {
   const mbt_pango_item_t *item =
       (const mbt_pango_item_t *)linux_unwrap_boxed(item_h);
   if (item == NULL || item->font == NULL) {
-    return linux_null_gobject();
+    return NULL;
   }
   return linux_wrap_gobject_none(item->font);
 }
@@ -656,15 +673,32 @@ static void mbt_pango_measure_layout_core(void *layout, double *out4,
   }
 }
 
+static inline int32_t mbt_pango_px_to_units(double px) {
+  if (!(px >= 0.0)) {
+    return -1;
+  }
+  if (px > 2097151.0) {
+    return INT32_MAX;
+  }
+  return (int32_t)(px * 1024.0 + 0.5);
+}
+
 MOONBIT_FFI_EXPORT int32_t mbt_pango_layout_measure_metrics(
     void *layout_h, double *out4, int32_t *out_lines) {
   void *layout = linux_unwrap_gobject(layout_h);
-  if (layout == NULL || out4 == NULL) {
+  if (layout == NULL || out4 == NULL || Moonbit_array_length(out4) < 4) {
     return 0;
   }
+  int has_lines = (out_lines != NULL && Moonbit_array_length(out_lines) >= 1);
+  double tmp4[4] = {0.0, 0.0, 0.0, 0.0};
+  int32_t tmp_lines = 0;
   {
     LINUX_GIL_RELEASE_SCOPE;
-    mbt_pango_measure_layout_core(layout, out4, out_lines);
+    mbt_pango_measure_layout_core(layout, tmp4, &tmp_lines);
+  }
+  memcpy(out4, tmp4, sizeof(tmp4));
+  if (has_lines) {
+    out_lines[0] = tmp_lines;
   }
   return 1;
 }
@@ -750,33 +784,40 @@ MOONBIT_FFI_EXPORT int32_t mbt_pango_context_measure_text(
     int32_t wrap_mode, double *out4, int32_t *out_lines) {
   void *ctx = linux_unwrap_gobject(ctx_h);
   void *font = font_h != NULL ? linux_unwrap_boxed(font_h) : NULL;
-  if (ctx == NULL || out4 == NULL) {
+  if (ctx == NULL || out4 == NULL || Moonbit_array_length(out4) < 4) {
     return 0;
   }
+  int has_lines = (out_lines != NULL && Moonbit_array_length(out_lines) >= 1);
   LINUX_STR_TMP(utf8, text);
   const char *cstr = utf8 != NULL ? utf8 : "";
+  void *font_copy = font != NULL ? pango_font_description_copy(font) : NULL;
+  double tmp4[4] = {0.0, 0.0, 0.0, 0.0};
+  int32_t tmp_lines = 0;
   {
     LINUX_GIL_RELEASE_SCOPE;
     void *layout = pango_layout_new(ctx);
     if (layout != NULL) {
-      if (font != NULL) {
-        pango_layout_set_font_description(layout, font);
+      if (font_copy != NULL) {
+        pango_layout_set_font_description(layout, font_copy);
       }
-      if (max_width_px >= 0.0) {
-        pango_layout_set_width(layout, (int32_t)(max_width_px * 1024.0 + 0.5));
+      int32_t pango_w = mbt_pango_px_to_units(max_width_px);
+      if (pango_w >= 0) {
+        pango_layout_set_width(layout, pango_w);
         pango_layout_set_wrap(layout, wrap_mode);
       } else {
         pango_layout_set_width(layout, -1);
       }
       pango_layout_set_text(layout, cstr, -1);
-      mbt_pango_measure_layout_core(layout, out4, out_lines);
+      mbt_pango_measure_layout_core(layout, tmp4, &tmp_lines);
       g_object_unref(layout);
-    } else {
-      out4[0] = out4[1] = out4[2] = out4[3] = 0.0;
-      if (out_lines != NULL) {
-        out_lines[0] = 0;
-      }
     }
+  }
+  if (font_copy != NULL) {
+    pango_font_description_free(font_copy);
+  }
+  memcpy(out4, tmp4, sizeof(tmp4));
+  if (has_lines) {
+    out_lines[0] = tmp_lines;
   }
   return 1;
 }
@@ -790,33 +831,71 @@ MOONBIT_FFI_EXPORT int32_t mbt_pango_context_measure_text_batch(
       count <= 0) {
     return 0;
   }
+  int32_t max_from_out4 = Moonbit_array_length(out4n) / 4;
+  int32_t max_from_lines = Moonbit_array_length(out_lines_n);
+  if (count > max_from_out4) {
+    count = max_from_out4;
+  }
+  if (count > max_from_lines) {
+    count = max_from_lines;
+  }
+  if (count <= 0) {
+    return 0;
+  }
   char **strv = linux_strv_from_mbt(texts_arr);
   if (strv == NULL) {
     return 0;
   }
+  int32_t actual_count = 0;
+  while (actual_count < count && strv[actual_count] != NULL) {
+    actual_count++;
+  }
+  if (actual_count <= 0) {
+    linux_strv_free_temp(strv);
+    return 0;
+  }
+  double *tmp4n = (double *)calloc((size_t)actual_count * 4u, sizeof(double));
+  int32_t *tmp_lines = (int32_t *)calloc((size_t)actual_count, sizeof(int32_t));
+  if (tmp4n == NULL || tmp_lines == NULL) {
+    free(tmp4n);
+    free(tmp_lines);
+    linux_strv_free_temp(strv);
+    return 0;
+  }
+  void *font_copy = font != NULL ? pango_font_description_copy(font) : NULL;
   int32_t measured = 0;
   {
     LINUX_GIL_RELEASE_SCOPE;
     void *layout = pango_layout_new(ctx);
     if (layout != NULL) {
-      if (font != NULL) {
-        pango_layout_set_font_description(layout, font);
+      if (font_copy != NULL) {
+        pango_layout_set_font_description(layout, font_copy);
       }
-      if (max_width_px >= 0.0) {
-        pango_layout_set_width(layout, (int32_t)(max_width_px * 1024.0 + 0.5));
+      int32_t pango_w = mbt_pango_px_to_units(max_width_px);
+      if (pango_w >= 0) {
+        pango_layout_set_width(layout, pango_w);
         pango_layout_set_wrap(layout, wrap_mode);
       } else {
         pango_layout_set_width(layout, -1);
       }
-      for (int32_t i = 0; i < count && strv[i] != NULL; i++) {
+      for (int32_t i = 0; i < actual_count; i++) {
         pango_layout_set_text(layout, strv[i], -1);
-        mbt_pango_measure_layout_core(layout, &out4n[(size_t)i * 4u],
-                                      &out_lines_n[i]);
+        mbt_pango_measure_layout_core(layout, &tmp4n[(size_t)i * 4u],
+                                      &tmp_lines[i]);
         measured++;
       }
       g_object_unref(layout);
     }
   }
+  if (font_copy != NULL) {
+    pango_font_description_free(font_copy);
+  }
+  if (measured > 0) {
+    memcpy(out4n, tmp4n, (size_t)measured * 4u * sizeof(double));
+    memcpy(out_lines_n, tmp_lines, (size_t)measured * sizeof(int32_t));
+  }
+  free(tmp4n);
+  free(tmp_lines);
   linux_strv_free_temp(strv);
   return measured;
 }
@@ -857,6 +936,7 @@ typedef struct {
   int32_t chunk_size;
   int32_t target_workers;
   int32_t finished_workers;
+  int32_t measured_count;
 } mbt_pango_job_t;
 
 static pthread_mutex_t s_pango_dispatch_mu = PTHREAD_MUTEX_INITIALIZER;
@@ -1000,13 +1080,14 @@ static void *mbt_pango_worker_main(void *arg) {
     int32_t chunk = s_pango_job.chunk_size;
     pthread_mutex_unlock(&s_pango_pool_mu);
 
+    int32_t local_measured = 0;
     if (mbt_pango_worker_ensure_state(&ws, prefer_ft2, dpi)) {
       void *local_font =
           font_tpl != NULL ? pango_font_description_copy(font_tpl) : NULL;
       pango_layout_set_font_description(ws.layout, local_font);
-      if (max_width_px >= 0.0) {
-        pango_layout_set_width(ws.layout,
-                               (int32_t)(max_width_px * 1024.0 + 0.5));
+      int32_t pango_w = mbt_pango_px_to_units(max_width_px);
+      if (pango_w >= 0) {
+        pango_layout_set_width(ws.layout, pango_w);
         pango_layout_set_wrap(ws.layout, wrap_mode);
       } else {
         pango_layout_set_width(ws.layout, -1);
@@ -1031,6 +1112,7 @@ static void *mbt_pango_worker_main(void *arg) {
           pango_layout_set_text(ws.layout, s, -1);
           mbt_pango_measure_layout_core(ws.layout, &out4n[(size_t)i * 4u],
                                         &out_lines_n[i]);
+          local_measured++;
         }
       }
 
@@ -1041,6 +1123,7 @@ static void *mbt_pango_worker_main(void *arg) {
     }
 
     pthread_mutex_lock(&s_pango_pool_mu);
+    s_pango_job.measured_count += local_measured;
     s_pango_job.finished_workers++;
     if (s_pango_job.finished_workers >= s_pango_job.target_workers) {
       s_pango_job.active = 0;
@@ -1129,10 +1212,28 @@ MOONBIT_FFI_EXPORT int32_t mbt_pango_measure_text_batch_parallel(
   if (texts_arr == NULL || out4n == NULL || out_lines_n == NULL || count <= 0) {
     return 0;
   }
+  int32_t max_from_out4 = Moonbit_array_length(out4n) / 4;
+  int32_t max_from_lines = Moonbit_array_length(out_lines_n);
+  if (count > max_from_out4) {
+    count = max_from_out4;
+  }
+  if (count > max_from_lines) {
+    count = max_from_lines;
+  }
+  if (count <= 0) {
+    return 0;
+  }
   void *ctx = ctx_h != NULL ? linux_unwrap_gobject(ctx_h) : NULL;
   const void *font = font_h != NULL ? linux_unwrap_boxed(font_h) : NULL;
+  if (font == NULL && ctx != NULL) {
+    font = pango_context_get_font_description(ctx);
+  }
+  void *font_copy = font != NULL ? pango_font_description_copy(font) : NULL;
   char **strv = linux_strv_from_mbt(texts_arr);
   if (strv == NULL) {
+    if (font_copy != NULL) {
+      pango_font_description_free(font_copy);
+    }
     return 0;
   }
 
@@ -1141,6 +1242,21 @@ MOONBIT_FFI_EXPORT int32_t mbt_pango_measure_text_batch_parallel(
     actual_count++;
   }
   if (actual_count <= 0) {
+    if (font_copy != NULL) {
+      pango_font_description_free(font_copy);
+    }
+    linux_strv_free_temp(strv);
+    return 0;
+  }
+
+  double *tmp4n = (double *)calloc((size_t)actual_count * 4u, sizeof(double));
+  int32_t *tmp_lines = (int32_t *)calloc((size_t)actual_count, sizeof(int32_t));
+  if (tmp4n == NULL || tmp_lines == NULL) {
+    free(tmp4n);
+    free(tmp_lines);
+    if (font_copy != NULL) {
+      pango_font_description_free(font_copy);
+    }
     linux_strv_free_temp(strv);
     return 0;
   }
@@ -1153,31 +1269,31 @@ MOONBIT_FFI_EXPORT int32_t mbt_pango_measure_text_batch_parallel(
     want = MBT_PANGO_MAX_WORKERS;
   }
 
+  int32_t measured = 0;
   {
     LINUX_GIL_RELEASE_SCOPE;
 
-    if (font == NULL && ctx != NULL) {
-      font = pango_context_get_font_description(ctx);
-    }
     double eff_dpi = dpi > 0.0 ? dpi : 96.0;
     int32_t prefer_ft2 = mbt_pango_detect_ctx_backend(ctx, &eff_dpi);
 
     if (want <= 1 && ctx != NULL) {
       void *layout = pango_layout_new(ctx);
       if (layout != NULL) {
-        if (font != NULL) {
-          pango_layout_set_font_description(layout, font);
+        if (font_copy != NULL) {
+          pango_layout_set_font_description(layout, font_copy);
         }
-        if (max_width_px >= 0.0) {
-          pango_layout_set_width(layout, (int32_t)(max_width_px * 1024.0 + 0.5));
+        int32_t pango_w = mbt_pango_px_to_units(max_width_px);
+        if (pango_w >= 0) {
+          pango_layout_set_width(layout, pango_w);
           pango_layout_set_wrap(layout, wrap_mode);
         } else {
           pango_layout_set_width(layout, -1);
         }
         for (int32_t i = 0; i < actual_count; i++) {
           pango_layout_set_text(layout, strv[i], -1);
-          mbt_pango_measure_layout_core(layout, &out4n[(size_t)i * 4u],
-                                        &out_lines_n[i]);
+          mbt_pango_measure_layout_core(layout, &tmp4n[(size_t)i * 4u],
+                                        &tmp_lines[i]);
+          measured++;
         }
         g_object_unref(layout);
       }
@@ -1186,7 +1302,6 @@ MOONBIT_FFI_EXPORT int32_t mbt_pango_measure_text_batch_parallel(
       int32_t avail = mbt_pango_ensure_workers(want);
       if (avail <= 0) {
         pthread_mutex_unlock(&s_pango_dispatch_mu);
-        actual_count = 0;
       } else {
         int32_t use_workers = want < avail ? want : avail;
         int32_t chunk = actual_count / (use_workers * 4);
@@ -1199,29 +1314,40 @@ MOONBIT_FFI_EXPORT int32_t mbt_pango_measure_text_batch_parallel(
         pthread_mutex_lock(&s_pango_pool_mu);
         s_pango_job.strv = strv;
         s_pango_job.count = actual_count;
-        s_pango_job.font_template = font;
+        s_pango_job.font_template = font_copy;
         s_pango_job.max_width_px = max_width_px;
         s_pango_job.wrap_mode = wrap_mode;
         s_pango_job.dpi = eff_dpi;
         s_pango_job.prefer_ft2 = prefer_ft2;
-        s_pango_job.out4n = out4n;
-        s_pango_job.out_lines_n = out_lines_n;
+        s_pango_job.out4n = tmp4n;
+        s_pango_job.out_lines_n = tmp_lines;
         s_pango_job.next_idx = 0;
         s_pango_job.chunk_size = chunk;
         s_pango_job.target_workers = use_workers;
         s_pango_job.finished_workers = 0;
+        s_pango_job.measured_count = 0;
         s_pango_job.gen++;
         s_pango_job.active = 1;
         pthread_cond_broadcast(&s_pango_job_cv);
         while (s_pango_job.finished_workers < use_workers) {
           pthread_cond_wait(&s_pango_done_cv, &s_pango_pool_mu);
         }
+        measured = s_pango_job.measured_count;
         pthread_mutex_unlock(&s_pango_pool_mu);
         pthread_mutex_unlock(&s_pango_dispatch_mu);
       }
     }
   }
 
+  if (font_copy != NULL) {
+    pango_font_description_free(font_copy);
+  }
+  if (measured > 0) {
+    memcpy(out4n, tmp4n, (size_t)actual_count * 4u * sizeof(double));
+    memcpy(out_lines_n, tmp_lines, (size_t)actual_count * sizeof(int32_t));
+  }
+  free(tmp4n);
+  free(tmp_lines);
   linux_strv_free_temp(strv);
-  return actual_count;
+  return measured;
 }

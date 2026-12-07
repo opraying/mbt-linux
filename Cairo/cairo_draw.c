@@ -302,6 +302,11 @@ MOONBIT_FFI_EXPORT int32_t mbt_cairo_image_surface_copy_pixels_to(
     void *s_h, void *dst_ptr, int32_t dst_len) {
   void *s = linux_unwrap_boxed(s_h);
   if (s == NULL || dst_ptr == NULL || dst_len <= 0) { return 0; }
+  int32_t dst_cap = Moonbit_array_length(dst_ptr);
+  if (dst_len > dst_cap) {
+    dst_len = dst_cap;
+  }
+  if (dst_len <= 0) { return 0; }
   cairo_surface_flush(s);
   int32_t h = cairo_image_surface_get_height(s);
   int32_t stride = cairo_image_surface_get_stride(s);
@@ -447,7 +452,7 @@ MOONBIT_FFI_EXPORT void mbt_cairo_draw_set_matrix(void *cr_h, double xx,
 
 MOONBIT_FFI_EXPORT void mbt_cairo_draw_get_matrix(void *cr_h, double *out6) {
   void *cr = linux_unwrap_boxed(cr_h);
-  if (cr != NULL && out6 != NULL) {
+  if (cr != NULL && out6 != NULL && Moonbit_array_length(out6) >= 6) {
     mbt_cairo_matrix_t m = {1.0, 0.0, 0.0, 1.0, 0.0, 0.0};
     cairo_get_matrix(cr, &m);
     out6[0] = m.xx;
@@ -461,7 +466,7 @@ MOONBIT_FFI_EXPORT void mbt_cairo_draw_get_matrix(void *cr_h, double *out6) {
 
 MOONBIT_FFI_EXPORT void mbt_cairo_matrix_init_rotate(double radians,
                                                      double *out6) {
-  if (out6 != NULL) {
+  if (out6 != NULL && Moonbit_array_length(out6) >= 6) {
     mbt_cairo_matrix_t m = {1.0, 0.0, 0.0, 1.0, 0.0, 0.0};
     cairo_matrix_init_rotate(&m, radians);
     out6[0] = m.xx;
@@ -523,7 +528,19 @@ MOONBIT_FFI_EXPORT void mbt_cairo_draw_set_dash(void *cr_h,
                                                 const double *dashes,
                                                 int32_t n, double offset) {
   void *cr = linux_unwrap_boxed(cr_h);
-  if (cr != NULL) { cairo_set_dash(cr, dashes, n, offset); }
+  if (cr == NULL || n < 0) {
+    return;
+  }
+  if (n > 0) {
+    if (dashes == NULL) {
+      return;
+    }
+    int32_t arr_n = Moonbit_array_length(dashes);
+    if (n > arr_n) {
+      n = arr_n;
+    }
+  }
+  cairo_set_dash(cr, n > 0 ? dashes : NULL, n, offset);
 }
 
 MOONBIT_FFI_EXPORT void mbt_cairo_draw_set_line_cap(void *cr_h, int32_t cap) {
@@ -610,48 +627,67 @@ static int32_t mbt_cairo_upload_pixels_impl(void *s, const uint8_t *src,
   if (dst == NULL || dst_w <= 0 || dst_h <= 0 || dst_stride <= 0) {
     return 0;
   }
-  int32_t min_src_stride = w * 4;
-  int32_t eff_src_stride = src_stride > 0 ? src_stride : min_src_stride;
-  if (eff_src_stride < min_src_stride) {
+  if (src_stride < 0) {
+    return 0;
+  }
+  size_t min_src_stride = (size_t)w * 4u;
+  size_t eff_src_stride = src_stride > 0 ? (size_t)src_stride : min_src_stride;
+  if (eff_src_stride < min_src_stride || src_len < min_src_stride) {
     return 0;
   }
   int32_t copy_w = w < dst_w ? w : dst_w;
   int32_t copy_h = h < dst_h ? h : dst_h;
-  size_t needed_src = (size_t)(copy_h - 1) * (size_t)eff_src_stride +
-                      (size_t)copy_w * 4u;
-  if (src_len < needed_src) {
+  if (copy_w <= 0 || copy_h <= 0) {
+    return 0;
+  }
+  if ((size_t)copy_w > SIZE_MAX / 4u ||
+      (size_t)(copy_h - 1) > SIZE_MAX / eff_src_stride) {
     return 0;
   }
   size_t row_bytes = (size_t)copy_w * 4u;
+  if ((size_t)dst_stride < row_bytes ||
+      (size_t)copy_h > SIZE_MAX / (size_t)dst_stride) {
+    return 0;
+  }
+  size_t tail_off = (size_t)(copy_h - 1) * eff_src_stride;
+  if (tail_off > SIZE_MAX - row_bytes) {
+    return 0;
+  }
+  size_t needed_src = tail_off + row_bytes;
+  if (src_len < needed_src) {
+    return 0;
+  }
   if (is_bgra && premultiplied) {
-    if (eff_src_stride == dst_stride && copy_w == dst_w) {
+    if (eff_src_stride == (size_t)dst_stride && copy_w == dst_w) {
       size_t total = (size_t)copy_h * (size_t)dst_stride;
       memcpy(dst, src, total);
     } else {
       for (int32_t y = 0; y < copy_h; y++) {
         memcpy(dst + (size_t)y * (size_t)dst_stride,
-               src + (size_t)y * (size_t)eff_src_stride, row_bytes);
+               src + (size_t)y * eff_src_stride, row_bytes);
       }
     }
   } else {
     for (int32_t y = 0; y < copy_h; y++) {
-      const uint8_t *srow = src + (size_t)y * (size_t)eff_src_stride;
+      const uint8_t *srow = src + (size_t)y * eff_src_stride;
       uint32_t *drow =
           (uint32_t *)(void *)(dst + (size_t)y * (size_t)dst_stride);
       if (is_bgra) {
         for (int32_t x = 0; x < copy_w; x++) {
-          uint8_t b = srow[x * 4 + 0];
-          uint8_t g = srow[x * 4 + 1];
-          uint8_t r = srow[x * 4 + 2];
-          uint8_t a = srow[x * 4 + 3];
+          size_t off = (size_t)x * 4u;
+          uint8_t b = srow[off + 0];
+          uint8_t g = srow[off + 1];
+          uint8_t r = srow[off + 2];
+          uint8_t a = srow[off + 3];
           drow[x] = mbt_pack_argb32_from_rgba(r, g, b, a, premultiplied);
         }
       } else {
         for (int32_t x = 0; x < copy_w; x++) {
-          uint8_t r = srow[x * 4 + 0];
-          uint8_t g = srow[x * 4 + 1];
-          uint8_t b = srow[x * 4 + 2];
-          uint8_t a = srow[x * 4 + 3];
+          size_t off = (size_t)x * 4u;
+          uint8_t r = srow[off + 0];
+          uint8_t g = srow[off + 1];
+          uint8_t b = srow[off + 2];
+          uint8_t a = srow[off + 3];
           drow[x] = mbt_pack_argb32_from_rgba(r, g, b, a, premultiplied);
         }
       }
@@ -730,7 +766,7 @@ MOONBIT_FFI_EXPORT void *mbt_cairo_surface_from_pixels(
 
 static inline int mbt_read_f64(const uint8_t *buf, size_t len, size_t *pos,
                                double *out) {
-  if (*pos + 8u > len) {
+  if (*pos > len || len - *pos < 8u) {
     return 0;
   }
   memcpy(out, buf + *pos, 8u);
@@ -740,7 +776,7 @@ static inline int mbt_read_f64(const uint8_t *buf, size_t len, size_t *pos,
 
 static inline int mbt_read_i32(const uint8_t *buf, size_t len, size_t *pos,
                                int32_t *out) {
-  if (*pos + 4u > len) {
+  if (*pos > len || len - *pos < 4u) {
     return 0;
   }
   memcpy(out, buf + *pos, 4u);
@@ -750,7 +786,7 @@ static inline int mbt_read_i32(const uint8_t *buf, size_t len, size_t *pos,
 
 static inline int mbt_read_u32(const uint8_t *buf, size_t len, size_t *pos,
                                uint32_t *out) {
-  if (*pos + 4u > len) {
+  if (*pos > len || len - *pos < 4u) {
     return 0;
   }
   memcpy(out, buf + *pos, 4u);

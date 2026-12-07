@@ -32,7 +32,7 @@ extern "C" fn c_gdk_clipboard_read_start(
   cancel : @LinuxRuntime.GObjectHandle,
   cb_addr : UInt64,
   user_data : UInt64,
-) -> Unit = "mbt_gdk_clipboard_read_start"
+) -> Int32 = "mbt_gdk_clipboard_read_start"
 
 ///|
 #borrow(cb, res, out_mime)
@@ -133,11 +133,12 @@ pub async fn Clipboard::read_async_with_mime(
 ) -> (@Gio.InputStream, String) raise @LinuxRuntime.GError {
   let h = self.as_gobject()
   let mimes_arr = FixedArray::from_array(mime_types)
-  let cancel_h = @LinuxRuntime.gobject_or_none(
-    cancellable.map(fn(c) { @LinuxRuntime.IsGObject::as_gobject(c) }),
-  )
+  let cancel_h = match cancellable {
+    Some(c) => @LinuxRuntime.IsGObject::as_gobject(c)
+    None => @LinuxRuntime.new_cancellable()
+  }
   let box_ = @LinuxRuntime.GioAsyncBox::new()
-  c_gdk_clipboard_read_start(
+  let started = c_gdk_clipboard_read_start(
     h,
     mimes_arr,
     io_priority,
@@ -147,10 +148,12 @@ pub async fn Clipboard::read_async_with_mime(
   )
   @LinuxRuntime.keep_alive_gobject(h)
   @LinuxRuntime.keep_alive_gobject(cancel_h)
-  let res = match cancellable {
-    Some(c) => box_.wait(cancellable=@LinuxRuntime.IsGObject::as_gobject(c))
-    None => box_.wait()
+  if started == 0 {
+    raise @LinuxRuntime.GError::new(
+      "gdk-clipboard-error", 0, "invalid or null GdkClipboard handle",
+    )
   }
+  let res = box_.wait(cancellable=cancel_h)
   let out_mime : FixedArray[UInt64] = [0UL]
   let raw_stream = c_gdk_clipboard_read_finish(h, res, out_mime)
   @LinuxRuntime.keep_alive_gobject(h)

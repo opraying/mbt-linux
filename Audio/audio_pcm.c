@@ -15,6 +15,7 @@
 #include <errno.h>
 #include <moonbit.h>
 #include <pthread.h>
+#include <stdatomic.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -168,6 +169,9 @@ static void mbt_audio_set_err(const char *msg) {
 }
 
 typedef struct {
+  _Atomic int32_t refs;
+  _Atomic int32_t torn_down;
+  pthread_mutex_t ctrl_mu;
   pthread_mutex_t mu;
   pthread_cond_t cond;
   pthread_t thread;
@@ -199,6 +203,147 @@ typedef struct {
 typedef struct {
   mbt_audio_stream_t *stream;
 } mbt_audio_box_t;
+
+typedef struct mbt_audio_input mbt_audio_input_t;
+
+static void mbt_audio_stream_teardown_nogil(mbt_audio_stream_t *st);
+static void mbt_audio_stream_release(mbt_audio_stream_t *st);
+static void mbt_audio_input_teardown_nogil(mbt_audio_input_t *st);
+static void mbt_audio_input_release(mbt_audio_input_t *st);
+
+/* Background async dispose worker for unclosed GC-finalized output & input
+ * streams so GC finalizers never release the GIL or call pthread_join. */
+typedef struct mbt_audio_dispose_node {
+  int is_input;
+  void *inner;
+  struct mbt_audio_dispose_node *next;
+} mbt_audio_dispose_node_t;
+
+static pthread_mutex_t s_audio_dispose_mu = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t s_audio_dispose_cv = PTHREAD_COND_INITIALIZER;
+static mbt_audio_dispose_node_t *s_audio_dispose_head = NULL;
+static mbt_audio_dispose_node_t *s_audio_dispose_tail = NULL;
+static pthread_t s_audio_dispose_thread;
+static int s_audio_dispose_started = 0;
+static int s_audio_dispose_shutdown = 0;
+
+static void *mbt_audio_dispose_worker(void *arg) {
+  (void)arg;
+  for (;;) {
+    pthread_mutex_lock(&s_audio_dispose_mu);
+    while (s_audio_dispose_head == NULL && !s_audio_dispose_shutdown) {
+      pthread_cond_wait(&s_audio_dispose_cv, &s_audio_dispose_mu);
+    }
+    mbt_audio_dispose_node_t *node = s_audio_dispose_head;
+    if (node != NULL) {
+      s_audio_dispose_head = node->next;
+      if (s_audio_dispose_head == NULL) {
+        s_audio_dispose_tail = NULL;
+      }
+    } else if (s_audio_dispose_shutdown) {
+      pthread_mutex_unlock(&s_audio_dispose_mu);
+      break;
+    }
+    pthread_mutex_unlock(&s_audio_dispose_mu);
+
+    if (node != NULL) {
+      if (node->is_input) {
+        mbt_audio_input_t *in = (mbt_audio_input_t *)node->inner;
+        mbt_audio_input_teardown_nogil(in);
+        mbt_audio_input_release(in);
+      } else {
+        mbt_audio_stream_t *st = (mbt_audio_stream_t *)node->inner;
+        mbt_audio_stream_teardown_nogil(st);
+        mbt_audio_stream_release(st);
+      }
+      free(node);
+    }
+  }
+  return NULL;
+}
+
+__attribute__((destructor)) static void mbt_audio_dispose_fini(void) {
+  pthread_mutex_lock(&s_audio_dispose_mu);
+  s_audio_dispose_shutdown = 1;
+  int started = s_audio_dispose_started;
+  s_audio_dispose_started = 0;
+  pthread_cond_broadcast(&s_audio_dispose_cv);
+  pthread_mutex_unlock(&s_audio_dispose_mu);
+  if (started) {
+    pthread_join(s_audio_dispose_thread, NULL);
+  }
+}
+
+static void mbt_audio_dispose_enqueue(int is_input, void *inner) {
+  mbt_audio_dispose_node_t *node =
+      (mbt_audio_dispose_node_t *)malloc(sizeof(mbt_audio_dispose_node_t));
+  pthread_mutex_lock(&s_audio_dispose_mu);
+  if (s_audio_dispose_shutdown || node == NULL) {
+    pthread_mutex_unlock(&s_audio_dispose_mu);
+    free(node);
+    if (is_input) {
+      mbt_audio_input_teardown_nogil((mbt_audio_input_t *)inner);
+      mbt_audio_input_release((mbt_audio_input_t *)inner);
+    } else {
+      mbt_audio_stream_teardown_nogil((mbt_audio_stream_t *)inner);
+      mbt_audio_stream_release((mbt_audio_stream_t *)inner);
+    }
+    return;
+  }
+  if (!s_audio_dispose_started) {
+    if (pthread_create(&s_audio_dispose_thread, NULL, mbt_audio_dispose_worker,
+                       NULL) == 0) {
+      s_audio_dispose_started = 1;
+    } else {
+      pthread_mutex_unlock(&s_audio_dispose_mu);
+      free(node);
+      if (is_input) {
+        mbt_audio_input_teardown_nogil((mbt_audio_input_t *)inner);
+        mbt_audio_input_release((mbt_audio_input_t *)inner);
+      } else {
+        mbt_audio_stream_teardown_nogil((mbt_audio_stream_t *)inner);
+        mbt_audio_stream_release((mbt_audio_stream_t *)inner);
+      }
+      return;
+    }
+  }
+  node->is_input = is_input;
+  node->inner = inner;
+  node->next = NULL;
+  if (s_audio_dispose_tail != NULL) {
+    s_audio_dispose_tail->next = node;
+  } else {
+    s_audio_dispose_head = node;
+  }
+  s_audio_dispose_tail = node;
+  pthread_cond_signal(&s_audio_dispose_cv);
+  pthread_mutex_unlock(&s_audio_dispose_mu);
+}
+
+static mbt_audio_stream_t *mbt_audio_stream_retain(void *h) {
+  mbt_audio_box_t *box = (mbt_audio_box_t *)h;
+  if (box == NULL || box->stream == NULL) {
+    return NULL;
+  }
+  mbt_audio_stream_t *st = box->stream;
+  atomic_fetch_add_explicit(&st->refs, 1, memory_order_relaxed);
+  return st;
+}
+
+static void mbt_audio_stream_release(mbt_audio_stream_t *st) {
+  if (st == NULL) {
+    return;
+  }
+  if (atomic_fetch_sub_explicit(&st->refs, 1, memory_order_acq_rel) != 1) {
+    return;
+  }
+  pthread_cond_destroy(&st->cond);
+  pthread_mutex_destroy(&st->mu);
+  pthread_mutex_destroy(&st->ctrl_mu);
+  free(st->ring);
+  st->ring = NULL;
+  free(st);
+}
 
 static void mbt_sleep_ns(uint64_t ns) {
   struct timespec req;
@@ -346,10 +491,11 @@ static void *mbt_audio_thread_fn(void *arg) {
   return NULL;
 }
 
-static void mbt_audio_destroy_stream(mbt_audio_stream_t *st) {
+static void mbt_audio_stream_teardown_nogil(mbt_audio_stream_t *st) {
   if (st == NULL) {
     return;
   }
+  pthread_mutex_lock(&st->ctrl_mu);
   pthread_mutex_lock(&st->mu);
   st->state = MBT_AUDIO_STATE_CLOSED;
   pthread_cond_broadcast(&st->cond);
@@ -357,32 +503,34 @@ static void mbt_audio_destroy_stream(mbt_audio_stream_t *st) {
   st->thread_started = 0;
   pthread_mutex_unlock(&st->mu);
 
-  {
-    LINUX_GIL_RELEASE_SCOPE;
-    if (started) {
-      pthread_join(st->thread, NULL);
-    }
-    if (st->pa_handle != NULL && s_dl.pa_simple_free != NULL) {
-      s_dl.pa_simple_free(st->pa_handle);
-      st->pa_handle = NULL;
-    }
-    if (st->alsa_handle != NULL && s_dl.snd_pcm_close != NULL) {
-      s_dl.snd_pcm_drop(st->alsa_handle);
-      s_dl.snd_pcm_close(st->alsa_handle);
-      st->alsa_handle = NULL;
-    }
+  if (started) {
+    pthread_join(st->thread, NULL);
   }
-  pthread_cond_destroy(&st->cond);
-  pthread_mutex_destroy(&st->mu);
-  free(st->ring);
-  free(st);
+  if (st->pa_handle != NULL && s_dl.pa_simple_free != NULL) {
+    s_dl.pa_simple_free(st->pa_handle);
+    st->pa_handle = NULL;
+  }
+  if (st->alsa_handle != NULL && s_dl.snd_pcm_close != NULL) {
+    s_dl.snd_pcm_drop(st->alsa_handle);
+    s_dl.snd_pcm_close(st->alsa_handle);
+    st->alsa_handle = NULL;
+  }
+  atomic_store_explicit(&st->torn_down, 1, memory_order_release);
+  pthread_mutex_unlock(&st->ctrl_mu);
 }
 
 static void mbt_audio_stream_finalize(void *obj) {
   mbt_audio_box_t *box = (mbt_audio_box_t *)obj;
-  if (box->stream != NULL) {
-    mbt_audio_destroy_stream(box->stream);
-    box->stream = NULL;
+  if (box == NULL || box->stream == NULL) {
+    return;
+  }
+  mbt_audio_stream_t *st = box->stream;
+  box->stream = NULL;
+  if (atomic_load_explicit(&st->torn_down, memory_order_acquire) != 0) {
+    mbt_audio_stream_release(st);
+  } else {
+    /* Never release GIL or call pthread_join inside a GC finalizer. */
+    mbt_audio_dispose_enqueue(0, st);
   }
 }
 
@@ -390,7 +538,10 @@ MOONBIT_FFI_EXPORT int32_t mbt_audio_is_null(void *p) { return p == NULL ? 1 : 0
 
 MOONBIT_FFI_EXPORT void *mbt_audio_assume_stream(void *p) { return p; }
 
-MOONBIT_FFI_EXPORT void mbt_audio_keep_alive_stream(void *h) { (void)h; }
+__attribute__((noinline)) MOONBIT_FFI_EXPORT void mbt_audio_keep_alive_stream(
+    void *h) {
+  __asm__ __volatile__("" : : "r"(h) : "memory");
+}
 
 MOONBIT_FFI_EXPORT int32_t mbt_audio_is_pulse_available(void) {
   mbt_audio_ensure_dl();
@@ -532,6 +683,9 @@ MOONBIT_FFI_EXPORT void *mbt_audio_stream_open(
     return NULL;
   }
 
+  atomic_init(&st->refs, 1);
+  atomic_init(&st->torn_down, 0);
+  pthread_mutex_init(&st->ctrl_mu, NULL);
   pthread_mutex_init(&st->mu, NULL);
   pthread_cond_init(&st->cond, NULL);
   st->sample_rate = sample_rate;
@@ -544,7 +698,11 @@ MOONBIT_FFI_EXPORT void *mbt_audio_stream_open(
   st->alsa_handle = alsa_handle;
 
   if (pthread_create(&st->thread, NULL, mbt_audio_thread_fn, st) != 0) {
-    mbt_audio_destroy_stream(st);
+    {
+      LINUX_GIL_RELEASE_SCOPE;
+      mbt_audio_stream_teardown_nogil(st);
+    }
+    mbt_audio_stream_release(st);
     mbt_audio_set_err("failed to spawn audio playback thread");
     return NULL;
   }
@@ -594,51 +752,99 @@ static int32_t mbt_audio_push_frames_impl(mbt_audio_stream_t *st,
 MOONBIT_FFI_EXPORT int32_t mbt_audio_stream_push_f32(void *h,
                                                      const float *samples,
                                                      int32_t sample_count) {
-  mbt_audio_box_t *box = (mbt_audio_box_t *)h;
-  if (box == NULL || box->stream == NULL) {
+  mbt_audio_stream_t *st = mbt_audio_stream_retain(h);
+  if (st == NULL) {
     return -1;
   }
   if (samples == NULL || sample_count <= 0) {
-    return 0;
+    int32_t closed = 0;
+    pthread_mutex_lock(&st->mu);
+    closed = (st->state == MBT_AUDIO_STATE_CLOSED);
+    pthread_mutex_unlock(&st->mu);
+    mbt_audio_stream_release(st);
+    return closed ? -1 : 0;
   }
-  int32_t ch = box->stream->channels;
-  int32_t req_frames = sample_count / ch;
-  return mbt_audio_push_frames_impl(box->stream, samples, req_frames);
+  int32_t arr_len = Moonbit_array_length(samples);
+  if (sample_count > arr_len) {
+    sample_count = arr_len;
+  }
+  int32_t req_frames = sample_count / st->channels;
+  int32_t pushed = mbt_audio_push_frames_impl(st, samples, req_frames);
+  mbt_audio_stream_release(st);
+  return pushed;
 }
 
 MOONBIT_FFI_EXPORT int32_t mbt_audio_stream_push_f32_bytes(
     void *h, moonbit_bytes_t pcm_bytes) {
-  mbt_audio_box_t *box = (mbt_audio_box_t *)h;
-  if (box == NULL || box->stream == NULL) {
+  mbt_audio_stream_t *st = mbt_audio_stream_retain(h);
+  if (st == NULL) {
     return -1;
   }
   if (pcm_bytes == NULL) {
+    mbt_audio_stream_release(st);
     return 0;
   }
   const void *ptr = linux_bytes_ptr(pcm_bytes);
   size_t len = linux_bytes_len(pcm_bytes);
-  size_t frame_bytes = (size_t)box->stream->channels * sizeof(float);
+  size_t frame_bytes = (size_t)st->channels * sizeof(float);
   if (ptr == NULL || frame_bytes == 0 || len < frame_bytes) {
-    return 0;
+    int32_t closed = 0;
+    pthread_mutex_lock(&st->mu);
+    closed = (st->state == MBT_AUDIO_STATE_CLOSED);
+    pthread_mutex_unlock(&st->mu);
+    mbt_audio_stream_release(st);
+    return closed ? -1 : 0;
   }
   size_t req_frames = len / frame_bytes;
   if (req_frames > (size_t)INT32_MAX) {
     req_frames = (size_t)INT32_MAX;
   }
-  return mbt_audio_push_frames_impl(box->stream, (const float *)ptr,
-                                    (int32_t)req_frames);
+  int32_t res = 0;
+  if (((uintptr_t)ptr & 3u) == 0u) {
+    res = mbt_audio_push_frames_impl(st, (const float *)ptr,
+                                     (int32_t)req_frames);
+  } else {
+    float tmp[512];
+    int32_t chunk_cap = 512 / st->channels;
+    const uint8_t *src_b = (const uint8_t *)ptr;
+    int32_t total_pushed = 0;
+    while (total_pushed < (int32_t)req_frames && chunk_cap > 0) {
+      int32_t chunk = (int32_t)req_frames - total_pushed;
+      if (chunk > chunk_cap) {
+        chunk = chunk_cap;
+      }
+      memcpy(tmp, src_b + (size_t)total_pushed * frame_bytes,
+             (size_t)chunk * frame_bytes);
+      int32_t w = mbt_audio_push_frames_impl(st, tmp, chunk);
+      if (w < 0) {
+        res = -1;
+        break;
+      }
+      total_pushed += w;
+      res = total_pushed;
+      if (w < chunk) {
+        break;
+      }
+    }
+  }
+  mbt_audio_stream_release(st);
+  return res;
 }
 
 MOONBIT_FFI_EXPORT int32_t mbt_audio_stream_set_state(void *h,
                                                       int32_t new_state) {
-  mbt_audio_box_t *box = (mbt_audio_box_t *)h;
-  if (box == NULL || box->stream == NULL) {
+  if (new_state != MBT_AUDIO_STATE_SUSPENDED &&
+      new_state != MBT_AUDIO_STATE_RUNNING) {
     return 0;
   }
-  mbt_audio_stream_t *st = box->stream;
+  mbt_audio_stream_t *st = mbt_audio_stream_retain(h);
+  if (st == NULL) {
+    return 0;
+  }
   pthread_mutex_lock(&st->mu);
   if (st->state == MBT_AUDIO_STATE_CLOSED) {
     pthread_mutex_unlock(&st->mu);
+    mbt_audio_stream_release(st);
     return 0;
   }
   if (new_state == MBT_AUDIO_STATE_SUSPENDED &&
@@ -648,15 +854,15 @@ MOONBIT_FFI_EXPORT int32_t mbt_audio_stream_set_state(void *h,
   st->state = new_state;
   pthread_cond_broadcast(&st->cond);
   pthread_mutex_unlock(&st->mu);
+  mbt_audio_stream_release(st);
   return 1;
 }
 
 MOONBIT_FFI_EXPORT void mbt_audio_stream_clear_buffer(void *h) {
-  mbt_audio_box_t *box = (mbt_audio_box_t *)h;
-  if (box == NULL || box->stream == NULL) {
+  mbt_audio_stream_t *st = mbt_audio_stream_retain(h);
+  if (st == NULL) {
     return;
   }
-  mbt_audio_stream_t *st = box->stream;
   pthread_mutex_lock(&st->mu);
   st->read_pos = 0;
   st->write_pos = 0;
@@ -664,16 +870,19 @@ MOONBIT_FFI_EXPORT void mbt_audio_stream_clear_buffer(void *h) {
   st->flush_requested = 1;
   pthread_cond_broadcast(&st->cond);
   pthread_mutex_unlock(&st->mu);
+  mbt_audio_stream_release(st);
 }
 
 MOONBIT_FFI_EXPORT void mbt_audio_stream_close(void *h) {
-  mbt_audio_box_t *box = (mbt_audio_box_t *)h;
-  if (box == NULL || box->stream == NULL) {
+  mbt_audio_stream_t *st = mbt_audio_stream_retain(h);
+  if (st == NULL) {
     return;
   }
-  mbt_audio_stream_t *st = box->stream;
-  box->stream = NULL;
-  mbt_audio_destroy_stream(st);
+  {
+    LINUX_GIL_RELEASE_SCOPE;
+    mbt_audio_stream_teardown_nogil(st);
+  }
+  mbt_audio_stream_release(st);
 }
 
 /*
@@ -689,15 +898,17 @@ MOONBIT_FFI_EXPORT void mbt_audio_stream_close(void *h) {
  */
 MOONBIT_FFI_EXPORT void mbt_audio_stream_stats(void *h, int32_t *out_i32,
                                                uint64_t *out_u64) {
-  mbt_audio_box_t *box = (mbt_audio_box_t *)h;
-  if (box == NULL || box->stream == NULL) {
-    if (out_i32 != NULL) {
+  int has_i32 = (out_i32 != NULL && Moonbit_array_length(out_i32) >= 4);
+  int has_u64 = (out_u64 != NULL && Moonbit_array_length(out_u64) >= 4);
+  mbt_audio_stream_t *st = mbt_audio_stream_retain(h);
+  if (st == NULL) {
+    if (has_i32) {
       out_i32[0] = MBT_AUDIO_STATE_CLOSED;
       out_i32[1] = 0;
       out_i32[2] = 0;
       out_i32[3] = 0;
     }
-    if (out_u64 != NULL) {
+    if (has_u64) {
       out_u64[0] = 0;
       out_u64[1] = 0;
       out_u64[2] = 0;
@@ -705,28 +916,31 @@ MOONBIT_FFI_EXPORT void mbt_audio_stream_stats(void *h, int32_t *out_i32,
     }
     return;
   }
-  mbt_audio_stream_t *st = box->stream;
   pthread_mutex_lock(&st->mu);
-  if (out_i32 != NULL) {
+  if (has_i32) {
     out_i32[0] = st->state;
     out_i32[1] = st->backend;
     out_i32[2] = (int32_t)st->buffered_frames;
     out_i32[3] = (int32_t)st->cap_frames;
   }
-  if (out_u64 != NULL) {
+  if (has_u64) {
     out_u64[0] = st->played_frames;
     out_u64[1] = st->written_frames;
     out_u64[2] = st->underruns;
     out_u64[3] = st->last_latency_us;
   }
   pthread_mutex_unlock(&st->mu);
+  mbt_audio_stream_release(st);
 }
 
 /* ============================================================================
  * AudioInputStream: Lazy dlopen PulseAudio / ALSA / NullSink capture stream
  * ============================================================================ */
 
-typedef struct {
+struct mbt_audio_input {
+  _Atomic int32_t refs;
+  _Atomic int32_t torn_down;
+  pthread_mutex_t ctrl_mu;
   pthread_mutex_t mu;
   pthread_cond_t cond;
   pthread_t thread;
@@ -751,11 +965,36 @@ typedef struct {
 
   uint64_t captured_frames;
   uint64_t overruns;
-} mbt_audio_input_t;
+};
 
 typedef struct {
   mbt_audio_input_t *stream;
 } mbt_audio_input_box_t;
+
+static mbt_audio_input_t *mbt_audio_input_retain(void *h) {
+  mbt_audio_input_box_t *box = (mbt_audio_input_box_t *)h;
+  if (box == NULL || box->stream == NULL) {
+    return NULL;
+  }
+  mbt_audio_input_t *st = box->stream;
+  atomic_fetch_add_explicit(&st->refs, 1, memory_order_relaxed);
+  return st;
+}
+
+static void mbt_audio_input_release(mbt_audio_input_t *st) {
+  if (st == NULL) {
+    return;
+  }
+  if (atomic_fetch_sub_explicit(&st->refs, 1, memory_order_acq_rel) != 1) {
+    return;
+  }
+  pthread_cond_destroy(&st->cond);
+  pthread_mutex_destroy(&st->mu);
+  pthread_mutex_destroy(&st->ctrl_mu);
+  free(st->ring);
+  st->ring = NULL;
+  free(st);
+}
 
 static void mbt_audio_input_ring_push_locked(mbt_audio_input_t *st,
                                              const float *samples,
@@ -902,10 +1141,11 @@ static void *mbt_audio_input_thread_fn(void *arg) {
   return NULL;
 }
 
-static void mbt_audio_destroy_input(mbt_audio_input_t *st) {
+static void mbt_audio_input_teardown_nogil(mbt_audio_input_t *st) {
   if (st == NULL) {
     return;
   }
+  pthread_mutex_lock(&st->ctrl_mu);
   pthread_mutex_lock(&st->mu);
   st->state = MBT_AUDIO_STATE_CLOSED;
   pthread_cond_broadcast(&st->cond);
@@ -913,38 +1153,43 @@ static void mbt_audio_destroy_input(mbt_audio_input_t *st) {
   st->thread_started = 0;
   pthread_mutex_unlock(&st->mu);
 
-  {
-    LINUX_GIL_RELEASE_SCOPE;
-    if (started) {
-      pthread_join(st->thread, NULL);
-    }
-    if (st->pa_handle != NULL && s_dl.pa_simple_free != NULL) {
-      s_dl.pa_simple_free(st->pa_handle);
-      st->pa_handle = NULL;
-    }
-    if (st->alsa_handle != NULL && s_dl.snd_pcm_close != NULL) {
-      s_dl.snd_pcm_drop(st->alsa_handle);
-      s_dl.snd_pcm_close(st->alsa_handle);
-      st->alsa_handle = NULL;
-    }
+  if (started) {
+    pthread_join(st->thread, NULL);
   }
-  pthread_cond_destroy(&st->cond);
-  pthread_mutex_destroy(&st->mu);
-  free(st->ring);
-  free(st);
+  if (st->pa_handle != NULL && s_dl.pa_simple_free != NULL) {
+    s_dl.pa_simple_free(st->pa_handle);
+    st->pa_handle = NULL;
+  }
+  if (st->alsa_handle != NULL && s_dl.snd_pcm_close != NULL) {
+    s_dl.snd_pcm_drop(st->alsa_handle);
+    s_dl.snd_pcm_close(st->alsa_handle);
+    st->alsa_handle = NULL;
+  }
+  atomic_store_explicit(&st->torn_down, 1, memory_order_release);
+  pthread_mutex_unlock(&st->ctrl_mu);
 }
 
 static void mbt_audio_input_finalize(void *obj) {
   mbt_audio_input_box_t *box = (mbt_audio_input_box_t *)obj;
-  if (box->stream != NULL) {
-    mbt_audio_destroy_input(box->stream);
-    box->stream = NULL;
+  if (box == NULL || box->stream == NULL) {
+    return;
+  }
+  mbt_audio_input_t *st = box->stream;
+  box->stream = NULL;
+  if (atomic_load_explicit(&st->torn_down, memory_order_acquire) != 0) {
+    mbt_audio_input_release(st);
+  } else {
+    /* Never release GIL or call pthread_join inside a GC finalizer. */
+    mbt_audio_dispose_enqueue(1, st);
   }
 }
 
 MOONBIT_FFI_EXPORT void *mbt_audio_input_assume_stream(void *p) { return p; }
 
-MOONBIT_FFI_EXPORT void mbt_audio_input_keep_alive(void *h) { (void)h; }
+__attribute__((noinline)) MOONBIT_FFI_EXPORT void mbt_audio_input_keep_alive(
+    void *h) {
+  __asm__ __volatile__("" : : "r"(h) : "memory");
+}
 
 MOONBIT_FFI_EXPORT void *mbt_audio_input_open(
     int32_t sample_rate, int32_t channels, int32_t buffer_frames,
@@ -1072,6 +1317,9 @@ MOONBIT_FFI_EXPORT void *mbt_audio_input_open(
     return NULL;
   }
 
+  atomic_init(&st->refs, 1);
+  atomic_init(&st->torn_down, 0);
+  pthread_mutex_init(&st->ctrl_mu, NULL);
   pthread_mutex_init(&st->mu, NULL);
   pthread_cond_init(&st->cond, NULL);
   st->sample_rate = sample_rate;
@@ -1084,7 +1332,11 @@ MOONBIT_FFI_EXPORT void *mbt_audio_input_open(
   st->alsa_handle = alsa_handle;
 
   if (pthread_create(&st->thread, NULL, mbt_audio_input_thread_fn, st) != 0) {
-    mbt_audio_destroy_input(st);
+    {
+      LINUX_GIL_RELEASE_SCOPE;
+      mbt_audio_input_teardown_nogil(st);
+    }
+    mbt_audio_input_release(st);
     mbt_audio_set_err("failed to spawn audio capture thread");
     return NULL;
   }
@@ -1099,23 +1351,37 @@ MOONBIT_FFI_EXPORT void *mbt_audio_input_open(
 
 MOONBIT_FFI_EXPORT int32_t mbt_audio_input_pull_f32(void *h, float *out_samples,
                                                     int32_t max_sample_count) {
-  mbt_audio_input_box_t *box = (mbt_audio_input_box_t *)h;
-  if (box == NULL || box->stream == NULL) {
+  mbt_audio_input_t *st = mbt_audio_input_retain(h);
+  if (st == NULL) {
     return -1;
   }
   if (out_samples == NULL || max_sample_count <= 0) {
-    return 0;
+    int32_t closed = 0;
+    pthread_mutex_lock(&st->mu);
+    closed = (st->state == MBT_AUDIO_STATE_CLOSED);
+    pthread_mutex_unlock(&st->mu);
+    mbt_audio_input_release(st);
+    return closed ? -1 : 0;
   }
-  mbt_audio_input_t *st = box->stream;
+  int32_t arr_len = Moonbit_array_length(out_samples);
+  if (max_sample_count > arr_len) {
+    max_sample_count = arr_len;
+  }
   const uint32_t ch = (uint32_t)st->channels;
   uint32_t req_frames = (uint32_t)(max_sample_count / st->channels);
   if (req_frames == 0) {
-    return 0;
+    int32_t closed = 0;
+    pthread_mutex_lock(&st->mu);
+    closed = (st->state == MBT_AUDIO_STATE_CLOSED);
+    pthread_mutex_unlock(&st->mu);
+    mbt_audio_input_release(st);
+    return closed ? -1 : 0;
   }
 
   pthread_mutex_lock(&st->mu);
   if (st->state == MBT_AUDIO_STATE_CLOSED) {
     pthread_mutex_unlock(&st->mu);
+    mbt_audio_input_release(st);
     return -1;
   }
   uint32_t avail = st->buffered_frames;
@@ -1136,44 +1402,64 @@ MOONBIT_FFI_EXPORT int32_t mbt_audio_input_pull_f32(void *h, float *out_samples,
     st->buffered_frames -= take;
   }
   pthread_mutex_unlock(&st->mu);
+  mbt_audio_input_release(st);
   return (int32_t)take;
 }
 
 MOONBIT_FFI_EXPORT int32_t mbt_audio_input_inject_f32(void *h,
                                                       const float *samples,
                                                       int32_t sample_count) {
-  mbt_audio_input_box_t *box = (mbt_audio_input_box_t *)h;
-  if (box == NULL || box->stream == NULL) {
+  mbt_audio_input_t *st = mbt_audio_input_retain(h);
+  if (st == NULL) {
     return -1;
   }
   if (samples == NULL || sample_count <= 0) {
-    return 0;
+    int32_t closed = 0;
+    pthread_mutex_lock(&st->mu);
+    closed = (st->state == MBT_AUDIO_STATE_CLOSED);
+    pthread_mutex_unlock(&st->mu);
+    mbt_audio_input_release(st);
+    return closed ? -1 : 0;
   }
-  mbt_audio_input_t *st = box->stream;
+  int32_t arr_len = Moonbit_array_length(samples);
+  if (sample_count > arr_len) {
+    sample_count = arr_len;
+  }
   uint32_t frames = (uint32_t)(sample_count / st->channels);
   if (frames == 0) {
-    return 0;
+    int32_t closed = 0;
+    pthread_mutex_lock(&st->mu);
+    closed = (st->state == MBT_AUDIO_STATE_CLOSED);
+    pthread_mutex_unlock(&st->mu);
+    mbt_audio_input_release(st);
+    return closed ? -1 : 0;
   }
   pthread_mutex_lock(&st->mu);
   if (st->state == MBT_AUDIO_STATE_CLOSED) {
     pthread_mutex_unlock(&st->mu);
+    mbt_audio_input_release(st);
     return -1;
   }
   mbt_audio_input_ring_push_locked(st, samples, frames);
   pthread_mutex_unlock(&st->mu);
+  mbt_audio_input_release(st);
   return (int32_t)frames;
 }
 
 MOONBIT_FFI_EXPORT int32_t mbt_audio_input_set_state(void *h,
                                                      int32_t new_state) {
-  mbt_audio_input_box_t *box = (mbt_audio_input_box_t *)h;
-  if (box == NULL || box->stream == NULL) {
+  if (new_state != MBT_AUDIO_STATE_SUSPENDED &&
+      new_state != MBT_AUDIO_STATE_RUNNING) {
     return 0;
   }
-  mbt_audio_input_t *st = box->stream;
+  mbt_audio_input_t *st = mbt_audio_input_retain(h);
+  if (st == NULL) {
+    return 0;
+  }
   pthread_mutex_lock(&st->mu);
   if (st->state == MBT_AUDIO_STATE_CLOSED) {
     pthread_mutex_unlock(&st->mu);
+    mbt_audio_input_release(st);
     return 0;
   }
   if (new_state == MBT_AUDIO_STATE_SUSPENDED &&
@@ -1183,15 +1469,15 @@ MOONBIT_FFI_EXPORT int32_t mbt_audio_input_set_state(void *h,
   st->state = new_state;
   pthread_cond_broadcast(&st->cond);
   pthread_mutex_unlock(&st->mu);
+  mbt_audio_input_release(st);
   return 1;
 }
 
 MOONBIT_FFI_EXPORT void mbt_audio_input_clear_buffer(void *h) {
-  mbt_audio_input_box_t *box = (mbt_audio_input_box_t *)h;
-  if (box == NULL || box->stream == NULL) {
+  mbt_audio_input_t *st = mbt_audio_input_retain(h);
+  if (st == NULL) {
     return;
   }
-  mbt_audio_input_t *st = box->stream;
   pthread_mutex_lock(&st->mu);
   st->read_pos = 0;
   st->write_pos = 0;
@@ -1199,47 +1485,52 @@ MOONBIT_FFI_EXPORT void mbt_audio_input_clear_buffer(void *h) {
   st->flush_requested = 1;
   pthread_cond_broadcast(&st->cond);
   pthread_mutex_unlock(&st->mu);
+  mbt_audio_input_release(st);
 }
 
 MOONBIT_FFI_EXPORT void mbt_audio_input_close(void *h) {
-  mbt_audio_input_box_t *box = (mbt_audio_input_box_t *)h;
-  if (box == NULL || box->stream == NULL) {
+  mbt_audio_input_t *st = mbt_audio_input_retain(h);
+  if (st == NULL) {
     return;
   }
-  mbt_audio_input_t *st = box->stream;
-  box->stream = NULL;
-  mbt_audio_destroy_input(st);
+  {
+    LINUX_GIL_RELEASE_SCOPE;
+    mbt_audio_input_teardown_nogil(st);
+  }
+  mbt_audio_input_release(st);
 }
 
 MOONBIT_FFI_EXPORT void mbt_audio_input_stats(void *h, int32_t *out_i32,
                                               uint64_t *out_u64) {
-  mbt_audio_input_box_t *box = (mbt_audio_input_box_t *)h;
-  if (box == NULL || box->stream == NULL) {
-    if (out_i32 != NULL) {
+  int has_i32 = (out_i32 != NULL && Moonbit_array_length(out_i32) >= 4);
+  int has_u64 = (out_u64 != NULL && Moonbit_array_length(out_u64) >= 2);
+  mbt_audio_input_t *st = mbt_audio_input_retain(h);
+  if (st == NULL) {
+    if (has_i32) {
       out_i32[0] = MBT_AUDIO_STATE_CLOSED;
       out_i32[1] = 0;
       out_i32[2] = 0;
       out_i32[3] = 0;
     }
-    if (out_u64 != NULL) {
+    if (has_u64) {
       out_u64[0] = 0;
       out_u64[1] = 0;
     }
     return;
   }
-  mbt_audio_input_t *st = box->stream;
   pthread_mutex_lock(&st->mu);
-  if (out_i32 != NULL) {
+  if (has_i32) {
     out_i32[0] = st->state;
     out_i32[1] = st->backend;
     out_i32[2] = (int32_t)st->buffered_frames;
     out_i32[3] = (int32_t)st->cap_frames;
   }
-  if (out_u64 != NULL) {
+  if (has_u64) {
     out_u64[0] = st->captured_frames;
     out_u64[1] = st->overruns;
   }
   pthread_mutex_unlock(&st->mu);
+  mbt_audio_input_release(st);
 }
 
 /* ============================================================================
@@ -1483,7 +1774,8 @@ MOONBIT_FFI_EXPORT float *mbt_audio_decode_bytes(moonbit_bytes_t data,
                                                  int32_t offset, int32_t len,
                                                  int32_t *out_meta) {
   mbt_audio_set_err(NULL);
-  if (out_meta != NULL) {
+  int has_meta = (out_meta != NULL && Moonbit_array_length(out_meta) >= 4);
+  if (has_meta) {
     out_meta[0] = 0;
     out_meta[1] = 0;
     out_meta[2] = 0;
@@ -1506,7 +1798,7 @@ MOONBIT_FFI_EXPORT float *mbt_audio_decode_bytes(moonbit_bytes_t data,
   int wav_rc =
       mbt_try_decode_wav(ptr, (size_t)len, &wav_samples, &rate, &ch, &frames);
   if (wav_rc == 1) {
-    if (out_meta != NULL) {
+    if (has_meta) {
       out_meta[0] = rate;
       out_meta[1] = ch;
       out_meta[2] = frames;
@@ -1579,10 +1871,18 @@ MOONBIT_FFI_EXPORT float *mbt_audio_decode_bytes(moonbit_bytes_t data,
             }
             if (sample == NULL) {
               if (bus != NULL && s_gst.gst_bus_pop_filtered != NULL) {
-                /* GST_MESSAGE_EOS (1<<0) | GST_MESSAGE_ERROR (1<<1) */
-                void *msg = s_gst.gst_bus_pop_filtered(bus, 3u);
-                if (msg != NULL) {
-                  s_gst.gst_mini_object_unref(msg);
+                /* Check GST_MESSAGE_ERROR (1<<1 = 2) separately from
+                 * GST_MESSAGE_EOS (1<<0 = 1) so decode errors are not
+                 * misreported as clean EOS. */
+                void *err_msg = s_gst.gst_bus_pop_filtered(bus, 2u);
+                if (err_msg != NULL) {
+                  s_gst.gst_mini_object_unref(err_msg);
+                  had_error = 1;
+                  break;
+                }
+                void *eos_msg = s_gst.gst_bus_pop_filtered(bus, 1u);
+                if (eos_msg != NULL) {
+                  s_gst.gst_mini_object_unref(eos_msg);
                   break;
                 }
               }
@@ -1679,7 +1979,7 @@ MOONBIT_FFI_EXPORT float *mbt_audio_decode_bytes(moonbit_bytes_t data,
   memcpy(out, pcm, pcm_len * sizeof(float));
   free(pcm);
 
-  if (out_meta != NULL) {
+  if (has_meta) {
     out_meta[0] = (int32_t)dec_rate;
     out_meta[1] = (int32_t)dec_ch;
     out_meta[2] = (int32_t)(pcm_len / (size_t)dec_ch);

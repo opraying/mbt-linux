@@ -34,6 +34,14 @@ void g_hmac_update(void *hmac, const uint8_t *data, ptrdiff_t length);
 void g_hmac_get_digest(void *hmac, uint8_t *buffer, size_t *digest_len);
 void g_hmac_unref(void *hmac);
 
+static void mbt_glib_secure_zero(void *p, size_t n) {
+  if (p == NULL || n == 0) return;
+  volatile uint8_t *vp = (volatile uint8_t *)p;
+  for (size_t i = 0; i < n; i++) {
+    vp[i] = 0;
+  }
+}
+
 MOONBIT_FFI_EXPORT int32_t mbt_glib_checksum_bytes(int32_t alg,
                                                  const uint8_t *data_ptr,
                                                  int32_t len,
@@ -42,17 +50,59 @@ MOONBIT_FFI_EXPORT int32_t mbt_glib_checksum_bytes(int32_t alg,
   if (out_ptr == NULL || len < 0 || expected_len <= 0) {
     return -1;
   }
-  void *cs = g_checksum_new(alg);
-  if (cs == NULL) {
+  if ((int32_t)Moonbit_array_length(out_ptr) < expected_len) {
     return -1;
   }
-  if (len > 0 && data_ptr != NULL) {
-    g_checksum_update(cs, data_ptr, (ptrdiff_t)len);
+  if (len > 0 &&
+      (data_ptr == NULL || (int32_t)Moonbit_array_length(data_ptr) < len)) {
+    return -1;
+  }
+  uint8_t stack_in[1024];
+  uint8_t *heap_in = NULL;
+  const uint8_t *in_buf = stack_in;
+  if (len > 0) {
+    if ((size_t)len <= sizeof(stack_in)) {
+      memcpy(stack_in, data_ptr, (size_t)len);
+    } else {
+      heap_in = (uint8_t *)malloc((size_t)len);
+      if (heap_in == NULL) {
+        return -1;
+      }
+      memcpy(heap_in, data_ptr, (size_t)len);
+      in_buf = heap_in;
+    }
+  }
+  uint8_t stack_out[128];
+  uint8_t *heap_out = NULL;
+  uint8_t *digest_buf = stack_out;
+  if ((size_t)expected_len > sizeof(stack_out)) {
+    heap_out = (uint8_t *)malloc((size_t)expected_len);
+    if (heap_out == NULL) {
+      free(heap_in);
+      return -1;
+    }
+    digest_buf = heap_out;
   }
   size_t digest_len = (size_t)expected_len;
-  g_checksum_get_digest(cs, out_ptr, &digest_len);
-  g_checksum_free(cs);
-  return digest_len == (size_t)expected_len ? 0 : -1;
+  int ok = 0;
+  {
+    LINUX_GIL_RELEASE_SCOPE;
+    void *cs = g_checksum_new(alg);
+    if (cs != NULL) {
+      if (len > 0) {
+        g_checksum_update(cs, in_buf, (ptrdiff_t)len);
+      }
+      g_checksum_get_digest(cs, digest_buf, &digest_len);
+      g_checksum_free(cs);
+      ok = (digest_len == (size_t)expected_len);
+    }
+  }
+  free(heap_in);
+  if (ok) {
+    memcpy(out_ptr, digest_buf, (size_t)expected_len);
+  }
+  free(heap_out);
+  return ok ? 0 : -1;
 }
 
 MOONBIT_FFI_EXPORT int32_t mbt_glib_sha256_bytes(const uint8_t *data_ptr,
@@ -79,19 +129,88 @@ MOONBIT_FFI_EXPORT int32_t mbt_glib_hmac_bytes(int32_t alg,
   if (out_ptr == NULL || key_len < 0 || data_len < 0 || expected_len <= 0) {
     return -1;
   }
-  static const uint8_t empty_key = 0;
-  const uint8_t *key = (key_len > 0 && key_ptr != NULL) ? key_ptr : &empty_key;
-  void *hmac = g_hmac_new(alg, key, (size_t)key_len);
-  if (hmac == NULL) {
+  if ((int32_t)Moonbit_array_length(out_ptr) < expected_len) {
     return -1;
   }
-  if (data_len > 0 && data_ptr != NULL) {
-    g_hmac_update(hmac, data_ptr, (ptrdiff_t)data_len);
+  if (key_len > 0 &&
+      (key_ptr == NULL || (int32_t)Moonbit_array_length(key_ptr) < key_len)) {
+    return -1;
+  }
+  if (data_len > 0 &&
+      (data_ptr == NULL || (int32_t)Moonbit_array_length(data_ptr) < data_len)) {
+    return -1;
+  }
+  uint8_t stack_key[256];
+  uint8_t *heap_key = NULL;
+  uint8_t *key_buf = stack_key;
+  static const uint8_t empty_key = 0;
+  const uint8_t *key = &empty_key;
+  if (key_len > 0) {
+    if ((size_t)key_len <= sizeof(stack_key)) {
+      memcpy(stack_key, key_ptr, (size_t)key_len);
+      key = stack_key;
+    } else {
+      heap_key = (uint8_t *)malloc((size_t)key_len);
+      if (heap_key == NULL) {
+        return -1;
+      }
+      memcpy(heap_key, key_ptr, (size_t)key_len);
+      key_buf = heap_key;
+      key = heap_key;
+    }
+  }
+  uint8_t stack_in[1024];
+  uint8_t *heap_in = NULL;
+  const uint8_t *in_buf = stack_in;
+  if (data_len > 0) {
+    if ((size_t)data_len <= sizeof(stack_in)) {
+      memcpy(stack_in, data_ptr, (size_t)data_len);
+    } else {
+      heap_in = (uint8_t *)malloc((size_t)data_len);
+      if (heap_in == NULL) {
+        if (key_len > 0) mbt_glib_secure_zero(key_buf, (size_t)key_len);
+        free(heap_key);
+        return -1;
+      }
+      memcpy(heap_in, data_ptr, (size_t)data_len);
+      in_buf = heap_in;
+    }
+  }
+  uint8_t stack_out[128];
+  uint8_t *heap_out = NULL;
+  uint8_t *digest_buf = stack_out;
+  if ((size_t)expected_len > sizeof(stack_out)) {
+    heap_out = (uint8_t *)malloc((size_t)expected_len);
+    if (heap_out == NULL) {
+      if (key_len > 0) mbt_glib_secure_zero(key_buf, (size_t)key_len);
+      free(heap_key);
+      free(heap_in);
+      return -1;
+    }
+    digest_buf = heap_out;
   }
   size_t digest_len = (size_t)expected_len;
-  g_hmac_get_digest(hmac, out_ptr, &digest_len);
-  g_hmac_unref(hmac);
-  return digest_len == (size_t)expected_len ? 0 : -1;
+  int ok = 0;
+  {
+    LINUX_GIL_RELEASE_SCOPE;
+    void *hmac = g_hmac_new(alg, key, (size_t)key_len);
+    if (hmac != NULL) {
+      if (data_len > 0) {
+        g_hmac_update(hmac, in_buf, (ptrdiff_t)data_len);
+      }
+      g_hmac_get_digest(hmac, digest_buf, &digest_len);
+      g_hmac_unref(hmac);
+      ok = (digest_len == (size_t)expected_len);
+    }
+  }
+  if (key_len > 0) mbt_glib_secure_zero(key_buf, (size_t)key_len);
+  free(heap_key);
+  free(heap_in);
+  if (ok) {
+    memcpy(out_ptr, digest_buf, (size_t)expected_len);
+  }
+  free(heap_out);
+  return ok ? 0 : -1;
 }
 
 MOONBIT_FFI_EXPORT int32_t mbt_glib_hmac_sha256_bytes(const uint8_t *key_ptr,
@@ -111,35 +230,54 @@ MOONBIT_FFI_EXPORT int32_t mbt_linux_random_bytes(uint8_t *out_ptr,
   if (len == 0) {
     return 0;
   }
-  if (out_ptr == NULL) {
+  if (out_ptr == NULL || (int32_t)Moonbit_array_length(out_ptr) < len) {
     return -1;
   }
-  int fd;
-  do {
-    fd = open("/dev/urandom", O_RDONLY);
-  } while (fd < 0 && errno == EINTR);
-  if (fd < 0) {
-    return -1;
-  }
-  size_t off = 0;
+  uint8_t stack_buf[256];
+  uint8_t *heap_buf = NULL;
+  uint8_t *tmp = stack_buf;
   size_t total = (size_t)len;
-  while (off < total) {
-    ssize_t n = read(fd, out_ptr + off, total - off);
-    if (n < 0) {
-      if (errno == EINTR) {
-        continue;
+  if (total > sizeof(stack_buf)) {
+    heap_buf = (uint8_t *)malloc(total);
+    if (heap_buf == NULL) {
+      return -1;
+    }
+    tmp = heap_buf;
+  }
+  int ok = 0;
+  {
+    LINUX_GIL_RELEASE_SCOPE;
+    int fd;
+    do {
+      fd = open("/dev/urandom", O_RDONLY | O_CLOEXEC);
+    } while (fd < 0 && errno == EINTR);
+    if (fd >= 0) {
+      size_t off = 0;
+      ok = 1;
+      while (off < total) {
+        ssize_t n = read(fd, tmp + off, total - off);
+        if (n < 0) {
+          if (errno == EINTR) {
+            continue;
+          }
+          ok = 0;
+          break;
+        }
+        if (n == 0) {
+          ok = 0;
+          break;
+        }
+        off += (size_t)n;
       }
       close(fd);
-      return -1;
     }
-    if (n == 0) {
-      close(fd);
-      return -1;
-    }
-    off += (size_t)n;
   }
-  close(fd);
-  return 0;
+  if (ok) {
+    memcpy(out_ptr, tmp, total);
+  }
+  mbt_glib_secure_zero(tmp, total);
+  free(heap_buf);
+  return ok ? 0 : -1;
 }
 
 MOONBIT_FFI_EXPORT moonbit_bytes_t mbt_glib_key_file_to_bytes(void *kf_h) {
@@ -207,8 +345,22 @@ MOONBIT_FFI_EXPORT int32_t mbt_glib_file_set_contents_slice(
   if (len < 0) len = 0;
   if (off > total) off = total;
   if (len > total - off) len = total - off;
-  const char *ptr =
-      (len > 0 && data != NULL) ? (const char *)((const uint8_t *)data + off) : "";
+  uint8_t stack_buf[4096];
+  uint8_t *heap_buf = NULL;
+  const char *ptr = "";
+  if (len > 0 && data != NULL) {
+    if ((size_t)len <= sizeof(stack_buf)) {
+      memcpy(stack_buf, (const uint8_t *)data + off, (size_t)len);
+      ptr = (const char *)stack_buf;
+    } else {
+      heap_buf = (uint8_t *)malloc((size_t)len);
+      if (heap_buf == NULL) {
+        return 0;
+      }
+      memcpy(heap_buf, (const uint8_t *)data + off, (size_t)len);
+      ptr = (const char *)heap_buf;
+    }
+  }
   void *gerr = NULL;
   int32_t ok = 0;
   {
@@ -216,6 +368,7 @@ MOONBIT_FFI_EXPORT int32_t mbt_glib_file_set_contents_slice(
     ok = g_file_set_contents(path, ptr, (ptrdiff_t)len, &gerr);
     linux_gil_restore_ptr(&tok);
   }
+  free(heap_buf);
   linux_stash_gerror(gerr);
   return ok ? 1 : 0;
 }

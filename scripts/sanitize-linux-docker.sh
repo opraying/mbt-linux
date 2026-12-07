@@ -27,9 +27,9 @@ fi
 PKGS=("$@")
 if [[ ${#PKGS[@]} -eq 0 ]]; then
   if [[ "$SAN" == "address" ]]; then
-    PKGS=(LinuxRuntime Posix GLib GObject Gio Portal Soup Gst Gtk Adw)
+    PKGS=(LinuxRuntime Posix GLib GObject Gio Portal Sqlite3 Audio Cairo Pango Gdk Gsk Secret Gst GstVideo Soup Gtk Adw)
   else
-    PKGS=(LinuxRuntime Posix GLib GObject Gio Gst Gtk Adw)
+    PKGS=(LinuxRuntime Posix GLib GObject Gio Sqlite3 Audio Cairo Pango Gdk Gsk Secret Gst GstVideo Gtk Adw)
   fi
 fi
 
@@ -42,6 +42,9 @@ fi
 docker_env=(-e "SAN=${SAN}" -e "PKGS=${PKGS[*]}")
 if [[ -n "${ASAN_OPTIONS+x}" ]]; then
   docker_env+=(-e "ASAN_OPTIONS=${ASAN_OPTIONS}")
+fi
+if [[ -n "${UBSAN_OPTIONS+x}" ]]; then
+  docker_env+=(-e "UBSAN_OPTIONS=${UBSAN_OPTIONS}")
 fi
 if [[ -n "${LSAN_OPTIONS+x}" ]]; then
   docker_env+=(-e "LSAN_OPTIONS=${LSAN_OPTIONS}")
@@ -56,8 +59,9 @@ docker run --rm --init "${docker_env[@]}" -v "$PWD":/src:ro "${IMAGE}" bash -c '
   export MOON_CC="/work/scripts/sanitize-cc/cc"
   export MOON_AR="/usr/bin/ar"
   export ASAN_OPTIONS="${ASAN_OPTIONS:-detect_leaks=1:halt_on_error=1}"
+  export UBSAN_OPTIONS="${UBSAN_OPTIONS:-print_stacktrace=1:halt_on_error=1}"
   export LSAN_OPTIONS="${LSAN_OPTIONS:-suppressions=/work/scripts/lsan-linux.supp}"
-  export TSAN_OPTIONS="${TSAN_OPTIONS:-halt_on_error=1:detect_deadlocks=0:suppressions=/work/scripts/tsan-linux.supp}"
+  export TSAN_OPTIONS="${TSAN_OPTIONS:-halt_on_error=1:suppressions=/work/scripts/tsan-linux.supp}"
   export WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1
   export WEBKIT_DISABLE_DMABUF_RENDERER=1
 
@@ -74,11 +78,19 @@ docker run --rm --init "${docker_env[@]}" -v "$PWD":/src:ro "${IMAGE}" bash -c '
       echo "linux-sanitize (${SAN}) $p: no such package" >&2
       exit 1
     fi
+    pkg_tsan_opts="${TSAN_OPTIONS}"
+    if [[ "${SAN}" == "thread" && ( "$p" == "Gtk" || "$p" == "Adw" ) && "${pkg_tsan_opts}" != *"detect_deadlocks="* ]]; then
+      # Uninstrumented GTK4/GLib/Mesa lock pairs cross shared-library boundaries
+      # on Ubuntu 24.04, overflowing GCC libtsan'\''s fixed 64-entry per-thread lock
+      # table (`sanitizer_deadlock_detector.h:67 CHECK n_all_locks_ < 0x40`).
+      # Keep detect_deadlocks=1 enabled for all non-GTK packages.
+      pkg_tsan_opts="${pkg_tsan_opts}:detect_deadlocks=0"
+    fi
     if [[ "$p" == "Portal" ]]; then
-      out="$(timeout 180 dbus-run-session -- moon test "$p" --target native 2>&1)"
+      out="$(TSAN_OPTIONS="${pkg_tsan_opts}" timeout 180 dbus-run-session -- moon test "$p" --target native 2>&1)"
       rc=$?
     else
-      out="$(timeout 180 xvfb-run -a moon test "$p" --target native 2>&1)"
+      out="$(TSAN_OPTIONS="${pkg_tsan_opts}" timeout 180 xvfb-run -a moon test "$p" --target native 2>&1)"
       rc=$?
     fi
     line="$(echo "$out" | grep -E "Total tests" | tail -1)"

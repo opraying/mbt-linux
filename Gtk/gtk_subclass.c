@@ -23,11 +23,16 @@ _Static_assert(sizeof(void *) == 8 && sizeof(size_t) == 8, "LP64 required");
 
 int32_t linux_gil_enter(void);
 void linux_gil_exit_ptr(int32_t *acquired);
+int32_t linux_gil_release(void);
+void linux_gil_restore_ptr(int32_t *token);
 #define LINUX_GIL_HOLD_SCOPE                                                   \
   int32_t linux_gil_acq_ __attribute__((cleanup(linux_gil_exit_ptr),           \
                                         unused)) = linux_gil_enter()
+#define LINUX_GIL_RELEASE_SCOPE                                                \
+  int32_t linux_gil_tok_ __attribute__((cleanup(linux_gil_restore_ptr),        \
+                                        unused)) = linux_gil_release()
 
-void *linux_wrap_gobject_none(void *obj);
+void *linux_wrap_gobject_nosink(void *obj);
 void *linux_unwrap_gobject(void *wrapped);
 void *g_object_ref(void *);
 typedef struct linux_cb {
@@ -247,25 +252,32 @@ static void mbt_gtk_vf_map(void *w) {
     }
     mbt_gtk_vf_pop(pushed);
   }
-  if (vf != NULL && vf->cb_map != NULL && vf->cb_map->closure != NULL) {
+  if (vf != NULL && vf->cb_map != NULL) {
     LINUX_GIL_HOLD_SCOPE;
-    void *obj = linux_wrap_gobject_none(w);
-    moonbit_incref(vf->cb_map->closure);
-    ((void (*)(void *, void *))vf->cb_map->invoke)(vf->cb_map->closure, obj);
-    moonbit_decref(vf->cb_map->closure);
+    void *closure = vf->cb_map->closure;
+    void *invoke = vf->cb_map->invoke;
+    if (closure != NULL && invoke != NULL) {
+      void *obj = linux_wrap_gobject_nosink(w);
+      moonbit_incref(closure);
+      ((void (*)(void *, void *))invoke)(closure, obj);
+      moonbit_decref(closure);
+    }
   }
 }
 
 static void mbt_gtk_vf_unmap(void *w) {
   size_t active_gt = 0;
   mbt_gtk_widget_vfuncs_t *vf = find_widget_vfunc(w, MBT_VF_UNMAP, &active_gt);
-  if (vf != NULL && vf->cb_unmap != NULL && vf->cb_unmap->closure != NULL) {
+  if (vf != NULL && vf->cb_unmap != NULL) {
     LINUX_GIL_HOLD_SCOPE;
-    void *obj = linux_wrap_gobject_none(w);
-    moonbit_incref(vf->cb_unmap->closure);
-    ((void (*)(void *, void *))vf->cb_unmap->invoke)(vf->cb_unmap->closure,
-                                                      obj);
-    moonbit_decref(vf->cb_unmap->closure);
+    void *closure = vf->cb_unmap->closure;
+    void *invoke = vf->cb_unmap->invoke;
+    if (closure != NULL && invoke != NULL) {
+      void *obj = linux_wrap_gobject_nosink(w);
+      moonbit_incref(closure);
+      ((void (*)(void *, void *))invoke)(closure, obj);
+      moonbit_decref(closure);
+    }
   }
   if (vf != NULL && vf->orig_unmap != NULL) {
     int pushed = mbt_gtk_vf_push(w, active_gt, MBT_VF_UNMAP);
@@ -287,14 +299,16 @@ static void mbt_gtk_vf_realize(void *w) {
     }
     mbt_gtk_vf_pop(pushed);
   }
-  if (vf != NULL && vf->cb_realize != NULL &&
-      vf->cb_realize->closure != NULL) {
+  if (vf != NULL && vf->cb_realize != NULL) {
     LINUX_GIL_HOLD_SCOPE;
-    void *obj = linux_wrap_gobject_none(w);
-    moonbit_incref(vf->cb_realize->closure);
-    ((void (*)(void *, void *))vf->cb_realize->invoke)(vf->cb_realize->closure,
-                                                        obj);
-    moonbit_decref(vf->cb_realize->closure);
+    void *closure = vf->cb_realize->closure;
+    void *invoke = vf->cb_realize->invoke;
+    if (closure != NULL && invoke != NULL) {
+      void *obj = linux_wrap_gobject_nosink(w);
+      moonbit_incref(closure);
+      ((void (*)(void *, void *))invoke)(closure, obj);
+      moonbit_decref(closure);
+    }
   }
 }
 
@@ -302,14 +316,16 @@ static void mbt_gtk_vf_unrealize(void *w) {
   size_t active_gt = 0;
   mbt_gtk_widget_vfuncs_t *vf =
       find_widget_vfunc(w, MBT_VF_UNREALIZE, &active_gt);
-  if (vf != NULL && vf->cb_unrealize != NULL &&
-      vf->cb_unrealize->closure != NULL) {
+  if (vf != NULL && vf->cb_unrealize != NULL) {
     LINUX_GIL_HOLD_SCOPE;
-    void *obj = linux_wrap_gobject_none(w);
-    moonbit_incref(vf->cb_unrealize->closure);
-    ((void (*)(void *, void *))vf->cb_unrealize->invoke)(
-        vf->cb_unrealize->closure, obj);
-    moonbit_decref(vf->cb_unrealize->closure);
+    void *closure = vf->cb_unrealize->closure;
+    void *invoke = vf->cb_unrealize->invoke;
+    if (closure != NULL && invoke != NULL) {
+      void *obj = linux_wrap_gobject_nosink(w);
+      moonbit_incref(closure);
+      ((void (*)(void *, void *))invoke)(closure, obj);
+      moonbit_decref(closure);
+    }
   }
   if (vf != NULL && vf->orig_unrealize != NULL) {
     int pushed = mbt_gtk_vf_push(w, active_gt, MBT_VF_UNREALIZE);
@@ -328,13 +344,15 @@ static void mbt_gtk_vf_size_allocate(void *w, int width, int height,
   if (vf != NULL && vf->cb_size_allocate != NULL &&
       vf->cb_size_allocate->closure != NULL) {
     LINUX_GIL_HOLD_SCOPE;
-    void *obj = linux_wrap_gobject_none(w);
-    moonbit_incref(vf->cb_size_allocate->closure);
-    ((void (*)(void *, void *, int32_t, int32_t, int32_t))
-         vf->cb_size_allocate->invoke)(vf->cb_size_allocate->closure, obj,
-                                       (int32_t)width, (int32_t)height,
-                                       (int32_t)baseline);
-    moonbit_decref(vf->cb_size_allocate->closure);
+    void *closure = vf->cb_size_allocate->closure;
+    void *invoke = vf->cb_size_allocate->invoke;
+    if (closure != NULL && invoke != NULL) {
+      void *obj = linux_wrap_gobject_nosink(w);
+      moonbit_incref(closure);
+      ((void (*)(void *, void *, int32_t, int32_t, int32_t))invoke)(
+          closure, obj, (int32_t)width, (int32_t)height, (int32_t)baseline);
+      moonbit_decref(closure);
+    }
   } else if (vf != NULL && vf->orig_size_allocate != NULL) {
     int pushed = mbt_gtk_vf_push(w, active_gt, MBT_VF_SIZE_ALLOCATE);
     if (pushed || vf->orig_size_allocate != mbt_gtk_vf_size_allocate) {
@@ -364,18 +382,21 @@ static void mbt_gtk_vf_measure(void *w, int orient, int for_size, int *min_out,
   if (vf != NULL && vf->cb_measure != NULL &&
       vf->cb_measure->closure != NULL) {
     LINUX_GIL_HOLD_SCOPE;
-    int32_t out4[4] = {0, 0, -1, -1};
-    void *obj = linux_wrap_gobject_none(w);
-    moonbit_incref(vf->cb_measure->closure);
-    ((void (*)(void *, void *, int32_t, int32_t, uint64_t))
-         vf->cb_measure->invoke)(vf->cb_measure->closure, obj, (int32_t)orient,
-                                 (int32_t)for_size,
-                                 (uint64_t)(uintptr_t)out4);
-    moonbit_decref(vf->cb_measure->closure);
-    if (min_out != NULL) *min_out = (int)out4[0];
-    if (nat_out != NULL) *nat_out = (int)out4[1];
-    if (min_b_out != NULL) *min_b_out = (int)out4[2];
-    if (nat_b_out != NULL) *nat_b_out = (int)out4[3];
+    void *closure = vf->cb_measure->closure;
+    void *invoke = vf->cb_measure->invoke;
+    if (closure != NULL && invoke != NULL) {
+      int32_t out4[4] = {0, 0, -1, -1};
+      void *obj = linux_wrap_gobject_nosink(w);
+      moonbit_incref(closure);
+      ((void (*)(void *, void *, int32_t, int32_t, uint64_t))invoke)(
+          closure, obj, (int32_t)orient, (int32_t)for_size,
+          (uint64_t)(uintptr_t)out4);
+      moonbit_decref(closure);
+      if (min_out != NULL) *min_out = (int)out4[0];
+      if (nat_out != NULL) *nat_out = (int)out4[1];
+      if (min_b_out != NULL) *min_b_out = (int)out4[2];
+      if (nat_b_out != NULL) *nat_b_out = (int)out4[3];
+    }
   } else if (vf != NULL && vf->orig_measure != NULL) {
     int pushed = mbt_gtk_vf_push(w, active_gt, MBT_VF_MEASURE);
     if (pushed || vf->orig_measure != mbt_gtk_vf_measure) {
@@ -391,12 +412,17 @@ static int mbt_gtk_vf_focus(void *w, int dir) {
   mbt_gtk_widget_vfuncs_t *vf = find_widget_vfunc(w, MBT_VF_FOCUS, &active_gt);
   if (vf != NULL && vf->cb_focus != NULL && vf->cb_focus->closure != NULL) {
     LINUX_GIL_HOLD_SCOPE;
-    void *obj = linux_wrap_gobject_none(w);
-    moonbit_incref(vf->cb_focus->closure);
-    int32_t r = ((int32_t(*)(void *, void *, int32_t))vf->cb_focus->invoke)(
-        vf->cb_focus->closure, obj, (int32_t)dir);
-    moonbit_decref(vf->cb_focus->closure);
-    return r ? 1 : 0;
+    void *closure = vf->cb_focus->closure;
+    void *invoke = vf->cb_focus->invoke;
+    if (closure != NULL && invoke != NULL) {
+      void *obj = linux_wrap_gobject_nosink(w);
+      moonbit_incref(closure);
+      int32_t r = ((int32_t(*)(void *, void *, int32_t))invoke)(
+          closure, obj, (int32_t)dir);
+      moonbit_decref(closure);
+      return r ? 1 : 0;
+    }
+    return 0;
   }
   if (vf != NULL && vf->orig_focus != NULL) {
     int pushed = mbt_gtk_vf_push(w, active_gt, MBT_VF_FOCUS);
@@ -416,12 +442,15 @@ static void mbt_gtk_vf_snapshot(void *w, void *snap) {
   if (vf != NULL && vf->cb_snapshot != NULL &&
       vf->cb_snapshot->closure != NULL) {
     LINUX_GIL_HOLD_SCOPE;
-    void *obj = linux_wrap_gobject_none(w);
-    void *wsnap = linux_wrap_gobject_none(snap);
-    moonbit_incref(vf->cb_snapshot->closure);
-    ((void (*)(void *, void *, void *))vf->cb_snapshot->invoke)(
-        vf->cb_snapshot->closure, obj, wsnap);
-    moonbit_decref(vf->cb_snapshot->closure);
+    void *closure = vf->cb_snapshot->closure;
+    void *invoke = vf->cb_snapshot->invoke;
+    if (closure != NULL && invoke != NULL) {
+      void *obj = linux_wrap_gobject_nosink(w);
+      void *wsnap = linux_wrap_gobject_nosink(snap);
+      moonbit_incref(closure);
+      ((void (*)(void *, void *, void *))invoke)(closure, obj, wsnap);
+      moonbit_decref(closure);
+    }
   } else if (vf != NULL && vf->orig_snapshot != NULL) {
     int pushed = mbt_gtk_vf_push(w, active_gt, MBT_VF_SNAPSHOT);
     if (pushed || vf->orig_snapshot != mbt_gtk_vf_snapshot) {
@@ -438,13 +467,17 @@ static int mbt_gtk_vf_contains(void *w, double x, double y) {
   if (vf != NULL && vf->cb_contains != NULL &&
       vf->cb_contains->closure != NULL) {
     LINUX_GIL_HOLD_SCOPE;
-    void *obj = linux_wrap_gobject_none(w);
-    moonbit_incref(vf->cb_contains->closure);
-    int32_t r =
-        ((int32_t(*)(void *, void *, double, double))vf->cb_contains->invoke)(
-            vf->cb_contains->closure, obj, x, y);
-    moonbit_decref(vf->cb_contains->closure);
-    return r ? 1 : 0;
+    void *closure = vf->cb_contains->closure;
+    void *invoke = vf->cb_contains->invoke;
+    if (closure != NULL && invoke != NULL) {
+      void *obj = linux_wrap_gobject_nosink(w);
+      moonbit_incref(closure);
+      int32_t r = ((int32_t(*)(void *, void *, double, double))invoke)(
+          closure, obj, x, y);
+      moonbit_decref(closure);
+      return r ? 1 : 0;
+    }
+    return 0;
   }
   if (vf != NULL && vf->orig_contains != NULL) {
     int pushed = mbt_gtk_vf_push(w, active_gt, MBT_VF_CONTAINS);
@@ -564,16 +597,17 @@ MOONBIT_FFI_EXPORT void mbt_gtk_widget_class_install_contains(
 static int mbt_gtk_acc_range_set_value(void *self, double val) {
   mbt_gtk_acc_range_vfuncs_t *vf =
       (mbt_gtk_acc_range_vfuncs_t *)find_type_qdata(self, mbt_gtk_acc_quark());
-  if (vf != NULL && vf->cb_set_current_value != NULL &&
-      vf->cb_set_current_value->closure != NULL) {
+  if (vf != NULL && vf->cb_set_current_value != NULL) {
     LINUX_GIL_HOLD_SCOPE;
-    void *obj = linux_wrap_gobject_none(self);
-    moonbit_incref(vf->cb_set_current_value->closure);
-    int32_t r = ((int32_t(*)(void *, void *, double))
-                     vf->cb_set_current_value->invoke)(
-        vf->cb_set_current_value->closure, obj, val);
-    moonbit_decref(vf->cb_set_current_value->closure);
-    return r ? 1 : 0;
+    void *closure = vf->cb_set_current_value->closure;
+    void *invoke = vf->cb_set_current_value->invoke;
+    if (closure != NULL && invoke != NULL) {
+      void *obj = linux_wrap_gobject_nosink(self);
+      moonbit_incref(closure);
+      int32_t r = ((int32_t(*)(void *, void *, double))invoke)(closure, obj, val);
+      moonbit_decref(closure);
+      return r ? 1 : 0;
+    }
   }
   return 0;
 }
@@ -603,35 +637,40 @@ MOONBIT_FFI_EXPORT void mbt_gtk_accessible_range_iface_install(
 static void mbt_gdk_paint_snapshot(void *p, void *snap, double w, double h) {
   mbt_gdk_paintable_vfuncs_t *vf =
       (mbt_gdk_paintable_vfuncs_t *)find_type_qdata(p, mbt_gdk_paint_quark());
-  if (vf != NULL && vf->cb_snapshot != NULL &&
-      vf->cb_snapshot->closure != NULL) {
+  if (vf != NULL && vf->cb_snapshot != NULL) {
     LINUX_GIL_HOLD_SCOPE;
-    void *wp = linux_wrap_gobject_none(p);
-    void *ws = linux_wrap_gobject_none(snap);
-    moonbit_incref(vf->cb_snapshot->closure);
-    ((void (*)(void *, void *, void *, double, double))vf->cb_snapshot->invoke)(
-        vf->cb_snapshot->closure, wp, ws, w, h);
-    moonbit_decref(vf->cb_snapshot->closure);
+    void *closure = vf->cb_snapshot->closure;
+    void *invoke = vf->cb_snapshot->invoke;
+    if (closure != NULL && invoke != NULL) {
+      void *wp = linux_wrap_gobject_nosink(p);
+      void *ws = linux_wrap_gobject_nosink(snap);
+      moonbit_incref(closure);
+      ((void (*)(void *, void *, void *, double, double))invoke)(
+          closure, wp, ws, w, h);
+      moonbit_decref(closure);
+    }
   }
 }
 
 static void *mbt_gdk_paint_get_current_image(void *p) {
   mbt_gdk_paintable_vfuncs_t *vf =
       (mbt_gdk_paintable_vfuncs_t *)find_type_qdata(p, mbt_gdk_paint_quark());
-  if (vf != NULL && vf->cb_get_current_image != NULL &&
-      vf->cb_get_current_image->closure != NULL) {
+  if (vf != NULL && vf->cb_get_current_image != NULL) {
     LINUX_GIL_HOLD_SCOPE;
-    void *wp = linux_wrap_gobject_none(p);
-    moonbit_incref(vf->cb_get_current_image->closure);
-    void *rw = ((void *(*)(void *, void *))vf->cb_get_current_image->invoke)(
-        vf->cb_get_current_image->closure, wp);
-    moonbit_decref(vf->cb_get_current_image->closure);
-    void *raw = linux_unwrap_gobject(rw);
-    void *out = raw != NULL ? g_object_ref(raw) : g_object_ref(p);
-    if (rw != NULL) {
-      moonbit_decref(rw);
+    void *closure = vf->cb_get_current_image->closure;
+    void *invoke = vf->cb_get_current_image->invoke;
+    if (closure != NULL && invoke != NULL) {
+      void *wp = linux_wrap_gobject_nosink(p);
+      moonbit_incref(closure);
+      void *rw = ((void *(*)(void *, void *))invoke)(closure, wp);
+      moonbit_decref(closure);
+      void *raw = linux_unwrap_gobject(rw);
+      void *out = raw != NULL ? g_object_ref(raw) : g_object_ref(p);
+      if (rw != NULL) {
+        moonbit_decref(rw);
+      }
+      return out;
     }
-    return out;
   }
   return g_object_ref(p);
 }
@@ -639,15 +678,17 @@ static void *mbt_gdk_paint_get_current_image(void *p) {
 static unsigned mbt_gdk_paint_get_flags(void *p) {
   mbt_gdk_paintable_vfuncs_t *vf =
       (mbt_gdk_paintable_vfuncs_t *)find_type_qdata(p, mbt_gdk_paint_quark());
-  if (vf != NULL && vf->cb_get_flags != NULL &&
-      vf->cb_get_flags->closure != NULL) {
+  if (vf != NULL && vf->cb_get_flags != NULL) {
     LINUX_GIL_HOLD_SCOPE;
-    void *wp = linux_wrap_gobject_none(p);
-    moonbit_incref(vf->cb_get_flags->closure);
-    uint32_t r = ((uint32_t(*)(void *, void *))vf->cb_get_flags->invoke)(
-        vf->cb_get_flags->closure, wp);
-    moonbit_decref(vf->cb_get_flags->closure);
-    return (unsigned)r;
+    void *closure = vf->cb_get_flags->closure;
+    void *invoke = vf->cb_get_flags->invoke;
+    if (closure != NULL && invoke != NULL) {
+      void *wp = linux_wrap_gobject_nosink(p);
+      moonbit_incref(closure);
+      uint32_t r = ((uint32_t(*)(void *, void *))invoke)(closure, wp);
+      moonbit_decref(closure);
+      return (unsigned)r;
+    }
   }
   return 0;
 }
@@ -655,16 +696,17 @@ static unsigned mbt_gdk_paint_get_flags(void *p) {
 static int mbt_gdk_paint_get_intrinsic_width(void *p) {
   mbt_gdk_paintable_vfuncs_t *vf =
       (mbt_gdk_paintable_vfuncs_t *)find_type_qdata(p, mbt_gdk_paint_quark());
-  if (vf != NULL && vf->cb_get_intrinsic_width != NULL &&
-      vf->cb_get_intrinsic_width->closure != NULL) {
+  if (vf != NULL && vf->cb_get_intrinsic_width != NULL) {
     LINUX_GIL_HOLD_SCOPE;
-    void *wp = linux_wrap_gobject_none(p);
-    moonbit_incref(vf->cb_get_intrinsic_width->closure);
-    int32_t r =
-        ((int32_t(*)(void *, void *))vf->cb_get_intrinsic_width->invoke)(
-            vf->cb_get_intrinsic_width->closure, wp);
-    moonbit_decref(vf->cb_get_intrinsic_width->closure);
-    return (int)r;
+    void *closure = vf->cb_get_intrinsic_width->closure;
+    void *invoke = vf->cb_get_intrinsic_width->invoke;
+    if (closure != NULL && invoke != NULL) {
+      void *wp = linux_wrap_gobject_nosink(p);
+      moonbit_incref(closure);
+      int32_t r = ((int32_t(*)(void *, void *))invoke)(closure, wp);
+      moonbit_decref(closure);
+      return (int)r;
+    }
   }
   return 0;
 }
@@ -672,16 +714,17 @@ static int mbt_gdk_paint_get_intrinsic_width(void *p) {
 static int mbt_gdk_paint_get_intrinsic_height(void *p) {
   mbt_gdk_paintable_vfuncs_t *vf =
       (mbt_gdk_paintable_vfuncs_t *)find_type_qdata(p, mbt_gdk_paint_quark());
-  if (vf != NULL && vf->cb_get_intrinsic_height != NULL &&
-      vf->cb_get_intrinsic_height->closure != NULL) {
+  if (vf != NULL && vf->cb_get_intrinsic_height != NULL) {
     LINUX_GIL_HOLD_SCOPE;
-    void *wp = linux_wrap_gobject_none(p);
-    moonbit_incref(vf->cb_get_intrinsic_height->closure);
-    int32_t r =
-        ((int32_t(*)(void *, void *))vf->cb_get_intrinsic_height->invoke)(
-            vf->cb_get_intrinsic_height->closure, wp);
-    moonbit_decref(vf->cb_get_intrinsic_height->closure);
-    return (int)r;
+    void *closure = vf->cb_get_intrinsic_height->closure;
+    void *invoke = vf->cb_get_intrinsic_height->invoke;
+    if (closure != NULL && invoke != NULL) {
+      void *wp = linux_wrap_gobject_nosink(p);
+      moonbit_incref(closure);
+      int32_t r = ((int32_t(*)(void *, void *))invoke)(closure, wp);
+      moonbit_decref(closure);
+      return (int)r;
+    }
   }
   return 0;
 }
@@ -689,16 +732,17 @@ static int mbt_gdk_paint_get_intrinsic_height(void *p) {
 static double mbt_gdk_paint_get_intrinsic_aspect_ratio(void *p) {
   mbt_gdk_paintable_vfuncs_t *vf =
       (mbt_gdk_paintable_vfuncs_t *)find_type_qdata(p, mbt_gdk_paint_quark());
-  if (vf != NULL && vf->cb_get_intrinsic_aspect_ratio != NULL &&
-      vf->cb_get_intrinsic_aspect_ratio->closure != NULL) {
+  if (vf != NULL && vf->cb_get_intrinsic_aspect_ratio != NULL) {
     LINUX_GIL_HOLD_SCOPE;
-    void *wp = linux_wrap_gobject_none(p);
-    moonbit_incref(vf->cb_get_intrinsic_aspect_ratio->closure);
-    double r = ((double (*)(void *, void *))
-                    vf->cb_get_intrinsic_aspect_ratio->invoke)(
-        vf->cb_get_intrinsic_aspect_ratio->closure, wp);
-    moonbit_decref(vf->cb_get_intrinsic_aspect_ratio->closure);
-    return r;
+    void *closure = vf->cb_get_intrinsic_aspect_ratio->closure;
+    void *invoke = vf->cb_get_intrinsic_aspect_ratio->invoke;
+    if (closure != NULL && invoke != NULL) {
+      void *wp = linux_wrap_gobject_nosink(p);
+      moonbit_incref(closure);
+      double r = ((double (*)(void *, void *))invoke)(closure, wp);
+      moonbit_decref(closure);
+      return r;
+    }
   }
   return 0.0;
 }
@@ -814,21 +858,43 @@ MOONBIT_FFI_EXPORT void mbt_gtk_accessible_update_values(
   if (acc == NULL || count <= 0 || keys == NULL || vals_arr == NULL) {
     return;
   }
-  void **box_handles = (void **)vals_arr;
+  int32_t keys_n = Moonbit_array_length(keys);
+  int32_t vals_n = Moonbit_array_length(vals_arr);
+  if (count > keys_n) {
+    count = keys_n;
+  }
+  if (count > vals_n) {
+    count = vals_n;
+  }
+  if (count <= 0) {
+    return;
+  }
+  int32_t *ckeys = (int32_t *)malloc((size_t)count * sizeof(int32_t));
   /* GValue sizeof=24 */
   unsigned char *gvals = (unsigned char *)calloc((size_t)count, 24);
+  if (ckeys == NULL || gvals == NULL) {
+    free(ckeys);
+    free(gvals);
+    return;
+  }
+  memcpy(ckeys, keys, (size_t)count * sizeof(int32_t));
+  void **box_handles = (void **)vals_arr;
   for (int32_t i = 0; i < count; i++) {
     const void *gv = linux_unwrap_boxed(box_handles[i]);
     if (gv != NULL) {
       memcpy(gvals + (size_t)i * 24, gv, 24);
     }
   }
-  if (kind == 0) {
-    gtk_accessible_update_property_value(acc, count, keys, gvals);
-  } else if (kind == 1) {
-    gtk_accessible_update_state_value(acc, count, keys, gvals);
-  } else {
-    gtk_accessible_update_relation_value(acc, count, keys, gvals);
+  {
+    LINUX_GIL_RELEASE_SCOPE;
+    if (kind == 0) {
+      gtk_accessible_update_property_value(acc, count, ckeys, gvals);
+    } else if (kind == 1) {
+      gtk_accessible_update_state_value(acc, count, ckeys, gvals);
+    } else {
+      gtk_accessible_update_relation_value(acc, count, ckeys, gvals);
+    }
   }
+  free(ckeys);
   free(gvals);
 }

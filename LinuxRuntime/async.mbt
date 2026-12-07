@@ -693,17 +693,10 @@ fn drain_async_notifications() -> Unit {
       i += 1
     }
   }
-  let mut j = 0
-  while j < stream_waiters.length() {
+  for j = 0; j < stream_waiters.length(); j = j + 1 {
     let (s, cond) = stream_waiters[j]
     if linux_async_stream_has_pending_ffi(s) != 0 {
-      let last = stream_waiters.pop().unwrap()
-      if j < stream_waiters.length() {
-        stream_waiters[j] = last
-      }
       cond.broadcast()
-    } else {
-      j += 1
     }
   }
 }

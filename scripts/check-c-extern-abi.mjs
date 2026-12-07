@@ -10,6 +10,10 @@
 //   6. `#borrow(...)` / `#owned(...)` consistency on GC-managed parameters (`Bytes`, `String`,
 //      `FixedArray`, non-`#external` RC handle types, non-`#valtype` structs), plus `#borrow`
 //      unguarded-`moonbit_decref` UAF and unused-`#owned` leak checks
+//   7. No GIL release (`*_GIL_RELEASE_SCOPE`, `*_gil_release`, `*_gil_source_release`) reachable
+//      from any `moonbit_make_external_object` finalizer (C call-graph BFS)
+//   8. `NullableHandle` returns must return raw `NULL`, never `linux_null_gobject()`/`linux_null_boxed()`
+//   9. `FixedArray[T]` / buffer+length C entrypoints must validate `Moonbit_array_length` (or runtime len helper)
 //
 // Usage:
 //   node scripts/check-c-extern-abi.mjs [--report] [--json] [<repo-dir> ...]
@@ -258,28 +262,127 @@ function stripCCommentsAndStrings(src) {
   return chunks.join("")
 }
 
+const FINALIZER_GIL_RE =
+  /\b(LINUX_GIL_RELEASE_SCOPE|LINUX_GIL_LEAF_SCOPE|MBT_POSIX_GIL_RELEASE_SCOPE|JNI_GIL_RELEASE_SCOPE|JNI_GIL_LEAF_SCOPE|WIN32_GIL_RELEASE_SCOPE|WIN32_GIL_LEAF_SCOPE|linux_gil_release|linux_gil_leaf_release|linux_gil_source_release|mbt_posix_gil_release|jni_gil_release|jni_gil_leaf_release|win32_gil_release|win32_gil_leaf_release|win32_gil_source_release)\b/
+
+const C_KEYWORDS = new Set([
+  "if",
+  "while",
+  "for",
+  "switch",
+  "else",
+  "return",
+  "sizeof",
+  "typeof",
+  "_Static_assert",
+  "__attribute__",
+  "__builtin_expect",
+  "do",
+])
+
 /**
- * Build the set of C functions that allocate/return `moonbit_make_external_object` (directly or via static helpers)
- * and detect C functions that call `moonbit_decref` on parameters.
+ * Strip C comments and string/char literals while preserving newlines (1-to-1 line count).
  */
-function analyzeCFiles(cFiles) {
-  const funcBodies = new Map() // name -> { body, decrefsParam }
+function stripCCommentsAndStringsPreserveLines(src) {
+  if (!src.includes("/*") && !src.includes("//") && !src.includes("\"") && !src.includes("'")) {
+    return src
+  }
+  const chunks = []
+  let segStart = 0
+  let i = 0
+  const n = src.length
+  const blankKeepNewlines = (s) => s.replace(/[^\n]/g, " ")
+  while (i < n) {
+    let nextSlash = src.indexOf("/", i)
+    let nextDQ = src.indexOf("\"", i)
+    let nextSQ = src.indexOf("'", i)
+    let min = n
+    if (nextSlash >= 0 && nextSlash < min) min = nextSlash
+    if (nextDQ >= 0 && nextDQ < min) min = nextDQ
+    if (nextSQ >= 0 && nextSQ < min) min = nextSQ
+    if (min >= n) break
+    i = min
+    const c = src[i]
+    if (c === "/") {
+      const next = src[i + 1]
+      if (next === "/") {
+        if (i > segStart) chunks.push(src.slice(segStart, i))
+        const nl = src.indexOf("\n", i + 2)
+        i = nl >= 0 ? nl : n
+        segStart = i
+        continue
+      }
+      if (next === "*") {
+        if (i > segStart) chunks.push(src.slice(segStart, i))
+        const end = src.indexOf("*/", i + 2)
+        const closeIdx = end >= 0 ? end + 2 : n
+        chunks.push(blankKeepNewlines(src.slice(i, closeIdx)))
+        i = closeIdx
+        segStart = i
+        continue
+      }
+      i++
+    } else {
+      if (i > segStart) chunks.push(src.slice(segStart, i))
+      const q = c
+      const litStart = i
+      i++
+      while (i < n) {
+        const qIdx = src.indexOf(q, i)
+        if (qIdx < 0) {
+          i = n
+          break
+        }
+        let bs = 0
+        for (let k = qIdx - 1; k >= i && src[k] === "\\"; k--) bs++
+        if (bs % 2 === 0) {
+          i = qIdx + 1
+          break
+        }
+        i = qIdx + 1
+      }
+      chunks.push(blankKeepNewlines(src.slice(litStart, i)))
+      segStart = i
+    }
+  }
+  if (segStart < n) chunks.push(src.slice(segStart))
+  return chunks.join("")
+}
+
+function lineNumberAt(src, offset) {
+  let line = 1
+  for (let i = 0; i < offset && i < src.length; i++) {
+    if (src.charCodeAt(i) === 10) line++
+  }
+  return line
+}
+
+/**
+ * Build the set of C functions that allocate/return `moonbit_make_external_object` (directly or via static helpers),
+ * detect C functions that call `moonbit_decref` on parameters, and build the forward call graph for finalizer GIL checks.
+ */
+function analyzeCFiles(cFiles, repoRoot) {
+  const funcBodies = new Map() // name -> { body, file, line, hasDecref, cParamNames, unguardedDecrefParams, referencedParams, directGilMatch }
   const directMakers = new Set()
   const reverseCalls = new Map() // callee -> Set<caller>
+  const forwardCalls = new Map() // caller -> Set<callee>
+  const finalizers = new Map() // finName -> { file, line, maker }
 
   const sigRe = /^[A-Za-z_][A-Za-z0-9_* \t]*?\b([A-Za-z_][A-Za-z0-9_]*)[ \t]*\(([^;{}]*)\)[ \t]*\{/gm
+  const makeExtRe = /\bmoonbit_make_external_object\s*\(\s*(?:&\s*)?([A-Za-z_][A-Za-z0-9_]*)\s*,/g
 
   for (const cf of cFiles) {
     const raw = readFileSync(cf, "utf8")
-    if (!raw.includes("moonbit_make_external_object") && !raw.includes("moonbit_decref") && !raw.includes("return")) {
-      continue
-    }
-    const clean = stripCCommentsAndStrings(raw)
+    const relC = repoRoot ? toPosix(relative(repoRoot, cf)) : cf
+    const isGeneratedC = relC.endsWith(".generated.c")
+    const clean = isGeneratedC
+      ? stripCCommentsAndStrings(raw)
+      : stripCCommentsAndStringsPreserveLines(raw)
     sigRe.lastIndex = 0
     let m
     while ((m = sigRe.exec(clean))) {
       const fnName = m[1]
-      if (fnName === "if" || fnName === "while" || fnName === "for" || fnName === "switch" || fnName === "else" || fnName === "return") continue
+      if (C_KEYWORDS.has(fnName)) continue
       const header = m[0]
       if (header.includes("=")) continue
       let i = m.index + m[0].length
@@ -292,9 +395,10 @@ function analyzeCFiles(cFiles) {
       }
       if (depth !== 0) continue
       const body = clean.slice(m.index + m[0].length, i - 1)
+      const fnLine = isGeneratedC ? 1 : lineNumberAt(clean, m.index)
       const rawParams = m[2].trim()
       const cParamNames = []
-      if (rawParams && rawParams !== "void") {
+      if (!isGeneratedC && rawParams && rawParams !== "void") {
         for (const pPart of splitTopLevel(rawParams, ",")) {
           const pClean = pPart.replace(/\[[^\]]*\]/g, "").trim()
           const idMatch = /([A-Za-z_][A-Za-z0-9_]*)\s*$/.exec(pClean)
@@ -303,38 +407,53 @@ function analyzeCFiles(cFiles) {
       }
       const unguardedDecrefParams = new Set()
       const referencedParams = new Set()
-      for (const pName of cParamNames) {
-        const escaped = pName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-        if (new RegExp(`\\b${escaped}\\b`).test(body)) {
-          referencedParams.add(pName)
-        }
-        if (
-          new RegExp(`\\bmoonbit_decref\\s*\\(\\s*${escaped}\\s*\\)`).test(body) &&
-          !new RegExp(`\\bmoonbit_incref\\s*\\(\\s*${escaped}\\s*\\)`).test(body)
-        ) {
-          unguardedDecrefParams.add(pName)
+      if (!isGeneratedC) {
+        for (const pName of cParamNames) {
+          const escaped = pName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+          if (new RegExp(`\\b${escaped}\\b`).test(body)) {
+            referencedParams.add(pName)
+          }
+          if (
+            new RegExp(`\\bmoonbit_decref\\s*\\(\\s*${escaped}\\s*\\)`).test(body) &&
+            !new RegExp(`\\bmoonbit_incref\\s*\\(\\s*${escaped}\\s*\\)`).test(body)
+          ) {
+            unguardedDecrefParams.add(pName)
+          }
         }
       }
+      const gilMatch = isGeneratedC ? null : FINALIZER_GIL_RE.exec(body)
       funcBodies.set(fnName, {
         body,
+        file: relC,
+        line: fnLine,
+        isGeneratedC,
         hasDecref: body.includes("moonbit_decref"),
         cParamNames,
         unguardedDecrefParams,
         referencedParams,
+        directGilMatch: gilMatch ? gilMatch[1] : null,
       })
-      if (body.includes("moonbit_make_external_object")) {
+      if (!isGeneratedC && body.includes("moonbit_make_external_object")) {
         directMakers.add(fnName)
+        makeExtRe.lastIndex = 0
+        let fm
+        while ((fm = makeExtRe.exec(body))) {
+          const finName = fm[1]
+          if (finName !== "NULL" && !finalizers.has(finName)) {
+            finalizers.set(finName, { file: relC, line: fnLine, maker: fnName })
+          }
+        }
       }
     }
   }
 
-  // Build reverse call graph in O(total C size) for functions that return or assign a callee's result.
+  // Build reverse call graph for makers and forward call graph for finalizer GIL BFS.
   const callRe = /\b([A-Za-z_][A-Za-z0-9_]*)\s*\(/g
   const retCallRe = /\breturn[ \t]+(?:\([^)]*\)[ \t]*)?([A-Za-z_][A-Za-z0-9_]*)[ \t]*\(/g
   const assignCallRe = /=[ \t]*(?:\([^)]*\)[ \t]*)?([A-Za-z_][A-Za-z0-9_]*)[ \t]*\(/g
   for (const [caller, info] of funcBodies.entries()) {
     const body = info.body
-    const addEdge = (callee) => {
+    const addRevEdge = (callee) => {
       if (!funcBodies.has(callee) || callee === caller) return
       let set = reverseCalls.get(callee)
       if (!set) {
@@ -345,12 +464,23 @@ function analyzeCFiles(cFiles) {
     }
     retCallRe.lastIndex = 0
     let cm
-    while ((cm = retCallRe.exec(body))) addEdge(cm[1])
+    while ((cm = retCallRe.exec(body))) addRevEdge(cm[1])
     if (body.includes("return")) {
       assignCallRe.lastIndex = 0
-      while ((cm = assignCallRe.exec(body))) addEdge(cm[1])
+      while ((cm = assignCallRe.exec(body))) addRevEdge(cm[1])
     }
-    void callRe
+
+    if (!info.isGeneratedC) {
+      const fwd = new Set()
+      callRe.lastIndex = 0
+      while ((cm = callRe.exec(body))) {
+        const callee = cm[1]
+        if (callee !== caller && funcBodies.has(callee)) {
+          fwd.add(callee)
+        }
+      }
+      forwardCalls.set(caller, fwd)
+    }
   }
 
   // BFS backward from direct `moonbit_make_external_object` allocators.
@@ -368,7 +498,45 @@ function analyzeCFiles(cFiles) {
     }
   }
 
-  return { makers, funcBodies }
+  // Rule 7: BFS forward from every `moonbit_make_external_object` finalizer to detect GIL release.
+  const finalizerViolations = []
+  for (const [finName, reg] of finalizers.entries()) {
+    const startInfo = funcBodies.get(finName)
+    if (!startInfo) continue
+    const visited = new Set([finName])
+    const bfs = [{ fn: finName, path: [finName] }]
+    let found = null
+    while (bfs.length > 0 && !found) {
+      const cur = bfs.shift()
+      const info = funcBodies.get(cur.fn)
+      if (!info) continue
+      if (info.directGilMatch) {
+        found = { path: cur.path, sym: info.directGilMatch }
+        break
+      }
+      const callees = forwardCalls.get(cur.fn)
+      if (!callees) continue
+      for (const next of callees) {
+        if (!visited.has(next)) {
+          visited.add(next)
+          bfs.push({ fn: next, path: [...cur.path, next] })
+        }
+      }
+    }
+    if (found) {
+      finalizerViolations.push({
+        file: startInfo.file,
+        line: startInfo.line,
+        fn: finName,
+        slot: "finalizer",
+        type: found.sym,
+        code: "finalizer_gil_release",
+        reason: `GC finalizer \`${finName}\` (registered in \`${reg.maker}\`) reaches forbidden GIL operation \`${found.sym}\` via \`${found.path.join(" -> ")}\`.`,
+      })
+    }
+  }
+
+  return { makers, funcBodies, finalizerViolations }
 }
 
 /**
@@ -985,6 +1153,43 @@ function scanKeepAliveHazards(masked, rel) {
   return hazards
 }
 
+function cBodyValidatesArrayParam(fnName, cParam, funcBodies, depth = 0) {
+  const info = funcBodies.get(fnName)
+  if (!info || !cParam) return true
+  if (!info.referencedParams.has(cParam)) return true
+  const escaped = cParam.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+  const directLenRe = new RegExp(
+    `\\b(?:Moonbit_array_length|linux_fixed_bytes_len|linux_bytes_len|linux_strv_from_mbt|linux_pack_gobject_array|linux_pack_boxed_array)\\s*\\(\\s*(?:\\([^)]*\\)\\s*)?${escaped}\\b`,
+  )
+  if (directLenRe.test(info.body)) return true
+  // Pure pointer-identity / return-pointer helpers that never dereference or pass the buffer
+  const derefOrPassRe = new RegExp(
+    `(?:\\b${escaped}\\s*\\[|\\*\\s*(?:\\([^)]*\\)\\s*)?${escaped}\\b|\\b${escaped}\\s*\\+|\\b[A-Za-z_][A-Za-z0-9_]*\\s*\\([^;{}]*\\b${escaped}\\b|=\\s*(?:\\([^)]*\\)\\s*)*${escaped}\\b)`,
+  )
+  if (!derefOrPassRe.test(info.body)) return true
+  if (depth >= 2) return false
+  // Check if forwarded to a helper C function in the repo that validates the corresponding parameter
+  const callWithArgRe = new RegExp(`\\b([A-Za-z_][A-Za-z0-9_]*)\\s*\\(([^;{}]*)\\)`, "g")
+  let m
+  while ((m = callWithArgRe.exec(info.body))) {
+    const callee = m[1]
+    if (callee === fnName || C_KEYWORDS.has(callee)) continue
+    const calleeInfo = funcBodies.get(callee)
+    if (!calleeInfo) continue
+    const args = splitTopLevel(m[2], ",")
+    for (let ai = 0; ai < args.length && ai < calleeInfo.cParamNames.length; ai++) {
+      if (new RegExp(`\\b${escaped}\\b`).test(args[ai])) {
+        if (cBodyValidatesArrayParam(callee, calleeInfo.cParamNames[ai], funcBodies, depth + 1)) {
+          return true
+        }
+      }
+    }
+  }
+  return false
+}
+
+const LENGTH_PARAM_TYPES = new Set(["Int", "Int32", "UInt", "UInt32", "Int64", "UInt64"])
+
 function scanRepo(repoRoot) {
   const { mbtFiles, cFiles } = collectRepoFiles(repoRoot)
   const cDirs = new Set()
@@ -994,7 +1199,7 @@ function scanRepo(repoRoot) {
     if (dir) cDirs.add(dir)
   }
   const moonPkgStubCache = new Map()
-  const { makers, funcBodies } = analyzeCFiles(cFiles)
+  const { makers, funcBodies, finalizerViolations } = analyzeCFiles(cFiles, repoRoot)
   const meta = collectMbtTypeMetadata(mbtFiles, repoRoot)
 
   const typeClassCache = new Map()
@@ -1017,7 +1222,7 @@ function scanRepo(repoRoot) {
   }
 
   let totalExterns = 0
-  const violations = []
+  const violations = [...finalizerViolations]
 
   for (const f of mbtFiles) {
     const entry = meta.fileCache.get(f)
@@ -1142,7 +1347,7 @@ function scanRepo(repoRoot) {
         }
       }
 
-      // Rules 2 & 3 on return type
+      // Rules 2 & 3 on return type, plus Rule 8 (`NullableHandle` must return NULL, not `linux_null_*()`)
       if (decl.retType) {
         const retErr = classifyMemo(decl.retType)
         if (retErr) {
@@ -1155,6 +1360,59 @@ function scanRepo(repoRoot) {
             code: retErr.code,
             reason: retErr.reason,
           })
+        }
+        if (cInfo && !rel.endsWith(".generated.mbt")) {
+          const retNorm = normalizeType(decl.retType)
+          const { qualified: retQual, head: retHead } = parseTypeHead(retNorm)
+          const isNullableStandin =
+            meta.nullableStandinTypes.has(retNorm) ||
+            meta.nullableStandinTypes.has(retQual) ||
+            meta.nullableStandinTypes.has(retHead)
+          if (
+            isNullableStandin &&
+            /\breturn\s+(?:\([^)]*\)\s*)?linux_null_(?:gobject|boxed)\s*\(/.test(cInfo.body)
+          ) {
+            violations.push({
+              file: rel,
+              line: decl.line,
+              fn: decl.fnName,
+              slot: "return",
+              type: retNorm,
+              code: "nullable_handle_returns_sentinel_object",
+              reason: `C function \`${decl.cSym}\` returns \`linux_null_gobject()\`/\`linux_null_boxed()\` for \`${retNorm}\` (breaks \`adopt_*\` NULL check; return raw \`NULL\`).`,
+            })
+          }
+        }
+      }
+
+      // Rule 9: Missing `Moonbit_array_length` validation on `FixedArray[T]` or `Bytes`+length C entrypoints
+      if (
+        cInfo &&
+        !rel.endsWith(".generated.mbt") &&
+        cInfo.cParamNames.length === decl.params.length &&
+        !/keep_alive/i.test(decl.cSym)
+      ) {
+        const hasLenParam = decl.params.some((dp) => {
+          const { head: dpHead } = parseTypeHead(dp.type)
+          return LENGTH_PARAM_TYPES.has(dpHead) && /(?:len|count|size|off|offset|n_|num)/i.test(dp.name)
+        })
+        for (let pIdx = 0; pIdx < decl.params.length; pIdx++) {
+          const p = decl.params[pIdx]
+          const { head: pHead } = parseTypeHead(p.type)
+          const needsLenCheck = pHead === "FixedArray" || (pHead === "Bytes" && hasLenParam)
+          if (!needsLenCheck) continue
+          const cParam = cInfo.cParamNames[pIdx]
+          if (!cBodyValidatesArrayParam(decl.cSym, cParam, funcBodies)) {
+            violations.push({
+              file: rel,
+              line: decl.line,
+              fn: decl.fnName,
+              slot: `param ${p.name}`,
+              type: p.type,
+              code: "missing_array_length_check",
+              reason: `C function \`${decl.cSym}\` accesses \`${p.type}\` param \`${cParam}\` without checking \`Moonbit_array_length(${cParam})\` (or runtime length helper).`,
+            })
+          }
         }
       }
     }
