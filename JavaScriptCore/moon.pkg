@@ -1,5 +1,5 @@
 // Generated package manifest (`LinuxTools`). Do not add link flags here;
-// `scripts/prebuild.py` reads `generated/JavaScriptCore/link.json`.
+// `scripts/prebuild.mjs` reads `generated/JavaScriptCore/link.json`.
 
 import {
   "opraying/linux/GLib",

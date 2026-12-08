@@ -37,7 +37,7 @@ Source modules in `LinuxTools/`:
 - **Floating & transfer-full references**: `transfer-ownership="none"` GObject returns call `linux_wrap_gobject_none` (`g_object_ref_sink`), sinking floating `GtkWidget`s to refcount 1; `transfer-ownership="full"` calls `linux_wrap_gobject_full` (and copies/takes ownership of `TBoxed`).
 - **Builtin name safety**: GIR types colliding with MoonBit builtins (`String`, `Bytes`, `Array`, `Error`, `Option`, ...) are prefixed with `G` (`GString`, `GBytes`, ...); reserved keywords (`where`, `move`, `method`, `export`, `use`, `yield`, `alias`, `local`, `member`, ...) get a trailing `_`.
 - **Method collisions**: Reserved trait/MoonBit methods (`to_string` -> `to_str`, `equal` -> `equals`, `hash` -> `hash_code`, `is_floating` -> `gir_is_floating`) are renamed, and `pub extend` tracks promoted names in priority order (own > nearer ancestors > interfaces).
-- **Dead-strip & GIL discipline**: Every generated C wrapper wraps the foreign call in `LINUX_GIL_RELEASE_SCOPE` (unless listed in `[nogil]`), restores the GIL before freeing temporary strings or allocating MoonBit return values, compiles with `-ffunction-sections -fdata-sections`, and `scripts/prebuild.py` strips `-Wl,--export-dynamic`/`-rdynamic` so `--gc-sections`/`-dead_strip` drops unused stubs.
+- **Dead-strip & GIL discipline**: Every generated C wrapper wraps the foreign call in `LINUX_GIL_RELEASE_SCOPE` (unless listed in `[nogil]`), restores the GIL before freeing temporary strings or allocating MoonBit return values, compiles with `-ffunction-sections -fdata-sections`, and `scripts/prebuild.mjs` strips `-Wl,--export-dynamic`/`-rdynamic` so `--gc-sections`/`-dead_strip` drops unused stubs.
 
 ## Cross-platform naming & signature rules (API_CONSISTENCY.md §5.1)
 

@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Check or rewrite tracked MoonBit sources with moonfmt.
 #
-# Generated bindings stay out of git, so this looks at tracked files plus
-# untracked files that are not ignored. `moon.work` is skipped: current
+# Looks at tracked files plus untracked files that are not ignored, and at
+# generated/**/*.generated.mbt (its own repo; the generator runs moonfmt on
+# what it writes, so these must stay fmt-clean too). `moon.work` is skipped: current
 # moonfmt crashes on workspace files.
 #
 #   scripts/check-fmt.sh          # fail if any file would change
@@ -30,12 +31,17 @@ fail_dir="$(mktemp -d)"
 trap 'rm -rf "${list}" "${fail_dir}"' EXIT
 
 git ls-files -c -o --exclude-standard | while IFS= read -r f; do
+  [[ -L "${f}" ]] && continue
   [[ -f "${f}" ]] || continue
   base="${f##*/}"
   case "${base}" in
+    *.generated.mbt) continue ;;
     *.mbt | *.mbtx | moon.pkg | moon.mod) printf '%s\n' "${f}" ;;
   esac
 done >"${list}"
+if [[ -d generated ]]; then
+  find generated -name '*.generated.mbt' >>"${list}"
+fi
 
 count="$(wc -l <"${list}" | tr -d ' ')"
 if [[ "${count}" -eq 0 ]]; then

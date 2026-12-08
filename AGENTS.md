@@ -12,14 +12,14 @@ MoonBit bindings to the Linux desktop through GTK 4 (`opraying/linux`, `native` 
 | `GLib/`, `GObject/`, `Gio/`, `Gtk/`, `Adw/`, `Gst/`, `WebKit/`, ... | 28 generated PascalCase packages (`*.generated.{c,mbt}` symlinks + optional `typed.mbt`) |
 | `generated/` | `opraying/mbt-generated` submodule (branch `linux`); holds `*.generated.{c,mbt}` and `link.json` |
 | `metadata/gir/`, `reference/` | Local `.gir` snapshot (`scripts/fetch-gir.sh`) and optional read-only `gtk-rs` clones (both gitignored) |
-| `scripts/` | `linux-build.sh`, `ci.sh`, `check-tree.sh`, `check-min-version.sh`, `prebuild.py`, `prebuild.mjs`, `test-linux-docker.sh`, `sanitize-linux-docker.sh`, `pack-sdk.sh`, `test-sdk-consumer.sh`, `new-app.sh` |
+| `scripts/` | `linux-build.sh`, `ci.sh`, `check-tree.sh`, `check-min-version.sh`, `prebuild.mjs`, `test-linux-docker.sh`, `sanitize-linux-docker.sh`, `pack-sdk.sh`, `test-sdk-consumer.sh`, `new-app.sh` |
 | `examples/` | `hello/`, `counter/`, `habits/`, `showcase/`, `adw_showcase/`, `code_studio/`, `web_studio/` |
 | `BUILD.md`, `README.md` | Build, Docker test, sanitizer, and packaging cookbook |
 
 ## Invariants
 
 - **Generated bindings & package READMEs**: Stubs and `link.json` live in the `generated/` submodule (`opraying/mbt-generated`, branch `linux`) and are linked as tracked `<Pkg>/*.generated.{c,mbt}` symlinks. Never hand-edit `generated/` or `<Pkg>/README.md`; after regenerating, commit inside `generated/` and bump the submodule pointer. `LinuxTools` must never overwrite hand-written `<Pkg>/typed.mbt` or `*_test.mbt`.
-- **Headerless C stubs & link flags**: Neither `LinuxRuntime` nor `*.generated.c` includes `<glib.h>` or `<gtk/gtk.h>` (use ABI types: `int`, `size_t`, `void *`). Never put `-l...` flags in `moon.pkg`; `scripts/prebuild.py` emits `pkg-config` flags from `generated/*/link.json`.
+- **Headerless C stubs & link flags**: Neither `LinuxRuntime` nor `*.generated.c` includes `<glib.h>` or `<gtk/gtk.h>` (use ABI types: `int`, `size_t`, `void *`). Never put `-l...` flags in `moon.pkg`; `scripts/prebuild.mjs` emits `pkg-config` flags from `generated/*/link.json`.
 - **Ownership & `#external`**: Never use `#external` on `moonbit_make_external_object` types (`GObjectHandle`, `BoxedHandle`, `WeakHandle`); only `NullableHandle` is `#external`. Emit `@LinuxRuntime.keep_alive_*` barriers after raw-pointer C calls, sink floating refs via `g_object_ref_sink`, and bracket closure invocations in C trampolines with `moonbit_incref`/`moonbit_decref`.
 - **Scoped MoonBit GIL & main loop**: Foreign C calls run inside `LINUX_GIL_RELEASE_SCOPE`; signal/source callbacks take `LINUX_GIL_HOLD_SCOPE`; finalizers release the GIL around `g_object_unref`/`free_fn`. Use weak/scoped signal helpers (`connect_void_weak`, `bind_lifetime`, `on_dispose_weak`) and `run_on_main_async` for cross-thread UI updates.
 - **Single-process checking & loop bans**: Always run `./scripts/linux-build.sh check` (one `moon check` process). Never loop `for p in ...; moon check "$p"` or `generate "$p"`, never wrap in `direnv exec`, never `rm -rf _build` / `_cache`, and never run `ci.sh` per file save.

@@ -1,5 +1,5 @@
 // Generated package manifest (`LinuxTools`). Do not add link flags here;
-// `scripts/prebuild.py` reads `generated/WebKit/link.json`.
+// `scripts/prebuild.mjs` reads `generated/WebKit/link.json`.
 
 import {
   "opraying/linux/Gdk",

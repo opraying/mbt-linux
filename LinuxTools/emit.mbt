@@ -4854,7 +4854,7 @@ pub fn emit_moon_pkg(
     "// Generated package manifest (`LinuxTools`). Do not add link flags here;\n",
   )
   buf.write_string(
-    "// `scripts/prebuild.py` reads `generated/\{cfg.pkg}/link.json`.\n\n",
+    "// `scripts/prebuild.mjs` reads `generated/\{cfg.pkg}/link.json`.\n\n",
   )
   buf.write_string("import {\n")
   for p in all_imps {
