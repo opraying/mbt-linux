@@ -5,7 +5,7 @@
 
 name = "opraying/linux"
 
-version = "0.1.11"
+version = "0.1.12"
 
 repository = "https://github.com/opraying/mbt-linux"
 
