@@ -149,6 +149,9 @@ typedef struct linux_cb {
   void *closure; /* MoonBit closure (retained) */
 } linux_cb;
 linux_cb *linux_cb_new(void *invoke, void *closure);
+/* MainOnly variant: no GIL source; only for callbacks that always fire on the
+ * default GMainContext (home thread). */
+linux_cb *linux_cb_new_main_only(void *invoke, void *closure);
 void linux_cb_destroy_notify(void *data);
 void *linux_cb_closure(void *data);
 void *linux_cb_invoke(void *data);
@@ -214,5 +217,8 @@ void *linux_waker_retain_raw(void *wrapped);
 void *linux_waker_try_retain_raw(void *raw_waker);
 void linux_waker_release_raw(void *raw_waker);
 void linux_waker_wake_raw(void *raw_waker);
+uint64_t linux_waker_wake_raw_fn_addr(void);
+int64_t linux_gil_source_count(void);
+int64_t linux_affinity_violations(void);
 
 #endif

@@ -305,6 +305,55 @@ void linux_gil_source_release(void) {
   linux_gil_maybe_drop_tls(&linux_gil_tls);
 }
 
+MOONBIT_FFI_EXPORT int64_t linux_gil_source_count(void) {
+  return atomic_load_explicit(&linux_gil_sources, memory_order_acquire);
+}
+
+/* --- MainOnly affinity (mbt-objc2 0.9.1 alignment) ------------------------
+ * MainOnly callbacks (MainLoopWaker, linux_idle_add / linux_timeout_add on the
+ * GLib default main context) do NOT register a GIL source: they always fire
+ * on the thread iterating the default GMainContext, which GTK requires to be
+ * the home thread. If one ever fires on a foreign thread while no GIL source
+ * is live (the home thread may be running MoonBit unlocked), that is an
+ * affinity violation: it is counted, and aborts with LINUX_AFFINITY_ABORT=1.
+ * With a live source (e.g. MoonBit drives the loop from a spawned thread) the
+ * regular GIL protocol already serializes it, so it is not a violation. */
+static _Atomic int64_t linux_affinity_violations_n = 0;
+static _Atomic int32_t linux_affinity_abort_state = -1;
+
+static void linux_main_only_check(const char *what) {
+  if (__builtin_expect(linux_is_home_thread(), 1)) {
+    return;
+  }
+  if (atomic_load_explicit(&linux_gil_sources, memory_order_acquire) > 0) {
+    return;
+  }
+  atomic_fetch_add_explicit(&linux_affinity_violations_n, 1,
+                            memory_order_relaxed);
+  int32_t st = atomic_load_explicit(&linux_affinity_abort_state,
+                                    memory_order_relaxed);
+  if (st < 0) {
+    const char *env = getenv("LINUX_AFFINITY_ABORT");
+    st = (env != NULL && env[0] == '1' && env[1] == '\0') ? 1 : 0;
+    atomic_store_explicit(&linux_affinity_abort_state, st,
+                          memory_order_relaxed);
+  }
+  if (st) {
+    fprintf(stderr,
+            "mbt-linux: fatal: MainOnly callback (%s) fired off the home "
+            "thread with no GIL source (LINUX_AFFINITY_ABORT=1). Iterate the "
+            "default GMainContext on the main thread.\n",
+            what);
+    fflush(stderr);
+    abort();
+  }
+}
+
+MOONBIT_FFI_EXPORT int64_t linux_affinity_violations(void) {
+  return atomic_load_explicit(&linux_affinity_violations_n,
+                              memory_order_acquire);
+}
+
 int32_t linux_gil_release(void) {
   linux_gil_tls_t *t = &linux_gil_tls;
   if (!LINUX_GIL_HELD_TLS(t)) {
@@ -1542,6 +1591,7 @@ typedef struct linux_cb_full {
   _Atomic unsigned long sig_id;
   _Atomic int32_t refs;
   _Atomic int32_t destroyed;
+  int32_t holds_source; /* 0 for MainOnly callbacks (linux_cb_new_main_only) */
 } linux_cb_full;
 
 #define LINUX_WEAK_WATCH_BUCKETS 256u
@@ -1608,14 +1658,17 @@ static void linux_cb_destroy(void *data, void *gclosure) {
     }
     atomic_fetch_sub(&linux_live_closures_n, 1);
     linux_release_mbt_ptr(closure);
-    linux_gil_source_release();
+    if (cb->holds_source) {
+      linux_gil_source_release();
+    }
   }
   linux_cb_unref_mem(cb);
 }
 
 void linux_cb_destroy_notify(void *data) { linux_cb_destroy(data, NULL); }
 
-linux_cb *linux_cb_new(void *invoke, void *closure) {
+static linux_cb *linux_cb_new_impl(void *invoke, void *closure,
+                                   int32_t holds_source) {
   linux_cb_full *cb = (linux_cb_full *)malloc(sizeof(linux_cb_full));
   cb->base.invoke = invoke;
   moonbit_incref(closure);
@@ -1624,9 +1677,27 @@ linux_cb *linux_cb_new(void *invoke, void *closure) {
   atomic_init(&cb->sig_id, 0);
   atomic_init(&cb->refs, 1);
   atomic_init(&cb->destroyed, 0);
+  cb->holds_source = holds_source;
   atomic_fetch_add(&linux_live_closures_n, 1);
-  linux_gil_source_acquire();
+  if (holds_source) {
+    linux_gil_source_acquire();
+  }
   return &cb->base;
+}
+
+/* AnyThread callback: a GIL source until destroyed. Used for GObject signals,
+ * GClosures, weak notifies, subclass vfuncs and generated GIO/GStreamer
+ * callbacks, any of which may be invoked on a worker/streaming thread. */
+linux_cb *linux_cb_new(void *invoke, void *closure) {
+  return linux_cb_new_impl(invoke, closure, 1);
+}
+
+/* MainOnly callback: no GIL source. Only for callbacks that always fire on
+ * the default GMainContext (home thread); the trampoline must call
+ * linux_main_only_check(). The closure is still released safely from any
+ * thread (linux_release_mbt_ptr defers off-home decrefs). */
+linux_cb *linux_cb_new_main_only(void *invoke, void *closure) {
+  return linux_cb_new_impl(invoke, closure, 0);
 }
 
 /* `tramp` is the C handler (generated per signal shape); it receives
@@ -2329,6 +2400,7 @@ LINUX_SIG_CONNECT_FN(void_u32_u32_u32, linux_sig_tramp_void_u32_u32_u32)
 
 /* Main-loop sources. The callback returns true to keep the source. */
 static int linux_source_tramp(void *data) {
+  linux_main_only_check("idle/timeout");
   LINUX_GIL_HOLD_SCOPE;
   void *closure = linux_cb_closure(data);
   if (closure == NULL) {
@@ -2342,7 +2414,8 @@ static int linux_source_tramp(void *data) {
 
 MOONBIT_FFI_EXPORT uint32_t linux_idle_add(void *invoke, void *closure,
                                            int32_t high_priority) {
-  linux_cb *cb = linux_cb_new(invoke, closure);
+  /* MainOnly: g_idle_add_full attaches to the default GMainContext. */
+  linux_cb *cb = linux_cb_new_main_only(invoke, closure);
   LINUX_GIL_RELEASE_SCOPE;
   return g_idle_add_full(high_priority ? LINUX_G_PRIORITY_HIGH
                                        : LINUX_G_PRIORITY_DEFAULT,
@@ -2351,7 +2424,8 @@ MOONBIT_FFI_EXPORT uint32_t linux_idle_add(void *invoke, void *closure,
 
 MOONBIT_FFI_EXPORT uint32_t linux_timeout_add(uint32_t interval_ms, void *invoke,
                                               void *closure) {
-  linux_cb *cb = linux_cb_new(invoke, closure);
+  /* MainOnly: g_timeout_add_full attaches to the default GMainContext. */
+  linux_cb *cb = linux_cb_new_main_only(invoke, closure);
   LINUX_GIL_RELEASE_SCOPE;
   return g_timeout_add_full(LINUX_G_PRIORITY_DEFAULT, interval_ms,
                             linux_source_tramp, cb, linux_cb_destroy_notify);
@@ -3905,7 +3979,6 @@ struct linux_waker_state {
   _Atomic int32_t refs;
   _Atomic int32_t active;
   _Atomic int32_t pending;
-  _Atomic int32_t source_held;
   void *invoke;
   _Atomic(void *) box;
 };
@@ -3939,10 +4012,6 @@ static void linux_waker_state_unref(void *data) {
     if (box != NULL) {
       atomic_fetch_sub(&linux_live_closures_n, 1);
       linux_release_mbt_ptr(box);
-    }
-    if (atomic_exchange_explicit(&s->source_held, 0, memory_order_acq_rel) ==
-        1) {
-      linux_gil_source_release();
     }
     free(s);
   }
@@ -3990,8 +4059,8 @@ static void linux_waker_handle_finalize(void *wrapped) {
   linux_waker_state_t *s =
       atomic_exchange_explicit(&h->state, NULL, memory_order_acq_rel);
   if (s != NULL) {
-    /* Never release GIL, call linux_gil_source_release(), or synchronously
-     * decref `box` inside a GC finalizer. Mark inactive and defer disposal. */
+    /* Never release the GIL or synchronously decref `box` inside a GC
+     * finalizer. Mark inactive and defer disposal. */
     atomic_store_explicit(&s->active, 0, memory_order_release);
     atomic_store_explicit(&s->pending, 0, memory_order_release);
     linux_defer_native_release(s, 0, NULL, LINUX_DEFER_REL_WAKER);
@@ -4005,6 +4074,7 @@ static int linux_waker_idle_cb(void *data) {
     return 0;
   }
   atomic_store_explicit(&s->pending, 0, memory_order_release);
+  linux_main_only_check("MainLoopWaker");
   LINUX_GIL_HOLD_SCOPE;
   if (atomic_load_explicit(&s->active, memory_order_acquire) != 1) {
     return 0;
@@ -4019,6 +4089,13 @@ static int linux_waker_idle_cb(void *data) {
   return 0; /* G_SOURCE_REMOVE */
 }
 
+/* MainLoopWaker is zero-GIL (mbt-objc2 0.9.1 / mbt-win32 alignment): waking
+ * (linux_waker_wake_raw) only flips an atomic and calls g_idle_add_full, never
+ * touching the MoonBit heap/RC, and linux_waker_idle_cb runs on the default
+ * GMainContext (home thread, MainOnly-checked). The boxed handler is only
+ * incref'd/decref'd under the GIL on MoonBit threads, or handed to
+ * linux_release_mbt_ptr which defers off-home decrefs. So creating a waker
+ * registers NO GIL source. */
 MOONBIT_FFI_EXPORT void *linux_waker_new(void *invoke, void *box) {
   LINUX_GIL_HOLD_SCOPE;
   linux_waker_state_t *s =
@@ -4026,12 +4103,10 @@ MOONBIT_FFI_EXPORT void *linux_waker_new(void *invoke, void *box) {
   atomic_init(&s->refs, 1);
   atomic_init(&s->active, 1);
   atomic_init(&s->pending, 0);
-  atomic_init(&s->source_held, 1);
   s->invoke = invoke;
   moonbit_incref(box);
   atomic_init(&s->box, box);
   atomic_fetch_add(&linux_live_closures_n, 1);
-  linux_gil_source_acquire();
   linux_waker_handle_t *h =
       (linux_waker_handle_t *)moonbit_make_external_object(
           linux_waker_handle_finalize, sizeof(linux_waker_handle_t));
@@ -4085,6 +4160,13 @@ MOONBIT_FFI_EXPORT void linux_waker_wake_raw(void *raw_waker) {
       linux_waker_state_unref(s);
     }
   }
+}
+
+/* Address of `void linux_waker_wake_raw(void *raw_waker)`: matches the
+ * `void (*)(void *)` ABI of hermes `mbt_hermes_set_wakeup_raw` and other
+ * pure-C wakeup hooks (user data = a `linux_waker_retain_raw` handle). */
+MOONBIT_FFI_EXPORT uint64_t linux_waker_wake_raw_fn_addr(void) {
+  return (uint64_t)(uintptr_t)&linux_waker_wake_raw;
 }
 
 MOONBIT_FFI_EXPORT uint64_t linux_waker_retain_raw_addr(void *wrapped) {

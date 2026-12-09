@@ -1171,3 +1171,82 @@ test "weak signal: manual disconnect, with_signal, target dispose, source dispos
   assert_eq(live_gobjects(), base_objs)
   assert_eq(live_closures(), base_cls)
 }
+
+///|
+extern "C" fn linux_stress_call_raw_hook_on_thread_ffi(
+  fn_addr : UInt64,
+  user_data : UInt64,
+  times : Int32,
+) -> Int32 = "linux_stress_call_raw_hook_on_thread"
+
+///|
+extern "C" fn linux_stress_iterate_default_on_thread_ffi() -> Int32 = "linux_stress_iterate_default_on_thread"
+
+///|
+test "zero-GIL: MainLoopWaker, idle_add, timeout_add register no GIL source" {
+  let _ = main_iterate_pending()
+  let base_sources = gil_source_count()
+  let base_closures = live_closures()
+  let base_violations = affinity_violation_count()
+  let hits : Ref[Int32] = { val: 0, }
+  let waker = MainLoopWaker::new(fn() { hits.val += 1 })
+  assert_eq(gil_source_count(), base_sources)
+  waker.wake()
+  assert_eq(gil_source_count(), base_sources)
+  let _ = main_iterate_pending()
+  assert_eq(hits.val, 1)
+
+  // Raw C trampoline from a plain pthread (hermes set_wakeup_raw shape).
+  let fn_addr = MainLoopWaker::wake_raw_fn_addr()
+  assert_true(fn_addr != 0UL)
+  let raw = waker.retain_raw()
+  assert_true(raw != 0UL)
+  assert_eq(linux_stress_call_raw_hook_on_thread_ffi(fn_addr, raw, 100), 0)
+  assert_eq(gil_source_count(), base_sources)
+  let _ = main_iterate_pending()
+  assert_eq(hits.val, 2) // 100 foreign wakes coalesced into one
+  waker.close()
+  assert_eq(linux_stress_call_raw_hook_on_thread_ffi(fn_addr, raw, 10), 0)
+  let _ = main_iterate_pending()
+  assert_eq(hits.val, 2) // closed: raw wakes are no-ops
+  MainLoopWaker::release_raw(raw)
+
+  // MainOnly idle / timeout sources.
+  let ran : Ref[Int32] = { val: 0, }
+  let _ = idle_add(fn() {
+    ran.val += 1
+    false
+  })
+  let tid = timeout_add(1000U, fn() { true })
+  assert_eq(gil_source_count(), base_sources)
+  let _ = main_iterate_pending()
+  assert_eq(ran.val, 1)
+  assert_true(source_remove(tid))
+  assert_eq(gil_source_count(), base_sources)
+  assert_eq(live_closures(), base_closures)
+  assert_eq(affinity_violation_count(), base_violations)
+}
+
+///|
+test "zero-GIL: MainOnly callback dispatched off the home thread is a counted violation" {
+  let _ = main_iterate_pending()
+  // Earlier tests leave permanent AnyThread sources (registered subclass
+  // vfuncs, live signal handlers); with any source live the GIL protocol is
+  // active and an off-home dispatch is serialized, so it is NOT a violation.
+  let sources = gil_source_count()
+  let base_violations = affinity_violation_count()
+  let ran : Ref[Int32] = { val: 0, }
+  let _ = idle_add(fn() {
+    ran.val += 1
+    false
+  })
+  // Misuse: a foreign pthread iterates the default GMainContext while home
+  // is parked in pthread_join (no concurrent MoonBit), so this is observable.
+  assert_true(linux_stress_iterate_default_on_thread_ffi() >= 1)
+  assert_eq(ran.val, 1)
+  let expected = if sources == 0L { 1L } else { 0L }
+  assert_eq(affinity_violation_count(), base_violations + expected)
+  // The closure release from that thread was deferred to home; drain it.
+  let _ = main_iterate_pending()
+  drain_deferred_releases()
+}

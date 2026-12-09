@@ -26,14 +26,16 @@ extern "C" fn linux_main_iterate_pending_ffi() -> Int32 = "linux_main_iterate_pe
 ///|
 /// Run `f` from the default main context when it is idle (`g_idle_add`).
 /// Return `true` to be called again, `false` to remove the source. The
-/// returned id is for `source_remove`.
+/// returned id is for `source_remove`. MainOnly: `f` always runs on the
+/// thread iterating the default `GMainContext` (the home thread), so a
+/// pending idle source registers no GIL source (`gil_source_count()`).
 pub fn idle_add(f : () -> Bool, high_priority~ : Bool = false) -> UInt32 {
   linux_idle_add_ffi(fn(g) { if g() { 1 } else { 0 } }, f, high_priority)
 }
 
 ///|
 /// Run `f` every `interval_ms` milliseconds (`g_timeout_add`). Return `true`
-/// to keep the timer.
+/// to keep the timer. MainOnly like `idle_add` (no GIL source).
 pub fn timeout_add(interval_ms : UInt32, f : () -> Bool) -> UInt32 {
   linux_timeout_add_ffi(interval_ms, fn(g) { if g() { 1 } else { 0 } }, f)
 }
@@ -170,6 +172,44 @@ pub fn MainLoopWaker::release_raw(raw : UInt64) -> Unit {
   if raw != 0UL {
     linux_waker_release_raw_addr_ffi(raw)
   }
+}
+
+///|
+extern "C" fn linux_waker_wake_raw_fn_addr_ffi() -> UInt64 = "linux_waker_wake_raw_fn_addr"
+
+///|
+/// Address of the pure-C `void linux_waker_wake_raw(void *raw_waker)`, matching
+/// the `void (*)(void *)` ABI of raw C wakeup hooks such as hermes
+/// `Runtime::set_wakeup_raw`. Pass a `retain_raw` handle as the user data;
+/// waking never touches the MoonBit heap/RC or the GIL. Release the handle
+/// with `MainLoopWaker::release_raw` after uninstalling the hook.
+pub fn MainLoopWaker::wake_raw_fn_addr() -> UInt64 {
+  linux_waker_wake_raw_fn_addr_ffi()
+}
+
+///|
+extern "C" fn linux_gil_source_count_ffi() -> Int64 = "linux_gil_source_count"
+
+///|
+/// Live GIL sources (AnyThread callbacks: signal handlers, GClosures, weak
+/// notifies, subclass vfuncs, generated GIO/GStreamer callbacks, spawned
+/// threads). `0` means MoonBit runs on the lock-free single-threaded fast
+/// path. MainOnly callbacks (`MainLoopWaker`, `idle_add`, `timeout_add`) do
+/// not count.
+pub fn gil_source_count() -> Int64 {
+  linux_gil_source_count_ffi()
+}
+
+///|
+extern "C" fn linux_affinity_violations_ffi() -> Int64 = "linux_affinity_violations"
+
+///|
+/// Number of MainOnly callbacks (`MainLoopWaker`, `idle_add`, `timeout_add`)
+/// that fired off the home thread while no GIL source was live, i.e. the
+/// default `GMainContext` was iterated on a foreign thread. Set
+/// `LINUX_AFFINITY_ABORT=1` to abort on the first violation instead.
+pub fn affinity_violation_count() -> Int64 {
+  linux_affinity_violations_ffi()
 }
 
 ///|

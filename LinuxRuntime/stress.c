@@ -343,3 +343,60 @@ MOONBIT_FFI_EXPORT void linux_stress_pty_gil_join(uint64_t handle) {
   }
   free(ctx);
 }
+/* --- MainOnly / zero-GIL waker probes ------------------------------------ */
+typedef struct {
+  void (*fn)(void *);
+  void *ud;
+  int32_t times;
+} stress_raw_hook_t;
+
+static void *stress_raw_hook_worker(void *arg) {
+  stress_raw_hook_t *h = (stress_raw_hook_t *)arg;
+  for (int32_t i = 0; i < h->times; i++) {
+    h->fn(h->ud);
+  }
+  return NULL;
+}
+
+/* Invoke a raw `void (*)(void *)` wakeup hook `times` times from a fresh
+ * pthread that never enters MoonBit or the GIL (like a hermes wakeup thread). */
+MOONBIT_FFI_EXPORT int32_t linux_stress_call_raw_hook_on_thread(
+    uint64_t fn_addr, uint64_t user_data, int32_t times) {
+  if (fn_addr == 0) {
+    return -1;
+  }
+  stress_raw_hook_t h;
+  h.fn = (void (*)(void *))(uintptr_t)fn_addr;
+  h.ud = (void *)(uintptr_t)user_data;
+  h.times = times;
+  pthread_t t;
+  if (pthread_create(&t, NULL, stress_raw_hook_worker, &h) != 0) {
+    return -1;
+  }
+  pthread_join(t, NULL);
+  return 0;
+}
+
+int g_main_context_iteration(void *context, int may_block);
+
+static void *stress_iterate_default_worker(void *arg) {
+  int32_t *n = (int32_t *)arg;
+  while (g_main_context_iteration(NULL, 0)) {
+    *n += 1;
+  }
+  return NULL;
+}
+
+/* Misuse probe: iterate the default GMainContext on a foreign pthread while
+ * the home thread is parked in pthread_join (so no MoonBit runs concurrently).
+ * MainOnly callbacks dispatched here are counted as affinity violations. */
+MOONBIT_FFI_EXPORT int32_t linux_stress_iterate_default_on_thread(void) {
+  int32_t n = 0;
+  pthread_t t;
+  LINUX_GIL_RELEASE_SCOPE; /* let the worker take the GIL if sources > 0 */
+  if (pthread_create(&t, NULL, stress_iterate_default_worker, &n) != 0) {
+    return -1;
+  }
+  pthread_join(t, NULL);
+  return n;
+}
