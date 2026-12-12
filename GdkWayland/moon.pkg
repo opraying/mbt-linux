@@ -8,6 +8,8 @@ import {
   "opraying/linux/LinuxRuntime",
 }
 
+pkgtype(kind: "library")
+
 supported_targets = "native"
 
 options(
