@@ -4860,7 +4860,9 @@ pub fn emit_moon_pkg(
   for p in all_imps {
     buf.write_string("  \"\{p}\",\n")
   }
-  buf.write_string("}\n\nsupported_targets = \"native\"\n\n")
+  buf.write_string(
+    "}\n\npkgtype(kind: \"library\")\n\nsupported_targets = \"native\"\n\n",
+  )
   let stubs : Array[String] = ["\"\{cfg.stem}.generated.c\""]
   for s in cfg.extra_stubs {
     stubs.push("\"\{s}\"")
