@@ -8,6 +8,8 @@ All notable changes to this project are documented here. The format is based on 
 
 ## [Unreleased]
 
+- The prebuild hook is now a MoonBit script (`scripts/prebuild.mbtx`) in place of `scripts/prebuild.mjs`. Building or depending on this module no longer needs Node.js.
+
 ## 0.1.12
 
 - Version currently recorded in `moon.mod`. Earlier changes are in the git history.

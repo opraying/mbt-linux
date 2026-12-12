@@ -1,0 +1,1280 @@
+----
+import {
+  "moonbitlang/core/async",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
+}
+----
+
+// linux pre-build config script (moon.mod: "--moonbit-unstable-prebuild").
+//
+// moon compiles and runs this before every build/test, for this module and
+// for any module that depends on it. It prints one JSON object on stdout:
+//
+//   link_configs: one entry per package with the link flags that package needs.
+//                 moon propagates the flags to every executable / test that
+//                 (transitively) imports the package, so moon.pkg files carry no
+//                 link flags.
+//   vars:         LINUX_HOST, LINUX_TARGET.
+//
+// Modes:
+//   1. Silent coexistence no-op:
+//      - when MBT_TARGET is set (non-empty) and does NOT start with "linux"
+//        (e.g. macos*, ios*, android-*, windows-*, js), OR
+//      - when running on Win32 without a Linux target (LINUX_TARGET/MBT_TARGET),
+//      emits {"vars":{"LINUX_HOST":"inactive","LINUX_TARGET":""},"link_configs":[]}
+//      with 0 bytes on stderr, 0 subprocess spawns, and exits 0.
+//   2. Cross-link mode: when eff_target (LINUX_TARGET or MBT_TARGET, normalizing
+//      linux-arm64 -> linux-aarch64) is in {"linux-x86_64", "linux-aarch64"} and
+//      (host is not Linux || LINUX_CROSS == "1" || cross-arch).
+//      Skips pkg-config, builds/caches thin ELF shared-object stubs via `zig cc`
+//      under _cache/elf-stubs/<eff_target>/, and emits ELF link flags.
+//   3. Native host mode: queries pkg-config --libs on Linux or macOS Homebrew.
+//
+// Host platform / arch come from MOON_HOST_OS / MOON_HOST_ARCH (set by moon),
+// normalized to Node's process.platform names (darwin, linux, win32, ...);
+// `uname` is the fallback when they are absent (e.g. `moon run`).
+
+///|
+let runtime_pc : Array[String] = ["glib-2.0", "gobject-2.0", "gio-2.0"]
+
+///|
+let runtime_sonames : Array[String] = [
+  "libglib-2.0.so.0", "libgobject-2.0.so.0", "libgio-2.0.so.0",
+]
+
+///|
+let homebrew_pc : Array[String] = [
+  "/opt/homebrew/lib/pkgconfig", "/opt/homebrew/share/pkgconfig", "/usr/local/lib/pkgconfig",
+  "/usr/local/share/pkgconfig",
+]
+
+///|
+/// Standard C / POSIX / dynamic-linker symbols provided by glibc/libdl/libpthread/libm.
+let libc_syms : Array[String] = [
+  "malloc", "calloc", "realloc", "free", "abort", "exit", "_exit", "memcpy", "memmove",
+  "memset", "memcmp", "strlen", "strcmp", "strncmp", "strcpy", "strncpy", "strdup",
+  "strndup", "strchr", "strrchr", "strstr", "printf", "fprintf", "sprintf", "snprintf",
+  "vsnprintf", "vfprintf", "fopen", "fclose", "fread", "fwrite", "fseek", "ftell",
+  "fflush", "open", "close", "read", "write", "lseek", "mkstemp", "unlink", "dlopen",
+  "dlsym", "dlclose", "dlerror", "pthread_mutex_lock", "pthread_mutex_unlock", "pthread_mutex_init",
+  "pthread_mutex_destroy", "pthread_cond_wait", "pthread_cond_timedwait", "pthread_cond_signal",
+  "pthread_cond_broadcast", "pthread_cond_init", "pthread_create", "pthread_join",
+  "pthread_self", "usleep", "sleep", "nanosleep", "clock_gettime", "gettimeofday",
+  "getenv", "setenv", "unsetenv", "strerror", "qsort", "bsearch",
+]
+
+///|
+let gobject_prefixes : Array[String] = [
+  "g_object_", "g_value_", "g_type_", "g_closure_", "g_signal_", "g_param_", "g_cclosure_",
+  "g_boxed_", "g_initially_", "g_enum_", "g_flags_", "g_binding_", "g_weak_ref_",
+]
+
+///|
+let gio_prefixes : Array[String] = [
+  "g_application_", "g_cancellable_", "g_dbus_", "g_file_", "g_async_", "g_task_",
+  "g_io_stream_", "g_io_module_", "g_io_extension_", "g_io_scheduler_", "g_io_error_",
+  "g_input_", "g_output_", "g_memory_input_", "g_memory_output_", "g_simple_", "g_app_",
+  "g_mount_", "g_volume_", "g_drive_", "g_menu_", "g_action_", "g_settings_", "g_subprocess_",
+  "g_socket_", "g_tls_", "g_network_", "g_resolver_", "g_icon_", "g_themed_", "g_emblemed_",
+  "g_list_store_", "g_list_model_", "g_notification_", "g_permission_", "g_credentials_",
+  "g_unix_fd_list_", "g_unix_socket_", "g_desktop_app_", "g_content_type_", "g_data_input_",
+  "g_data_output_", "g_buffered_", "g_filter_", "g_converter_", "g_zlib_", "g_charset_converter_",
+  "g_inet_", "g_proxy_", "g_seekable_", "g_pollable_", "g_resource_", "g_resources_",
+  "g_vfs_", "g_debug_controller_", "g_power_profile_", "g_memory_monitor_", "g_network_monitor_",
+  "g_property_action_",
+]
+
+///|
+let c_decl_skip_toks : Array[String] = [
+  "static", "typedef", "return", "if", "while", "for", "switch", "else",
+]
+
+///|
+suberror PrebuildError {
+  PrebuildError(String)
+}
+
+// ---------------------------------------------------------------------------
+// Small helpers (env, logging, strings)
+// ---------------------------------------------------------------------------
+
+///|
+fn env_or(name : String, default : String) -> String {
+  match @env.get_env_var(name) {
+    Some(v) => v
+    None => default
+  }
+}
+
+///|
+fn log(msg : String) -> Unit {
+  eprintln("linux-prebuild: \{msg}")
+}
+
+///|
+/// Compare by UTF-16 code units (JavaScript's default `Array.prototype.sort` order).
+/// `String::compare` orders by length first, which would reorder packages.
+fn cmp_code_units(a : String, b : String) -> Int32 {
+  let n = if a.length() < b.length() { a.length() } else { b.length() }
+  for i in 0..<n {
+    let x = a[i]
+    let y = b[i]
+    if x != y {
+      return if x < y { -1 } else { 1 }
+    }
+  }
+  a.length() - b.length()
+}
+
+///|
+fn sorted(xs : Array[String]) -> Array[String] {
+  let out = xs.copy()
+  out.sort_by(cmp_code_units)
+  out
+}
+
+///|
+/// JavaScript `\s` (ECMAScript WhiteSpace + LineTerminator).
+fn is_js_space(c : Int32) -> Bool {
+  match c {
+    0x09
+    | 0x0A
+    | 0x0B
+    | 0x0C
+    | 0x0D
+    | 0x20
+    | 0xA0
+    | 0x1680
+    | 0x2028
+    | 0x2029
+    | 0x202F
+    | 0x205F
+    | 0x3000
+    | 0xFEFF => true
+    _ => c >= 0x2000 && c <= 0x200A
+  }
+}
+
+///|
+fn js_trim(s : String) -> String {
+  let mut start = 0
+  let mut end = s.length()
+  while start < end && is_js_space(s[start].to_int()) {
+    start = start + 1
+  }
+  while end > start && is_js_space(s[end - 1].to_int()) {
+    end = end - 1
+  }
+  slice(s, start, end)
+}
+
+///|
+/// `s.trim().split(/\s+/).filter(t => t)`.
+fn split_ws(s : String) -> Array[String] {
+  let out = []
+  let mut i = 0
+  let n = s.length()
+  while i < n {
+    while i < n && is_js_space(s[i].to_int()) {
+      i = i + 1
+    }
+    let start = i
+    while i < n && !is_js_space(s[i].to_int()) {
+      i = i + 1
+    }
+    if i > start {
+      out.push(slice(s, start, i))
+    }
+  }
+  out
+}
+
+///|
+fn is_word(c : Int32) -> Bool {
+  (c >= 'a'.to_int() && c <= 'z'.to_int()) ||
+  (c >= 'A'.to_int() && c <= 'Z'.to_int()) ||
+  (c >= '0'.to_int() && c <= '9'.to_int()) ||
+  c == '_'.to_int()
+}
+
+///|
+fn is_ident_start(c : Int32) -> Bool {
+  is_word(c) && !(c >= '0'.to_int() && c <= '9'.to_int())
+}
+
+///|
+fn join_path(dir : String, name : String) -> String {
+  if dir.has_suffix("/") || dir.has_suffix("\\") {
+    dir + name
+  } else {
+    dir + "/" + name
+  }
+}
+
+///|
+fn dirname(p : String) -> String {
+  let mut i = p.length() - 1
+  while i > 0 && p[i] != '/' && p[i] != '\\' {
+    i = i - 1
+  }
+  if i <= 0 {
+    if p.length() > 0 && (p[0] == '/' || p[0] == '\\') {
+      "/"
+    } else {
+      "."
+    }
+  } else {
+    slice(p, 0, i)
+  }
+}
+
+///|
+fn slice(s : String, start : Int32, end : Int32) -> String {
+  s.clamped_view(start~, end~).to_owned()
+}
+
+///|
+fn json_truthy(j : Json?) -> Bool {
+  match j {
+    None | Some(Null) | Some(False) => false
+    Some(True) | Some(Array(_)) | Some(Object(_)) => true
+    Some(Number(n, ..)) => n != 0.0 && n == n
+    Some(String(s)) => s != ""
+  }
+}
+
+///|
+fn json_field(doc : Json, key : String) -> Json? {
+  match doc {
+    Object(m) => m.get(key)
+    _ => None
+  }
+}
+
+///|
+fn json_string_field(doc : Json, key : String) -> String? {
+  match json_field(doc, key) {
+    Some(String(s)) if s != "" => Some(s)
+    _ => None
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Host detection (Node's process.platform / os.arch equivalents)
+// ---------------------------------------------------------------------------
+
+///|
+async fn uname(flag : String) -> String? {
+  try {
+    let res = @process.run(
+      "uname",
+      [flag],
+      stdout=Collect,
+      stderr=Discard,
+      stdin=Empty,
+      accepted_exit_code=fn(code) { code == 0 },
+    )
+    Some(js_trim(res.stdout_text()))
+  } catch {
+    _ => None
+  }
+}
+
+///|
+/// Node-style `process.platform`: "darwin", "linux", "win32", "freebsd", ...
+async fn host_platform() -> String {
+  let os = js_trim(env_or("MOON_HOST_OS", "")).to_lower()
+  match os {
+    "macos" | "darwin" => return "darwin"
+    "windows" | "win32" => return "win32"
+    "" => ()
+    other => return other
+  }
+  match uname("-s") {
+    Some(s) => {
+      let s = s.to_lower()
+      if s == "darwin" {
+        "darwin"
+      } else if s.has_prefix("mingw") ||
+        s.has_prefix("msys") ||
+        s.has_prefix("cygwin") {
+        "win32"
+      } else if s == "" {
+        "linux"
+      } else {
+        s
+      }
+    }
+    None => "win32"
+  }
+}
+
+///|
+async fn host_arch() -> String {
+  let arch = js_trim(env_or("MOON_HOST_ARCH", "")).to_lower()
+  if arch != "" {
+    return arch
+  }
+  match uname("-m") {
+    Some(s) => s.to_lower()
+    None => ""
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Tool lookup
+// ---------------------------------------------------------------------------
+
+///|
+async fn is_executable_file(p : String, platform : String) -> Bool {
+  try {
+    if @fs.kind(p, follow_symlink=true) != Regular {
+      return false
+    }
+    platform == "win32" || @fs.can_execute(p)
+  } catch {
+    _ => false
+  }
+}
+
+///|
+async fn which(cmd : String, platform : String) -> String? {
+  let path_env = env_or("PATH", "")
+  let sep = if platform == "win32" { ";" } else { ":" }
+  let exts = if platform == "win32" {
+    let pathext = env_or("PATHEXT", "")
+    let pathext = if pathext == "" { ".EXE;.CMD;.BAT;.COM" } else { pathext }
+    pathext.split(";").map(fn(e) { e.to_owned() }).collect()
+  } else {
+    [""]
+  }
+  for dir in path_env.split(sep) {
+    if dir == "" {
+      continue
+    }
+    for ext in exts {
+      let cand = join_path(dir.to_owned(), cmd + ext)
+      if is_executable_file(cand, platform) {
+        return Some(cand)
+      }
+    }
+  }
+  None
+}
+
+///|
+async fn find_zig(platform : String) -> String? {
+  let env_zig = js_trim(env_or("ZIG", ""))
+  if env_zig != "" && is_executable_file(env_zig, platform) {
+    return Some(env_zig)
+  }
+  if which("zig", platform) is Some(p) {
+    return Some(p)
+  }
+  let names = @fs.readdir("/nix/store", include_hidden=true) catch {
+    _ => return None
+  }
+  let mut found : String? = None
+  for name in sorted(names.filter(fn(n) { n.contains("zig") })) {
+    let cand = "/nix/store/\{name}/bin/zig"
+    if is_executable_file(cand, platform) {
+      found = Some(cand)
+    }
+  }
+  found
+}
+
+// ---------------------------------------------------------------------------
+// Module metadata
+// ---------------------------------------------------------------------------
+
+///|
+/// First match of `/^\s*name\s*=\s*"([^"]+)"/m`.
+fn parse_module_name(txt : String) -> String? {
+  let n = txt.length()
+  let skip_ws = fn(i : Int32) -> Int32 {
+    let mut j = i
+    while j < n && is_js_space(txt[j].to_int()) {
+      j = j + 1
+    }
+    j
+  }
+  for l in 0..<n {
+    if l > 0 && txt[l - 1] != '\n' {
+      continue
+    }
+    let mut i = skip_ws(l)
+    if !txt.clamped_view(start=i).has_prefix("name") {
+      continue
+    }
+    i = skip_ws(i + 4)
+    if i >= n || txt[i] != '=' {
+      continue
+    }
+    i = skip_ws(i + 1)
+    if i >= n || txt[i] != '"' {
+      continue
+    }
+    let start = i + 1
+    let mut j = start
+    while j < n && txt[j] != '"' {
+      j = j + 1
+    }
+    if j < n && j > start {
+      return Some(slice(txt, start, j))
+    }
+  }
+  None
+}
+
+///|
+async fn module_name(mod_path : String) -> String {
+  let txt = @fs.read_text(mod_path) catch { _ => return "opraying/linux" }
+  match parse_module_name(txt) {
+    Some(name) => name
+    None => "opraying/linux"
+  }
+}
+
+///|
+/// `[package || dirname, link.json]` for every `generated/*/link.json`, sorted by dir.
+async fn load_link_docs(root : String) -> Array[(String, Json)] {
+  let docs = []
+  let gen = join_path(root, "generated")
+  let entries = @fs.readdir(gen, include_hidden=true) catch { _ => return docs }
+  for entry in sorted(entries) {
+    let link_path = join_path(join_path(gen, entry), "link.json")
+    let doc = try {
+      if @fs.kind(link_path, follow_symlink=true) != Regular {
+        continue
+      }
+      @json.parse(@fs.read_text(link_path))
+    } catch {
+      _ => continue
+    }
+    if doc is Null {
+      continue
+    }
+    let pkg = match json_field(doc, "package") {
+      Some(String(s)) if s != "" => s
+      _ => entry
+    }
+    docs.push((pkg, doc))
+  }
+  docs
+}
+
+///|
+async fn is_dir(p : String) -> Bool {
+  try @fs.kind(p, follow_symlink=true) == Directory catch {
+    _ => false
+  }
+}
+
+// ---------------------------------------------------------------------------
+// C extern scanning (hand-rolled equivalents of the former JS regexes)
+// ---------------------------------------------------------------------------
+
+///|
+/// `txt.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\/\/[^\n]*/g, "")`
+fn strip_c_comments(txt : String) -> String {
+  let n = txt.length()
+  let buf = StringBuilder()
+  let mut i = 0
+  while i < n {
+    if txt[i] == '/' && i + 1 < n && txt[i + 1] == '*' {
+      let mut j = i + 2
+      while j + 1 < n && !(txt[j] == '*' && txt[j + 1] == '/') {
+        j = j + 1
+      }
+      if j + 1 < n {
+        buf.write_string(" ")
+        i = j + 2
+        continue
+      }
+      buf.write_view(txt.clamped_view(start=i))
+      break
+    }
+    buf.write_view(txt.clamped_view(start=i, end=i + 1))
+    i = i + 1
+  }
+  let s = buf.to_string()
+  let m = s.length()
+  let out = StringBuilder()
+  let mut start = 0
+  let mut k = 0
+  while k < m {
+    if s[k] == '/' && k + 1 < m && s[k + 1] == '/' {
+      out.write_view(s.clamped_view(start~, end=k))
+      while k < m && s[k] != '\n' {
+        k = k + 1
+      }
+      start = k
+    } else {
+      k = k + 1
+    }
+  }
+  out.write_view(s.clamped_view(start~))
+  out.to_string()
+}
+
+///|
+priv struct Scanner {
+  txt : String
+  n : Int32
+  /// next_stop[i]: first index >= i holding one of `;{}` (or n).
+  next_stop : FixedArray[Int32]
+}
+
+///|
+fn Scanner::new(txt : String) -> Scanner {
+  let n = txt.length()
+  let next_stop = FixedArray::make(n + 1, n)
+  for i = n - 1; i >= 0; i = i - 1 {
+    let c = txt[i]
+    next_stop[i] = if c == ';' || c == '{' || c == '}' {
+      i
+    } else {
+      next_stop[i + 1]
+    }
+  }
+  { txt, n, next_stop, }
+}
+
+///|
+fn Scanner::code(self : Scanner, i : Int32) -> Int32 {
+  self.txt[i].to_int()
+}
+
+///|
+/// Tail shared by both regexes, tried at identifier start `s`:
+/// `([A-Za-z_][A-Za-z0-9_]*)\s*\([^;{}]*\)\s*<term>`, with `\b` before it.
+/// Returns (identifier, index just past the terminator).
+fn Scanner::try_call(
+  self : Scanner,
+  s : Int32,
+  term : Int32,
+) -> (String, Int32)? {
+  if !is_ident_start(self.code(s)) || (s > 0 && is_word(self.code(s - 1))) {
+    return None
+  }
+  let mut e = s + 1
+  while e < self.n && is_word(self.code(e)) {
+    e = e + 1
+  }
+  let mut j = e
+  while j < self.n && is_js_space(self.code(j)) {
+    j = j + 1
+  }
+  if j >= self.n || self.code(j) != '('.to_int() {
+    return None
+  }
+  let q = self.next_stop[j + 1]
+  if q >= self.n || self.code(q) != term {
+    return None
+  }
+  let mut k = q - 1
+  while k >= j + 1 && is_js_space(self.code(k)) {
+    k = k - 1
+  }
+  if k >= j + 1 && self.code(k) == ')'.to_int() {
+    Some((slice(self.txt, s, e), q + 1))
+  } else {
+    None
+  }
+}
+
+///|
+/// `/^[^\n#;{}]*?\b(IDENT)\s*\([^;{}]*\)\s*\{/m` anchored at line start `l`.
+fn Scanner::match_def(self : Scanner, l : Int32) -> (String, Int32)? {
+  let mut s = l
+  while s < self.n {
+    if self.try_call(s, '{'.to_int()) is Some(m) {
+      return Some(m)
+    }
+    let c = self.code(s)
+    if c == '\n'.to_int() ||
+      c == '#'.to_int() ||
+      c == ';'.to_int() ||
+      c == '{'.to_int() ||
+      c == '}'.to_int() {
+      return None
+    }
+    s = s + 1
+  }
+  None
+}
+
+///|
+fn is_decl_prefix_char(c : Int32) -> Bool {
+  is_word(c) || c == ' '.to_int() || c == '\t'.to_int() || c == '*'.to_int()
+}
+
+///|
+/// `/^([A-Za-z_][A-Za-z0-9_ \t*]*?)\b(IDENT)\s*\([^;{}]*\)\s*;/m` at line start `l`.
+/// Returns (prefix, identifier, end).
+fn Scanner::match_decl(self : Scanner, l : Int32) -> (String, String, Int32)? {
+  if l >= self.n || !is_ident_start(self.code(l)) {
+    return None
+  }
+  let mut s = l + 1
+  while s < self.n {
+    if self.try_call(s, ';'.to_int()) is Some((sym, end)) {
+      return Some((slice(self.txt, l, s), sym, end))
+    }
+    if !is_decl_prefix_char(self.code(s)) {
+      return None
+    }
+    s = s + 1
+  }
+  None
+}
+
+///|
+/// Global (`/g`) iteration: each match resumes at the previous match's end;
+/// only line starts (`^` with `/m`) can begin a match.
+fn[T] Scanner::each_line_match(
+  self : Scanner,
+  matcher : (Scanner, Int32) -> (T, Int32)?,
+  f : (T) -> Unit,
+) -> Unit {
+  let mut i = 0
+  while i <= self.n {
+    if i == 0 || self.code(i - 1) == '\n'.to_int() {
+      if matcher(self, i) is Some((v, end)) {
+        f(v)
+        i = end
+        continue
+      }
+    }
+    i = i + 1
+  }
+}
+
+///|
+async fn extract_c_extern_funcs(c_files : Array[String]) -> Map[String, Unit] {
+  let defined : Map[String, Unit] = Map([])
+  let externs : Map[String, Unit] = Map([])
+  for file_path in c_files {
+    let raw = @fs.read_text(file_path) catch { _ => continue }
+    let sc = Scanner::new(strip_c_comments(raw))
+    sc.each_line_match(Scanner::match_def, fn(name) { defined[name] = () })
+    sc.each_line_match(
+      fn(sc, l) {
+        match sc.match_decl(l) {
+          Some((prefix, sym, end)) => Some(((prefix, sym), end))
+          None => None
+        }
+      },
+      fn(m) {
+        let (prefix, sym) = m
+        let toks = split_ws(prefix)
+        let first_tok = if toks.length() > 0 { toks[0] } else { "" }
+        if c_decl_skip_toks.contains(first_tok) {
+          return
+        }
+        if libc_syms.contains(sym) ||
+          sym.has_prefix("linux_") ||
+          sym.has_prefix("mbt_") ||
+          sym.has_prefix("moonbit_") {
+          return
+        }
+        externs[sym] = ()
+      },
+    )
+  }
+  for d, _ in defined {
+    externs.remove(d)
+  }
+  externs
+}
+
+///|
+fn route_symbol_to_soname(sym : String, pkg_soname : String) -> String {
+  if sym.has_prefix("cairo_gobject_") {
+    "libcairo-gobject.so.2"
+  } else if sym.has_prefix("cairo_") {
+    "libcairo.so.2"
+  } else if gobject_prefixes.iter().any(fn(p) { sym.has_prefix(p) }) {
+    "libgobject-2.0.so.0"
+  } else if gio_prefixes.iter().any(fn(p) { sym.has_prefix(p) }) {
+    "libgio-2.0.so.0"
+  } else if sym.has_prefix("g_") && !sym.has_prefix("g_sk_") {
+    "libglib-2.0.so.0"
+  } else {
+    pkg_soname
+  }
+}
+
+///|
+async fn collect_stub_symbols(
+  root : String,
+  link_docs : Array[(String, Json)],
+) -> Map[String, Map[String, Unit]] {
+  let by_soname : Map[String, Map[String, Unit]] = Map([])
+  for
+    s in [
+      ..runtime_sonames, "libcairo-gobject.so.2", "libstdc++.so.6", "libgcc_s.so.1",
+    ] {
+    by_soname[s] = Map([])
+  }
+  let pkg_dirs = [("LinuxRuntime", "libglib-2.0.so.0")]
+  for entry in link_docs {
+    let (pkg, doc) = entry
+    if json_string_field(doc, "soname") is Some(soname) &&
+      !json_truthy(json_field(doc, "lazy_soname")) {
+      if !by_soname.contains(soname) {
+        by_soname[soname] = Map([])
+      }
+      pkg_dirs.push((pkg, soname))
+    }
+  }
+  for entry in pkg_dirs {
+    let (pkg, default_soname) = entry
+    let pdir = join_path(root, pkg)
+    let entries = @fs.readdir(pdir, include_hidden=true) catch { _ => continue }
+    let c_files = sorted(entries.filter(fn(name) { name.has_suffix(".c") })).map(fn(
+        name,
+      ) {
+        join_path(pdir, name)
+      },
+    )
+    for sym, _ in extract_c_extern_funcs(c_files) {
+      let target_so = route_symbol_to_soname(sym, default_soname)
+      match by_soname.get(target_so) {
+        Some(set) => set[sym] = ()
+        None => by_soname[target_so] = Map::from_array([(sym, ())])
+      }
+    }
+  }
+  by_soname
+}
+
+// ---------------------------------------------------------------------------
+// SHA-256 (stub cache signature; same digest as Node's crypto)
+// ---------------------------------------------------------------------------
+
+///|
+let sha256_k : FixedArray[UInt32] = [
+  0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4,
+  0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe,
+  0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f,
+  0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7,
+  0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc,
+  0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b,
+  0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116,
+  0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+  0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7,
+  0xc67178f2,
+]
+
+///|
+fn rotr(x : UInt32, n : Int32) -> UInt32 {
+  (x >> n) | (x << (32 - n))
+}
+
+///|
+fn sha256_hex(data : Bytes) -> String {
+  let h : FixedArray[UInt32] = [
+    0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab,
+    0x5be0cd19,
+  ]
+  let len = data.length()
+  let padded_len = (len + 9 + 63) / 64 * 64
+  let msg = FixedArray::make(padded_len, b'\x00')
+  for i in 0..<len {
+    msg[i] = data[i]
+  }
+  msg[len] = b'\x80'
+  let bit_len = len.to_uint64() * 8UL
+  for i in 0..<8 {
+    msg[padded_len - 1 - i] = ((bit_len >> (8 * i)) & 0xFFUL).to_byte()
+  }
+  let w = FixedArray::make(64, 0U)
+  for blk = 0; blk < padded_len; blk = blk + 64 {
+    for t in 0..<16 {
+      let o = blk + t * 4
+      w[t] = (msg[o].to_uint() << 24) |
+        (msg[o + 1].to_uint() << 16) |
+        (msg[o + 2].to_uint() << 8) |
+        msg[o + 3].to_uint()
+    }
+    for t in 16..<64 {
+      let s0 = rotr(w[t - 15], 7) ^ rotr(w[t - 15], 18) ^ (w[t - 15] >> 3)
+      let s1 = rotr(w[t - 2], 17) ^ rotr(w[t - 2], 19) ^ (w[t - 2] >> 10)
+      w[t] = w[t - 16] + s0 + w[t - 7] + s1
+    }
+    let mut a = h[0]
+    let mut b = h[1]
+    let mut c = h[2]
+    let mut d = h[3]
+    let mut e = h[4]
+    let mut f = h[5]
+    let mut g = h[6]
+    let mut hh = h[7]
+    for t in 0..<64 {
+      let s1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)
+      let ch = (e & f) ^ (e.lnot() & g)
+      let t1 = hh + s1 + ch + sha256_k[t] + w[t]
+      let s0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)
+      let maj = (a & b) ^ (a & c) ^ (b & c)
+      let t2 = s0 + maj
+      hh = g
+      g = f
+      f = e
+      e = d + t1
+      d = c
+      c = b
+      b = a
+      a = t1 + t2
+    }
+    h[0] = h[0] + a
+    h[1] = h[1] + b
+    h[2] = h[2] + c
+    h[3] = h[3] + d
+    h[4] = h[4] + e
+    h[5] = h[5] + f
+    h[6] = h[6] + g
+    h[7] = h[7] + hh
+  }
+  let hex = "0123456789abcdef"
+  let out = StringBuilder()
+  for word in h {
+    for shift = 28; shift >= 0; shift = shift - 4 {
+      let nib = ((word >> shift) & 0xFU).reinterpret_as_int()
+      out.write_char(hex.get_char(nib).unwrap())
+    }
+  }
+  out.to_string()
+}
+
+// ---------------------------------------------------------------------------
+// Cross-link mode: ELF stubs via zig cc
+// ---------------------------------------------------------------------------
+
+///|
+fn unique_suffix() -> String {
+  let rand = match @env.rand(4) {
+    Some(b) => b.iter().fold(init=0, fn(acc, x) { acc * 256 + x.to_int() })
+    None => 0
+  }
+  "\{@env.now()}.\{rand.land(0x7fffffff)}"
+}
+
+///|
+async fn ensure_stub(
+  zig : String,
+  zig_triple : String,
+  stub_dir : String,
+  soname : String,
+  syms : Map[String, Unit],
+  platform : String,
+) -> Unit {
+  let stub_path = join_path(stub_dir, soname)
+  let sig_path = "\{stub_path}.sig"
+  let sorted_syms = sorted(syms.keys().collect())
+  let sig_text = "\{zig_triple}\n\{soname}\n" + sorted_syms.join("\n")
+  let sig_hash = sha256_hex(@utf8.encode(sig_text))
+  let up_to_date = try
+    @fs.kind(stub_path, follow_symlink=true) == Regular &&
+    js_trim(@fs.read_text(sig_path)) == sig_hash
+  catch {
+    _ => false
+  }
+  if up_to_date {
+    return
+  }
+  let suffix = unique_suffix()
+  let tmp_path = join_path(stub_dir, ".tmp.\{soname}.\{suffix}")
+  let src_path = join_path(stub_dir, ".tmp.\{soname}.\{suffix}.c")
+  errdefer {
+    @fs.remove(src_path, allow_missing=true) catch {
+      _ => ()
+    }
+    @fs.remove(tmp_path, allow_missing=true) catch {
+      _ => ()
+    }
+  }
+  let (src_args, stdin) : (Array[String], @process.ProcessInput) = if sorted_syms.length() >
+    0 {
+    let src = StringBuilder()
+    for s in sorted_syms {
+      src.write_string("void \{s}(void) {}\n")
+    }
+    @fs.write_text(src_path, src.to_string(), create_mode=CreateOrTruncate)
+    (["-x", "c", "-"], FromFile(src_path))
+  } else {
+    let dev_null = if platform == "win32" { "\\\\.\\nul" } else { "/dev/null" }
+    (["-x", "c", dev_null], Empty)
+  }
+  let cmd_args = [
+    "cc",
+    "-shared",
+    "-target",
+    zig_triple,
+    "-Wl,-soname,\{soname}",
+    ..src_args,
+    "-o",
+    tmp_path,
+  ]
+  let res = @process.run(zig, cmd_args, stdin~, stdout=Collect, stderr=Collect)
+  if res.exit_code != 0 {
+    let err = js_trim(@utf8.decode_lossy(res.stderr_binary()))
+    raise PrebuildError("\{zig} failed: \{err}")
+  }
+  @fs.rename(tmp_path, stub_path, replace=true)
+  @fs.write_text(sig_path, "\{sig_hash}\n", create_mode=CreateOrTruncate)
+  @fs.remove(src_path, allow_missing=true) catch {
+    _ => ()
+  }
+}
+
+///|
+async fn ensure_symlink(
+  link_dir : String,
+  link_name : String,
+  target_name : String,
+) -> Unit {
+  let link_path = join_path(link_dir, link_name)
+  let present = try {
+    @fs.kind(link_path, follow_symlink=false) |> ignore
+    true
+  } catch {
+    _ => false
+  }
+  if present {
+    return
+  }
+  @fs.symlink(target=target_name, link_path) catch {
+    err => {
+      // EEXIST from a concurrent prebuild is fine.
+      let exists_now = try {
+        @fs.kind(link_path, follow_symlink=false) |> ignore
+        true
+      } catch {
+        _ => false
+      }
+      if !exists_now {
+        raise err
+      }
+    }
+  }
+}
+
+///|
+/// Run `worker` over `items` with at most `limit` in flight.
+async fn[T] run_pool(
+  items : Array[T],
+  limit : Int32,
+  worker : async (T) -> Unit,
+) -> Unit {
+  let n = if limit < items.length() { limit } else { items.length() }
+  if n <= 0 {
+    return
+  }
+  let next : Ref[Int32] = { val: 0, }
+  @async.with_task_group(fn(group) {
+    for _ in 0..<n {
+      group.spawn_bg(async fn() {
+        while next.val < items.length() {
+          let i = next.val
+          next.val = i + 1
+          worker(items[i])
+        }
+      })
+    }
+  })
+}
+
+///|
+fn link_config(package_ : String, link_flags : String) -> Json {
+  { "package": Json::string(package_), "link_flags": Json::string(link_flags) }
+}
+
+///|
+fn emit(host : String, target : String, configs : Array[Json]) -> Unit {
+  let out : Json = {
+    "vars": {
+      "LINUX_HOST": Json::string(host),
+      "LINUX_TARGET": Json::string(target),
+    },
+    "link_configs": Json::array(configs),
+  }
+  println(out.stringify())
+}
+
+///|
+async fn run_cross_mode(
+  root : String,
+  mod_name : String,
+  eff_target : String,
+  link_docs : Array[(String, Json)],
+  platform : String,
+) -> Unit {
+  let zig = match find_zig(platform) {
+    Some(z) => z
+    None => {
+      log(
+        "zig not found (set ZIG or install zig); cannot build ELF stubs for \{eff_target}",
+      )
+      @env.exit(1)
+    }
+  }
+  let zig_arch = if eff_target == "linux-aarch64" {
+    "aarch64"
+  } else {
+    "x86_64"
+  }
+  let zig_triple = "\{zig_arch}-linux-gnu.2.28"
+  let stub_dir = join_path(
+    join_path(join_path(root, "_cache"), "elf-stubs"),
+    eff_target,
+  )
+  @fs.mkdir(stub_dir, recursive=true, allow_existing=true)
+  let by_soname = collect_stub_symbols(root, link_docs)
+  let tasks = by_soname.keys().collect()
+  tasks.sort_by(cmp_code_units)
+  run_pool(tasks, 4, async fn(soname) {
+    ensure_stub(zig, zig_triple, stub_dir, soname, by_soname[soname], platform)
+  })
+  ensure_symlink(stub_dir, "libstdc++.so", "libstdc++.so.6")
+  ensure_symlink(stub_dir, "libgcc_s.so", "libgcc_s.so.1")
+  let force_needed = js_trim(env_or("LINUX_FORCE_NEEDED", "")) == "1"
+  let wrap_needed = fn(lib_args : String) -> String {
+    if force_needed {
+      "-Wl,--no-as-needed \{lib_args} -Wl,--as-needed"
+    } else {
+      "-Wl,--as-needed \{lib_args}"
+    }
+  }
+  let configs = []
+  if is_dir(join_path(root, "LinuxRuntime")) {
+    let rt_libs = runtime_sonames.map(fn(s) { "-l:\{s}" }).join(" ")
+    configs.push(
+      link_config(
+        "\{mod_name}/LinuxRuntime",
+        "-Wl,--gc-sections -Wl,--allow-shlib-undefined -L\{stub_dir} \{wrap_needed(rt_libs)} -ldl -lpthread -lm",
+      ),
+    )
+  }
+  for entry in link_docs {
+    let (pkg, doc) = entry
+    guard json_string_field(doc, "soname") is Some(soname) else { continue }
+    if json_truthy(json_field(doc, "lazy_soname")) {
+      continue
+    }
+    let libs = ["-l:\{soname}"]
+    if pkg == "Cairo" {
+      libs.push("-l:libcairo-gobject.so.2")
+    }
+    configs.push(
+      link_config(
+        "\{mod_name}/\{pkg}",
+        "-L\{stub_dir} -Wl,--allow-shlib-undefined \{wrap_needed(libs.join(" "))}",
+      ),
+    )
+  }
+  emit("linux", eff_target, configs)
+}
+
+// ---------------------------------------------------------------------------
+// Native host mode: pkg-config
+// ---------------------------------------------------------------------------
+
+///|
+async fn pkg_config_env(platform : String) -> Map[String, String] {
+  let env : Map[String, String] = Map([])
+  if platform == "darwin" {
+    let parts = []
+    for p in homebrew_pc {
+      if is_dir(p) {
+        parts.push(p)
+      }
+    }
+    let cur = env_or("PKG_CONFIG_PATH", "")
+    if cur != "" {
+      parts.push(cur)
+    }
+    env["PKG_CONFIG_PATH"] = parts.join(":")
+  }
+  env
+}
+
+///|
+async fn pkg_config_libs(
+  pkg_config : String?,
+  modules : Array[String],
+  env : Map[String, String],
+  cache : Map[String, String?],
+) -> String? {
+  let key = modules.join("\u{0}")
+  if cache.get(key) is Some(hit) {
+    return hit
+  }
+  let flags = match pkg_config {
+    None => None
+    Some(exe) =>
+      try {
+        let res = @process.run(
+          exe,
+          ["--libs", ..modules],
+          extra_env=env,
+          stdin=Empty,
+          stdout=Collect,
+          stderr=Discard,
+          accepted_exit_code=fn(code) { code == 0 },
+        )
+        let out = @utf8.decode_lossy(res.stdout_binary())
+        Some(
+          split_ws(out)
+          .filter(fn(t) {
+            t != "-Wl,--export-dynamic" &&
+            t != "--export-dynamic" &&
+            t != "-rdynamic"
+          })
+          .join(" "),
+        )
+      } catch {
+        _ => None
+      }
+  }
+  cache[key] = flags
+  flags
+}
+
+///|
+async fn run() -> Unit {
+  let mbt_target = js_trim(env_or("MBT_TARGET", "")).to_lower()
+  if mbt_target != "" && !mbt_target.has_prefix("linux") {
+    emit("inactive", "", [])
+    return
+  }
+  let platform = host_platform()
+  let backend = env_or("MOON_BACKEND", "")
+  let backend = if backend == "" { "native" } else { backend }
+  if backend != "native" && backend != "llvm" {
+    emit(platform, "", [])
+    return
+  }
+  let linux_target = env_or("LINUX_TARGET", "")
+  let raw_target = js_trim(
+    if linux_target != "" {
+      linux_target
+    } else {
+      mbt_target
+    },
+  ).to_lower()
+  let eff_target = match raw_target {
+    "linux-arm64" => "linux-aarch64"
+    "linux-x86_64" | "linux-aarch64" => raw_target
+    _ => ""
+  }
+  if platform == "win32" && eff_target == "" {
+    emit("inactive", "", [])
+    return
+  }
+  let is_cross = eff_target != "" &&
+    (
+      platform != "linux" ||
+      env_or("LINUX_CROSS", "") == "1" ||
+      ({
+        let arch = host_arch()
+        let host_target = match arch {
+          "arm64" | "aarch64" => "linux-aarch64"
+          "x64" | "x86_64" | "amd64" => "linux-x86_64"
+          _ => ""
+        }
+        host_target != "" && eff_target != host_target
+      })
+    )
+
+  // Module root = dirname(MOON_MOD) (moon sets it for prebuild), else cwd.
+  // Symlinks are resolved, as Node did for the script path.
+  let root = match @env.get_env_var("MOON_MOD") {
+    Some(m) if m != "" => dirname(m)
+    _ =>
+      match @env.current_dir() {
+        Some(d) => d
+        None => "."
+      }
+  }
+  let root = @fs.realpath(root) catch { _ => root }
+  let mod_name = module_name(join_path(root, "moon.mod"))
+  let link_docs = load_link_docs(root)
+  if is_cross {
+    run_cross_mode(root, mod_name, eff_target, link_docs, platform)
+    return
+  }
+  let env = pkg_config_env(platform)
+  let pkg_config = which("pkg-config", platform)
+  let cache : Map[String, String?] = Map([])
+  let configs = []
+  let add = async fn(pkg : String, modules : Array[String], extra : String?) {
+    let flags = match pkg_config_libs(pkg_config, modules, env, cache) {
+      Some(f) => f
+      None => {
+        if platform == "linux" || env_or("LINUX_PREBUILD_VERBOSE", "") == "1" {
+          log(
+            "no pkg-config data for \{modules.join(", ")} (\{platform}); emitting no link flags for \{pkg}",
+          )
+        }
+        return
+      }
+    }
+    let flags = match extra {
+      Some(x) if x != "" => js_trim("\{flags} \{x}")
+      _ => flags
+    }
+    if flags != "" {
+      configs.push(link_config("\{mod_name}/\{pkg}", flags))
+    }
+  }
+  if is_dir(join_path(root, "LinuxRuntime")) {
+    let gc_flag = if platform.has_prefix("linux") {
+      Some("-Wl,--gc-sections -Wl,--as-needed")
+    } else if platform == "darwin" {
+      Some("-Wl,-dead_strip")
+    } else {
+      None
+    }
+    add("LinuxRuntime", runtime_pc, gc_flag)
+  }
+  for entry in link_docs {
+    let (pkg, doc) = entry
+    let modules = match json_field(doc, "pkg_config") {
+      Some(Array(xs)) =>
+        xs.map(fn(x) {
+          match x {
+            String(s) => s
+            other => other.stringify()
+          }
+        })
+      _ => []
+    }
+    if modules.length() > 0 {
+      add(pkg, modules, None)
+    } else if json_truthy(json_field(doc, "lazy_soname")) &&
+      platform.has_prefix("linux") {
+      configs.push(link_config("\{mod_name}/\{pkg}", "-ldl -lpthread"))
+    }
+  }
+  emit(platform, eff_target, configs)
+}
+
+///|
+async fn main {
+  run() catch {
+    PrebuildError(msg) => {
+      log(msg)
+      @env.exit(1)
+    }
+    err => {
+      log("\{err}")
+      @env.exit(1)
+    }
+  }
+}

@@ -33,8 +33,8 @@ supported_targets = "native"
 description = "Linux desktop native SDK for MoonBit (GTK 4, Libadwaita, WebKit 6, GStreamer, GtkSource, Soup, Rsvg, Portal, GLib/Gio)"
 
 // Per-package pkg-config link flags from generated/*/link.json.
-// See scripts/prebuild.mjs.
+// See scripts/prebuild.mbtx.
 
 options(
-  "--moonbit-unstable-prebuild": "scripts/prebuild.mjs",
+  "--moonbit-unstable-prebuild": "scripts/prebuild.mbtx",
 )
