@@ -44,7 +44,7 @@ Most top-level GTK/GLib/GStreamer directories are generated bindings linked from
 - [LinuxRuntime/](LinuxRuntime/) — GLib/GObject runtime spine, reference counting, properties, errors, and async integration.
 - [LinuxTools/](LinuxTools/) — GIR parser and MoonBit/C stub generator.
 - [Portal/](Portal/), [Audio/](Audio/), [Posix/](Posix/), and [Sqlite3/](Sqlite3/) — hand-written XDG portal, PCM audio, POSIX, and SQLite packages.
-- [scripts/](scripts/) — build/Docker/CI entry points ([`linux-build.sh`](scripts/linux-build.sh), [`prebuild.mjs`](scripts/prebuild.mjs), [`fetch-gir.sh`](scripts/fetch-gir.sh)).
+- [scripts/](scripts/) — build/Docker/CI entry points ([`linux-build.sh`](scripts/linux-build.sh), [`prebuild.mbtx`](scripts/prebuild.mbtx), [`fetch-gir.sh`](scripts/fetch-gir.sh)).
 
 ## License
 
