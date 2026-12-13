@@ -1,20 +1,34 @@
 # opraying/linux
 
-The Linux desktop for MoonBit. Generated packages cover GTK, libadwaita, GLib, GObject, Gio, and the XDG desktop portals. A hand-written runtime supplies objects, a scoped lock, and integration with `moonbitlang/core/async`.
+MoonBit native bindings for the Linux desktop stack built on GLib, GObject, Gio, GTK 4, and Libadwaita, plus XDG Desktop Portals, PCM audio, POSIX, and SQLite helpers. A hand-written C/MoonBit runtime provides GObject/boxed handle ownership, weak signal helpers, `GError` bridging, `SubclassBuilder`, and `GLibMainLoopDriver` integration with `moonbitlang/core/async`.
 
-One GTK soname is linked, so the same binary runs on the distributions that meet the floor. The floor is enforced by `scripts/check-min-version.sh`.
+## Supported Targets & Environment
 
-## Scripts
+- **Target**: `native` (Linux `x86_64` and `aarch64`, built against baseline GTK 4.14 / GLib 2.80 so binaries remain portable across distributions meeting that floor).
+- **Target selection & linking**: Native Linux builds resolve `pkg-config --libs` automatically per imported package. For cross-linking from non-Linux hosts, set `MBT_TARGET` or `LINUX_TARGET` (`linux-x86_64`, `linux-aarch64`, `linux-arm64`), or `LINUX_CROSS=1` with `zig cc` available on `PATH`.
 
-`./scripts/linux-build.sh` is the entry point: `generate`, `check`, and `test`. `./scripts/ci.sh` is the full gate. `./scripts/new-app.sh` scaffolds an example. Commands and invariants are in `AGENTS.md`.
+## Packages
 
-## Design
+`opraying/linux` ships 33 consumer packages:
 
-Bindings are generated from GIR snapshots shipped in the repository. There is no Rust generator. GLib, GObject, and Gio are the base. GTK is the toolkit. libadwaita is optional and used when a window should follow the GNOME guidelines. Portals cover settings that belong to the desktop session rather than to GTK.
+- **Core Runtime & Hand-Written Packages**: `LinuxRuntime` (`GObjectHandle`, `BoxedHandle`, `WeakRef`, `GError`, `SubclassBuilder`, `SignalHandlerId`, `GLibMainLoopDriver`, `AsyncScope`, `MainThreadMarker`), `Portal` (XDG Desktop Portal D-Bus helpers), `Audio` (`AudioOutputStream`, `AudioInputStream` over PulseAudio/ALSA), `Posix`, `Sqlite3`
+- **GLib / GObject / Gio Foundation**: `GLib`, `GLibUnix`, `GObject`, `Gio`, `GioUnix`
+- **GTK 4 & Desktop UI**: `Gtk`, `Adw` (Libadwaita), `Gdk`, `GdkPixbuf`, `GdkWayland`, `GdkX11`, `Gsk`, `Graphene`, `Cairo`, `Pango`, `PangoCairo`, `GtkSource`, `Rsvg`, `Notify`
+- **Web, Media & Platform Services**: `WebKit`, `JavaScriptCore`, `Soup`, `Secret`, `Gst`, `GstApp`, `GstAudio`, `GstBase`, `GstVideo`
 
-## Example
+## Usage
 
-`examples/hello` does not open a window. It parses a date, reads a key file, fires an action, and quits a main loop:
+Add `opraying/linux` to `moon.mod`:
+
+```json
+{
+  "deps": {
+    "opraying/linux": "0.1.14"
+  }
+}
+```
+
+Example using `GLib`, `Gio`, and `LinuxRuntime`:
 
 ```moonbit
 fn main {
@@ -23,7 +37,13 @@ fn main {
     "2026-11-21T12:00:00Z",
     default_tz=tz,
   ).unwrap()
-  println(dt.format_iso8601().unwrap())
+  println("DateTime=\{dt.format_iso8601().unwrap()}")
+
+  let store = @Gio.ListStore::new(@GObject.Object::static_gtype())
+  let action = @Gio.SimpleAction::new("ping")
+  let _ = action.connect_activate(fn(_a, _v) { println("ping") })
+  store.append(action)
+  action.activate(None)
 
   let loop_ = @GLib.MainLoop::new(None, false)
   let _ = @LinuxRuntime.timeout_add_once(5U, fn() { loop_.quit() })
@@ -31,23 +51,12 @@ fn main {
 }
 ```
 
-`examples/counter` and `examples/showcase` open windows. `examples/adw_showcase`, `examples/code_studio`, and `examples/web_studio` add libadwaita, a source view, and WebKit. The full GTK suite runs in Docker on a machine without a Linux desktop.
+## Runtime & Platform Notes
 
-## What is generated
+- **Ownership & Weak Signals**: GObjects implement `@LinuxRuntime.IsGObject` / `@LinuxRuntime.GObjectClass` (with floating references sunk automatically); boxed values implement `IsBoxed` / `BoxedClass`. To avoid reference cycles between widgets and signal closures, prefer `@LinuxRuntime.connect_void_weak`, `connect_object_weak`, `SignalHandlerId::bind_lifetime`, or `WeakRef`.
+- **Errors & Main Loop**: GLib `GError **` outputs raise `@LinuxRuntime.GError`. Keep GTK/Adwaita calls on the main thread (`MainThreadMarker::run_on_main`, `@LinuxRuntime.run_on_main_async`), and use `GLibMainLoopDriver` or `run_async_with_glib` when mixing async tasks with GLib/GTK.
+- **Real-Time Threads**: Never enter the MoonBit runtime or acquire the scoped GIL from real-time audio threads (`@LinuxRuntime.is_realtime_thread()`).
 
-Each library is one MoonBit package, produced from its GIR file. Typed helpers sit beside the generated code for strings, lists, and errors. Subclassing a widget is a runtime feature, not a generated C type.
+## Changelog & License
 
-## Hand-written sources
-
-Most top-level GTK/GLib/GStreamer directories are generated bindings linked from the [`generated/`](generated/) submodule (`opraying/mbt-generated`, branch `linux`). Focus edits on the hand-written core and generator:
-
-- [LinuxRuntime/](LinuxRuntime/) — GLib/GObject runtime spine, reference counting, properties, errors, and async integration.
-- [LinuxTools/](LinuxTools/) — GIR parser and MoonBit/C stub generator.
-- [Portal/](Portal/), [Audio/](Audio/), [Posix/](Posix/), and [Sqlite3/](Sqlite3/) — hand-written XDG portal, PCM audio, POSIX, and SQLite packages.
-- [scripts/](scripts/) — build/Docker/CI entry points ([`linux-build.sh`](scripts/linux-build.sh), [`prebuild.mbtx`](scripts/prebuild.mbtx), [`fetch-gir.sh`](scripts/fetch-gir.sh)).
-
-## License
-
-Apache-2.0. Copyright the opraying contributors.
-
-GTK and GLib are LGPL, copyright the GNOME authors. This binding calls them as shared libraries.
+See [CHANGELOG.md](CHANGELOG.md) for release notes and [LICENSE](LICENSE) for license details (Apache-2.0; GTK and GLib are LGPL and linked as shared libraries).
