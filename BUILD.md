@@ -1,6 +1,6 @@
 # Build & generate
 
-How to fetch GIR metadata, regenerate bindings, run host and Linux Docker tests, and package consumer SDKs.
+How to fetch GIR metadata, regenerate bindings, run host and Linux Docker tests, and package consumer SDKs. For end-user Linux GTK 4 applications, prefer zero-Docker cross-compilation and packaging via **`mx`** (`opraying/xtool`: `mx sdk install linux-stubs`, `mx pack -t linux-x86_64|linux-arm64 [-f deb|rpm|appimage|tar.gz]`, `mx sign --gpg`).
 
 ## Setup
 

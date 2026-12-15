@@ -59,4 +59,5 @@ MoonBit bindings to the Linux desktop through GTK 4 (`opraying/linux`, `native` 
 
 ## Platform Notes
 
-- **Docker Linux GTK testing**: On macOS hosts without Linux GTK, run `./scripts/test-linux-docker.sh` or `./scripts/sanitize-linux-docker.sh address|thread`. Extras: `./scripts/bench.sh`, `./scripts/test-sdk-consumer.sh`.
+- **Docker Linux GTK testing**: On macOS hosts without Linux GTK, run `./scripts/test-linux-docker.sh` or `./scripts/sanitize-linux-docker.sh address|thread` for repo-internal GTK tests. Extras: `./scripts/bench.sh`, `./scripts/test-sdk-consumer.sh`.
+- **Zero-Docker app cross-build & packaging (`mx`)**: End-user Linux apps cross-compile and package without Docker via **`mx`** (`opraying/xtool`: `mx sdk install linux-stubs`, `mx sdk install appimage-runtime`, `mx pack -t linux-x86_64|linux-arm64 [-f deb|rpm|appimage|tar.gz]`, `mx sign --gpg`, `mx dev`, `mx check`).

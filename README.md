@@ -56,6 +56,7 @@ fn main {
 - **Ownership & Weak Signals**: GObjects implement `@LinuxRuntime.IsGObject` / `@LinuxRuntime.GObjectClass` (with floating references sunk automatically); boxed values implement `IsBoxed` / `BoxedClass`. To avoid reference cycles between widgets and signal closures, prefer `@LinuxRuntime.connect_void_weak`, `connect_object_weak`, `SignalHandlerId::bind_lifetime`, or `WeakRef`.
 - **Errors & Main Loop**: GLib `GError **` outputs raise `@LinuxRuntime.GError`. Keep GTK/Adwaita calls on the main thread (`MainThreadMarker::run_on_main`, `@LinuxRuntime.run_on_main_async`), and use `GLibMainLoopDriver` or `run_async_with_glib` when mixing async tasks with GLib/GTK.
 - **Real-Time Threads**: Never enter the MoonBit runtime or acquire the scoped GIL from real-time audio threads (`@LinuxRuntime.is_realtime_thread()`).
+- **Zero-Docker App Cross-Build & Packaging (`mx`)**: For end-user Linux GTK 4 applications (`.deb`, `.rpm`, `.AppImage`, `.tar.gz`, ELF `DT_NEEDED`/`GLIBC_*` checks, and GPG signing without Docker), declare `mbt-app.toml` and use **`mx`** (`opraying/xtool`: `mx sdk install linux-stubs`, `mx sdk install appimage-runtime`, `mx pack -t linux-x86_64|linux-arm64 [-f deb|rpm|appimage|tar.gz]`, `mx sign --gpg`, `mx check`).
 
 ## Changelog & License
 
