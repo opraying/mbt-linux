@@ -40,4 +40,4 @@ fn linux_demo() -> Unit {
 - **Keep owners alive across raw calls**: Retain `GObjectHandle`/`BoxedHandle`/`Bytes` across raw pointer interop with `@LinuxRuntime.keep_alive_gobject` / `keep_alive_boxed` / `keep_alive_bytes`.
 - **Real-time thread GIL ban**: Never acquire the MoonBit GIL on real-time audio callbacks (`@LinuxRuntime.is_realtime_thread()`).
 - **Library baseline**: Binaries link standard GTK 4.14 / GLib 2.80 sonames for cross-distro portability.
-- **Zero-Docker app packaging (`mx`)**: Use **`mx`** (`opraying/xtool`) with `mbt-app.toml` to cross-compile and package `.deb`, `.rpm`, `.AppImage`, and `.tar.gz` bundles (`mx sdk install linux-stubs`, `mx pack -t linux-x86_64|linux-arm64`, `mx sign --gpg`, `mx check`).
+- **Zero-Docker app packaging (`mx`)**: Use **`mx`** (`opraying/xtool`) with `mx.toml` to cross-compile and package `.deb`, `.rpm`, `.AppImage`, and `.tar.gz` bundles (`mx sdk install linux-stubs`, `mx pack -t linux-x86_64|linux-arm64`, `mx sign --gpg`, `mx check`).
