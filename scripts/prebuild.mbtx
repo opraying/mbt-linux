@@ -1051,13 +1051,14 @@ async fn run_cross_mode(
       "-Wl,--as-needed \{lib_args}"
     }
   }
+  let link_stub_dir = stub_dir.replace_all(old="\\", new="/")
   let configs = []
   if is_dir(join_path(root, "LinuxRuntime")) {
     let rt_libs = runtime_sonames.map(fn(s) { "-l:\{s}" }).join(" ")
     configs.push(
       link_config(
         "\{mod_name}/LinuxRuntime",
-        "-Wl,--gc-sections -Wl,--allow-shlib-undefined -L\{stub_dir} \{wrap_needed(rt_libs)} -ldl -lpthread -lm",
+        "-Wl,--gc-sections -Wl,--allow-shlib-undefined -L\"\{link_stub_dir}\" \{wrap_needed(rt_libs)} -ldl -lpthread -lm",
       ),
     )
   }
@@ -1074,7 +1075,7 @@ async fn run_cross_mode(
     configs.push(
       link_config(
         "\{mod_name}/\{pkg}",
-        "-L\{stub_dir} -Wl,--allow-shlib-undefined \{wrap_needed(libs.join(" "))}",
+        "-L\"\{link_stub_dir}\" -Wl,--allow-shlib-undefined \{wrap_needed(libs.join(" "))}",
       ),
     )
   }
