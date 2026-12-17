@@ -74,3 +74,4 @@
 *.supp
 /scripts/*
 !/scripts/prebuild.mbtx
+/.github/
